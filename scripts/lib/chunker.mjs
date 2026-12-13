@@ -1,0 +1,319 @@
+// Sentence splitting and passage grouping for prose, verses and dramatic verse.
+
+const ABBREVIATIONS = new Set([
+  "mr", "mrs", "ms", "messrs", "mme", "mlle", "dr", "st", "jr", "sr", "capt", "col", "gen", "lt", "lieut",
+  "sgt", "maj", "rev", "prof", "hon", "esq", "gov", "no", "vs", "etc", "viz", "mt", "ft", "sq", "co", "ltd",
+  "bros", "inc", "vol", "ch", "bk", "cf", "fig", "pp", "p", "ibid", "op", "i.e", "e.g", "a.m", "p.m",
+]);
+
+// Terminal punctuation, optional closing quotes/brackets, whitespace, then something that starts a
+// new sentence (optional opening quote/bracket and an upper-case letter or digit).
+const BOUNDARY = /([.!?]+|…|\.{3})(["'”’)\]]*)(\s+)(?=["'“‘(\[]*[A-Z0-9])/g;
+
+/** Splits running text into sentences, keeping abbreviations, initials and quoted dialogue intact. */
+export function splitSentences(text) {
+  const sentences = [];
+  let start = 0;
+  BOUNDARY.lastIndex = 0;
+  let match;
+  while ((match = BOUNDARY.exec(text))) {
+    const punct = match[1];
+    if (punct === "." && match[2] === "") {
+      const word = /([A-Za-z][A-Za-z.]*)$/.exec(text.slice(start, match.index))?.[1] ?? "";
+      if (ABBREVIATIONS.has(word.toLowerCase()) || /^[A-Z]$/.test(word) || /^(?:[A-Za-z]\.)+[A-Za-z]$/.test(word)) {
+        continue; // "Mr. Holmes", "J. H. Watson", "i.e. this"
+      }
+    }
+    const end = match.index + punct.length + match[2].length;
+    const sentence = text.slice(start, end).trim();
+    if (sentence) sentences.push(sentence);
+    start = end + match[3].length;
+  }
+  const rest = text.slice(start).trim();
+  if (rest) sentences.push(rest);
+  return sentences;
+}
+
+// ── Quotation tracking ────────────────────────────────────────────────────────
+
+export const QUOTE_MARKS = { curly: ["“", "”"], straight: ['"', '"'], single: ["‘", "’"] };
+
+/** Picks a text's primary quotation style from whichever opening mark it uses most. */
+export function detectQuoteStyle(text) {
+  const count = (re) => (text.match(re) ?? []).length;
+  const counts = { curly: count(/“/g), straight: count(/"/g), single: count(/‘/g) };
+  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+}
+
+/**
+ * Returns how many quotations are still open after `text`, starting from `depth`. Straight quotes
+ * open after a space, bracket or dash and close otherwise; a single-style ’ only closes when it is
+ * not an apostrophe inside or at the end of a word ("Hansel’s", "dwarfs’ house").
+ */
+export function quoteDepthAfter(text, style, depth = 0) {
+  return scanQuotes(text, style, depth).depth;
+}
+
+/**
+ * True when `text` closes a quotation it never opened — e.g. a later stanza of a recited poem,
+ * which by convention continues the speech without a fresh opening mark.
+ */
+export function continuesQuotation(text, style) {
+  return scanQuotes(text, style, 0).unmatched > 0;
+}
+
+function scanQuotes(text, style, depth) {
+  let unmatched = 0;
+  const closeOne = () => {
+    if (depth > 0) depth--;
+    else unmatched++;
+  };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const prev = text[i - 1] ?? " ";
+    const next = text[i + 1] ?? " ";
+    if (style === "curly") {
+      if (ch === "“") depth++;
+      else if (ch === "”") closeOne();
+    } else if (style === "straight") {
+      if (ch !== '"') continue;
+      // Opens after a space or bracket; after a dash only when a word follows ("said—"Yes"),
+      // since a broken-off speech also ends with a dash ("If there is anything I can do—").
+      const opens = i === 0 || /[\s(\[]/.test(prev) || (/[—-]/.test(prev) && /[\p{L}\p{N}]/u.test(next));
+      if (opens) depth++;
+      else closeOne();
+    } else {
+      // ’ doubles as the apostrophe, so it only ever closes a quotation that is open.
+      if (ch === "‘") depth++;
+      else if (ch === "’" && depth > 0 && !(/\p{L}/u.test(prev) && /\p{L}/u.test(next)) && (/[.,!?;:—…-]/.test(prev) || !/\p{L}/u.test(next))) {
+        depth--;
+      }
+    }
+  }
+  return { depth, unmatched };
+}
+
+/**
+ * True when text ends a sentence: terminal punctuation or a broken-off dash, optionally inside
+ * closing quotes/brackets. A trailing colon, semicolon or comma means the sentence runs on.
+ */
+export const endsSentence = (text) => /(?:[.!?…]|—)[\s'"’”)\]*_]*$/.test(text.trim());
+
+export const PROSE_DEFAULTS = {
+  min: 120,
+  target: 220,
+  max: 320,
+  maxSentences: 4,
+  minKeep: 40,
+  hardMax: 650,
+  quoteStyle: "curly",
+  /** How far a passage may stretch to reach the end of an open quotation. */
+  quoteMax: 480,
+};
+
+/**
+ * Groups 1–4 consecutive sentences into passages of roughly 120–320 characters. Sentences are never
+ * cut. A paragraph boundary closes the passage once it has reached `min`; shorter runs (e.g. quick
+ * dialogue) continue into the next paragraph of the same section. Fragments under `minKeep` merge
+ * into the previous passage when they fit, otherwise they are dropped; single sentences longer than
+ * `hardMax` are skipped as unplayable.
+ *
+ * Quotations: passages prefer to break where no quotation is open, stretching up to `quoteMax`
+ * characters (and two extra sentences) to reach the closing mark, and never merge across a
+ * paragraph that ends inside a multi-paragraph speech. When a speech is longer than that, the
+ * passage is closed with the closing mark and the next one reopens it, so every passage has
+ * balanced quotation marks.
+ *
+ * Run-on paragraphs: a paragraph that ends mid-sentence ("…and said:" before a quoted speech, or a
+ * sentence wrapped across paragraphs) never closes a passage; it carries into the next paragraph
+ * for as long as the passage stays within `hardMax`.
+ */
+export function groupProse(paragraphs, options = {}) {
+  const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax } = { ...PROSE_DEFAULTS, ...options };
+  const [open, close] = QUOTE_MARKS[quoteStyle];
+  /** @type {Array<{ text: string, startsOpen: boolean, endsOpen: boolean }>} */
+  const passages = [];
+  let buffer = [];
+  let length = 0;
+  let depth = 0;
+  let startsOpen = false;
+
+  const flush = (final = false) => {
+    if (buffer.length === 0) return;
+    const passage = { text: buffer.join(" "), startsOpen, endsOpen: depth > 0 };
+    buffer = [];
+    length = 0;
+    startsOpen = depth > 0;
+    // The cap includes any quotation marks added when the passage is rendered.
+    if (passage.text.length + Number(passage.startsOpen) + Number(passage.endsOpen) > hardMax) return;
+    if (passage.text.length < minKeep) {
+      // A section made of one tiny sentence (e.g. a one-line chapter) is still kept.
+      if (final && passages.length === 0 && passage.text.length >= 10) return void passages.push(passage);
+      const previous = passages.at(-1);
+      if (previous !== undefined && previous.text.length + 1 + passage.text.length <= max + 80) {
+        // Keep both halves balanced: close the previous quotation and reopen it if it continues.
+        previous.text = `${previous.text}${previous.endsOpen ? close : ""} ${passage.startsOpen ? open : ""}${passage.text}`;
+        previous.endsOpen = passage.endsOpen;
+      }
+      return;
+    }
+    passages.push(passage);
+  };
+
+  for (const paragraph of paragraphs) {
+    // Each paragraph reopens any quotation it continues, so quote state restarts here.
+    // A paragraph opening in lower case also continues the sentence (e.g. after a quoted verse).
+    const continuesSentence = /^\p{Ll}/u.test(paragraph);
+    const runsOn = buffer.length > 0 && (!endsSentence(buffer.at(-1)) || continuesSentence);
+    // A sentence wrapped across paragraphs inside a quotation (a letter, a long speech) carries on
+    // without a fresh opening mark: keep the passage and its quote state.
+    const carriesQuote = runsOn && depth > 0 && !paragraph.trimStart().startsWith(open) && length + 1 + paragraph.length + 2 <= hardMax;
+    if (!carriesQuote && (depth > 0 || (length >= min && !runsOn))) flush();
+    // A paragraph normally starts outside any quotation; a poem stanza may continue one.
+    const continues = !carriesQuote && continuesQuotation(paragraph, quoteStyle);
+    if (continues && buffer.length > 0) flush();
+    if (!carriesQuote) depth = continues ? 1 : 0;
+    // A passage that begins here takes the paragraph's state; one carried over keeps its own.
+    if (buffer.length === 0) startsOpen = continues;
+    const sentences = splitSentences(paragraph);
+    for (const [i, sentence] of sentences.entries()) {
+      const next = length === 0 ? sentence.length : length + 1 + sentence.length;
+      const full = buffer.length >= maxSentences || next > max;
+      const canStretch = depth > 0 && next <= quoteMax && buffer.length < maxSentences + 2;
+      const runOn = !endsSentence(buffer.at(-1) ?? ".") || (i === 0 && continuesSentence);
+      const canFinish = buffer.length > 0 && runOn && next + 2 <= hardMax;
+      if (buffer.length > 0 && full && !canStretch && !canFinish) {
+        // A lead-in that cannot reach its continuation ("…did the following acts:") opens the next
+        // passage instead of dangling at the end of this one.
+        const leadIn = buffer.at(-1);
+        const carry = depth === 0 && buffer.length > 1 && !endsSentence(leadIn) && leadIn.length + 1 + sentence.length + 2 <= hardMax;
+        if (carry) {
+          buffer.pop();
+          length -= leadIn.length + 1;
+        }
+        flush();
+        if (carry) {
+          buffer.push(leadIn);
+          length = leadIn.length;
+        }
+      }
+      buffer.push(sentence);
+      length = length === 0 ? sentence.length : length + 1 + sentence.length;
+      depth = quoteDepthAfter(sentence, quoteStyle, depth);
+      // The paragraph's last sentence waits for the boundary, where a run-on next paragraph can join.
+      if (length >= target && depth === 0 && endsSentence(sentence) && i < sentences.length - 1) flush();
+    }
+  }
+  flush(true);
+  return passages.map((p) => `${p.startsOpen ? open : ""}${p.text}${p.endsOpen ? close : ""}`);
+}
+
+export const VERSE_DEFAULTS = { min: 100, max: 280, maxVerses: 3, sentenceMax: 650, sentenceMaxVerses: 8 };
+
+/**
+ * Groups consecutive verses of one chapter: substantial verses stand alone, short ones are joined
+ * (2–3 verses) until the passage reaches ~100 characters without exceeding ~280. A passage never
+ * stops mid-sentence while it can still reach the sentence's end within `sentenceMax` characters
+ * and `sentenceMaxVerses` verses (KJV sentences often run across several verses).
+ * Input: [{ verse: number, text }]. Output: [{ from, to, text }].
+ */
+export function groupVerses(verses, options = {}) {
+  const { min, max, maxVerses, sentenceMax, sentenceMaxVerses } = { ...VERSE_DEFAULTS, ...options };
+  const groups = [];
+  let buffer = [];
+  let length = 0;
+  const flush = () => {
+    if (buffer.length === 0) return;
+    // A verse may carry several numbers ("5, 6."): `lastVerse` closes the range.
+    const last = buffer.at(-1);
+    groups.push({ from: buffer[0].verse, to: last.lastVerse ?? last.verse, text: buffer.map((v) => v.text).join(" ") });
+    buffer = [];
+    length = 0;
+  };
+  for (const verse of verses) {
+    const next = length === 0 ? verse.text.length : length + 1 + verse.text.length;
+    const full = buffer.length >= maxVerses || length >= min || next > max;
+    // Many verses end mid-sentence ("…and for days, and years:"); keep going to the sentence's end.
+    const midSentence = buffer.length > 0 && !endsSentence(buffer.at(-1).text);
+    const canExtend = midSentence && next <= sentenceMax && buffer.length < sentenceMaxVerses;
+    if (buffer.length > 0 && full && !canExtend) flush();
+    buffer.push(verse);
+    length = length === 0 ? verse.text.length : length + 1 + verse.text.length;
+  }
+  flush();
+  return groups;
+}
+
+/**
+ * Play passages are cut by line count, so a quoted speech-within-a-speech can be split; close or
+ * reopen the curly quotation marks so each passage stays balanced.
+ */
+export function balanceQuotes(text) {
+  const opens = (text.match(/“/g) ?? []).length;
+  const closes = (text.match(/”/g) ?? []).length;
+  if (opens > closes) return text + "”".repeat(opens - closes);
+  if (closes > opens) return "“".repeat(closes - opens) + text;
+  return text;
+}
+
+export const PLAY_DEFAULTS = { min: 120, max: 280, maxLines: 6, minKeep: 30, sentenceMax: 520, sentenceMaxLines: 12 };
+
+/**
+ * Groups dramatic lines: 2–6 consecutive lines of a speech, or a short exchange of several
+ * speeches, targeting ~120–280 characters. Input: [{ speaker, lines: string[] }] for one scene.
+ * Output text uses "\n" between verse lines and "SPEAKER. " at the start of each speech segment;
+ * prose lines (starting lower-case) are joined to the previous line with a space. Like verses, a
+ * passage keeps going to the end of the speaker's sentence, within `sentenceMax` characters and
+ * `sentenceMaxLines` lines.
+ */
+export function groupPlayLines(speeches, options = {}) {
+  const { min, max, maxLines, minKeep, sentenceMax, sentenceMaxLines } = { ...PLAY_DEFAULTS, ...options };
+  const passages = [];
+  let items = [];
+  let length = 0;
+
+  const render = (lines) => {
+    let text = "";
+    let lastSpeech = -1;
+    for (const item of lines) {
+      if (item.speech !== lastSpeech) {
+        text += `${text ? "\n" : ""}${item.speaker}. ${item.line}`;
+        lastSpeech = item.speech;
+      } else {
+        text += /^[a-z]/.test(item.line) ? ` ${item.line}` : `\n${item.line}`;
+      }
+    }
+    return text;
+  };
+  const flush = (count = items.length) => {
+    if (items.length === 0) return;
+    const text = balanceQuotes(render(items.slice(0, count)));
+    items = items.slice(count);
+    length = items.reduce((sum, item) => sum + item.line.length + 1, 0);
+    if (text.length >= minKeep) passages.push(text);
+  };
+  /** When a sentence outruns the caps, break after the last line ending a sentence, else a clause, else a phrase. */
+  const lastPause = () => {
+    for (const ends of [endsSentence, (line) => /[;:]['"’”)\]]*$/.test(line.trim()), (line) => /,['"’”)\]]*$/.test(line.trim())]) {
+      // Only where the passage before the break is still a playable size.
+      for (let k = items.length - 2; k >= 0; k--) if (ends(items[k].line) && render(items.slice(0, k + 1)).length >= min / 2) return k + 1;
+    }
+    return items.length;
+  };
+
+  speeches.forEach((speech, s) => {
+    if (length >= min) flush();
+    for (const line of speech.lines) {
+      const next = length + line.length + 1;
+      const last = items.at(-1);
+      const canFinish = last?.speech === s && !endsSentence(last.line) && next <= sentenceMax && items.length < sentenceMaxLines;
+      if (items.length > 0 && (items.length >= maxLines || next > max) && !canFinish) {
+        flush(last.speech === s && !endsSentence(last.line) ? lastPause() : items.length);
+      }
+      items.push({ speaker: speech.speaker, line, speech: s });
+      length += line.length + 1;
+    }
+  });
+  flush();
+  return passages;
+}

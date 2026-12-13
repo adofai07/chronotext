@@ -1,0 +1,201 @@
+import { useSortable, type NewIndexGetter } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { Check, MapPin, Menu, Pin } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
+import type { Passage } from "../data";
+import { slotLabel } from "../utils/gameEngine";
+import { TimelineBar } from "./TimelineBar";
+
+export interface CardResult {
+  submittedIndex: number;
+  trueIndex: number;
+}
+
+export interface CardFaceProps {
+  passage: Passage;
+  /** 1–6 colour token that stays with this passage for the whole round. */
+  colorIndex: number;
+  /** Revealed location (hint or post-submit). */
+  citation: string | null;
+  locked?: boolean;
+  /** Present after submit: where the player put it vs. where it belongs. */
+  result?: CardResult;
+  /** Floating copy rendered inside the DragOverlay. */
+  overlay?: boolean;
+  /** Render play speaker names ("HAMLET.") as labels. */
+  play?: boolean;
+  controls?: ReactNode;
+}
+
+const hairline = "color-mix(in srgb, currentColor 35%, transparent)";
+
+// Play passages put each speech on its own line as "SPEAKER. text".
+const SPEAKER_RE = /^([A-Z][A-Z’' ]*[A-Z])\. /;
+
+/** Passage body: keeps verse line breaks and sets play speaker names as bold small labels. */
+export function PassageText({
+  text,
+  play,
+  className = "text-[0.98rem] font-medium leading-[1.5] sm:text-[1.05rem]",
+}: {
+  text: string;
+  play: boolean;
+  className?: string;
+}) {
+  return (
+    <p className={className}>
+      {text.split("\n").map((line, i) => {
+        const speaker = play ? SPEAKER_RE.exec(line) : null;
+        return (
+          <span key={i} className="block">
+            {speaker ? (
+              <>
+                <span className="micro mr-1.5 font-extrabold">{speaker[1]}</span>
+                {line.slice(speaker[0].length)}
+              </>
+            ) : (
+              line
+            )}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
+/** Presentational colored sentence block (used in the list, the drag overlay and the results). */
+export function CardFace({ passage, colorIndex, citation, locked, result, overlay, play, controls }: CardFaceProps) {
+  const exact = result && result.submittedIndex === result.trueIndex;
+  const style: CSSProperties = {
+    background: `var(--block-${colorIndex}-bg)`,
+    color: `var(--block-${colorIndex}-ink)`,
+    boxShadow: overlay ? "var(--shadow)" : locked ? "inset 0 0 0 2px currentColor" : undefined,
+    outline: overlay ? "2px solid var(--ink)" : undefined,
+    transform: overlay ? "scale(1.01)" : undefined,
+  };
+
+  return (
+    <div className="relative flex h-full min-h-[5.5rem] w-full" style={style}>
+      <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
+        {(citation || result || locked) && (
+          <div className="micro flex flex-wrap items-center gap-1.5">
+            {result &&
+              (exact ? (
+                <span className="inline-flex items-center gap-1 bg-current px-1.5 py-0.5">
+                  <span style={{ color: `var(--block-${colorIndex}-bg)` }} className="inline-flex items-center gap-1">
+                    <Check size={12} strokeWidth={2.5} /> Exact
+                  </span>
+                </span>
+              ) : (
+                <span className="tnum border border-current px-1.5 py-0.5">
+                  Your {slotLabel(result.submittedIndex)} → {slotLabel(result.trueIndex)}
+                </span>
+              ))}
+            {citation && (
+              <span className="inline-flex items-center gap-1 border border-current px-1.5 py-0.5 normal-case tracking-[0.02em]">
+                <MapPin size={11} strokeWidth={2} />
+                {citation}
+              </span>
+            )}
+            {locked && !result && (
+              <span className="inline-flex items-center gap-1 border border-current px-1.5 py-0.5">
+                <Pin size={11} strokeWidth={2} /> Locked
+              </span>
+            )}
+          </div>
+        )}
+        <PassageText text={passage.text} play={play ?? false} />
+        {result && (
+          <TimelineBar
+            className="mt-auto pt-1"
+            markers={[{ key: passage.id, percent: passage.locationPercent }]}
+            showValue
+            ariaLabel={`${Math.round(passage.locationPercent)}% of the way through the work`}
+          />
+        )}
+      </div>
+      {locked && !result ? (
+        <div className="hatch flex w-10 shrink-0 items-start justify-center border-l pt-3" style={{ borderColor: hairline }} aria-hidden="true">
+          <span className="p-1" style={{ background: `var(--block-${colorIndex}-bg)` }}>
+            <Pin size={16} strokeWidth={1.75} />
+          </span>
+        </div>
+      ) : (
+        controls && (
+          <div className="flex w-11 shrink-0 flex-col border-l" style={{ borderColor: hairline }}>
+            {controls}
+          </div>
+        )
+      )}
+    </div>
+  );
+}
+
+/** Three-bar grip shown in the card's right-hand strip. */
+export function DragHandle() {
+  return (
+    <div className="flex flex-1 items-center justify-center opacity-70" aria-hidden="true">
+      <Menu size={18} strokeWidth={1.5} />
+    </div>
+  );
+}
+
+interface SortableCardProps {
+  passage: Passage;
+  index: number;
+  colorIndex: number;
+  citation: string | null;
+  locked: boolean;
+  /** Live projected slot while this card is being dragged (null otherwise). */
+  projectedIndex: number | null;
+  play: boolean;
+  getNewIndex: NewIndexGetter;
+  style?: CSSProperties;
+}
+
+/** A draggable card in the active round; dragging is the only way to move it. Locked cards are pinned. */
+export function SortableCard({
+  passage,
+  index,
+  colorIndex,
+  citation,
+  locked,
+  projectedIndex,
+  play,
+  getNewIndex,
+  style,
+}: SortableCardProps) {
+  const { setNodeRef, listeners, isDragging, transform, transition } = useSortable({
+    id: passage.id,
+    // Locked cards can't be picked up but stay droppable so the projection can skip past them.
+    disabled: { draggable: locked, droppable: false },
+    getNewIndex,
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      data-card-id={passage.id}
+      aria-roledescription={locked ? "locked card" : "draggable card"}
+      className={`relative h-full touch-manipulation select-none ${locked ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}
+      style={{ ...style, transform: CSS.Translate.toString(transform), transition }}
+      {...(locked ? {} : listeners)}
+    >
+      <div className={isDragging ? "invisible h-full" : "h-full"}>
+        <CardFace
+          passage={passage}
+          colorIndex={colorIndex}
+          citation={citation}
+          locked={locked}
+          play={play}
+          controls={<DragHandle />}
+        />
+      </div>
+      {isDragging && (
+        <div className="drop-placeholder absolute inset-0 flex items-center px-4 sm:px-5" aria-hidden="true">
+          <span className="micro tnum">Position {slotLabel(projectedIndex ?? index)}</span>
+        </div>
+      )}
+    </div>
+  );
+}

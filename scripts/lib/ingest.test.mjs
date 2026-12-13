@@ -1,0 +1,351 @@
+import { describe, expect, it } from "vitest";
+import { balanceQuotes, continuesQuotation, detectQuoteStyle, groupPlayLines, groupProse, groupVerses, quoteDepthAfter, splitSentences } from "./chunker.mjs";
+import { cleanInline, containsBoilerplate, extractSubStory, stripBracketBlocks, stripGutenbergBoilerplate, toParagraphs } from "./gutenberg.mjs";
+import { isJunkParagraph, parseBible, parsePlay, parseProse, romanToInt, titleCase } from "./parsers.mjs";
+import { BIBLE_CANON } from "./canon.mjs";
+
+const wrap = (body, title = "A TEST BOOK") =>
+  [
+    "The Project Gutenberg eBook of A Test Book",
+    "This ebook is for the use of anyone anywhere in the United States.",
+    "",
+    `*** START OF THE PROJECT GUTENBERG EBOOK ${title} ***`,
+    "",
+    body,
+    "",
+    `*** END OF THE PROJECT GUTENBERG EBOOK ${title} ***`,
+    "",
+    "Section 1. General Terms of Use and Redistributing Project Gutenberg™ electronic works",
+  ].join("\r\n");
+
+describe("stripGutenbergBoilerplate", () => {
+  it("keeps only the text between the START and END markers", () => {
+    const text = stripGutenbergBoilerplate(wrap("Chapter 1\n\nIt was a dark night."));
+    expect(text).toBe("Chapter 1\n\nIt was a dark night.");
+    expect(containsBoilerplate(text)).toBe(false);
+  });
+
+  it("handles BOMs, CRLF and 'THIS' marker variants", () => {
+    const raw = "﻿header\r\n*** START OF THIS PROJECT GUTENBERG EBOOK X ***\r\nBody.\r\n*** END OF THIS PROJECT GUTENBERG EBOOK X ***\r\nlicense";
+    expect(stripGutenbergBoilerplate(raw)).toBe("Body.");
+  });
+
+  it("drops producer credits", () => {
+    expect(stripGutenbergBoilerplate(wrap("Produced by Some Volunteers\n\nCHAPTER I.\n\nText."))).toBe("CHAPTER I.\n\nText.");
+  });
+
+  it("detects licence text in passages", () => {
+    expect(containsBoilerplate("This eBook is for the use of anyone")).toBe(true);
+    expect(containsBoilerplate("Visit www.gutenberg.org")).toBe(true);
+    expect(containsBoilerplate("I looked at the catalogue of my sins.")).toBe(false);
+  });
+});
+
+describe("inline cleanup", () => {
+  it("removes nested illustration blocks and keeps surrounding text", () => {
+    const text = "Before.\n[Illustration: A caption\n[_Copyright 1894._]]\nAfter.";
+    expect(stripBracketBlocks(text).replace(/\s+/g, " ").trim()).toBe("Before. After.");
+  });
+
+  it("strips italics markers, stage directions, footnote anchors and typewriter dashes", () => {
+    expect(cleanInline("_Very_ well[12]--said he. [_Exit._]")).toBe("Very well—said he.");
+  });
+
+  it("removes glued footnote numbers only when asked", () => {
+    expect(cleanInline("he hied to the tower13 that looked on", { footnoteNumbers: true })).toBe("he hied to the tower that looked on");
+    expect(cleanInline("At 9:03, United 175 struck; Section 13.5 covers 1,200 men.", { footnoteNumbers: true })).toBe("At 9:03, United 175 struck; Section 13.5 covers 1,200 men.");
+    expect(cleanInline("lost 13,000 people in 1854")).toBe("lost 13,000 people in 1854");
+  });
+
+  it("joins hard-wrapped lines into paragraphs", () => {
+    expect(toParagraphs("one\ntwo\n\n  three  ")).toEqual(["one two", "three"]);
+  });
+});
+
+describe("splitSentences", () => {
+  it("splits on terminal punctuation followed by a capital", () => {
+    expect(splitSentences("It rained. Then it stopped! Did it? Yes.")).toEqual(["It rained.", "Then it stopped!", "Did it?", "Yes."]);
+  });
+
+  it("does not split after titles, initials or i.e.", () => {
+    expect(splitSentences("Mr. Holmes and Dr. Watson met Mrs. Hudson. J. H. Watson wrote it, i.e. Holmes did not.")).toEqual([
+      "Mr. Holmes and Dr. Watson met Mrs. Hudson.",
+      "J. H. Watson wrote it, i.e. Holmes did not.",
+    ]);
+  });
+
+  it("keeps dialogue tags with their quotation", () => {
+    expect(splitSentences("“Hush!” said he. “They come.” She ran.")).toEqual(["“Hush!” said he.", "“They come.”", "She ran."]);
+  });
+
+  it("handles ellipses", () => {
+    expect(splitSentences("Well… perhaps. And then... Nothing.")).toEqual(["Well… perhaps.", "And then...", "Nothing."]);
+  });
+});
+
+describe("groupProse", () => {
+  const sentence = (n, len = 60) => `Sentence ${n} ${"x".repeat(len - 13)}.`;
+
+  it("groups 1–4 whole sentences into ~120–320 character passages", () => {
+    const paragraph = Array.from({ length: 12 }, (_, i) => sentence(i)).join(" ");
+    const passages = groupProse([paragraph]);
+    for (const p of passages) {
+      expect(p.length).toBeGreaterThanOrEqual(120);
+      expect(p.length).toBeLessThanOrEqual(320);
+      expect(p.endsWith(".")).toBe(true);
+      expect(splitSentences(p).length).toBeLessThanOrEqual(4);
+    }
+    expect(passages.join(" ")).toBe(paragraph); // nothing lost, nothing cut
+  });
+
+  it("merges quick dialogue across short paragraphs, but closes at a paragraph once long enough", () => {
+    const passages = groupProse(["“Yes.”", "“No, I think not, Watson, not today and not tomorrow.”", "He sighed deeply and went back to his chair by the fire, where he sat for a long time looking at the coals."]);
+    expect(passages[0]).toBe(
+      "“Yes.” “No, I think not, Watson, not today and not tomorrow.” He sighed deeply and went back to his chair by the fire, where he sat for a long time looking at the coals.",
+    );
+  });
+
+  it("drops or merges tiny fragments and skips unplayably long sentences", () => {
+    const long = `${"word ".repeat(160).trim()}.`; // ~800 chars, over the 650 cap
+    expect(groupProse([long])).toEqual([]);
+    const passages = groupProse([`${sentence(1, 250)}`, "Ok."]);
+    expect(passages).toHaveLength(1);
+    expect(passages[0].endsWith("Ok.")).toBe(true);
+  });
+
+  it("keeps a one-sentence section rather than losing it", () => {
+    expect(groupProse(["—and it really was a kitten, after all."])).toEqual(["—and it really was a kitten, after all."]);
+  });
+});
+
+describe("groupVerses", () => {
+  it("keeps long verses alone and groups 2–3 short verses within ~100–280 chars", () => {
+    const verses = [
+      { verse: 1, text: `${"x".repeat(149)}.` },
+      { verse: 2, text: "Jesus wept." },
+      { verse: 3, text: "Then said the Jews, Behold how he loved him!" },
+      { verse: 4, text: "And some of them said, Could not this man open the eyes of the blind?" },
+      { verse: 5, text: `${"y".repeat(119)}.` },
+    ];
+    const groups = groupVerses(verses);
+    expect(groups.map((g) => [g.from, g.to])).toEqual([
+      [1, 1],
+      [2, 4],
+      [5, 5],
+    ]);
+    expect(groups[1].text.startsWith("Jesus wept. Then said")).toBe(true);
+  });
+});
+
+describe("run-on sentences", () => {
+  it("carries a paragraph ending in a colon into the speech that follows", () => {
+    const lead = "The wolf came to the house of straw and knocked at the door, and after a long while he said:";
+    const passages = groupProse([`${"It was a fine morning in the forest and all the pigs were out. ".repeat(2).trim()} ${lead}`, "“Little pig, little pig, let me come in.”", "But the pig would not open the door."]);
+    for (const p of passages) expect(p.trim()).toMatch(/[.!?]['"’”]*$/);
+    expect(passages.some((p) => p.includes("he said: “Little pig"))).toBe(true);
+  });
+
+  it("joins a paragraph that opens in lower case to the sentence before it", () => {
+    const passages = groupProse([`${"A complete opening sentence that sets the scene. ".repeat(3).trim()} And then the actor declaimed the line,—`, "and the whole house fell silent for a moment before the applause began."]);
+    expect(passages.some((p) => p.includes("line,— and the whole house"))).toBe(true);
+  });
+
+  it("moves a lead-in that cannot reach its continuation to the start of the next passage", () => {
+    const filler = "The conspirators met in secret and laid their plans in detail. ".repeat(2).trim();
+    const passages = groupProse([`${filler} In the execution of this phase the conspirators did the following acts:`, `(a) ${"They seized the radio stations and the ministries one by one, ".repeat(8).trim()}.`]);
+    expect(passages[0].endsWith("in detail.")).toBe(true);
+    expect(passages[1].startsWith("In the execution of this phase")).toBe(true);
+  });
+
+  it("extends a play passage to the end of the speaker's sentence", () => {
+    const lines = ["Now, sir, young Fortinbras,", "Of unimprov’d mettle hot and full,", "Hath in the skirts of Norway, here and there,", "Shark’d up a list of lawless resolutes", "For food and diet, to some enterprise", "That hath a stomach in’t; which is no other,", "As it doth well appear unto our state,", "But to recover of us by strong hand", "And terms compulsatory, those foresaid lands", "So by his father lost."];
+    const [first] = groupPlayLines([{ speaker: "HORATIO", lines }]);
+    expect(first.endsWith("So by his father lost.")).toBe(true);
+  });
+
+  it("breaks an overlong sentence at its last clause instead of mid-phrase", () => {
+    const lines = Array.from({ length: 16 }, (_, i) => (i === 6 ? "And all the lords of Denmark stood in silence;" : `The ${i}th long line of an endless royal sentence runs`));
+    const [first] = groupPlayLines([{ speaker: "KING", lines }]);
+    expect(first.endsWith("stood in silence;")).toBe(true);
+  });
+});
+
+describe("groupPlayLines", () => {
+  it("groups up to 6 lines per passage (more only to finish a sentence) with speaker labels and verse line breaks", () => {
+    const passages = groupPlayLines([
+      { speaker: "BARNARDO", lines: ["Who’s there?"] },
+      { speaker: "FRANCISCO", lines: ["Nay, answer me. Stand and unfold yourself."] },
+      { speaker: "HAMLET", lines: ["To be, or not to be, that is the question:", "Whether ’tis nobler in the mind to suffer", "The slings and arrows of outrageous fortune,", "Or to take arms against a sea of troubles,", "And by opposing end them? To die—to sleep,", "No more; and by a sleep to say we end", "The heart-ache and the thousand natural shocks", "That flesh is heir to."] },
+      { speaker: "OPHELIA", lines: Array.from({ length: 9 }, (_, i) => `Good my lord, how does your honour for this day ${i}?`) },
+    ]);
+    expect(passages[0].startsWith("BARNARDO. Who’s there?\nFRANCISCO. Nay, answer me.")).toBe(true);
+    for (const p of passages) {
+      expect(p.split("\n").length).toBeLessThanOrEqual(12);
+      expect(p).toMatch(/[.!?]$/);
+    }
+    // Complete one-line sentences never stretch a passage past 6 lines.
+    for (const p of passages.filter((p) => p.startsWith("OPHELIA"))) expect(p.split("\n").length).toBeLessThanOrEqual(6);
+    expect(passages.at(-1)).toMatch(/^OPHELIA\. /); // continuation keeps the speaker
+  });
+
+  it("joins wrapped prose lines (lower-case continuation) with a space", () => {
+    const [passage] = groupPlayLines([{ speaker: "HAMLET", lines: ["It is not very strange; for my uncle is King of", "Denmark, and those that would make mouths at him", "while my father lived."] }]);
+    expect(passage).toBe("HAMLET. It is not very strange; for my uncle is King of\nDenmark, and those that would make mouths at him while my father lived.");
+  });
+});
+
+describe("parsers", () => {
+  it("converts roman numerals and title-cases story titles", () => {
+    expect([romanToInt("XLVI"), romanToInt("LXI"), romanToInt("IX")]).toEqual([46, 61, 9]);
+    expect(titleCase("THE ADVENTURE OF THE COPPER BEECHES")).toBe("The Adventure of the Copper Beeches");
+  });
+
+  it("flags titles and dividers as junk but keeps dialogue", () => {
+    expect(isJunkParagraph("MR. SHERLOCK HOLMES.")).toBe(true);
+    expect(isJunkParagraph("Down the Rabbit-Hole")).toBe(true);
+    expect(isJunkParagraph("“Yes.”")).toBe(false);
+  });
+
+  it("skips a table of contents and tracks chapters", () => {
+    const body = [
+      "CONTENTS", "", "CHAPTER I.", "CHAPTER II.", "", "",
+      "CHAPTER I.", "", "Down the Rabbit-Hole", "",
+      "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do.", "",
+      "CHAPTER II.", "", "“Curiouser and curiouser!” cried Alice, who was so much surprised that she forgot how to speak.",
+    ].join("\n");
+    const sections = parseProse(wrap(body), { id: "t", headings: [{ re: /^CHAPTER ([IVX]+)\.$/, label: (m) => `Chapter ${romanToInt(m[1])}` }] });
+    expect(sections.map((s) => s.label)).toEqual(["Chapter 1", "Chapter 2"]);
+    expect(sections[0].paragraphs).toEqual(["Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do."]);
+  });
+
+  it("parses KJV verses into 66 canonical books and validates chapter counts", () => {
+    const lines = [];
+    BIBLE_CANON.forEach((book) => {
+      lines.push(`The Book of ${book.name}`, "");
+      for (let c = 1; c <= book.chapters; c++) lines.push(`${c}:1 In ${book.name} chapter ${c} verse one.`, "", `${c}:2 And verse two.`, "");
+    });
+    const books = parseBible(wrap(lines.join("\n"), "THE KING JAMES VERSION OF THE BIBLE"));
+    expect(books).toHaveLength(66);
+    expect(books[43].name).toBe("Acts");
+    expect(books[43].chapters[8][1]).toEqual({ verse: 2, text: "And verse two." });
+    expect(() => parseBible(wrap("1:1 Only one book."))).toThrow(/66 books/);
+  });
+
+  it("parses play acts, scenes, speakers and drops stage directions", () => {
+    const body = [
+      "Dramatis Personae", "", "ACT I", "", "SCENE I. Elsinore. A platform before the Castle.", "",
+      "Enter Francisco and Barnardo, two sentinels.", "", "BARNARDO.", "Who’s there?", "", "FRANCISCO.",
+      "Nay, answer me. Stand and unfold yourself.", "  [_Exit._]", "", "ACT II", "", " SCENE II. A room.", "", "HAMLET.", "Words, words, words.",
+    ].join("\n");
+    const scenes = parsePlay(wrap(body));
+    expect(scenes.map((s) => s.label)).toEqual(["Act I, Scene I", "Act II, Scene II"]);
+    expect(scenes[0].speeches).toEqual([
+      { speaker: "BARNARDO", lines: ["Who’s there?"] },
+      { speaker: "FRANCISCO", lines: ["Nay, answer me. Stand and unfold yourself."] },
+    ]);
+  });
+});
+
+describe("anthologies and edge cases", () => {
+  it("extractSubStory cuts one tale between whole-line headings, ignoring indented contents entries", () => {
+    const raw = wrap(["CONTENTS", "     HANSEL AND GRETEL", "     THE PINK", "", "HANSEL AND GRETEL", "", "Hard by a great forest dwelt a poor wood-cutter.", "", "THE PINK", "", "Another tale."].join("\n"));
+    const story = extractSubStory(raw, /^HANSEL AND GRETEL$/, /^THE PINK$/);
+    expect(stripGutenbergBoilerplate(story)).toBe("HANSEL AND GRETEL\n\nHard by a great forest dwelt a poor wood-cutter.");
+    expect(() => extractSubStory(raw, /^SNOWDROP$/, /^THE PINK$/)).toThrow(/not found/);
+  });
+
+  it("drops editorial chapter summaries and footnote paragraphs before cleaning", () => {
+    const body = [
+      "CHAPTER 1", "", "How it happened that Mastro Cherry found a piece of wood that wept and laughed.", "",
+      "Centuries ago there lived a piece of wood, and it was not an expensive piece of wood at all.", "",
+      "[2] See the interview of the special correspondent of the MATIN, which is a footnote.",
+    ].join("\n");
+    const [section] = parseProse(wrap(body), {
+      id: "t",
+      headings: [{ re: /^CHAPTER (\d+)$/, label: (m) => `Chapter ${m[1]}` }],
+      subtitles: "always",
+      dropParagraph: /^\[\d+\]/,
+    });
+    expect(section.paragraphs).toEqual(["Centuries ago there lived a piece of wood, and it was not an expensive piece of wood at all."]);
+  });
+
+  it("removes asterisk footnote markers but keeps the sentence", () => {
+    expect(cleanInline("as bad to bear.” * The mutineers were soon eight.")).toBe("as bad to bear.” The mutineers were soon eight.");
+    expect(cleanInline("À demain, mon cher.”* Next day")).toBe("À demain, mon cher.” Next day");
+  });
+
+  it("parses a play prologue and an act-opening chorus as their own sections", () => {
+    const body = [
+      "Contents", "ACT I", "Scene I. A public place.", "", "THE PROLOGUE", "", "CHORUS.", "Two households, both alike in dignity,", "",
+      "ACT I", "", "SCENE I. A public place.", "", "SAMPSON.", "Gregory, on my word, we’ll not carry coals.", "",
+      "ACT II", "", "CHORUS.", "Now old desire doth in his deathbed lie,", "", "SCENE I. A lane.", "", "ROMEO.", "Can I go forward when my heart is here?",
+    ].join("\n");
+    const scenes = parsePlay(wrap(body), { startAt: /^THE PROLOGUE$/ });
+    expect(scenes.map((s) => s.label)).toEqual(["Prologue", "Act I, Scene I", "Act II, Prologue", "Act II, Scene I"]);
+    expect(scenes[0].speeches[0]).toEqual({ speaker: "CHORUS", lines: ["Two households, both alike in dignity,"] });
+  });
+
+  it("short-tale profile yields 1–2 sentence passages", () => {
+    const paragraph = Array.from({ length: 20 }, (_, i) => `The wood-cutter walked on to tree number ${i + 1} and rested.`).join(" ");
+    const passages = groupProse([paragraph], { min: 65, target: 110, max: 160, maxSentences: 2, minKeep: 25 });
+    expect(passages.length).toBeGreaterThanOrEqual(10);
+    for (const p of passages) {
+      expect(splitSentences(p).length).toBeLessThanOrEqual(2);
+      expect(p.length).toBeLessThanOrEqual(160);
+    }
+  });
+});
+
+describe("quotation-aware grouping", () => {
+  const balanced = (text) => (text.match(/“/g) ?? []).length === (text.match(/”/g) ?? []).length;
+
+  it("detects each text's quote style", () => {
+    expect(detectQuoteStyle("“Yes,” he said. “No.”")).toBe("curly");
+    expect(detectQuoteStyle('"Yes," he said. "No."')).toBe("straight");
+    expect(detectQuoteStyle("‘Yes,’ said Gretel. ‘No.’")).toBe("single");
+  });
+
+  it("tracks depth across sentences, treating apostrophes and broken-off speech correctly", () => {
+    expect(quoteDepthAfter("“Oh, single, my dear, to be sure!", "curly")).toBe(1);
+    expect(quoteDepthAfter("A single man of large fortune.”", "curly", 1)).toBe(0);
+    expect(quoteDepthAfter('"If there is anything I can do—"', "straight")).toBe(0);
+    expect(quoteDepthAfter('He said—"Yes', "straight")).toBe(1);
+    expect(quoteDepthAfter("‘Hansel’s bread is in the dwarfs’ house,’ said she.", "single")).toBe(0);
+    expect(continuesQuotation("Twinkle, twinkle—’” Here the Dormouse shook itself.", "curly")).toBe(true);
+  });
+
+  it("prefers to break between quotations, and repairs marks when a speech must be split", () => {
+    const speech = `“${Array.from({ length: 12 }, (_, i) => `This is sentence number ${i + 1} of a very long speech indeed.`).join(" ")}” Then he sat down.`;
+    const passages = groupProse([speech]);
+    expect(passages.length).toBeGreaterThan(1);
+    for (const p of passages) expect(balanced(p), p).toBe(true);
+    expect(passages[1].startsWith("“")).toBe(true); // reopened
+    expect(passages[0].endsWith("”")).toBe(true); // closed
+    expect(passages.join(" ").replace(/” “/g, " ")).toContain("speech indeed.”");
+  });
+
+  it("keeps a short quoted exchange whole rather than cutting inside it", () => {
+    const paragraph = "“What is his name?” “Bingley.” “Is he married or single?” “Oh, single, my dear, to be sure! A single man of large fortune; four or five thousand a year. What a fine thing for our girls!”";
+    const passages = groupProse([paragraph]);
+    for (const p of passages) expect(balanced(p), p).toBe(true);
+    expect(passages.some((p) => p.includes("“Oh, single, my dear, to be sure! A single man of large fortune"))).toBe(true);
+  });
+
+  it("closes a passage at a paragraph that ends inside a multi-paragraph speech", () => {
+    const passages = groupProse([
+      "“I have a long story to tell, and I must tell it all, for you would not believe me if I left any part of it out. It began on a winter night.",
+      "“The wind howled about the house and the fire was nearly out when the knock came at the door.”",
+    ]);
+    for (const p of passages) expect(balanced(p), p).toBe(true);
+  });
+});
+
+describe("stripBracketBlocks safety", () => {
+  it("cuts only the caption when an illustration bracket is never closed", () => {
+    const text = "Before.\n\n[Illustration: _Attempted Escalade of ADEN_\n\n    _(Reduced Facsimile)_\n\nChapter text continues here.\n\nMore text.";
+    const out = stripBracketBlocks(text);
+    expect(out).toContain("Chapter text continues here.");
+    expect(out).toContain("More text.");
+    expect(out).not.toContain("Escalade");
+  });
+});

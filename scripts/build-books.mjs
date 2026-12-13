@@ -1,0 +1,913 @@
+// Builds the full-text catalog from Project Gutenberg.
+//
+//   npm run build:books              # fetch (cached in .cache/gutenberg) and rebuild everything
+//   npm run build:books -- --refresh # ignore the download cache
+//   npm run build:books -- --only=hamlet,kjv-bible
+//   npm run build:books -- --verbose  # print each work's first and last passage
+//
+// Outputs public/books/<id>.json (compact, lazy-loaded by the app) and src/data/catalog.ts (manifest).
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses } from "./lib/chunker.mjs";
+import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
+import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
+import { parseBible, parseLetters, parsePlay, parseProse, romanToInt, titleCase } from "./lib/parsers.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const CACHE_DIR = resolve(ROOT, ".cache/gutenberg");
+const WEB_CACHE_DIR = resolve(ROOT, ".cache/web");
+const OUT_DIR = resolve(ROOT, "public/books");
+const CATALOG_FILE = resolve(ROOT, "src/data/catalog.ts");
+
+const args = process.argv.slice(2);
+const refresh = args.includes("--refresh");
+const verbose = args.includes("--verbose");
+const only = args.find((a) => a.startsWith("--only="))?.slice(7).split(",");
+
+// ── Heading helpers ───────────────────────────────────────────────────────────
+const romanChapter = (re) => ({ re, label: (m) => `Chapter ${romanToInt(m[1])}` });
+const numberChapter = (re) => ({ re, label: (m) => `Chapter ${Number(m[1])}` });
+
+// Alice: drop chapter subtitles and a Gutenberg editorial aside.
+const ALICE_PROSE = {
+  headings: [romanChapter(/^\s*CHAPTER ([IVXL]+)\.\s*$/)],
+  subtitles: true,
+  prepare: (text) => text.replace(/\[later editions continued as follows\s*/g, "").replace(/\]/g, ""),
+};
+
+// Cardinal and ordinal number words used in book/volume headings ("BOOK FIFTEEN", "BOOK FIRST").
+const NUMBER_WORDS = [
+  ["ONE", "FIRST"], ["TWO", "SECOND"], ["THREE", "THIRD"], ["FOUR", "FOURTH"], ["FIVE", "FIFTH"],
+  ["SIX", "SIXTH"], ["SEVEN", "SEVENTH"], ["EIGHT", "EIGHTH"], ["NINE", "NINTH"], ["TEN", "TENTH"],
+  ["ELEVEN", "ELEVENTH"], ["TWELVE", "TWELFTH"], ["THIRTEEN", "THIRTEENTH"], ["FOURTEEN", "FOURTEENTH"],
+  ["FIFTEEN", "FIFTEENTH"], ["SIXTEEN", "SIXTEENTH"], ["SEVENTEEN", "SEVENTEENTH"], ["EIGHTEEN", "EIGHTEENTH"],
+  ["NINETEEN", "NINETEENTH"], ["TWENTY", "TWENTIETH"],
+];
+const TENS = { TWENTY: 20, THIRTY: 30, FORTY: 40 };
+const wordToInt = (word) => NUMBER_WORDS.findIndex((forms) => forms.includes(word.toUpperCase())) + 1;
+/** "TWENTY-FIRST" → 21, "TENTH" → 10. */
+const ordinalToInt = (word) => {
+  const [tens, unit] = word.toUpperCase().split("-");
+  return unit ? (TENS[tens] ?? 0) + wordToInt(unit) : wordToInt(tens);
+};
+const intToRoman = (n) =>
+  [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce((out, [value, numeral]) => {
+    while (n >= value) {
+      out += numeral;
+      n -= value;
+    }
+    return out;
+  }, "");
+const romanWord = (word) => intToRoman(wordToInt(word));
+
+/** Tighter chunking for short tales: 1–2 sentences, ~60–150 characters. */
+const TALE_CHUNKS = { min: 60, target: 100, max: 150, maxSentences: 2, minKeep: 25, hardMax: 480 };
+const TALE_STAGES = ["Beginning", "Early", "Middle", "Late", "Finale"];
+const stageOf = (i, total) => TALE_STAGES[Math.floor((i * TALE_STAGES.length) / total)];
+
+/** Some editions repeat their final sentence ("…after all! such an Abolitionist … after all!"). */
+const dedupeEnding = (text) => {
+  const m = /(\S.{15,}?)\s+\1$/.exec(text);
+  return m ? text.slice(0, m.index) + m[1] : text;
+};
+
+const DEBATES = { FIRST: "First", SECOND: "Second", THIRD: "Third", FOURTH: "Fourth", FIFTH: "Fifth", SIXTH: "Sixth", LAST: "Seventh" };
+const DEBATE_PROSE = {
+  headings: [
+    {
+      re: /^(?:LINCOLN AND DOUGLAS )?(FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|LAST) (?:JOINT )?DEBATE, AT ([A-Z]+)/,
+      label: (m, s) => ((s.debate = `${DEBATES[m[1]]} Debate (${titleCase(m[2])})`), `${s.debate} · Lincoln’s Opening`),
+    },
+    { re: /^Mr\. LINCOLN'S (REPLY|REJOINDER)\.?\s*$/, label: (m, s) => `${s.debate} · Lincoln’s ${titleCase(m[1])}` },
+  ],
+  dedupeEnding: true,
+};
+
+/** Nuremberg proceedings volumes: days and sessions; the dateline under each day stays hidden. */
+/** Gutenberg marks bold as "=I.=" in the IMT volumes. */
+const unbold = (text) => text.replace(/=([^=\n]+)=/g, "$1");
+
+const NUREMBERG_PROCEEDINGS = {
+  prepare: unbold,
+  // Each volume closes with a transcriber's note, then an "[The end of …]" line.
+  endAt: /^(\[The end of|Transcriber|An attempt has been made)/i,
+  dropParagraph: /^\[[A-Z0-9]{1,3}\]/,
+  headings: [
+    { re: /^\s*PRELIMINARY HEARING\s*$/, label: (m, s) => (s.day = "Preliminary Hearing") },
+    { re: /^\s*([A-Z]+(?:-[A-Z]+)?) DAY\s*$/, label: (m, s) => ((s.day = `Day ${ordinalToInt(m[1])}`), `${s.day} · Morning Session`) },
+    { re: /^\s*[A-Z][a-z]+day, \d{1,2} [A-Z][a-z]+ 19\d\d\s*$/, label: () => null },
+    { re: /^\s*_(Morning|Afternoon) Session_\s*$/, label: (m, s) => `${s.day} · ${m[1]} Session` },
+  ],
+};
+
+/** Yule–Cordier Marco Polo: Polo's text is set flush left; every NOTE block is indented. */
+const MARCO_POLO = {
+  dropIndented: true,
+  dropParagraph: /^\[\d+\]/, // footnote to the Conclusion
+  // |small-caps| and =bold= markup; dashed rules above the footnotes; the closing doxology is
+  // centred (indented) but belongs to Polo's text, so set it flush left.
+  prepare: (text) =>
+    unbold(text.replace(/\|/g, ""))
+      .replace(/^-{10,}[ \t]*$/gm, "")
+      .replace(/^[ \t]+(Thanks be to God! Amen! Amen!)[ \t]*$/m, "$1"),
+  headings: [
+    { re: /^\s*PROLOGUE\.?\s*$/, label: (m, s) => ((s.book = "Prologue"), null) },
+    { re: /^\s*BOOK (I{1,3}|IV|FIRST|SECOND|THIRD|FOURTH)\.?\s*$/, label: (m, s) => ((s.book = /^[IV]+$/.test(m[1]) ? m[1] : romanWord(m[1])), null) },
+    { re: /^\s*CHAPTER ([IVXL]+)\.\s*$/, label: (m, s) => (s.book === "Prologue" ? `Prologue · Chapter ${m[1]}` : `Book ${s.book} · Chapter ${m[1]}`) },
+    { re: /^\s*CONCLUSION\.?(\[\d+\])?\s*$/, label: () => "Conclusion" },
+  ],
+};
+
+const DEFENDANT_SUBHEADS =/^(Crimes against Peace|War Crimes and Crimes against Humanity|War Crimes|Crimes against Humanity|Conclusion)\.?$/i;
+
+// ── Catalog ───────────────────────────────────────────────────────────────────
+/**
+ * Book kinds: "prose" (chaptered prose, optionally `extract`ed from a larger volume), "bible",
+ * "play" (acts & scenes), "playset" (one play of a collection, no acts), "tale" (short tale cut from
+ * an anthology), "letters" (numbered letters with datelines), "verses" (numbered verses) and
+ * "commission" (the 9/11 Report's HTML chapters).
+ * @type {Array<{ id: string, title: string, author: string, category: string, yearLabel: string, description: string, books: Array<{ title: string, gutenberg?: number, kind: string, prose?: object, play?: object, tale?: { start: RegExp, end: RegExp }, extract?: { start: RegExp, end: RegExp }, letters?: object }> }>}
+ */
+const WORKS = [
+  {
+    id: "kjv-bible",
+    title: "The Bible (KJV — Full Canon)",
+    author: "King James Version",
+    category: "series-canons",
+    yearLabel: "1611",
+    description: "Every verse of all 66 books, Genesis to Revelation. A Genesis verse beside one from Acts is fair game.",
+    books: [{ title: "The Bible", gutenberg: 10, kind: "bible" }],
+  },
+  {
+    id: "sherlock-holmes",
+    title: "Sherlock Holmes",
+    author: "Arthur Conan Doyle",
+    category: "series-canons",
+    yearLabel: "1887–1902",
+    description: "Four full books: A Study in Scarlet, The Sign of the Four, the twelve Adventures and The Hound of the Baskervilles.",
+    books: [
+      {
+        title: "A Study in Scarlet",
+        gutenberg: 244,
+        kind: "prose",
+        prose: {
+          headings: [
+            { re: /^\s*PART ([IV]+)\.?\s*$/, label: (m, state) => ((state.part = m[1]), null) },
+            { re: /^\s*CHAPTER ([IVX]+)\.?\s*$/, label: (m, state) => `Part ${state.part ?? "I"}, Chapter ${romanToInt(m[1])}` },
+          ],
+        },
+      },
+      { title: "The Sign of the Four", gutenberg: 2097, kind: "prose", prose: { headings: [romanChapter(/^\s*Chapter ([IVXL]+)\.?\s*$/)] } },
+      {
+        title: "The Adventures of Sherlock Holmes",
+        gutenberg: 1661,
+        kind: "prose",
+        prose: { headings: [{ re: /^\s*([IVX]+)\. ((?:A|THE) [A-Z’'\- ]+?)\s*$/, label: (m) => titleCase(m[2]) }] },
+      },
+      { title: "The Hound of the Baskervilles", gutenberg: 2852, kind: "prose", prose: { headings: [numberChapter(/^\s*Chapter (\d+)\.?\s*$/)] } },
+    ],
+  },
+  {
+    id: "alice",
+    title: "Alice's Adventures (Complete Duology)",
+    author: "Lewis Carroll",
+    category: "series-canons",
+    yearLabel: "1865 / 1871",
+    description: "Alice's Adventures in Wonderland and Through the Looking-Glass, complete — rabbit-hole to Red Queen.",
+    books: [
+      { title: "Alice's Adventures in Wonderland", gutenberg: 11, kind: "prose", prose: ALICE_PROSE },
+      { title: "Through the Looking-Glass", gutenberg: 12, kind: "prose", prose: ALICE_PROSE },
+    ],
+  },
+  {
+    id: "pride-and-prejudice",
+    title: "Pride and Prejudice",
+    author: "Jane Austen",
+    category: "novels",
+    yearLabel: "1813",
+    description: "The complete novel — manners, misjudgement and marriage, from Netherfield to Pemberley.",
+    books: [
+      {
+        title: "Pride and Prejudice",
+        gutenberg: 1342,
+        kind: "prose",
+        prose: {
+          // Chapter I's heading sits inside an illustration caption in this edition.
+          // Chapter XLVI's heading is set in mixed case in this edition.
+          prepare: (text) => text.replace(/^Chapter ([IVXL]+)\.\s*$/gm, "CHAPTER $1."),
+          startAt: /^It is a truth universally acknowledged/,
+          initialLabel: "Chapter 1",
+          headings: [romanChapter(/^\s*CHAPTER ([IVXLC]+)\.?\s*$/)],
+          endAt: /^\s*THE END\.?\s*$/,
+        },
+      },
+    ],
+  },
+  {
+    id: "frankenstein",
+    title: "Frankenstein",
+    author: "Mary Shelley",
+    category: "novels",
+    yearLabel: "1818 / 1831",
+    description: "The complete text, from Robert Walton's letters to the final pursuit across the Arctic ice.",
+    books: [
+      {
+        title: "Frankenstein",
+        gutenberg: 84,
+        kind: "prose",
+        prose: { headings: [{ re: /^(Letter|Chapter) (\d+)\s*$/, label: (m) => `${m[1]} ${m[2]}` }] },
+      },
+    ],
+  },
+  {
+    id: "dracula",
+    title: "Dracula",
+    author: "Bram Stoker",
+    category: "novels",
+    yearLabel: "1897",
+    description: "Journals, letters and telegrams, from Jonathan Harker's train to Bistritz to the race against sunset.",
+    books: [
+      {
+        title: "Dracula",
+        gutenberg: 345,
+        kind: "prose",
+        // The source edition is followed by the publisher's back-catalogue advertisements.
+        prose: { headings: [romanChapter(/^\s*CHAPTER ([IVXL]+)\.?\s*$/)], endAt: /^\s*THE END\s*$/ },
+      },
+    ],
+  },
+  {
+    id: "great-gatsby",
+    title: "The Great Gatsby",
+    author: "F. Scott Fitzgerald",
+    category: "novels",
+    yearLabel: "1925",
+    description: "All nine chapters of West Egg, green light and the boats against the current.",
+    books: [{ title: "The Great Gatsby", gutenberg: 64317, kind: "prose", prose: { headings: [romanChapter(/^\s{4,}([IVX]+)\s*$/)] } }],
+  },
+  {
+    id: "moby-dick",
+    title: "Moby-Dick",
+    author: "Herman Melville",
+    category: "novels",
+    yearLabel: "1851",
+    description: "All 135 chapters and the Epilogue, from 'Call me Ishmael' to the closing of the great shroud of the sea.",
+    books: [
+      {
+        title: "Moby-Dick",
+        gutenberg: 2701,
+        kind: "prose",
+        prose: {
+          startAt: /^CHAPTER 1\. Loomings\./,
+          startOccurrence: -1,
+          headings: [
+            { re: /^CHAPTER (\d+)\. /, label: (m) => `Chapter ${m[1]}` },
+            { re: /^Epilogue\s*$/, label: () => "Epilogue" },
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: "hamlet",
+    title: "Hamlet",
+    author: "William Shakespeare",
+    category: "plays-epics",
+    yearLabel: "c. 1600",
+    description: "The complete play, Act I, Scene I on the battlements to Fortinbras's volley in Act V.",
+    books: [{ title: "Hamlet", gutenberg: 1524, kind: "play" }],
+  },
+  {
+    id: "odyssey",
+    title: "The Odyssey",
+    author: "Homer · tr. Samuel Butler",
+    category: "plays-epics",
+    yearLabel: "c. 8th c. BC / 1900",
+    description: "All twenty-four books in Butler's prose, from the invocation of the Muse to Minerva's peace on Ithaca.",
+    books: [
+      {
+        title: "The Odyssey",
+        gutenberg: 1727,
+        kind: "prose",
+        prose: { headings: [{ re: /^BOOK ([IVXL]+)\s*$/, label: (m) => `Book ${m[1]}` }], endAt: /^FOOTNOTES:/, footnoteNumbers: true, stripBrackets: true },
+      },
+    ],
+  },
+  {
+    id: "romeo-and-juliet",
+    title: "Romeo and Juliet",
+    author: "William Shakespeare",
+    category: "plays-epics",
+    yearLabel: "1597",
+    description: "The complete play, from the Chorus's 'two households' to the Prince's closing woe.",
+    books: [{ title: "Romeo and Juliet", gutenberg: 1513, kind: "play", play: { startAt: /^THE PROLOGUE$/ } }],
+  },
+
+  // ── Novels ──────────────────────────────────────────────────────────────────
+  novel("all-quiet-on-the-western-front", "All Quiet on the Western Front", "Erich Maria Remarque · tr. A. W. Wheen", "1929",
+    "Paul Bäumer's war, from the rest camp behind the lines to the quiet October day in 1918.", 75011,
+    { headings: [romanChapter(/^CHAPTER ([IVXL]+)$/)], endAt: /^CHISWICK PRESS/ }),
+  novel("treasure-island", "Treasure Island", "Robert Louis Stevenson", "1883",
+    "Six parts, from the old sea-dog at the Admiral Benbow to Silver's last escape.", 120,
+    {
+      startAt: /^PART ONE--/,
+      subtitles: true,
+      headings: [
+        { re: /^PART ([A-Z]+)--/, label: (m, s) => ((s.part = titleCase(m[1])), null) },
+        { re: /^([IVXL]+)\s*$/, label: (m, s) => `Part ${s.part} · Chapter ${m[1]}` },
+      ],
+    }),
+  novel("crime-and-punishment", "Crime and Punishment", "Fyodor Dostoyevsky · tr. Constance Garnett", "1866",
+    "Six parts and the Epilogue — Raskolnikov's crime, his duel with Porfiry, and Siberia.", 2554,
+    {
+      startAt: /^PART I$/,
+      dropParagraph: /^\[\*\]/, // translator's notes
+      headings: [
+        { re: /^PART ([IVX]+)$/, label: (m, s) => ((s.part = `Part ${m[1]}`), null) },
+        { re: /^EPILOGUE$/, label: (m, s) => ((s.part = "Epilogue"), "Epilogue") },
+        { re: /^CHAPTER ([IVXL]+)$/, label: (m, s) => `${s.part} · Chapter ${m[1]}` },
+      ],
+    }),
+  novel("les-miserables", "Les Misérables", "Victor Hugo · tr. Isabel F. Hapgood", "1862",
+    "All five volumes, from the Bishop of Digne to Jean Valjean's unmarked grave.", 135,
+    {
+      startAt: /^VOLUME I$/,
+      footnoteNumbers: true, // note numbers glued to words ("fagot!4")
+      endAt: /^LETTER TO M\. DAELLI/,
+      // The closing epitaph carries a stray note number ("s’en va.70").
+      prepare: (text) => text.replace(/s’en va\.70$/m, "s’en va."),
+      headings: [
+        { re: /^VOLUME ([IVX]+)\b/, label: (m, s) => ((s.volume = m[1]), null) },
+        { re: /^BOOK ([A-Z]+)—/, label: (m, s) => ((s.book = romanWord(m[1])), null) },
+        { re: /^CHAPTER ([IVXL]+)\b/, label: (m, s) => `Volume ${s.volume} · Book ${s.book} · Chapter ${m[1]}` },
+      ],
+    }),
+  novel("the-sun-also-rises", "The Sun Also Rises", "Ernest Hemingway", "1926",
+    "Paris, the fiesta at Pamplona and the road to Madrid, in three books.", 67138,
+    {
+      // This edition sets "CHAPTER" and its number on separate lines.
+      prepare: (text) => text.replace(/^\s*CHAPTER\s*\n\s*(\d+)\s*$/gm, "CHAPTER $1"),
+      startAt: /^\s*BOOK I\s*$/,
+      endAt: /^\s*THE END\s*$/,
+      headings: [
+        { re: /^\s*BOOK ([IV]+)\s*$/, label: (m, s) => ((s.book = m[1]), null) },
+        { re: /^CHAPTER (\d+)$/, label: (m, s) => `Book ${s.book} · Chapter ${m[1]}` },
+      ],
+    }),
+  novel("around-the-world-in-eighty-days", "Around the World in Eighty Days", "Jules Verne", "1872",
+    "Phileas Fogg's wager, from the Reform Club to the eightieth evening.", 103,
+    { headings: [romanChapter(/^CHAPTER ([IVXL]+)\.$/)] }),
+  novel("twenty-thousand-leagues", "Twenty Thousand Leagues Under the Seas", "Jules Verne", "1870",
+    "Aboard the Nautilus with Captain Nemo, from the shifting reef to the Maelstrom.", 164,
+    {
+      startAt: /^PART ONE$/,
+      headings: [
+        { re: /^PART (ONE|TWO)$/, label: (m, s) => ((s.part = titleCase(m[1])), null) },
+        { re: /^CHAPTER ([IVXL]+)$/, label: (m, s) => `Part ${s.part} · Chapter ${m[1]}` },
+      ],
+    }),
+  novel("gullivers-travels", "Gulliver's Travels", "Jonathan Swift", "1726",
+    "All four voyages — Lilliput, Brobdingnag, Laputa and the land of the Houyhnhnms.", 829,
+    {
+      startAt: /^PART I\. A VOYAGE TO LILLIPUT\.$/,
+      endAt: /^FOOTNOTES:/,
+      // Each chapter opens with a one-paragraph summary of its contents.
+      subtitles: "always",
+      headings: [
+        { re: /^PART ([IV]+)\. /, label: (m, s) => ((s.part = m[1]), null) },
+        { re: /^CHAPTER ([IVXL]+)\.$/, label: (m, s) => `Part ${s.part} · Chapter ${m[1]}` },
+      ],
+    }),
+  novel("robinson-crusoe", "Robinson Crusoe", "Daniel Defoe", "1719",
+    "From a restless youth in York through twenty-eight years on the island.", 521,
+    { headings: [romanChapter(/^CHAPTER ([IVXL]+)[—.]/)] }),
+  novel("jekyll-and-hyde", "Strange Case of Dr. Jekyll and Mr. Hyde", "Robert Louis Stevenson", "1886",
+    "From the story of the door to Henry Jekyll's full statement of the case.", 43,
+    {
+      headings: [
+        {
+          re: /^(STORY OF THE DOOR|SEARCH FOR MR\. HYDE|DR\. JEKYLL WAS QUITE AT EASE|THE CAREW MURDER CASE|INCIDENT OF THE LETTER|INCIDENT OF DR\. LANYON|INCIDENT AT THE WINDOW|THE LAST NIGHT|DR\. LANYON’S NARRATIVE|HENRY JEKYLL’S FULL STATEMENT OF THE CASE)$/,
+          label: (m) => titleCase(m[1]),
+        },
+      ],
+    }),
+  novel("phantom-of-the-opera", "The Phantom of the Opera", "Gaston Leroux", "1910",
+    "From the Prologue's proof that the Opera ghost existed to Erik's last secret.", 175,
+    {
+      startAt: /^Prologue\s*$/,
+      initialLabel: "Prologue",
+      endAt: /^THE END\s*$/,
+      dropParagraph: /^\[\d+\]/,
+      headings: [
+        { re: /^Chapter ([IVXL]+)\s/, label: (m) => `Chapter ${romanToInt(m[1])}` },
+        { re: /^Epilogue\.?\s*$/, label: () => "Epilogue" },
+      ],
+    }),
+  novel("murder-at-the-vicarage", "The Murder at the Vicarage", "Agatha Christie", "1930",
+    "Miss Marple's first full-length case, told by the vicar of St. Mary Mead.", 78220,
+    { headings: [numberChapter(/^\s*Chapter (\d+)\s*$/)] }),
+  novel("war-and-peace", "War and Peace", "Leo Tolstoy · tr. Louise & Aylmer Maude", "1869",
+    "All fifteen books and both epilogues, from Anna Pávlovna's soirée to the philosophy of history.", 2600,
+    {
+      startAt: /^BOOK ONE: 1805/,
+      dropParagraph: /^\*\s/, // "* Till tomorrow, my dear fellow." — translations of the French
+      headings: [
+        { re: /^BOOK ([A-Z]+): /, label: (m, s) => ((s.part = `Book ${titleCase(m[1])}`), null) },
+        { re: /^(FIRST|SECOND) EPILOGUE/, label: (m, s) => ((s.part = `${titleCase(m[1])} Epilogue`), null) },
+        { re: /^CHAPTER ([IVXL]+)$/, label: (m, s) => `${s.part} · Chapter ${m[1]}` },
+      ],
+    }),
+  novel("sense-and-sensibility", "Sense and Sensibility", "Jane Austen", "1811",
+    "Elinor and Marianne Dashwood, from Norland Park to Delaford, in fifty chapters.", 161,
+    { headings: [romanChapter(/^CHAPTER ([IVXL]+)\.?\s*$/)], endAt: /^THE END\s*$/ }),
+  novel("a-tale-of-two-cities", "A Tale of Two Cities", "Charles Dickens", "1859",
+    "Recalled to Life, the Golden Thread and the Track of a Storm — London and Paris in revolution.", 98,
+    {
+      startAt: /^Book the First--Recalled to Life$/,
+      subtitles: true,
+      headings: [
+        { re: /^Book the (First|Second|Third)--/, label: (m, s) => ((s.book = romanWord(m[1])), null) },
+        { re: /^CHAPTER ([IVXL]+)\.$/, label: (m, s) => `Book ${s.book} · Chapter ${m[1]}` },
+      ],
+    }),
+
+  // ── Fairy Tales & Kids ──────────────────────────────────────────────────────
+  kids("wizard-of-oz", "The Wonderful Wizard of Oz", "L. Frank Baum", "1900",
+    "From the Kansas cyclone down the yellow brick road to the Emerald City and home again.", 55,
+    { headings: [romanChapter(/^Chapter ([IVXL]+)\.?\s*$/)], subtitles: true }),
+  kids("peter-pan", "Peter Pan", "J. M. Barrie", "1911",
+    "Peter and Wendy, complete — the Darling nursery, the Neverland and Wendy grown up.", 16,
+    { headings: [romanChapter(/^Chapter ([IVXL]+)\.\s*$/)], endAt: /^THE END\s*$/ }),
+  kids("pinocchio", "The Adventures of Pinocchio", "Carlo Collodi · tr. Carol Della Chiesa", "1883",
+    "Thirty-six chapters, from Mastro Cherry's talking log to a real boy.", 500,
+    // Each chapter opens with a one-sentence summary ("How it happened that…").
+    { headings: [numberChapter(/^CHAPTER (\d+)\s*$/)], subtitles: "always" }),
+  tale("jack-and-the-beanstalk", "Jack and the Beanstalk", "Joseph Jacobs", "1890",
+    "From English Fairy Tales: Milky-white, the magic beans and the giant's golden harp.", 7439,
+    /^JACK AND THE BEANSTALK$/, /^THE STORY OF THE THREE LITTLE PIGS$/),
+  tale("hansel-and-gretel", "Hansel and Gretel", "Brothers Grimm", "1812",
+    "From Grimms' Fairy Tales: the wood-cutter's children, the bread-crumb trail and the witch's house.", 2591,
+    /^HANSEL AND GRETEL$/, /^THE MOUSE, THE BIRD, AND THE SAUSAGE$/),
+  tale("cinderella", "Cinderella", "Brothers Grimm", "1812",
+    "Grimms' 'Ashputtel': the hazel tree, the three nights of the festival and the golden slipper.", 2591,
+    /^ASHPUTTEL$/, /^THE WHITE SNAKE$/),
+  tale("snow-white", "Snow White", "Brothers Grimm", "1812",
+    "Grimms' 'Snowdrop': the mirror on the wall, the seven dwarfs and the poisoned apple.", 2591,
+    /^SNOWDROP$/, /^THE PINK$/),
+  tale("peter-rabbit", "The Tale of Peter Rabbit", "Beatrix Potter", "1902",
+    "Flopsy, Mopsy, Cotton-tail and Peter — and Mr. McGregor's garden.", 14838,
+    /^Once upon a time there were four little Rabbits/, /^THE END$/),
+  tale("three-little-pigs", "The Three Little Pigs", "Joseph Jacobs", "1890",
+    "From English Fairy Tales: straw, sticks and bricks, and the wolf at the door.", 7439,
+    /^THE STORY OF THE THREE LITTLE PIGS$/, /^THE MASTER AND HIS PUPIL$/),
+
+  // ── More novels ─────────────────────────────────────────────────────────────
+  novel("count-of-monte-cristo", "The Count of Monte Cristo", "Alexandre Dumas", "1844",
+    "All 117 chapters, from the Pharaon's return to Marseilles to 'Wait and hope.'", 1184,
+    // Body headings are indented one space; the contents list is not.
+    { headings: [{ re: /^ Chapter (\d+)\. /, label: (m) => `Chapter ${m[1]}` }], endAt: /^FOOTNOTES:/, footnoteNumbers: true }),
+  novel("a-christmas-carol", "A Christmas Carol", "Charles Dickens", "1843",
+    "Five staves, from Marley's ghost to 'God bless Us, Every One!'", 46,
+    { headings: [{ re: /^STAVE ([IV]+):/, label: (m) => `Stave ${m[1]}` }] }),
+  novel("picture-of-dorian-gray", "The Picture of Dorian Gray", "Oscar Wilde", "1890",
+    "Twenty chapters of a portrait that ages in the attic.", 174,
+    { headings: [romanChapter(/^CHAPTER ([IVXL]+)\.$/)], endAt: /^THE END\s*$/ }),
+  novel("jane-eyre", "Jane Eyre", "Charlotte Brontë", "1847",
+    "From Gateshead and Lowood to Thornfield and 'Reader, I married him.'", 1260,
+    { headings: [romanChapter(/^CHAPTER ([IVXL]+)(?:—CONCLUSION)?\s*$/)] }),
+  novel("hunchback-of-notre-dame", "The Hunchback of Notre-Dame", "Victor Hugo · tr. Isabel F. Hapgood", "1831",
+    "Eleven books of Paris in 1482 — Esmeralda, Quasimodo and the cathedral.", 2610,
+    {
+      startAt: /^\s*BOOK FIRST\.$/,
+      startOccurrence: 1, // the first is in the contents
+      endAt: /^\s*NOTE\s*$/,
+      headings: [
+        { re: /^\s*BOOK ([A-Z]+)\.$/, label: (m, s) => ((s.book = romanWord(m[1])), null) },
+        { re: /^\s*CHAPTER ([IVXL]+)\./, label: (m, s) => `Book ${s.book} · Chapter ${m[1]}` },
+      ],
+    }),
+  novel("the-metamorphosis", "The Metamorphosis", "Franz Kafka · tr. David Wyllie", "1915",
+    "Gregor Samsa's transformation, in three parts.", 5200,
+    { headings: [{ re: /^(I{1,3})\s*$/, label: (m) => `Part ${m[1]}` }] }),
+  novel("huckleberry-finn", "Adventures of Huckleberry Finn", "Mark Twain", "1884",
+    "Huck and Jim down the Mississippi, from St. Petersburg to the Phelps farm.", 76,
+    {
+      startAt: /^CHAPTER I\.$/,
+      startOccurrence: -1, // the contents lists every chapter with a summary
+      headings: [romanChapter(/^CHAPTER ([IVXL]+)\.$/), { re: /^CHAPTER THE LAST\.?$/, label: () => "Chapter the Last" }],
+    }),
+
+  // ── Plays & Epics: The Oedipus Trilogy ──────────────────────────────────────
+  {
+    id: "oedipus-trilogy",
+    title: "The Oedipus Trilogy",
+    author: "Sophocles · tr. F. Storr",
+    category: "plays-epics",
+    yearLabel: "c. 429–401 BCE",
+    description: "Oedipus the King, Oedipus at Colonus and Antigone, played as one continuous story.",
+    books: [
+      { title: "Oedipus the King", gutenberg: 31, kind: "playset", play: { start: /^OEDIPUS THE KING$/, end: /^OEDIPUS AT COLONUS$/ } },
+      { title: "Oedipus at Colonus", gutenberg: 31, kind: "playset", play: { start: /^OEDIPUS AT COLONUS$/, end: /^ANTIGONE$/ } },
+      { title: "Antigone", gutenberg: 31, kind: "playset", play: { start: /^ANTIGONE$/, end: /^\*\*\* END OF THE PROJECT/ } },
+    ],
+  },
+
+  // ── Memoirs & Letters ───────────────────────────────────────────────────────
+  memoir("franklin-autobiography", "The Autobiography of Benjamin Franklin", "Benjamin Franklin", "1791",
+    "From a Boston boyhood to the Pennsylvania Assembly — the printer's own account.", 20203,
+    {
+      // Chapter I's heading sits above an all-caps title and a short dateline, so anchor on the title.
+      startAt: /^ANCESTRY AND EARLY YOUTH IN$/,
+      initialLabel: "Chapter 1",
+      headings: [romanChapter(/^([IVX]+)\s*$/)],
+      endAt: /^APPENDIX\s*$/,
+      dropParagraph: /^\[\d+\]/, // the editor's footnotes
+      dropBracketed: true, // "[unfinished]" and similar editorial insertions
+      prepare: (text) => text.replace(/[{}]/g, ""), // brace-drawn table of his daily schedule
+    }),
+  memoir("helen-keller-story", "The Story of My Life", "Helen Keller", "1903",
+    "Part I, Chapters I–XXIII: Tuscumbia, Anne Sullivan, w-a-t-e-r and Radcliffe.", 2397,
+    // Part II (letters) and Anne Sullivan's supplementary account follow from the Introduction on.
+    { headings: [romanChapter(/^CHAPTER ([IVXL]+)\s*$/)], endAt: /^INTRODUCTION\s*$/ }),
+  memoir("darwin-autobiography", "The Autobiography of Charles Darwin", "Charles Darwin", "1887",
+    "Recollections of the development of his mind and character, from Shrewsbury to Down.", 2010,
+    {
+      startAt: /^A German Editor having written to me/,
+      initialLabel: "Recollections",
+      dropBracketed: true, // Francis Darwin's [editorial notes]
+      headings: [
+        { re: /^CAMBRIDGE 1828-1831\.$/, label: () => "Cambridge, 1828–1831" },
+        { re: /^“VOYAGE OF THE ‘BEAGLE’/, label: () => "Voyage of the Beagle, 1831–1836" },
+        { re: /^FROM MY RETURN TO ENGLAND/, label: () => "Return to England, 1836–1839" },
+        { re: /^FROM MY MARRIAGE, JANUARY 29, 1839/, label: () => "Upper Gower Street, 1839–1842" },
+        { re: /^RESIDENCE AT DOWN FROM/, label: () => "Residence at Down, 1842–1876" },
+        { re: /^MY SEVERAL PUBLICATIONS\.$/, label: () => "My Several Publications" },
+        { re: /^WRITTEN MAY 1ST, 1881\.$/, label: () => "Written May 1st, 1881" },
+      ],
+    }),
+  {
+    id: "marco-polo",
+    title: "The Travels of Marco Polo",
+    author: "Marco Polo & Rustichello da Pisa · ed. Yule & Cordier",
+    category: "memoirs-letters",
+    yearLabel: "c. 1300 / 1903",
+    description: "The Prologue and all four books of the narrative — Yule's notes, essays and indices removed.",
+    books: [
+      { title: "The Travels of Marco Polo", gutenberg: 10636, kind: "prose", prose: { ...MARCO_POLO, startAt: /^\s*PROLOGUE\.\s*$/, startOccurrence: -1, endAt: /^\s*INDEX\s*$/ } },
+      { title: "The Travels of Marco Polo", gutenberg: 12410, kind: "prose", prose: { ...MARCO_POLO, startAt: /^\s*CHAPTER XXXV\.\s*$/, initialState: { book: "II" }, endAt: /^\s*APPENDIX A\.—/ } },
+    ],
+  },
+  {
+    id: "mozart-letters",
+    title: "The Letters of Wolfgang Amadeus Mozart",
+    author: "W. A. Mozart · tr. Lady Wallace",
+    category: "memoirs-letters",
+    yearLabel: "1769–1781",
+    description: "Letter by letter from Salzburg, Italy, Mannheim and Paris — dates revealed only after you submit.",
+    books: [{ title: "The Letters of Mozart", gutenberg: 5307, kind: "letters", letters: { end: "CONTENTS OF VOLUME I. [LETTERS LISTED" } }],
+  },
+
+  // ── History & Documents ─────────────────────────────────────────────────────
+  {
+    id: "lincoln-douglas-debates",
+    title: "The Lincoln–Douglas Debates",
+    author: "Abraham Lincoln",
+    category: "history-documents",
+    yearLabel: "1858",
+    description: "Lincoln's speeches in all seven joint debates, Ottawa to Alton (Douglas's are not in this edition).",
+    books: [
+      { title: "The Lincoln–Douglas Debates", gutenberg: 2655, kind: "prose", prose: { ...DEBATE_PROSE, startAt: /^FIRST JOINT DEBATE, AT OTTAWA/ } },
+      { title: "The Lincoln–Douglas Debates", gutenberg: 2656, kind: "prose", prose: { ...DEBATE_PROSE, startAt: /^LINCOLN AND DOUGLAS FOURTH DEBATE/ } },
+    ],
+  },
+  history("titanic", "The Loss of the S. S. Titanic", "Lawrence Beesley", "1912",
+    "A survivor's account, from Southampton to the Carpathia — and the lessons of the loss.", 6675,
+    { headings: [romanChapter(/^CHAPTER ([IVX]+)\s*$/)], endAt: /^THE END\s*$/ }),
+  {
+    id: "nuremberg-trial",
+    title: "The Nuremberg Trial Transcripts",
+    author: "International Military Tribunal",
+    category: "history-documents",
+    yearLabel: "1945–1946",
+    description: "Indictment, the first twenty-nine days of proceedings, and the Judgment — dates hidden until you submit.",
+    books: [
+      {
+        title: "Indictment",
+        gutenberg: 51292,
+        kind: "prose",
+        extract: { start: /^\s*INDICTMENT(\[\d+\])?\s*$/, end: /^\s*APPENDIX A\s*$/ },
+        prose: {
+          prepare: unbold,
+          startAt: /^\s*INDICTMENT/,
+          dropParagraph: /^\[\d+\]/,
+          headings: [
+            { re: /^\s*INDICTMENT(\[\d+\])?\s*$/, label: () => "Indictment · Preamble" },
+            { re: /^\s*COUNT (ONE|TWO|THREE|FOUR)—(.+?)\s*$/, label: (m) => `Indictment · Count ${titleCase(m[1])} — ${titleCase(m[2])}` },
+          ],
+        },
+      },
+      { title: "Opening Proceedings (Nov 14–30, 1945)", gutenberg: 51882, kind: "prose", prose: { ...NUREMBERG_PROCEEDINGS, startAt: /^\s*PRELIMINARY HEARING\s*$/ } },
+      { title: "Prosecution Case (Dec 1–14, 1945)", gutenberg: 54225, kind: "prose", prose: { ...NUREMBERG_PROCEEDINGS, startAt: /^\s*[A-Z-]+ DAY\s*$/ } },
+      { title: "Prosecution Case (Dec 17, 1945–Jan 8, 1946)", gutenberg: 54460, kind: "prose", prose: { ...NUREMBERG_PROCEEDINGS, startAt: /^\s*[A-Z-]+ DAY\s*$/ } },
+      {
+        title: "Judgment & Sentences",
+        gutenberg: 51292,
+        kind: "prose",
+        extract: { start: /^\s*JUDGMENT\s*$/, end: /Tabulation of Sentences/ },
+        prose: {
+          prepare: unbold,
+          startAt: /^\s*JUDGMENT\s*$/,
+          dropParagraph: /^\[\d+\]/,
+          headings: [
+            { re: /^\s*JUDGMENT\s*$/, label: (m, s) => ((s.group = null), "Judgment · Opening") },
+            { re: /^\s*DISSENTING OPINION OF THE SOVIET MEMBER/, label: (m, s) => ((s.dissent = true), "Soviet Dissenting Opinion") },
+            { re: /^\s*SENTENCES\s*$/, label: () => "Judgment · Sentences" },
+            { re: /^\s*[IVX]+\. _([^_]+)_?\.?\s*$/, label: (m) => `Soviet Dissenting Opinion · ${m[1].replace(/\.$/, "")}` },
+            {
+              re: /^\s*_([^_]{2,80})_\.?\s*$/,
+              label: (m, s) => {
+                const title = m[1].replace(/\.$/, "");
+                if (s.dissent) return `Soviet Dissenting Opinion · ${title}`;
+                if (!/[a-z]/.test(title)) return `Judgment · ${(s.group = titleCase(title))}`; // a defendant or organization
+                if (s.group && DEFENDANT_SUBHEADS.test(title)) return `Judgment · ${s.group} · ${title}`;
+                s.group = null;
+                return `Judgment · ${title}`;
+              },
+            },
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: "911-commission-report",
+    title: "The 9/11 Commission Report",
+    author: "National Commission on Terrorist Attacks Upon the United States",
+    category: "history-documents",
+    yearLabel: "2004",
+    description: "All thirteen chapters, from 'We Have Some Planes' to 'How to Do It? A Different Way of Organizing the Government.'",
+    books: [
+      {
+        title: "The 9/11 Commission Report",
+        kind: "commission",
+        prose: {
+          footnoteNumbers: true, // some endnote numbers are not wrapped in <sup>
+          headings: [
+            { re: /^CHAPTER (\d+) \| (.+)$/, label: (m, s) => ((s.chapter = m[1]), `Chapter ${m[1]} · ${titleCase(m[2])}`) },
+            { re: /^SECTION (\d+\.\d+) (.+)$/, label: (m, s) => `Chapter ${s.chapter} · ${m[1]} ${titleCase(m[2])}` },
+          ],
+        },
+      },
+    ],
+  },
+  history("art-of-war", "The Art of War", "Sun Tzu · tr. Lionel Giles", "c. 5th c. BCE",
+    "Thirteen chapters of numbered maxims, Laying Plans to The Use of Spies — Giles's commentary removed.", 132,
+    // Giles's commentary is bracketed and may run over several paragraphs.
+    { headings: [{ re: /^Chapter ([IVX]+)\.? (.+)$/, label: (m) => `Chapter ${m[1]} · ${titleCase(m[2])}` }], dropBracketRuns: true, noteEndsAt: /^\d+(\s*[,–-]\s*\d+)*\.\s/ },
+    "verses"),
+  history("communist-manifesto", "The Communist Manifesto", "Karl Marx & Friedrich Engels", "1848",
+    "From 'A spectre is haunting Europe' through Sections I–IV.", 61,
+    {
+      startAt: /^A spectre is haunting Europe/,
+      initialLabel: "Preamble",
+      headings: [{ re: /^([IV]+)\.\s*$/, label: (m) => `Section ${m[1]}` }],
+      keepParagraph: /^WORKING MEN OF ALL COUNTRIES, UNITE!$/,
+    }),
+];
+
+function memoir(id, title, author, yearLabel, description, gutenberg, prose) {
+  return { id, title, author, category: "memoirs-letters", yearLabel, description, books: [{ title, gutenberg, kind: "prose", prose }] };
+}
+
+function history(id, title, author, yearLabel, description, gutenberg, prose, kind = "prose") {
+  return { id, title, author, category: "history-documents", yearLabel, description, books: [{ title, gutenberg, kind, prose }] };
+}
+
+function novel(id, title, author, yearLabel, description, gutenberg, prose) {
+  return { id, title, author, category: "novels", yearLabel, description, books: [{ title, gutenberg, kind: "prose", prose }] };
+}
+
+function kids(id, title, author, yearLabel, description, gutenberg, prose) {
+  return { id, title, author, category: "fairy-tales-kids", yearLabel, description, books: [{ title, gutenberg, kind: "prose", prose }] };
+}
+
+function tale(id, title, author, yearLabel, description, gutenberg, start, end) {
+  return { id, title, author, category: "fairy-tales-kids", yearLabel, description, books: [{ title, gutenberg, kind: "tale", tale: { start, end } }] };
+}
+
+// ── Fetching ──────────────────────────────────────────────────────────────────
+// Anthologies (e.g. Grimm #2591) back several works; each id is read at most once per run.
+const fetched = new Map();
+function fetchText(id) {
+  if (!fetched.has(id)) fetched.set(id, downloadText(id));
+  return fetched.get(id);
+}
+
+async function downloadText(id) {
+  const cached = resolve(CACHE_DIR, `${id}.txt`);
+  if (!refresh && existsSync(cached)) return readFileSync(cached, "utf8");
+  const urls = [`https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`, `https://www.gutenberg.org/files/${id}/${id}-0.txt`];
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, { headers: { "User-Agent": "chrono-text-build/1.0" } });
+      if (!response.ok) continue;
+      const text = await response.text();
+      if (!/START OF (THE|THIS) PROJECT GUTENBERG/i.test(text)) continue;
+      mkdirSync(CACHE_DIR, { recursive: true });
+      writeFileSync(cached, text);
+      return text;
+    } catch {
+      // try the next mirror
+    }
+  }
+  throw new Error(`Could not download Gutenberg #${id}`);
+}
+
+// The 9/11 Commission Report (U.S. government work) is published as HTML, one page per chapter.
+const COMMISSION_SOURCES = ["https://www.9-11commission.gov/report/", "https://govinfo.library.unt.edu/911/report/"];
+const COMMISSION_CHAPTERS = Array.from({ length: 13 }, (_, i) => `911Report_Ch${i + 1}.htm`);
+
+async function fetchCommissionReport() {
+  const chapters = [];
+  for (const file of COMMISSION_CHAPTERS) {
+    const cached = resolve(WEB_CACHE_DIR, file);
+    let html = !refresh && existsSync(cached) ? readFileSync(cached, "utf8") : null;
+    for (const base of COMMISSION_SOURCES) {
+      if (html) break;
+      try {
+        const response = await fetch(base + file, { headers: { "User-Agent": "chrono-text-build/1.0" } });
+        const body = response.ok ? await response.text() : "";
+        if (/<h2 align="center">/i.test(body)) {
+          html = body;
+          mkdirSync(WEB_CACHE_DIR, { recursive: true });
+          writeFileSync(cached, html);
+        }
+      } catch {
+        // try the mirror
+      }
+    }
+    if (!html) throw new Error(`Could not download ${file} from the 9/11 Commission site or its mirror`);
+    chapters.push(commissionChapterToText(html));
+  }
+  return asGutenbergText(chapters.join("\n\n"), "THE 9/11 COMMISSION REPORT");
+}
+
+// ── Chunking into units ───────────────────────────────────────────────────────
+/** @returns {Array<{ section: string, suffix?: string, text: string }>} */
+function unitsForBook(book, raw, id) {
+  if (book.kind === "bible") {
+    return parseBible(raw).flatMap((b) =>
+      b.chapters.flatMap((verses, c) =>
+        groupVerses(verses).map((g) => ({
+          book: b.name,
+          section: `${b.name} ${c + 1}:`,
+          suffix: g.from === g.to ? String(g.from) : `${g.from}–${g.to}`,
+          text: g.text,
+        })),
+      ),
+    );
+  }
+  if (book.kind === "play") {
+    return parsePlay(raw, book.play).flatMap((scene) => groupPlayLines(scene.speeches).map((text) => ({ section: scene.label, text })));
+  }
+  if (book.kind === "playset") {
+    // A Greek tragedy has no acts or scenes, so sections name the stage of the play.
+    const passages = parsePlay(extractSubStory(raw, book.play.start, book.play.end), { whole: true, footnoteNumbers: true }).flatMap((s) => groupPlayLines(s.speeches));
+    return passages.map((text, i) => ({ section: stageOf(i, passages.length), text }));
+  }
+  if (book.kind === "tale") {
+    const story = extractSubStory(raw, book.tale.start, book.tale.end);
+    const sections = parseProse(story, { id, startAt: book.tale.start, initialLabel: "Tale", headings: [] });
+    const passages = groupProse(sections.flatMap((section) => section.paragraphs), { ...TALE_CHUNKS, quoteStyle: detectQuoteStyle(story) });
+    // Short tales have no chapters, so sections name the stage of the story.
+    return passages.map((text, i) => ({ section: stageOf(i, passages.length), text }));
+  }
+  if (book.kind === "letters") {
+    const quoteStyle = detectQuoteStyle(raw);
+    return parseLetters(raw, book.letters).flatMap((letter) =>
+      groupProse(letter.paragraphs, { quoteStyle }).map((text) => ({ section: letter.label, text })),
+    );
+  }
+  const source = book.extract ? extractSubStory(raw, book.extract.start, book.extract.end) : raw;
+  const sections = parseProse(source, { id, ...book.prose });
+  if (book.prose.dedupeEnding) {
+    const last = sections.at(-1)?.paragraphs;
+    if (last?.length) last[last.length - 1] = dedupeEnding(last[last.length - 1]);
+  }
+  if (book.kind === "verses") {
+    // Numbered verses ("5, 6. The Moral Law …"): the numbers move into the citation, never the card.
+    return sections.flatMap((section) => {
+      const verses = [];
+      for (const paragraph of section.paragraphs) {
+        const m = /^(\d+)(?:\s*[,–-]\s*\d+)*\.\s+/.exec(paragraph);
+        if (m) {
+          const numbers = m[0].match(/\d+/g).map(Number);
+          verses.push({ verse: numbers[0], lastVerse: numbers.at(-1), text: paragraph.slice(m[0].length) });
+        } else if (verses.length) {
+          verses[verses.length - 1].text += ` ${paragraph}`;
+        }
+      }
+      return groupVerses(verses).map((g) => ({
+        section: `${section.label} · `,
+        suffix: g.from === g.to ? `§${g.from}` : `§${g.from}–${g.to}`,
+        text: g.text,
+      }));
+    });
+  }
+  const quoteStyle = detectQuoteStyle(source);
+  return sections.flatMap((section) => groupProse(section.paragraphs, { quoteStyle }).map((text) => ({ section: section.label, text })));
+}
+
+// ── Main ──────────────────────────────────────────────────────────────────────
+const round1 = (n) => Math.round(n * 10) / 10;
+mkdirSync(OUT_DIR, { recursive: true });
+const manifest = [];
+const report = [];
+
+for (const work of WORKS) {
+  const existing = resolve(OUT_DIR, `${work.id}.json`);
+  if (only && !only.includes(work.id)) {
+    if (!existsSync(existing)) throw new Error(`${work.id}: no existing output to keep; drop --only`);
+    const kept = JSON.parse(readFileSync(existing, "utf8"));
+    manifest.push(manifestEntry(work, kept.books, kept.passages.length, statSync(existing).size));
+    continue;
+  }
+
+  const bookTitles = [];
+  const units = [];
+  for (const book of work.books) {
+    const raw = book.kind === "commission" ? await fetchCommissionReport() : await fetchText(book.gutenberg);
+    const bookUnits = unitsForBook(book, raw, work.id);
+    for (const unit of bookUnits) {
+      const title = unit.book ?? book.title;
+      let bookIndex = bookTitles.indexOf(title);
+      if (bookIndex < 0) bookIndex = bookTitles.push(title) - 1;
+      units.push({ ...unit, bookIndex });
+    }
+  }
+
+  const sectionKeys = new Map();
+  const sections = [];
+  const totalChars = units.reduce((sum, u) => sum + u.text.length, 0);
+  let cumulative = 0;
+  const passages = units.map((unit) => {
+    if (containsBoilerplate(unit.text)) throw new Error(`${work.id}: boilerplate leaked into "${unit.text.slice(0, 80)}"`);
+    const key = `${unit.bookIndex}|${unit.section}`;
+    if (!sectionKeys.has(key)) sectionKeys.set(key, sections.push([unit.bookIndex, unit.section]) - 1);
+    const percent = round1(((cumulative + unit.text.length / 2) / totalChars) * 100);
+    cumulative += unit.text.length;
+    const tuple = [sectionKeys.get(key), percent, unit.text];
+    if (unit.suffix) tuple.push(unit.suffix);
+    return tuple;
+  });
+
+  const payload = { v: 1, id: work.id, books: bookTitles, sections, passages };
+  const json = JSON.stringify(payload);
+  writeFileSync(existing, json);
+  manifest.push(manifestEntry(work, bookTitles, passages.length, Buffer.byteLength(json)));
+  report.push({
+    id: work.id,
+    passages: passages.length,
+    kb: Math.round(Buffer.byteLength(json) / 1024),
+    first: sections[passages[0][0]][1],
+    last: sections[passages.at(-1)[0]][1],
+  });
+  if (verbose) {
+    console.log(`
+${work.id}
+  FIRST: ${passages[0][2].slice(0, 140)}
+  LAST:  ${passages.at(-1)[2].slice(-140)}`);
+  }
+}
+
+function manifestEntry(work, books, passageCount, bytes) {
+  return {
+    id: work.id,
+    title: work.title,
+    author: work.author,
+    category: work.category,
+    isSeries: books.length > 1,
+    format: { bible: "verse", verses: "verse", play: "play", playset: "play" }[work.books[0].kind] ?? "prose",
+    yearLabel: work.yearLabel,
+    description: work.description,
+    passageCount,
+    bookCount: books.length,
+    books,
+    file: `books/${work.id}.json`,
+    bytes,
+  };
+}
+
+// The catalog is listed alphabetically by full title ("The Great Gatsby" files under T).
+manifest.sort((a, b) => a.title.localeCompare(b.title, "en"));
+
+writeFileSync(
+  CATALOG_FILE,
+  `// AUTO-GENERATED by scripts/build-books.mjs — do not edit by hand. Run \`npm run build:books\`.\n` +
+    `import type { WorkMeta } from "./types";\n\n` +
+    `export const CATALOG: WorkMeta[] = ${JSON.stringify(manifest, null, 2)};\n`,
+);
+writeFileSync(resolve(OUT_DIR, "manifest.json"), JSON.stringify(manifest, null, 2));
+
+console.table(report);

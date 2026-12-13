@@ -1,0 +1,197 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Swiss theme tokens ──────────────────────────────────────────────────────
+   Light: warm archival paper. Dark: matte charcoal. Block colours are tuned per
+   theme so the paired ink always clears WCAG AA (checked in theme.test.ts). */
+:root {
+  font-family: "Allo", system-ui, -apple-system, sans-serif;
+  font-optical-sizing: auto;
+  font-variation-settings: "ROND" 0;
+  color-scheme: light;
+
+  --canvas: #f5f4f0;
+  --surface: #fbfaf7;
+  --ink: #111111;
+  --muted: #5c5a55;
+  --rule: #d6d3cb;
+  --accent: #c8281a;
+  --accent-ink: #ffffff;
+  --shadow: 0 18px 40px -16px rgba(17, 17, 17, 0.45);
+  --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --block-1-bg: #c8281a; /* Swiss vermilion */
+  --block-1-ink: #ffffff;
+  --block-2-bg: #1f45c2; /* Cobalt blue */
+  --block-2-ink: #ffffff;
+  --block-3-bg: #e8b020; /* Signal ochre */
+  --block-3-ink: #111111;
+  --block-4-bg: #0e6b43; /* Alpine green */
+  --block-4-ink: #ffffff;
+  --block-5-bg: #f07522; /* Burnt tangerine */
+  --block-5-ink: #111111;
+  --block-6-bg: #0b5563; /* Deep petrol */
+  --block-6-ink: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #0e0e0f;
+  --surface: #151517;
+  --ink: #f4f4f2;
+  --muted: #9a9893;
+  --rule: #2a2a2d;
+  --accent: #ff5a40;
+  --accent-ink: #111111;
+  --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.85);
+
+  --block-1-bg: #ff5a40;
+  --block-1-ink: #111111;
+  --block-2-bg: #7090ff;
+  --block-2-ink: #111111;
+  --block-3-bg: #f4c542;
+  --block-3-ink: #111111;
+  --block-4-bg: #34b27d;
+  --block-4-ink: #111111;
+  --block-5-bg: #ff9147;
+  --block-5-ink: #111111;
+  --block-6-bg: #3aaabb;
+  --block-6-ink: #111111;
+}
+
+/* Keep the sharp Allo cut everywhere — headings, buttons and bold weights included. */
+*,
+*::before,
+*::after {
+  font-variation-settings: "ROND" 0;
+  border-radius: 0;
+}
+
+html,
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--canvas);
+}
+
+@layer components {
+  /* Uppercase Swiss micro-label */
+  .micro {
+    font-size: 0.7rem;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* Tabular figures for every counter, index, percentage and score */
+  .tnum {
+    font-feature-settings: "tnum" 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .display {
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+
+  .rule-t {
+    border-top: 1px solid var(--rule);
+  }
+  .rule-b {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--ink);
+    background: transparent;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 160ms var(--ease-swiss),
+      color 160ms var(--ease-swiss);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    border-color: var(--rule);
+    color: var(--muted);
+  }
+  .btn-solid {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+  .btn-solid:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-solid:disabled {
+    background: var(--rule);
+    color: var(--muted);
+  }
+
+  /* Locked (pinned) card hatch band */
+  .hatch {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      currentColor 0,
+      currentColor 1px,
+      transparent 1px,
+      transparent 7px
+    );
+  }
+
+  /* In-place projected-drop placeholder */
+  .drop-placeholder {
+    border: 2px dotted var(--ink);
+    background: var(--canvas);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}

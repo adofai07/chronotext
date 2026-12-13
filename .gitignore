@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+.cache
+.tmp
+
+# Copyrighted sample text supplied for reference only (not used by the app)
+en_esv.json

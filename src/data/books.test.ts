@@ -1,0 +1,423 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { samplePassages } from "../utils/gameEngine";
+import { CATALOG } from "./catalog";
+import { decodeSections, decodeWork } from "./decode";
+import { filterCatalog, formatCitation, searchCatalog } from "./index";
+import type { CompactWork } from "./types";
+
+const BOOKS_DIR = new URL("../../public/books/", import.meta.url);
+const read = (id: string) => JSON.parse(readFileSync(new URL(`${id}.json`, BOOKS_DIR), "utf8")) as CompactWork;
+const ORIGINAL_WORKS = ["alice", "dracula", "frankenstein", "great-gatsby", "hamlet", "kjv-bible", "moby-dick", "odyssey", "pride-and-prejudice", "sherlock-holmes"];
+const NEW_WORKS = [
+  "all-quiet-on-the-western-front", "treasure-island", "crime-and-punishment", "les-miserables", "the-sun-also-rises",
+  "around-the-world-in-eighty-days", "twenty-thousand-leagues", "gullivers-travels", "robinson-crusoe", "jekyll-and-hyde",
+  "phantom-of-the-opera", "murder-at-the-vicarage", "war-and-peace", "sense-and-sensibility", "a-tale-of-two-cities",
+  "romeo-and-juliet", "wizard-of-oz", "peter-pan", "pinocchio",
+  "jack-and-the-beanstalk", "hansel-and-gretel", "cinderella", "snow-white",
+];
+const THIRD_WAVE = [
+  "count-of-monte-cristo", "a-christmas-carol", "picture-of-dorian-gray", "jane-eyre", "hunchback-of-notre-dame",
+  "the-metamorphosis", "huckleberry-finn", "peter-rabbit", "three-little-pigs", "oedipus-trilogy",
+  "franklin-autobiography", "helen-keller-story", "darwin-autobiography", "marco-polo", "mozart-letters",
+  "lincoln-douglas-debates", "titanic", "nuremberg-trial", "911-commission-report", "art-of-war", "communist-manifesto",
+];
+const SHORT_TALES = new Set(["jack-and-the-beanstalk", "hansel-and-gretel", "cinderella", "snow-white", "peter-rabbit", "three-little-pigs"]);
+const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
+/** HTML remnants, editorial NOTE blocks, page/footnote markup. */
+const MARKUP = /\[Illustration|\[Footnote|_\w|\{|\}|<\/?[a-z][^>]*>|&(nbsp|amp|quot|lt|gt|#\d+);|\bNOTE \d+\.|\bNOTES?\.—/;
+
+describe("decodeWork", () => {
+  const compact: CompactWork = {
+    v: 1,
+    id: "demo",
+    books: ["Genesis", "Acts"],
+    sections: [
+      [0, "Genesis 1:"],
+      [1, "Acts 9:"],
+    ],
+    passages: [
+      [0, 0.1, "In the beginning God created the heaven and the earth.", "1"],
+      [1, 99.9, "And he fell to the earth…", "3–4"],
+    ],
+  };
+
+  it("expands tuples into Passages with ids, order, citations and book numbers", () => {
+    const [genesis, acts] = decodeWork(compact, true);
+    expect(genesis).toEqual({
+      id: "demo-0",
+      orderIndex: 0,
+      bookTitle: "Genesis",
+      bookNumber: 1,
+      chapterOrSection: "Genesis 1:1",
+      locationPercent: 0.1,
+      text: "In the beginning God created the heaven and the earth.",
+    });
+    expect(acts.chapterOrSection).toBe("Acts 9:3–4");
+    expect(acts.bookNumber).toBe(2);
+    expect(formatCitation({ isSeries: true }, acts)).toBe("Acts · Acts 9:3–4");
+  });
+
+  it("omits book numbers for single works and rejects unknown versions", () => {
+    expect(decodeWork(compact, false)[0].bookNumber).toBeUndefined();
+    expect(() => decodeWork({ ...compact, v: 2 as 1 }, false)).toThrow(/v2/);
+  });
+});
+
+describe("full-text catalog", () => {
+  it("lists only full-text public-domain works in the four categories", () => {
+    expect(CATALOG.map((w) => w.id).sort()).toEqual([...ORIGINAL_WORKS, ...NEW_WORKS, ...THIRD_WAVE].sort());
+    expect(CATALOG).toHaveLength(54);
+    expect(filterCatalog(CATALOG, "novels")).toHaveLength(27);
+    expect(filterCatalog(CATALOG, "series-canons")).toHaveLength(3);
+    expect(filterCatalog(CATALOG, "plays-epics")).toHaveLength(4);
+    expect(filterCatalog(CATALOG, "fairy-tales-kids")).toHaveLength(9);
+    expect(filterCatalog(CATALOG, "memoirs-letters")).toHaveLength(5);
+    expect(filterCatalog(CATALOG, "history-documents")).toHaveLength(6);
+    expect(CATALOG.some((w) => /potter|dune|rings/i.test(w.title))).toBe(false);
+  });
+
+  it("is sorted alphabetically by full title, so “The …” files under T", () => {
+    const titles = CATALOG.map((w) => w.title);
+    expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, "en")));
+    expect(titles.indexOf("The Great Gatsby")).toBeGreaterThan(titles.indexOf("Strange Case of Dr. Jekyll and Mr. Hyde"));
+    expect(titles.indexOf("The Wonderful Wizard of Oz")).toBeLessThan(titles.indexOf("Treasure Island"));
+  });
+
+  it("search matches titles, authors, series books and ignores accents and case", () => {
+    const ids = (q: string) => searchCatalog(CATALOG, q).map((w) => w.id);
+    expect(ids("miserables")).toEqual(["les-miserables"]);
+    expect(ids("GRIMM")).toEqual(expect.arrayContaining(["cinderella", "hansel-and-gretel", "snow-white"]));
+    expect(ids("baskervilles")).toEqual(["sherlock-holmes"]);
+    expect(ids("verne")).toHaveLength(2);
+    expect(ids("jane austen")).toEqual(expect.arrayContaining(["pride-and-prejudice", "sense-and-sensibility"]));
+    expect(ids("   ")).toHaveLength(CATALOG.length);
+    expect(ids("zzz")).toEqual([]);
+  });
+
+  it("has a generated JSON file for every manifest entry and nothing else", () => {
+    const files = readdirSync(BOOKS_DIR).filter((f) => f.endsWith(".json") && f !== "manifest.json");
+    expect(files.sort()).toEqual(CATALOG.map((w) => `${w.id}.json`).sort());
+    for (const work of CATALOG) {
+      const url = new URL(`${work.id}.json`, BOOKS_DIR);
+      expect(existsSync(url)).toBe(true);
+      expect(statSync(url).size).toBe(work.bytes);
+    }
+  });
+});
+
+describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id, meta) => {
+  const compact = read(id);
+  const passages = decodeWork(compact, meta.isSeries);
+
+  it("matches its manifest entry", () => {
+    expect(compact.id).toBe(id);
+    expect(passages).toHaveLength(meta.passageCount);
+    expect(compact.books).toEqual(meta.books);
+    expect(meta.isSeries).toBe(meta.books.length > 1);
+  });
+
+  it("has substantial full-text coverage", () => {
+    if (SHORT_TALES.has(id)) {
+      // Short tales use the tight 1–2 sentence profile and five stage sections.
+      expect(passages.length).toBeGreaterThanOrEqual(18);
+      expect(compact.sections.map(([, label]) => label)).toEqual(["Beginning", "Early", "Middle", "Late", "Finale"]);
+    } else {
+      // Shortest full texts: The Art of War, The Communist Manifesto (~300 passages, 5–13 sections).
+      expect(passages.length).toBeGreaterThan(250);
+      expect(compact.sections.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("contains zero Project Gutenberg boilerplate or markup", () => {
+    for (const p of passages) {
+      expect(p.text, p.id).not.toMatch(BOILERPLATE);
+      expect(p.text, p.id).not.toMatch(MARKUP);
+    }
+  });
+
+  it("is strictly ordered and spans ~0% to ~100%", () => {
+    for (let i = 1; i < passages.length; i++) {
+      expect(passages[i].orderIndex).toBe(passages[i - 1].orderIndex + 1);
+      expect(passages[i].locationPercent).toBeGreaterThanOrEqual(passages[i - 1].locationPercent);
+    }
+    // A passage sits at its midpoint, so short tales start/end a little further from 0/100.
+    const edge = SHORT_TALES.has(id) ? 4 : 0.5;
+    expect(passages[0].locationPercent).toBeLessThanOrEqual(edge);
+    expect(passages.at(-1)!.locationPercent).toBeGreaterThanOrEqual(100 - edge);
+    expect(passages.at(-1)!.locationPercent).toBeLessThanOrEqual(100);
+  });
+
+  it("keeps quotation marks paired (no passage cut inside a quote)", () => {
+    const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
+    const unbalanced = passages.filter((p) => count(p.text, /“/g) !== count(p.text, /”/g) || count(p.text, /"/g) % 2 === 1);
+    // The few that remain are faithful to the source (letters that reopen “ on every line, ditto marks).
+    expect(unbalanced.length / passages.length, unbalanced.slice(0, 3).map((p) => p.text.slice(0, 80)).join(" | ")).toBeLessThanOrEqual(0.005);
+  });
+
+  it("keeps passages readable: playable length, no empty text", () => {
+    const lengths = passages.map((p) => p.text.length).sort((a, b) => a - b);
+    expect(lengths[0]).toBeGreaterThanOrEqual(10);
+    expect(lengths.at(-1)).toBeLessThanOrEqual(650);
+    const median = lengths[Math.floor(lengths.length / 2)];
+    expect(median).toBeGreaterThanOrEqual(SHORT_TALES.has(id) ? 60 : 100);
+    expect(median).toBeLessThanOrEqual(320);
+  });
+});
+
+describe("work-specific structure", () => {
+  it("KJV: all 66 books from Genesis 1:1 to Revelation 22:21, with Acts 9:4", () => {
+    const kjv = read("kjv-bible");
+    expect(kjv.books).toHaveLength(66);
+    expect(kjv.books[0]).toBe("Genesis");
+    expect(kjv.books[43]).toBe("Acts");
+    expect(kjv.books[65]).toBe("Revelation");
+    const passages = decodeWork(kjv, true);
+    expect(passages[0].chapterOrSection).toMatch(/^Genesis 1:1(–\d+)?$/);
+    expect(passages[0].text.startsWith("In the beginning God created the heaven and the earth.")).toBe(true);
+    expect(passages.at(-1)!.chapterOrSection).toMatch(/^Revelation 22:(\d+–)?21$/);
+    const acts94 = passages.find((p) => /^Acts 9:(4|[1-3]–[4-6]|4–[5-6])$/.test(p.chapterOrSection))!;
+    expect(acts94.text).toContain("Saul, Saul, why persecutest thou me?");
+    expect(new Set(kjv.sections.map(([b]) => b)).size).toBe(66);
+    expect(kjv.sections).toHaveLength(1189);
+  });
+
+  it("Sherlock Holmes and Alice include every constituent book", () => {
+    expect(read("sherlock-holmes").books).toEqual([
+      "A Study in Scarlet",
+      "The Sign of the Four",
+      "The Adventures of Sherlock Holmes",
+      "The Hound of the Baskervilles",
+    ]);
+    expect(read("alice").books).toEqual(["Alice's Adventures in Wonderland", "Through the Looking-Glass"]);
+    const sherlock = decodeWork(read("sherlock-holmes"), true);
+    for (let b = 1; b <= 4; b++) expect(sherlock.filter((p) => p.bookNumber === b).length).toBeGreaterThan(300);
+  });
+
+  it("section labels follow each work's structure", () => {
+    const labels = (id: string) => read(id).sections.map(([, label]) => label);
+    expect(labels("pride-and-prejudice")).toHaveLength(61);
+    expect(labels("frankenstein").slice(0, 5)).toEqual(["Letter 1", "Letter 2", "Letter 3", "Letter 4", "Chapter 1"]);
+    expect(labels("hamlet")[0]).toBe("Act I, Scene I");
+    expect(labels("hamlet").at(-1)).toBe("Act V, Scene II");
+    expect(labels("odyssey")).toEqual(Array.from({ length: 24 }, (_, i) => `Book ${["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV"][i]}`));
+    expect(labels("moby-dick").at(-1)).toBe("Epilogue");
+    expect(labels("great-gatsby")).toHaveLength(9);
+    expect(labels("dracula")).toHaveLength(27);
+  });
+
+  it("first and last passages are the real opening and closing lines", () => {
+    const first = (id: string) => read(id).passages[0][2];
+    const last = (id: string) => read(id).passages.at(-1)![2];
+    expect(first("pride-and-prejudice")).toMatch(/^It is a truth universally acknowledged/);
+    expect(first("moby-dick")).toMatch(/^Call me Ishmael\./);
+    expect(first("odyssey")).toMatch(/^Tell me, O Muse/);
+    expect(last("great-gatsby")).toMatch(/borne back ceaselessly into the past\.$/);
+    expect(last("hamlet")).toMatch(/Go, bid the soldiers shoot\.$/);
+    expect(last("dracula")).not.toMatch(/Grosset|catalog/i);
+  });
+
+  it("new works open on the narrative and close on the true last line (no prefaces or endnotes)", () => {
+    const edges: Record<string, [RegExp, RegExp]> = {
+      "all-quiet-on-the-western-front": [/^We are at rest five miles behind the front\./, /almost glad the end had come\.$/],
+      "treasure-island": [/^Squire Trelawney, Dr\. Livesey, and the rest of these gentlemen/, /Pieces of eight! Pieces of eight!”$/],
+      "crime-and-punishment": [/^On an exceptionally hot evening early in July/, /our present story is ended\.$/],
+      "les-miserables": [/^In 1815, M\. Charles-François-Bienvenu Myriel/, /lorsque le jour s’en va\.$/],
+      "the-sun-also-rises": [/^Robert Cohn was once middleweight boxing champion/, /Isn’t it pretty to think so\?”$/],
+      "around-the-world-in-eighty-days": [/^Mr\. Phileas Fogg lived, in 1872/, /make the tour around the world\?$/],
+      "twenty-thousand-leagues": [/^The year 1866 was signalised/, /right to give an answer/],
+      "gullivers-travels": [/^My father had a small estate in Nottinghamshire/, /presume to come in my sight\.$/],
+      "robinson-crusoe": [/^I was born in the year 1632/, /Second Part of my Story\.$/],
+      "jekyll-and-hyde": [/^Mr\. Utterson the lawyer/, /that unhappy Henry Jekyll to an end\.$/],
+      "phantom-of-the-opera": [/^The Opera ghost really existed\./, /It is no ordinary skeleton\.$/],
+      "murder-at-the-vicarage": [/^It is difficult to know quite where to begin this story/, /Miss Marple is rather a dear\.\.\.\.$/],
+      "war-and-peace": [/^“Well, Prince, so Genoa and Lucca/, /a dependence of which we are not conscious\.$/],
+      "sense-and-sensibility": [/^The family of Dashwood had long been settled in Sussex\./, /coolness between their husbands\.$/],
+      "a-tale-of-two-cities": [/^It was the best of times, it was the worst of times/, /than I have ever known\.”$/],
+      "romeo-and-juliet": [/^CHORUS\. Two households, both alike in dignity,/, /Than this of Juliet and her Romeo\.$/],
+      "wizard-of-oz": [/^Dorothy lived in the midst of the great Kansas prairies/, /so glad to be at home again!”$/],
+      "peter-pan": [/^All children, except one, grow up\./, /gay and innocent and heartless\.$/],
+      pinocchio: [/^Centuries ago there lived/, /now that I have become a real boy!”$/],
+      "jack-and-the-beanstalk": [/^There was once upon a time a poor widow/, /lived happy ever after\.$/],
+      "hansel-and-gretel": [/^Hard by a great forest dwelt a poor wood-cutter/, /a big fur cap out of it\.$/],
+      cinderella: [/^The wife of a rich man fell sick/, /so went home with her\.$/],
+      "snow-white": [/^It was the middle of winter/, /to Snowdrop in her time of need\.$/],
+    };
+    for (const [id, [first, last]] of Object.entries(edges)) {
+      const work = read(id);
+      expect(work.passages[0][2], `${id} first`).toMatch(first);
+      expect(work.passages.at(-1)![2], `${id} last`).toMatch(last);
+    }
+  });
+
+  it("nested novels keep their full structure in section labels", () => {
+    const labels = (id: string) => read(id).sections.map(([, label]) => label);
+    expect(labels("war-and-peace")[0]).toBe("Book One · Chapter I");
+    expect(labels("war-and-peace")).toContain("Book Three · Chapter XII");
+    expect(labels("war-and-peace").at(-1)).toBe("Second Epilogue · Chapter XII");
+    expect(labels("les-miserables")).toContain("Volume II · Book IV · Chapter II");
+    expect(labels("les-miserables").at(-1)).toBe("Volume V · Book IX · Chapter VI");
+    expect(labels("crime-and-punishment")).toContain("Part II · Chapter IV");
+    expect(labels("crime-and-punishment").at(-1)).toBe("Epilogue");
+    expect(labels("gullivers-travels").at(-1)).toBe("Part IV · Chapter XII");
+    expect(labels("a-tale-of-two-cities")[0]).toBe("Book I · Chapter I");
+    expect(labels("romeo-and-juliet")[0]).toBe("Prologue");
+    expect(labels("romeo-and-juliet")).toContain("Act II, Prologue");
+  });
+});
+
+describe("third wave: memoirs, letters, documents and more", () => {
+  const labels = (id: string) => read(id).sections.map(([, label]) => label);
+
+  it("opens on the narrative and closes on the true last line", () => {
+    const edges: Record<string, [RegExp, RegExp]> = {
+      "count-of-monte-cristo": [/^On the 24th of February, 1815/, /Wait and hope/],
+      "a-christmas-carol": [/^MARLEY was dead: to begin with\./, /God bless Us, Every One!$/],
+      "picture-of-dorian-gray": [/^The studio was filled with the rich odour of roses/, /recognized who it was\.$/],
+      "jane-eyre": [/^There was no possibility of taking a walk that day\./, /even so come, Lord Jesus!’”$/],
+      "hunchback-of-notre-dame": [/^Three hundred and forty-eight years/, /he fell to dust\.$/],
+      "the-metamorphosis": [/^One morning, when Gregor Samsa woke from troubled dreams/, /stretch out her young body\.$/],
+      "huckleberry-finn": [/^You don’t know about me without you have read a book/, /I been there before\.$/],
+      "peter-rabbit": [/^Once upon a time there were four little Rabbits/, /blackberries for supper\.$/],
+      "three-little-pigs": [/^Once upon a time when pigs spoke rhyme/, /lived happy ever afterwards\.$/],
+      "oedipus-trilogy": [/^OEDIPUS\. My children, latest born to Cadmus old,/, /Wisdom brings to age at last\.$/],
+      "franklin-autobiography": [/^Twyford, at the Bishop of St\. Asaph's, 1771\. Dear son:/, /never put in execution/],
+      "helen-keller-story": [/^It is with a kind of fear that I begin to write the history of my life\./, /shadow cast by my deprivation\.$/],
+      "darwin-autobiography": [/^A German Editor having written to me/, /on some important points\.$/],
+      "marco-polo": [/^It came to pass in the year of Christ 1260/, /Thanks be to God! Amen! Amen!$/],
+      "mozart-letters": [/^I beg you will pardon the liberty I take/, /Adieu!$/],
+      "lincoln-douglas-debates": [/^MY FELLOW-CITIZENS:—When a man hears himself somewhat misrepresented/, /in the nation as Douglas, after all!$/],
+      titanic: [/^The history of the R\.M\.S\. Titanic/, /Mourn not for Adonais\."$/],
+      "nuremberg-trial": [/^The identity and membership of the groups/, /Martin Bormann.*to death by hanging\.”$/],
+      "911-commission-report": [/^Tuesday, September 11, 2001, dawned temperate/, /we will participate vigorously in that debate\.$/],
+      "art-of-war": [/^Sun Tzŭ said: The art of war is of vital importance to the State\./, /depends an army’s ability to move\.$/],
+      "communist-manifesto": [/^A spectre is haunting Europe/, /WORKING MEN OF ALL COUNTRIES, UNITE!$/],
+    };
+    for (const [id, [first, last]] of Object.entries(edges)) {
+      const work = read(id);
+      expect(work.passages[0][2], `${id} first`).toMatch(first);
+      expect(work.passages.at(-1)![2], `${id} last`).toMatch(last);
+    }
+  });
+
+  it("The Oedipus Trilogy holds all three plays in order", () => {
+    expect(read("oedipus-trilogy").books).toEqual(["Oedipus the King", "Oedipus at Colonus", "Antigone"]);
+    expect(new Set(read("oedipus-trilogy").sections.map(([book]) => book))).toEqual(new Set([0, 1, 2]));
+  });
+
+  it("The Lincoln–Douglas Debates span all seven debates, Ottawa to Alton", () => {
+    const debates = [...new Set(labels("lincoln-douglas-debates").map((l) => l.split(" · ")[0]))];
+    expect(debates).toEqual([
+      "First Debate (Ottawa)", "Second Debate (Freeport)", "Third Debate (Jonesboro)", "Fourth Debate (Charleston)",
+      "Fifth Debate (Galesburgh)", "Sixth Debate (Quincy)", "Seventh Debate (Alton)",
+    ]);
+  });
+
+  it("The Nuremberg Trial runs Indictment → Proceedings → Judgment, with dates kept off the cards", () => {
+    const work = read("nuremberg-trial");
+    expect(work.books).toEqual([
+      "Indictment", "Opening Proceedings (Nov 14–30, 1945)", "Prosecution Case (Dec 1–14, 1945)",
+      "Prosecution Case (Dec 17, 1945–Jan 8, 1946)", "Judgment & Sentences",
+    ]);
+    const all = labels("nuremberg-trial");
+    expect(all[0]).toBe("Indictment · Preamble");
+    expect(all).toContain("Day 1 · Morning Session");
+    expect(all).toContain("Day 29 · Afternoon Session");
+    expect(all).toContain("Judgment · Göring · Conclusion");
+    expect(all.at(-1)).toBe("Judgment · Sentences");
+    const datelines = work.passages.filter(([, , text]) => /^[A-Z][a-z]+day, \d{1,2} [A-Z][a-z]+ 194\d$/.test(text));
+    expect(datelines).toHaveLength(0);
+  });
+
+  it("The 9/11 Commission Report spans Chapters 1 through 13 with numbered sections", () => {
+    const chapters = [...new Set(labels("911-commission-report").map((l) => /^Chapter (\d+)/.exec(l)?.[1]))];
+    expect(chapters).toEqual(Array.from({ length: 13 }, (_, i) => String(i + 1)));
+    expect(labels("911-commission-report")).toContain("Chapter 1 · 1.1 Inside the Four Flights");
+    expect(labels("911-commission-report")).toContain("Chapter 8 · 8.1 The Summer of Threat");
+  });
+
+  it("Mozart's letters keep their datelines in the citation, not on the card", () => {
+    const work = read("mozart-letters");
+    expect(labels("mozart-letters")).toContain("Letter 2 · Verona, Jan. 1770");
+    expect(work.passages.some(([, , text]) => /^Verona, Jan\. 1770\.?$/.test(text))).toBe(false);
+  });
+
+  it("The Art of War keeps verse numbers out of the card text", () => {
+    const work = read("art-of-war");
+    expect(work.passages[0][3]).toMatch(/^§1/);
+    expect(work.passages.some(([, , text]) => /^\d+\.\s/.test(text))).toBe(false);
+    expect(labels("art-of-war").at(-1)).toBe("Chapter XIII · The Use of Spies · ");
+  });
+
+  it("Marco Polo keeps the Prologue and all four books but none of Yule's notes", () => {
+    const all = labels("marco-polo");
+    expect(all[0]).toBe("Prologue · Chapter I");
+    for (const book of ["I", "II", "III", "IV"]) expect(all.some((l) => l.startsWith(`Book ${book} · `))).toBe(true);
+    expect(all.at(-1)).toBe("Conclusion");
+  });
+
+  it("KJV passages end on complete sentences (≥ 99%)", () => {
+    const passages = read("kjv-bible").passages;
+    const incomplete = passages.filter(([, , text]) => !/[.!?]['"’”)\]]*$/.test(text.trim()));
+    expect(incomplete.length / passages.length).toBeLessThan(0.01);
+  });
+});
+
+describe("no cut-off sentences across the catalog", () => {
+  // Ends a sentence (or a broken-off speech / stage direction), or a clause (; :) where a single
+  // sentence is longer than a card. Letter sign-offs ("Yours ever,”") are complete as written.
+  const COMPLETE = /(?:[.!?…—;:]|\])[\s'"’”)\]*_]*$/;
+  const SIGN_OFF = /,[’”"]?$/;
+  const PLAYS = new Set(["hamlet", "romeo-and-juliet", "oedipus-trilogy"]);
+
+  it.each(CATALOG.map((w) => w.id))("%s: passages end on a sentence or clause boundary", (id) => {
+    const passages = read(id).passages;
+    const cut = passages.filter(([, , text]) => !COMPLETE.test(text.trim()) && !SIGN_OFF.test(text.trim()));
+    // Plays and the KJV allow a phrase break (comma) inside sentences longer than a card.
+    const limit = PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : 0.005;
+    expect(cut.length / passages.length, cut.slice(0, 3).map(([, , t]) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
+  });
+
+  it.each(CATALOG.map((w) => w.id))("%s: passages do not start mid-sentence", (id) => {
+    const passages = read(id).passages;
+    const lower = passages.filter(([, , text]) => /^[\p{Ll}]/u.test(text) && !/^[’'](?:tis|twas|twill)/i.test(text));
+    expect(lower.length / passages.length, lower.slice(0, 3).map(([, , t]) => t.slice(0, 60)).join(" | ")).toBeLessThan(0.003);
+  });
+});
+
+describe("decodeSections (reader)", () => {
+  it("splits a work into reading sections, merging verse ranges into their chapter", () => {
+    const sections = decodeSections(read("kjv-bible"));
+    expect(sections).toHaveLength(1189);
+    expect(sections[0]).toMatchObject({ title: "Genesis 1", bookTitle: "Genesis", start: 0 });
+    expect(sections.at(-1)!.title).toBe("Revelation 22");
+    for (let i = 1; i < sections.length; i++) expect(sections[i].start).toBe(sections[i - 1].end);
+    expect(sections.at(-1)!.end).toBe(read("kjv-bible").passages.length);
+  });
+
+  it("strips the trailing separator from verse-style labels", () => {
+    expect(decodeSections(read("art-of-war"))[0].title).toBe("Chapter I · Laying Plans");
+    expect(decodeSections(read("hamlet"))[0].title).toBe("Act I, Scene I");
+  });
+});
+
+describe("unrestricted sampling over a full text", () => {
+  it("draws from anywhere in the KJV canon, so Genesis and Acts can share a round", () => {
+    const passages = decodeWork(read("kjv-bible"), true);
+    let seed = 42;
+    const rng = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const books = new Set<string>();
+    let seen = new Set<string>();
+    for (let i = 0; i < 400; i++) {
+      const result = samplePassages(passages, 6, seen, rng);
+      seen = result.seen;
+      result.sample.forEach((p) => books.add(p.bookTitle));
+      const order = result.sample.map((p) => p.orderIndex);
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+    }
+    expect(books.has("Genesis")).toBe(true);
+    expect(books.has("Acts")).toBe(true);
+    expect(books.size).toBeGreaterThan(55);
+    expect(seen.size).toBe(2400); // no repeats while unseen passages remain
+  });
+});

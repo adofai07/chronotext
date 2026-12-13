@@ -1,0 +1,73 @@
+export type SourceCategory =
+  | "novels"
+  | "series-canons"
+  | "plays-epics"
+  | "fairy-tales-kids"
+  | "memoirs-letters"
+  | "history-documents";
+
+export interface Passage {
+  id: string;
+  /** Strictly increasing global order across the entire book, series, or canon (0, 1, 2, …). */
+  orderIndex: number;
+  /** Specific book name (e.g. "Genesis", "Acts", "The Hound of the Baskervilles"). */
+  bookTitle: string;
+  /** Book number within a series or canon (e.g. 1 for Genesis, 44 for Acts). */
+  bookNumber?: number;
+  /** e.g. "Chapter 14", "Letter 2", "Act III, Scene I", "Book XII", "Acts 9:4–5". */
+  chapterOrSection: string;
+  /** 0–100 position across the entire work/series/canon, one decimal place. */
+  locationPercent: number;
+  /** One or more consecutive sentences, verses or dramatic lines (no surrounding context). */
+  text: string;
+}
+
+export interface BookWork {
+  id: string;
+  title: string;
+  author: string;
+  category: SourceCategory;
+  /** True for multi-book series or canons (the Bible, Sherlock Holmes, the Alice duology). */
+  isSeries: boolean;
+  yearLabel: string;
+  description: string;
+  passages: Passage[];
+}
+
+export type TextFormat = "prose" | "verse" | "play";
+
+/** Catalog manifest entry (generated); the passages themselves are lazy-loaded from `file`. */
+export interface WorkMeta extends Omit<BookWork, "passages"> {
+  /** How passages are laid out: running prose, numbered verses, or dramatic speeches. */
+  format: TextFormat;
+  passageCount: number;
+  bookCount: number;
+  /** Constituent book titles, in order. */
+  books: string[];
+  /** Path under the site root, e.g. "books/hamlet.json". */
+  file: string;
+  /** Size of the compact JSON file in bytes. */
+  bytes: number;
+}
+
+/**
+ * Compact on-disk format written by scripts/build-books.mjs.
+ * `sections[i] = [bookIndex, label]`; `passages[i] = [sectionIndex, locationPercent, text, suffix?]`
+ * where the citation is `label + suffix` (the Bible stores "Acts 9:" + "4–5") and orderIndex = i.
+ */
+export interface CompactWork {
+  v: 1;
+  id: string;
+  books: string[];
+  sections: Array<[bookIndex: number, label: string]>;
+  passages: Array<[sectionIndex: number, locationPercent: number, text: string, suffix?: string]>;
+}
+
+export const CATEGORY_LABELS: Record<SourceCategory, string> = {
+  novels: "Novels",
+  "series-canons": "Series & Canons",
+  "plays-epics": "Plays & Epics",
+  "fairy-tales-kids": "Fairy Tales & Kids",
+  "memoirs-letters": "Memoirs & Letters",
+  "history-documents": "History & Documents",
+};
