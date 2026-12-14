@@ -192,7 +192,11 @@ export function SortableCard({
         />
       </div>
       {isDragging && (
-        <div className="drop-placeholder absolute inset-0 flex items-center px-4 sm:px-5" aria-hidden="true">
+        <div
+          className="drop-placeholder absolute inset-0 flex items-center px-4 sm:px-5"
+          style={{ borderColor: `var(--block-${colorIndex}-bg)` }}
+          aria-hidden="true"
+        >
           <span className="micro tnum">Position {slotLabel(projectedIndex ?? index)}</span>
         </div>
       )}
