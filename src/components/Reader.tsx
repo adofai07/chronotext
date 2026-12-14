@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, BookOpen, Play } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LoadedWork, WorkMeta } from "../data";
+import { ContentsMenu } from "./ContentsMenu";
 import { PassageText } from "./SortableCard";
 import { TimelineBar } from "./TimelineBar";
 
@@ -29,16 +30,6 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
   const inSection = (index?: number) => index !== undefined && index >= section.start && index < section.end;
   // The passage being read: follows the scroll position, a click, or the passage opened from a round.
   const [current, setCurrent] = useState(() => (inSection(focusPassage) ? focusPassage! : section.start));
-
-  // Contents grouped by book for series and canons (66 Bible books, 4 Holmes books, …).
-  const groups = useMemo(() => {
-    const byBook: Array<{ book: string; items: Array<{ index: number; title: string }> }> = [];
-    sections.forEach((s, index) => {
-      if (byBook.at(-1)?.book !== s.bookTitle) byBook.push({ book: s.bookTitle, items: [] });
-      byBook.at(-1)!.items.push({ index, title: s.title });
-    });
-    return byBook;
-  }, [sections]);
 
   useEffect(() => {
     if (inSection(focusPassage)) {
@@ -122,30 +113,7 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
             </p>
           </div>
 
-          <label className="block">
-            <span className="micro rule-t block pt-2 text-muted">Contents</span>
-            <select
-              value={sectionIndex}
-              onChange={(event) => onSection(Number(event.target.value))}
-              className="mt-3 h-12 w-full border border-ink bg-canvas px-3 text-sm font-semibold"
-            >
-              {groups.length > 1
-                ? groups.map((group) => (
-                    <optgroup key={`${group.book}-${group.items[0].index}`} label={group.book}>
-                      {group.items.map((item) => (
-                        <option key={item.index} value={item.index}>
-                          {item.title}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))
-                : groups[0]?.items.map((item) => (
-                    <option key={item.index} value={item.index}>
-                      {item.title}
-                    </option>
-                  ))}
-            </select>
-          </label>
+          <ContentsMenu sections={sections} sectionIndex={sectionIndex} onSection={onSection} />
 
           <div>
             <p className="micro mb-5 flex justify-between text-muted">
