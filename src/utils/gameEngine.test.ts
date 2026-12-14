@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Passage } from "../data/types";
 import {
+  dealablePassages,
   applyHintToStreak,
   applyLockHint,
   applyRoundToStreak,
@@ -301,5 +302,14 @@ describe("win streaks", () => {
     expect(classifyRound(perfect, 0)).toBe("win");
     expect(classifyRound(perfect, 1)).toBe("assisted");
     expect(classifyRound({ exactMatches: 3, total: 4 }, 0)).toBe("wrong");
+  });
+});
+
+describe("dealablePassages", () => {
+  it("never deals a passage whose text repeats elsewhere in the work", () => {
+    const make = (id: string, orderIndex: number, text: string): Passage => ({ id, orderIndex, bookTitle: "B", chapterOrSection: "C", locationPercent: orderIndex, text });
+    const passages = [make("a", 0, "Unique one."), make("b", 1, "The same words!"), make("c", 2, "Unique two."), make("d", 3, "the same words")];
+    expect(dealablePassages(passages).map((p) => p.id)).toEqual(["a", "c"]);
+    expect(dealablePassages(passages)).toBe(dealablePassages(passages)); // cached per work
   });
 });

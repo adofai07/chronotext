@@ -2,7 +2,7 @@
 
 Pick a complete public-domain book, series or canon, get 2–6 passages from anywhere in its full text, and sort them into the order they appear. React + Vite + TypeScript, no backend.
 
-![The library: 54 full-text works across six categories, with search](docs/screenshots/library.jpg)
+![The library: 55 full-text works across six categories, with search](docs/screenshots/library.jpg)
 
 | A round | The result |
 | --- | --- |

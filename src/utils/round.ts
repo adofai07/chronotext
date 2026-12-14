@@ -1,5 +1,5 @@
 import type { Passage, WorkMeta } from "../data/types";
-import { dealOrder, samplePassages, type RoundOutcome, type RoundScore, type Rng } from "./gameEngine";
+import { dealablePassages, dealOrder, samplePassages, type RoundOutcome, type RoundScore, type Rng } from "./gameEngine";
 import { encodePuzzle, PuzzleCodeError, type PuzzleSpec } from "./puzzleCode";
 
 export interface Round {
@@ -55,7 +55,7 @@ export function createRound(
   seen: ReadonlySet<string>,
   rng: Rng = Math.random,
 ): { round: Round; seen: Set<string> } {
-  const { sample, seen: nextSeen } = samplePassages(passages, size, seen, rng);
+  const { sample, seen: nextSeen } = samplePassages(dealablePassages(passages), size, seen, rng);
   return { round: roundFromDeal(work, dealOrder(sample, rng)), seen: nextSeen };
 }
 

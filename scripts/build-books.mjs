@@ -9,11 +9,12 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses, splitSentences } from "./lib/chunker.mjs";
+import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteVersePassage, splitSentences } from "./lib/chunker.mjs";
+import { OMITTED_VERSES } from "./lib/canon.mjs";
 import { mergeRepeats, repeatKey } from "./lib/repeats.mjs";
 import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
 import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
-import { parseBible, parseLetters, parsePlay, parseProse, romanToInt, titleCase } from "./lib/parsers.mjs";
+import { parseBible, parseBibleJson, parseLetters, parsePlay, parseProse, romanToInt, titleCase } from "./lib/parsers.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE_DIR = resolve(ROOT, ".cache/gutenberg");
@@ -139,6 +140,15 @@ const WORKS = [
     yearLabel: "1611",
     description: "Every verse of all 66 books, Genesis to Revelation. A Genesis verse beside one from Acts is fair game.",
     books: [{ title: "The Bible", gutenberg: 10, kind: "bible" }],
+  },
+  {
+    id: "bsb-bible",
+    title: "The Bible (BSB — Full Canon)",
+    author: "Berean Standard Bible",
+    category: "series-canons",
+    yearLabel: "2022",
+    description: "All 66 books in clear modern English, Genesis to Revelation. Public domain since 2023.",
+    books: [{ title: "The Bible", source: "scripts/sources/bsb.json", kind: "bible-json" }],
   },
   {
     id: "sherlock-holmes",
@@ -759,6 +769,20 @@ async function fetchCommissionReport() {
 // ── Chunking into units ───────────────────────────────────────────────────────
 /** @returns {Array<{ section: string, suffix?: string, text: string }>} */
 function unitsForBook(book, raw, id, reread) {
+  if (book.kind === "bible-json") {
+    return parseBibleJson(JSON.parse(raw), { omitted: OMITTED_VERSES }).flatMap((b) =>
+      b.chapters.flatMap((chapter, c) => {
+        const verses = markVerseQuotes(chapter);
+        const byNumber = new Map(verses.map((v) => [v.verse, v]));
+        return groupVerses(verses).map((g) => ({
+          book: b.name,
+          section: `${b.name} ${c + 1}:`,
+          suffix: g.from === g.to ? String(g.from) : `${g.from}–${g.to}`,
+          text: quoteVersePassage(g.text, byNumber.get(g.from), byNumber.get(g.to)),
+        }));
+      }),
+    );
+  }
   if (book.kind === "bible") {
     return parseBible(raw).flatMap((b) =>
       b.chapters.flatMap((verses, c) =>
@@ -849,7 +873,7 @@ for (const work of WORKS) {
   const bookTitles = [];
   const chunks = [];
   for (const book of work.books) {
-    const raw = book.kind === "commission" ? await fetchCommissionReport() : await fetchText(book.gutenberg);
+    const raw = book.kind === "commission" ? await fetchCommissionReport() : book.source ? readFileSync(resolve(ROOT, book.source), "utf8") : await fetchText(book.gutenberg);
     // Paragraphs a session merely re-reads from an earlier book of the work are left out.
     const reread = work.rereadSections && { sections: work.rereadSections, earlier: repeatKey(chunks.map((u) => u.text).join(" ")) };
     const bookUnits = unitsForBook(book, raw, work.id, reread);
@@ -862,7 +886,7 @@ for (const work of WORKS) {
   }
   // A passage repeated word for word elsewhere cannot be placed, so each copy joins a neighbour.
   const joiner = ["play", "playset"].includes(work.books[0].kind) ? "\n" : " ";
-  const { units, merged, unresolved } = mergeRepeats(chunks, { joiner });
+  const { units, merged, unresolved } = mergeRepeats(chunks, { joiner, hardMax: 900 });
   if (unresolved.length) console.warn(`${work.id}: ${unresolved.length} repeated passage(s) could not be merged, e.g. "${unresolved[0].slice(0, 80)}"`);
   if (verbose && merged) console.log(`${work.id}: merged ${merged} repeated passage(s)`);
 
@@ -907,7 +931,7 @@ function manifestEntry(work, books, passageCount, bytes) {
     author: work.author,
     category: work.category,
     isSeries: books.length > 1,
-    format: { bible: "verse", verses: "verse", play: "play", playset: "play" }[work.books[0].kind] ?? "prose",
+    format: { bible: "verse", "bible-json": "verse", verses: "verse", play: "play", playset: "play" }[work.books[0].kind] ?? "prose",
     yearLabel: work.yearLabel,
     description: work.description,
     passageCount,

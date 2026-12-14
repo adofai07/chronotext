@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { balanceQuotes, continuesQuotation, detectQuoteStyle, groupPlayLines, groupProse, groupVerses, quoteDepthAfter, splitSentences } from "./chunker.mjs";
+import { balanceQuotes, continuesQuotation, detectQuoteStyle, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteDepthAfter, quoteVersePassage, splitSentences } from "./chunker.mjs";
 import { cleanInline, containsBoilerplate, extractSubStory, stripBracketBlocks, stripGutenbergBoilerplate, toParagraphs } from "./gutenberg.mjs";
-import { isJunkParagraph, parseBible, parsePlay, parseProse, romanToInt, titleCase } from "./parsers.mjs";
+import { isJunkParagraph, parseBible, parseBibleJson, parsePlay, parseProse, romanToInt, titleCase } from "./parsers.mjs";
 import { BIBLE_CANON } from "./canon.mjs";
 import { joinSuffix, mergeRepeats } from "./repeats.mjs";
 
@@ -126,7 +126,7 @@ describe("groupVerses", () => {
       { verse: 2, text: "Jesus wept." },
       { verse: 3, text: "Then said the Jews, Behold how he loved him!" },
       { verse: 4, text: "And some of them said, Could not this man open the eyes of the blind?" },
-      { verse: 5, text: `${"y".repeat(119)}.` },
+      { verse: 5, text: `Y${"y".repeat(118)}.` },
     ];
     const groups = groupVerses(verses);
     expect(groups.map((g) => [g.from, g.to])).toEqual([
@@ -135,6 +135,44 @@ describe("groupVerses", () => {
       [5, 5],
     ]);
     expect(groups[1].text.startsWith("Jesus wept. Then said")).toBe(true);
+  });
+
+  it("keeps a verse that opens in lower case with the sentence it continues", () => {
+    const groups = groupVerses([
+      { verse: 13, text: `On that same day Noah and his sons entered the ark, ${"along with their wives ".repeat(5).trim()} —` },
+      { verse: 14, text: "they and every kind of wild animal entered the ark." },
+    ]);
+    expect(groups).toHaveLength(1);
+  });
+});
+
+describe("modern Bible JSON", () => {
+  it("restores standard verse numbers around omitted verses and cleans artifacts", () => {
+    const chapters = (n) => Array.from({ length: n }, () => ["In the beginning."]);
+    const json = BIBLE_CANON.map((b) => ({ name: b.name, chapters: chapters(b.chapters) }));
+    json[39].chapters[16] = ["Verse 20 text.", "When they gathered together in Galilee.", "On the third day."];
+    json[18].chapters[118] = ["I will keep Your statutes. ב BETH", "Weighing [’’] fifty [shekels]."];
+    const bible = parseBibleJson(json, { omitted: { "Matthew 17": [2] } });
+    expect(bible[39].chapters[16].map((v) => v.verse)).toEqual([1, 3, 4]);
+    expect(bible[18].chapters[118].map((v) => v.text)).toEqual(["I will keep Your statutes.", "Weighing fifty shekels."]);
+    expect(bible[18].name).toBe("Psalms");
+  });
+
+  it("balances speeches across verses, closing each paragraph a new one reopens", () => {
+    const marked = markVerseQuotes([
+      { verse: 14, text: 'So the LORD God said: "Because you have done this, cursed are you.' },
+      { verse: 15, text: 'And I will put enmity between you and the woman. "' },
+      { verse: 16, text: 'To the woman He said: "I will increase your pain.' },
+      { verse: 17, text: '"Your desire will be for your husband."' },
+    ]);
+    expect(marked.map((v) => v.text)).toEqual([
+      "So the LORD God said: “Because you have done this, cursed are you.",
+      "And I will put enmity between you and the woman.”",
+      "To the woman He said: “I will increase your pain.”",
+      "“Your desire will be for your husband.”",
+    ]);
+    expect(quoteVersePassage(marked[1].text, marked[1], marked[1])).toBe("“And I will put enmity between you and the woman.”");
+    expect(quoteVersePassage(marked[0].text, marked[0], marked[0]).endsWith("cursed are you.”")).toBe(true);
   });
 });
 

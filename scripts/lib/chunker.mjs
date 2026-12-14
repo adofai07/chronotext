@@ -234,7 +234,8 @@ export function groupVerses(verses, options = {}) {
     const next = length === 0 ? verse.text.length : length + 1 + verse.text.length;
     const full = buffer.length >= maxVerses || length >= min || next > max;
     // Many verses end mid-sentence ("…and for days, and years:"); keep going to the sentence's end.
-    const midSentence = buffer.length > 0 && !endsSentence(buffer.at(-1).text);
+    // A verse opening in lower case ("they and every kind…") continues the sentence, even after a dash.
+    const midSentence = buffer.length > 0 && (!endsSentence(buffer.at(-1).text) || /^["“‘(]*\p{Ll}/u.test(verse.text));
     const canExtend = midSentence && next <= sentenceMax && buffer.length < sentenceMaxVerses;
     if (buffer.length > 0 && full && !canExtend) flush();
     buffer.push(verse);
@@ -317,3 +318,34 @@ export function groupPlayLines(speeches, options = {}) {
   flush();
   return passages;
 }
+
+/**
+ * Modern Bibles run speeches across verses with straight double quotes (never nested; inner
+ * quotes are single). Walking one chapter, each " alternately opens and closes a quotation — so a
+ * stray space before a closing mark does not matter — except that a verse opening with " while a
+ * speech is open starts a new paragraph of it, which by convention reopens without closing: the
+ * previous verse gets the ” it implies. Marks become curly, and each verse records whether a
+ * quotation is open before and after it, so passages cut from them can be balanced with
+ * `quoteVersePassage`. Returns new verse objects.
+ */
+export function markVerseQuotes(verses) {
+  const marked = verses.map((v) => ({ ...v }));
+  let open = false;
+  marked.forEach((verse, i) => {
+    let text = verse.text;
+    const reopens = open && text.startsWith('"');
+    if (reopens) {
+      marked[i - 1].text += "”";
+      marked[i - 1].openAfter = false;
+      open = false;
+    }
+    verse.openBefore = open;
+    text = text.replace(/"/g, () => ((open = !open) ? "“" : "”"));
+    verse.text = text.replace(/([.!?,;:—…’])\s+”/g, "$1”");
+    verse.openAfter = open;
+  });
+  return marked;
+}
+
+/** Adds the opening/closing marks a passage of marked verses needs to stand on its own. */
+export const quoteVersePassage = (text, first, last) => `${first.openBefore ? "“" : ""}${text}${last.openAfter ? "”" : ""}`;

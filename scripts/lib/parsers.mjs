@@ -199,10 +199,18 @@ export function parseBible(raw) {
   const body = stripGutenbergBoilerplate(raw);
   const books = [];
   let book = null;
-  for (const block of body.split(/\n\s*\n/)) {
-    const text = block.replace(/\s*\n\s*/g, " ").trim();
-    if (!/^\d+:\d+\s/.test(text)) continue; // book titles, testament headings
+  let lastVerse = null;
+  // Text before a block's first verse number continues the previous verse (the source sometimes
+  // breaks a paragraph mid-verse), unless a new book starts next — then it was a title or heading.
+  let pending = "";
+  const blocks = body.split(/\n\s*\n/).map((block) => block.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
+  for (const text of blocks) {
     const refs = [...text.matchAll(/(?:^|\s)(\d+):(\d+)\s/g)];
+    const lead = (refs.length ? text.slice(0, refs[0].index) : text).trim();
+    if (lead) pending = pending ? `${pending} ${lead}` : lead;
+    if (refs.length === 0) continue;
+    if (pending && lastVerse && !(refs[0][1] === "1" && refs[0][2] === "1")) lastVerse.text = `${lastVerse.text} ${cleanInline(pending)}`;
+    pending = "";
     refs.forEach((ref, k) => {
       const chapter = Number(ref[1]);
       const verse = Number(ref[2]);
@@ -216,7 +224,8 @@ export function parseBible(raw) {
         books.push(book);
       }
       if (!book) throw new Error("KJV: verse before Genesis 1:1");
-      (book.chapters[chapter - 1] ??= []).push({ verse, text: verseText });
+      lastVerse = { verse, text: verseText };
+      (book.chapters[chapter - 1] ??= []).push(lastVerse);
     });
   }
   if (books.length !== 66) throw new Error(`KJV: expected 66 books, found ${books.length}`);
@@ -294,4 +303,37 @@ export function parsePlay(raw, { startAt, prologueLabel = "Prologue", whole = fa
   }
   endSpeech();
   return scenes.filter((s) => s.speeches.length > 0);
+}
+
+/**
+ * Parses a Bible in the JSON layout [{ name, chapters: [[verse text, …], …] }] (e.g. the Berean
+ * Standard Bible). Verses listed in `omitted` are skipped when numbering, and conversion artifacts
+ * are removed (quotation marks are resolved per chapter by `markVerseQuotes`): "[’’]" markers, brackets around supplied
+ * words, and the Hebrew letter headings of Psalm 119's acrostic. Same output as parseBible.
+ */
+export function parseBibleJson(json, { omitted = {} } = {}) {
+  if (json.length !== 66) throw new Error(`Bible JSON: expected 66 books, found ${json.length}`);
+  return json.map((source, b) => {
+    const name = BIBLE_CANON[b].name;
+    if (source.chapters.length !== BIBLE_CANON[b].chapters) throw new Error(`Bible JSON: ${name} has ${source.chapters.length} chapters`);
+    const chapters = source.chapters.map((texts, c) => {
+      const skip = omitted[`${name} ${c + 1}`] ?? [];
+      let verse = 0;
+      return texts.map((text) => {
+        do verse++;
+        while (skip.includes(verse));
+        return { verse, text: cleanBibleVerse(text) };
+      });
+    });
+    return { name, number: b + 1, chapters };
+  });
+}
+
+function cleanBibleVerse(text) {
+  return text
+    .replace(/\[’’\]/g, "")
+    .replace(/\[([^\]]*)\]/g, "$1")
+    .replace(/\s*[א-ת]\s+[A-Z]{2,}\b/g, "") // "ב BETH"
+    .replace(/\s+/g, " ")
+    .trim();
 }

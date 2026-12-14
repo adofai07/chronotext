@@ -23,7 +23,7 @@ export function joinSuffix(first, second) {
  * without verse numbers). Units: { bookIndex, section, suffix?, text }. Returns
  * { units, merged, unresolved } — `unresolved` lists texts still repeated.
  */
-export function mergeRepeats(units, { joiner = " ", maxLength = 650 } = {}) {
+export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = Infinity } = {}) {
   let list = units.map((u) => ({ ...u }));
   let merged = 0;
   for (let pass = 0; pass < 8; pass++) {
@@ -58,6 +58,8 @@ export function mergeRepeats(units, { joiner = " ", maxLength = 650 } = {}) {
       // The previous block may already be a merge from this pass; joining it again is fine.
       if (sameSection(previous, unit)) options.push(borrow("previous", previous, unit) ?? { side: "previous", block: join(previous, unit) });
       if (sameSection(unit, following)) options.push(borrow("next", following, unit) ?? { side: "next", block: join(unit, following) });
+      // A merge never produces a block longer than `hardMax`; such repeats stay unresolved.
+      options.splice(0, options.length, ...options.filter((o) => o.block.text.length <= hardMax));
       if (options.length === 0) {
         next.push(unit);
         continue;

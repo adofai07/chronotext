@@ -34,6 +34,24 @@ export function pickRandom<T>(items: readonly T[], count: number, rng: Rng = Mat
 
 // ── Sampling ──────────────────────────────────────────────────────────────────
 
+const dealable = new WeakMap<readonly Passage[], readonly Passage[]>();
+
+/**
+ * Passages that can be dealt: all but those whose text (ignoring case and punctuation) appears
+ * more than once in the work, which no one could place. The build merges such repeats; the few
+ * it cannot (long word-for-word parallels) stay readable but are never dealt.
+ */
+export function dealablePassages(passages: readonly Passage[]): readonly Passage[] {
+  const cached = dealable.get(passages);
+  if (cached) return cached;
+  const key = (p: Passage) => p.text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const counts = new Map<string, number>();
+  for (const p of passages) counts.set(key(p), (counts.get(key(p)) ?? 0) + 1);
+  const result = passages.filter((p) => counts.get(key(p)) === 1);
+  dealable.set(passages, result);
+  return result;
+}
+
 export interface SampleResult {
   /** The sampled passages in true chronological order (the winning order). */
   sample: Passage[];
