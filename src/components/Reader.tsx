@@ -194,7 +194,7 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
                 aria-current={index === current ? "location" : undefined}
               >
                 {index === current && (
-                  <svg className="absolute -left-5 top-[0.6rem] text-ink" width="7" height="10" viewBox="0 0 7 10" aria-hidden="true">
+                  <svg className="absolute -left-5 top-[0.6rem] text-[var(--accent)]" width="7" height="10" viewBox="0 0 7 10" aria-hidden="true">
                     <path d="M0 0 L7 5 L0 10 Z" fill="currentColor" />
                   </svg>
                 )}
