@@ -158,7 +158,9 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
   it("keeps passages readable: playable length, no empty text", () => {
     const lengths = passages.map((p) => p.text.length).sort((a, b) => a - b);
     expect(lengths[0]).toBeGreaterThanOrEqual(10);
-    expect(lengths.at(-1)).toBeLessThanOrEqual(650);
+    // A verbatim repeat may borrow a neighbour's sentence to become unique (a handful of legal paragraphs).
+    expect(lengths.at(-1)).toBeLessThanOrEqual(900);
+    expect(lengths.filter((n) => n > 650).length / lengths.length).toBeLessThanOrEqual(0.0005);
     const median = lengths[Math.floor(lengths.length / 2)];
     expect(median).toBeGreaterThanOrEqual(SHORT_TALES.has(id) ? 60 : 100);
     expect(median).toBeLessThanOrEqual(320);
@@ -360,6 +362,22 @@ describe("third wave: memoirs, letters, documents and more", () => {
     const passages = read("kjv-bible").passages;
     const incomplete = passages.filter(([, , text]) => !/[.!?]['"’”)\]]*$/.test(text.trim()));
     expect(incomplete.length / passages.length).toBeLessThan(0.01);
+  });
+});
+
+describe("no verbatim repeats", () => {
+  const key = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  it.each(CATALOG.map((w) => w.id))("%s: every passage's text is unique within the work", (id) => {
+    const seen = new Set<string>();
+    const repeats = read(id).passages.filter(([, , text]) => seen.size === seen.add(key(text)).size);
+    expect(repeats.map(([, , t]) => t.slice(0, 60))).toEqual([]);
+  });
+
+  it("Nuremberg leaves out Day 1's re-reading of the Indictment", () => {
+    const work = read("nuremberg-trial");
+    const day1 = work.passages.filter(([s]) => /^Day 1 · /.test(work.sections[s][1])).map(([, , t]) => t).join(" ");
+    expect(day1).not.toContain("They transformed the several states, provinces, and municipalities");
+    expect(work.passages.some(([, , t]) => t.includes("They transformed the several states, provinces, and municipalities"))).toBe(true);
   });
 });
 

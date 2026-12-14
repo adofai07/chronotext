@@ -9,7 +9,8 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses } from "./lib/chunker.mjs";
+import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses, splitSentences } from "./lib/chunker.mjs";
+import { mergeRepeats, repeatKey } from "./lib/repeats.mjs";
 import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
 import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
 import { parseBible, parseLetters, parsePlay, parseProse, romanToInt, titleCase } from "./lib/parsers.mjs";
@@ -591,6 +592,8 @@ const WORKS = [
     category: "history-documents",
     yearLabel: "1945–1946",
     description: "Indictment, the first twenty-nine days of proceedings, and the Judgment — dates hidden until you submit.",
+    // Day 1 reads the whole Indictment into the record; that verbatim re-reading is left out.
+    rereadSections: /^Day 1 · /,
     books: [
       {
         title: "Indictment",
@@ -755,7 +758,7 @@ async function fetchCommissionReport() {
 
 // ── Chunking into units ───────────────────────────────────────────────────────
 /** @returns {Array<{ section: string, suffix?: string, text: string }>} */
-function unitsForBook(book, raw, id) {
+function unitsForBook(book, raw, id, reread) {
   if (book.kind === "bible") {
     return parseBible(raw).flatMap((b) =>
       b.chapters.flatMap((verses, c) =>
@@ -791,6 +794,15 @@ function unitsForBook(book, raw, id) {
   }
   const source = book.extract ? extractSubStory(raw, book.extract.start, book.extract.end) : raw;
   const sections = parseProse(source, { id, ...book.prose });
+  if (reread) {
+    for (const section of sections.filter((s) => reread.sections.test(s.label))) {
+      const before = section.paragraphs.length;
+      // Sentences (30+ characters) found verbatim earlier are re-read; the rest of the session stays.
+      const isReread = (sentence) => repeatKey(sentence).length >= 30 && reread.earlier.includes(repeatKey(sentence));
+      section.paragraphs = section.paragraphs.map((p) => splitSentences(p).filter((s) => !isReread(s)).join(" ")).filter((p) => /\p{L}/u.test(p));
+      if (verbose && before > section.paragraphs.length) console.log(`${id}: ${section.label}: ${before - section.paragraphs.length} paragraph(s) fully re-read`);
+    }
+  }
   if (book.prose.dedupeEnding) {
     const last = sections.at(-1)?.paragraphs;
     if (last?.length) last[last.length - 1] = dedupeEnding(last[last.length - 1]);
@@ -835,17 +847,24 @@ for (const work of WORKS) {
   }
 
   const bookTitles = [];
-  const units = [];
+  const chunks = [];
   for (const book of work.books) {
     const raw = book.kind === "commission" ? await fetchCommissionReport() : await fetchText(book.gutenberg);
-    const bookUnits = unitsForBook(book, raw, work.id);
+    // Paragraphs a session merely re-reads from an earlier book of the work are left out.
+    const reread = work.rereadSections && { sections: work.rereadSections, earlier: repeatKey(chunks.map((u) => u.text).join(" ")) };
+    const bookUnits = unitsForBook(book, raw, work.id, reread);
     for (const unit of bookUnits) {
       const title = unit.book ?? book.title;
       let bookIndex = bookTitles.indexOf(title);
       if (bookIndex < 0) bookIndex = bookTitles.push(title) - 1;
-      units.push({ ...unit, bookIndex });
+      chunks.push({ ...unit, bookIndex });
     }
   }
+  // A passage repeated word for word elsewhere cannot be placed, so each copy joins a neighbour.
+  const joiner = ["play", "playset"].includes(work.books[0].kind) ? "\n" : " ";
+  const { units, merged, unresolved } = mergeRepeats(chunks, { joiner });
+  if (unresolved.length) console.warn(`${work.id}: ${unresolved.length} repeated passage(s) could not be merged, e.g. "${unresolved[0].slice(0, 80)}"`);
+  if (verbose && merged) console.log(`${work.id}: merged ${merged} repeated passage(s)`);
 
   const sectionKeys = new Map();
   const sections = [];

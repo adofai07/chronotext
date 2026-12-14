@@ -3,6 +3,7 @@ import { balanceQuotes, continuesQuotation, detectQuoteStyle, groupPlayLines, gr
 import { cleanInline, containsBoilerplate, extractSubStory, stripBracketBlocks, stripGutenbergBoilerplate, toParagraphs } from "./gutenberg.mjs";
 import { isJunkParagraph, parseBible, parsePlay, parseProse, romanToInt, titleCase } from "./parsers.mjs";
 import { BIBLE_CANON } from "./canon.mjs";
+import { joinSuffix, mergeRepeats } from "./repeats.mjs";
 
 const wrap = (body, title = "A TEST BOOK") =>
   [
@@ -134,6 +135,45 @@ describe("groupVerses", () => {
       [5, 5],
     ]);
     expect(groups[1].text.startsWith("Jesus wept. Then said")).toBe(true);
+  });
+});
+
+describe("verbatim repeats", () => {
+  const unit = (text, section = "Psalms 107:", suffix) => ({ bookIndex: 0, section, suffix, text });
+
+  it("joins every copy of a repeated passage to a neighbour until each block is unique", () => {
+    const refrain = "Oh that men would praise the LORD for his goodness!";
+    const { units, merged, unresolved } = mergeRepeats([
+      unit("They cried unto the LORD in their trouble.", "Psalms 107:", "6"),
+      unit(refrain, "Psalms 107:", "8"),
+      unit("For he satisfieth the longing soul.", "Psalms 107:", "9"),
+      unit("Such as sit in darkness and in the shadow of death.", "Psalms 107:", "10"),
+      unit(refrain.toUpperCase(), "Psalms 107:", "15"),
+    ]);
+    expect(merged).toBe(2);
+    expect(unresolved).toEqual([]);
+    expect(units.some((u) => u.text === refrain)).toBe(false);
+    expect(units.find((u) => u.text.startsWith("For he"))).toBeUndefined(); // shorter side was chosen
+    expect(units.map((u) => u.suffix)).toEqual(["6", "8–9", "10–15"]);
+  });
+
+  it("never merges across sections and reports what stays repeated", () => {
+    const { units, unresolved } = mergeRepeats([unit("Selah, the same words.", "A"), unit("Selah, the same words.", "B")]);
+    expect(units).toHaveLength(2);
+    expect(unresolved).toEqual(["Selah, the same words."]);
+  });
+
+  it("borrows only the adjacent sentence when a whole neighbour would make the block too long", () => {
+    const long = `${"The tribunal heard the evidence at length. ".repeat(12).trim()} The court then adjourned.`;
+    const { units } = mergeRepeats([unit(long, "Day 2"), unit("The charter applies to all defendants equally.", "Day 2"), unit("The charter applies to all defendants equally.", "Day 9"), unit("Next witness.", "Day 9")], { maxLength: 300 });
+    expect(units[0].text.endsWith("at length.")).toBe(true);
+    expect(units[1].text).toBe("The court then adjourned. The charter applies to all defendants equally.");
+  });
+
+  it("joins verse and section-number suffixes into ranges", () => {
+    expect(joinSuffix("4", "5–6")).toBe("4–6");
+    expect(joinSuffix("§3", "§4")).toBe("§3–4");
+    expect(joinSuffix(undefined, undefined)).toBeUndefined();
   });
 });
 

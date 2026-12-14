@@ -28,13 +28,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1859",
     "description": "Recalled to Life, the Golden Thread and the Track of a Storm — London and Paris in revolution.",
-    "passageCount": 3228,
+    "passageCount": 3225,
     "bookCount": 1,
     "books": [
       "A Tale of Two Cities"
     ],
     "file": "books/a-tale-of-two-cities.json",
-    "bytes": 797571
+    "bytes": 797535
   },
   {
     "id": "huckleberry-finn",
@@ -114,13 +114,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1812",
     "description": "Grimms' 'Ashputtel': the hazel tree, the three nights of the festival and the golden slipper.",
-    "passageCount": 78,
+    "passageCount": 76,
     "bookCount": 1,
     "books": [
       "Cinderella"
     ],
     "file": "books/cinderella.json",
-    "bytes": 14337
+    "bytes": 14319
   },
   {
     "id": "crime-and-punishment",
@@ -525,7 +525,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "1611",
     "description": "Every verse of all 66 books, Genesis to Revelation. A Genesis verse beside one from Acts is fair game.",
-    "passageCount": 21274,
+    "passageCount": 21213,
     "bookCount": 66,
     "books": [
       "Genesis",
@@ -596,7 +596,7 @@ export const CATALOG: WorkMeta[] = [
       "Revelation"
     ],
     "file": "books/kjv-bible.json",
-    "bytes": 4558006
+    "bytes": 4557071
   },
   {
     "id": "communist-manifesto",
@@ -692,13 +692,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1858",
     "description": "Lincoln's speeches in all seven joint debates, Ottawa to Alton (Douglas's are not in this edition).",
-    "passageCount": 1320,
+    "passageCount": 1316,
     "bookCount": 1,
     "books": [
       "The Lincoln–Douglas Debates"
     ],
     "file": "books/lincoln-douglas-debates.json",
-    "bytes": 354779
+    "bytes": 354737
   },
   {
     "id": "titanic",
@@ -760,7 +760,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1945–1946",
     "description": "Indictment, the first twenty-nine days of proceedings, and the Judgment — dates hidden until you submit.",
-    "passageCount": 18445,
+    "passageCount": 18159,
     "bookCount": 5,
     "books": [
       "Indictment",
@@ -770,7 +770,7 @@ export const CATALOG: WorkMeta[] = [
       "Judgment & Sentences"
     ],
     "file": "books/nuremberg-trial.json",
-    "bytes": 4889999
+    "bytes": 4826012
   },
   {
     "id": "odyssey",
@@ -902,13 +902,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1890",
     "description": "From English Fairy Tales: straw, sticks and bricks, and the wolf at the door.",
-    "passageCount": 36,
+    "passageCount": 34,
     "bookCount": 1,
     "books": [
       "The Three Little Pigs"
     ],
     "file": "books/three-little-pigs.json",
-    "bytes": 5390
+    "bytes": 5368
   },
   {
     "id": "marco-polo",
