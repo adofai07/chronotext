@@ -124,7 +124,13 @@ export function Reader({ work, text, sectionIndex, onSection, onPlay, onClose }:
       </aside>
 
       <article className="col-span-12 lg:col-span-8" aria-labelledby="reader-section">
-        <header className="rule-b pb-4">
+        {/* Above the text so the buttons stay put whatever the section's length. */}
+        <nav className="flex gap-2" aria-label="Section navigation">
+          {navButton(-1)}
+          {navButton(1)}
+        </nav>
+        <p className="micro mt-2 text-center text-muted">← → keys turn sections</p>
+        <header className="rule-b mt-8 pb-4">
           {work.isSeries && <p className="micro text-muted">{section.bookTitle}</p>}
           <h2 id="reader-section" className="display mt-1 text-[1.8rem] sm:text-[2.2rem]">
             {section.title}
@@ -140,11 +146,6 @@ export function Reader({ work, text, sectionIndex, onSection, onPlay, onClose }:
             </div>
           ))}
         </div>
-        <nav className="mt-12 flex gap-2 border-t border-ink pt-4" aria-label="Section navigation">
-          {navButton(-1)}
-          {navButton(1)}
-        </nav>
-        <p className="micro mt-3 text-center text-muted">← → keys turn sections</p>
       </article>
     </div>
   );
