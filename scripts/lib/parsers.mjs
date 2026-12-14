@@ -29,8 +29,12 @@ export function titleCase(text) {
 
 /** True for paragraphs that are not playable prose: titles, dividers, captions, bare numerals. */
 export function isJunkParagraph(text) {
-  if (!/[a-z]/.test(text)) return true; // ALL-CAPS titles, "* * *", "I."
-  if (text.length < 60 && !/[.!?…”’"'—)]$/.test(text)) return true; // chapter subtitles
+  // ALL-CAPS titles, "* * *", "I." — but quoted capitals are text: a letter's signature
+  // ("“JOHN SEWARD.”") or a shout ("“THOU HAST IT!”").
+  if (!/[a-z]/.test(text) && !/^["“‘][^a-z]*\p{Lu}/u.test(text)) return true;
+  // Chapter subtitles end without punctuation; a line ending in , ; : continues the text
+  // (a letter's "Yours ever," or a tale's "…and cried,").
+  if (text.length < 60 && !/[.!?…”’"'—),;:]$/.test(text)) return true;
   return false;
 }
 

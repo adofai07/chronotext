@@ -248,7 +248,9 @@ const WORKS = [
         gutenberg: 345,
         kind: "prose",
         // The source edition is followed by the publisher's back-catalogue advertisements.
-        prose: { headings: [romanChapter(/^\s*CHAPTER ([IVXL]+)\.?\s*$/)], endAt: /^\s*THE END\s*$/ },
+        // Italic document headings ("_Dr. Seward’s Diary._", "_Letter, Lucy Westenra to Mina
+        // Murray_.") are structure, not text.
+        prose: { headings: [romanChapter(/^\s*CHAPTER ([IVXL]+)\.?\s*$/)], endAt: /^\s*THE END\s*$/, dropParagraph: /^\s*_[^_]+_\.?\s*$/ },
       },
     ],
   },

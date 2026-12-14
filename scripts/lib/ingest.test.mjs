@@ -249,6 +249,29 @@ describe("verbatim repeats", () => {
   });
 });
 
+describe("letters and short lines", () => {
+  it("keeps sign-offs, quoted signatures and comma-ended lines, but not headings", () => {
+    for (const text of ["“Yours ever,", "“JOHN SEWARD.”", "“THOU HAST IT!”", "In the meantime it knocked a second time, and cried,", "Your obedient servant,"]) {
+      expect(isJunkParagraph(text), text).toBe(false);
+    }
+    for (const text of ["JONATHAN HARKER’S JOURNAL", "CHAPTER IV", "In Which Alice Meets the Queen", "* * *"]) {
+      expect(isJunkParagraph(text), text).toBe(true);
+    }
+  });
+
+  it("keeps a letter's last line, sign-off and signature together when each paragraph reopens the quote", () => {
+    const passages = groupProse([
+      `“${"We are hedged in with difficulties, all of us, my poor old fellow. ".repeat(2).trim()} If any need I shall write. In haste`,
+      "“Yours ever,",
+      "“JOHN SEWARD.”",
+      "7 September.—The first thing Van Helsing said to me when we met at Liverpool Street was a question.",
+    ]);
+    expect(passages[0].endsWith("In haste” “Yours ever,” “JOHN SEWARD.”")).toBe(true);
+    expect(passages[1].startsWith("7 September.")).toBe(true);
+    for (const p of passages) expect((p.match(/“/g) ?? []).length).toBe((p.match(/”/g) ?? []).length);
+  });
+});
+
 describe("run-on sentences", () => {
   it("carries a paragraph ending in a colon into the speech that follows", () => {
     const lead = "The wolf came to the house of straw and knocked at the door, and after a long while he said:";

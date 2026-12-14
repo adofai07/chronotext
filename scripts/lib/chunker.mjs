@@ -168,7 +168,14 @@ export function groupProse(paragraphs, options = {}) {
     // A sentence wrapped across paragraphs inside a quotation (a letter, a long speech) carries on
     // without a fresh opening mark: keep the passage and its quote state.
     const carriesQuote = runsOn && depth > 0 && !paragraph.trimStart().startsWith(open) && length + 1 + paragraph.length + 2 <= hardMax;
-    if (!carriesQuote && (depth > 0 || (length >= min && !runsOn))) flush();
+    // A run-on that reopens the quotation (letters reopen “ on every paragraph: "…In haste" /
+    // "“Yours ever," / "“JOHN SEWARD.”") closes it here and stays in the same passage.
+    const reopens = runsOn && depth > 0 && paragraph.trimStart().startsWith(open) && length + 2 + paragraph.length + 2 <= hardMax;
+    if (reopens) {
+      buffer[buffer.length - 1] += close;
+      depth = 0;
+    }
+    if (!carriesQuote && !reopens && (depth > 0 || (length >= min && !runsOn))) flush();
     // A paragraph normally starts outside any quotation; a poem stanza may continue one.
     const continues = !carriesQuote && continuesQuotation(paragraph, quoteStyle);
     if (continues && buffer.length > 0) flush();

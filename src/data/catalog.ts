@@ -11,13 +11,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1843",
     "description": "Five staves, from Marley's ghost to 'God bless Us, Every One!'",
-    "passageCount": 694,
+    "passageCount": 553,
     "bookCount": 1,
     "books": [
       "A Christmas Carol"
     ],
     "file": "books/a-christmas-carol.json",
-    "bytes": 165242
+    "bytes": 163730
   },
   {
     "id": "a-tale-of-two-cities",
@@ -28,13 +28,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1859",
     "description": "Recalled to Life, the Golden Thread and the Track of a Storm — London and Paris in revolution.",
-    "passageCount": 3225,
+    "passageCount": 2286,
     "bookCount": 1,
     "books": [
       "A Tale of Two Cities"
     ],
     "file": "books/a-tale-of-two-cities.json",
-    "bytes": 797535
+    "bytes": 787134
   },
   {
     "id": "huckleberry-finn",
@@ -45,13 +45,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1884",
     "description": "Huck and Jim down the Mississippi, from St. Petersburg to the Phelps farm.",
-    "passageCount": 2224,
+    "passageCount": 1691,
     "bookCount": 1,
     "books": [
       "Adventures of Huckleberry Finn"
     ],
     "file": "books/huckleberry-finn.json",
-    "bytes": 584542
+    "bytes": 580963
   },
   {
     "id": "alice",
@@ -62,14 +62,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1865 / 1871",
     "description": "Alice's Adventures in Wonderland and Through the Looking-Glass, complete — rabbit-hole to Red Queen.",
-    "passageCount": 1372,
+    "passageCount": 1062,
     "bookCount": 2,
     "books": [
       "Alice's Adventures in Wonderland",
       "Through the Looking-Glass"
     ],
     "file": "books/alice.json",
-    "bytes": 328284
+    "bytes": 324921
   },
   {
     "id": "all-quiet-on-the-western-front",
@@ -80,13 +80,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1929",
     "description": "Paul Bäumer's war, from the rest camp behind the lines to the quiet October day in 1918.",
-    "passageCount": 1609,
+    "passageCount": 1211,
     "bookCount": 1,
     "books": [
       "All Quiet on the Western Front"
     ],
     "file": "books/all-quiet-on-the-western-front.json",
-    "bytes": 354552
+    "bytes": 350569
   },
   {
     "id": "around-the-world-in-eighty-days",
@@ -97,13 +97,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1872",
     "description": "Phileas Fogg's wager, from the Reform Club to the eightieth evening.",
-    "passageCount": 1662,
+    "passageCount": 1281,
     "bookCount": 1,
     "books": [
       "Around the World in Eighty Days"
     ],
     "file": "books/around-the-world-in-eighty-days.json",
-    "bytes": 385569
+    "bytes": 381180
   },
   {
     "id": "cinderella",
@@ -114,13 +114,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1812",
     "description": "Grimms' 'Ashputtel': the hazel tree, the three nights of the festival and the golden slipper.",
-    "passageCount": 76,
+    "passageCount": 65,
     "bookCount": 1,
     "books": [
       "Cinderella"
     ],
     "file": "books/cinderella.json",
-    "bytes": 14319
+    "bytes": 14201
   },
   {
     "id": "crime-and-punishment",
@@ -131,13 +131,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1866",
     "description": "Six parts and the Epilogue — Raskolnikov's crime, his duel with Porfiry, and Siberia.",
-    "passageCount": 4590,
+    "passageCount": 3427,
     "bookCount": 1,
     "books": [
       "Crime and Punishment"
     ],
     "file": "books/crime-and-punishment.json",
-    "bytes": 1209627
+    "bytes": 1196479
   },
   {
     "id": "dracula",
@@ -148,13 +148,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1897",
     "description": "Journals, letters and telegrams, from Jonathan Harker's train to Bistritz to the race against sunset.",
-    "passageCount": 3333,
+    "passageCount": 2507,
     "bookCount": 1,
     "books": [
       "Dracula"
     ],
     "file": "books/dracula.json",
-    "bytes": 881590
+    "bytes": 869530
   },
   {
     "id": "frankenstein",
@@ -165,13 +165,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1818 / 1831",
     "description": "The complete text, from Robert Walton's letters to the final pursuit across the Arctic ice.",
-    "passageCount": 1584,
+    "passageCount": 1335,
     "bookCount": 1,
     "books": [
       "Frankenstein"
     ],
     "file": "books/frankenstein.json",
-    "bytes": 438994
+    "bytes": 436344
   },
   {
     "id": "gullivers-travels",
@@ -182,13 +182,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1726",
     "description": "All four voyages — Lilliput, Brobdingnag, Laputa and the land of the Houyhnhnms.",
-    "passageCount": 1968,
+    "passageCount": 1640,
     "bookCount": 1,
     "books": [
       "Gulliver's Travels"
     ],
     "file": "books/gullivers-travels.json",
-    "bytes": 551097
+    "bytes": 547347
   },
   {
     "id": "hamlet",
@@ -199,13 +199,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "c. 1600",
     "description": "The complete play, Act I, Scene I on the battlements to Fortinbras's volley in Act V.",
-    "passageCount": 604,
+    "passageCount": 492,
     "bookCount": 1,
     "books": [
       "Hamlet"
     ],
     "file": "books/hamlet.json",
-    "bytes": 167911
+    "bytes": 166783
   },
   {
     "id": "hansel-and-gretel",
@@ -216,13 +216,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1812",
     "description": "From Grimms' Fairy Tales: the wood-cutter's children, the bread-crumb trail and the witch's house.",
-    "passageCount": 115,
+    "passageCount": 94,
     "bookCount": 1,
     "books": [
       "Hansel and Gretel"
     ],
     "file": "books/hansel-and-gretel.json",
-    "bytes": 17018
+    "bytes": 16815
   },
   {
     "id": "jack-and-the-beanstalk",
@@ -233,13 +233,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1890",
     "description": "From English Fairy Tales: Milky-white, the magic beans and the giant's golden harp.",
-    "passageCount": 93,
+    "passageCount": 68,
     "bookCount": 1,
     "books": [
       "Jack and the Beanstalk"
     ],
     "file": "books/jack-and-the-beanstalk.json",
-    "bytes": 13787
+    "bytes": 13517
   },
   {
     "id": "jane-eyre",
@@ -250,13 +250,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1847",
     "description": "From Gateshead and Lowood to Thornfield and 'Reader, I married him.'",
-    "passageCount": 4182,
+    "passageCount": 2965,
     "bookCount": 1,
     "books": [
       "Jane Eyre"
     ],
     "file": "books/jane-eyre.json",
-    "bytes": 1073233
+    "bytes": 1059243
   },
   {
     "id": "les-miserables",
@@ -267,13 +267,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1862",
     "description": "All five volumes, from the Bishop of Digne to Jean Valjean's unmarked grave.",
-    "passageCount": 13609,
+    "passageCount": 10265,
     "bookCount": 1,
     "books": [
       "Les Misérables"
     ],
     "file": "books/les-miserables.json",
-    "bytes": 3279420
+    "bytes": 3241311
   },
   {
     "id": "moby-dick",
@@ -284,13 +284,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1851",
     "description": "All 135 chapters and the Epilogue, from 'Call me Ishmael' to the closing of the great shroud of the sea.",
-    "passageCount": 4562,
+    "passageCount": 3658,
     "bookCount": 1,
     "books": [
       "Moby-Dick"
     ],
     "file": "books/moby-dick.json",
-    "bytes": 1220297
+    "bytes": 1209571
   },
   {
     "id": "peter-pan",
@@ -301,13 +301,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1911",
     "description": "Peter and Wendy, complete — the Darling nursery, the Neverland and Wendy grown up.",
-    "passageCount": 1266,
+    "passageCount": 948,
     "bookCount": 1,
     "books": [
       "Peter Pan"
     ],
     "file": "books/peter-pan.json",
-    "bytes": 273746
+    "bytes": 270294
   },
   {
     "id": "pride-and-prejudice",
@@ -318,13 +318,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1813",
     "description": "The complete novel — manners, misjudgement and marriage, from Netherfield to Pemberley.",
-    "passageCount": 2657,
+    "passageCount": 2025,
     "bookCount": 1,
     "books": [
       "Pride and Prejudice"
     ],
     "file": "books/pride-and-prejudice.json",
-    "bytes": 720598
+    "bytes": 713612
   },
   {
     "id": "robinson-crusoe",
@@ -335,13 +335,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1719",
     "description": "From a restless youth in York through twenty-eight years on the island.",
-    "passageCount": 1818,
+    "passageCount": 1548,
     "bookCount": 1,
     "books": [
       "Robinson Crusoe"
     ],
     "file": "books/robinson-crusoe.json",
-    "bytes": 564978
+    "bytes": 561933
   },
   {
     "id": "romeo-and-juliet",
@@ -352,13 +352,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1597",
     "description": "The complete play, from the Chorus's 'two households' to the Prince's closing woe.",
-    "passageCount": 528,
+    "passageCount": 447,
     "bookCount": 1,
     "books": [
       "Romeo and Juliet"
     ],
     "file": "books/romeo-and-juliet.json",
-    "bytes": 137321
+    "bytes": 136487
   },
   {
     "id": "sense-and-sensibility",
@@ -369,13 +369,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1811",
     "description": "Elinor and Marianne Dashwood, from Norland Park to Delaford, in fifty chapters.",
-    "passageCount": 2420,
+    "passageCount": 1848,
     "bookCount": 1,
     "books": [
       "Sense and Sensibility"
     ],
     "file": "books/sense-and-sensibility.json",
-    "bytes": 695195
+    "bytes": 688748
   },
   {
     "id": "sherlock-holmes",
@@ -386,7 +386,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1887–1902",
     "description": "Four full books: A Study in Scarlet, The Sign of the Four, the twelve Adventures and The Hound of the Baskervilles.",
-    "passageCount": 5437,
+    "passageCount": 3991,
     "bookCount": 4,
     "books": [
       "A Study in Scarlet",
@@ -395,7 +395,7 @@ export const CATALOG: WorkMeta[] = [
       "The Hound of the Baskervilles"
     ],
     "file": "books/sherlock-holmes.json",
-    "bytes": 1441513
+    "bytes": 1425118
   },
   {
     "id": "snow-white",
@@ -406,13 +406,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1812",
     "description": "Grimms' 'Snowdrop': the mirror on the wall, the seven dwarfs and the poisoned apple.",
-    "passageCount": 77,
+    "passageCount": 62,
     "bookCount": 1,
     "books": [
       "Snow White"
     ],
     "file": "books/snow-white.json",
-    "bytes": 13298
+    "bytes": 13227
   },
   {
     "id": "jekyll-and-hyde",
@@ -423,13 +423,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1886",
     "description": "From the story of the door to Henry Jekyll's full statement of the case.",
-    "passageCount": 565,
+    "passageCount": 439,
     "bookCount": 1,
     "books": [
       "Strange Case of Dr. Jekyll and Mr. Hyde"
     ],
     "file": "books/jekyll-and-hyde.json",
-    "bytes": 145993
+    "bytes": 144722
   },
   {
     "id": "911-commission-report",
@@ -440,13 +440,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "2004",
     "description": "All thirteen chapters, from 'We Have Some Planes' to 'How to Do It? A Different Way of Organizing the Government.'",
-    "passageCount": 4929,
+    "passageCount": 4091,
     "bookCount": 1,
     "books": [
       "The 9/11 Commission Report"
     ],
     "file": "books/911-commission-report.json",
-    "bytes": 1208631
+    "bytes": 1199247
   },
   {
     "id": "pinocchio",
@@ -457,13 +457,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1883",
     "description": "Thirty-six chapters, from Mastro Cherry's talking log to a real boy.",
-    "passageCount": 1029,
+    "passageCount": 745,
     "bookCount": 1,
     "books": [
       "The Adventures of Pinocchio"
     ],
     "file": "books/pinocchio.json",
-    "bytes": 225196
+    "bytes": 222595
   },
   {
     "id": "art-of-war",
@@ -480,7 +480,7 @@ export const CATALOG: WorkMeta[] = [
       "The Art of War"
     ],
     "file": "books/art-of-war.json",
-    "bytes": 63471
+    "bytes": 65282
   },
   {
     "id": "franklin-autobiography",
@@ -491,13 +491,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1791",
     "description": "From a Boston boyhood to the Pennsylvania Assembly — the printer's own account.",
-    "passageCount": 1295,
+    "passageCount": 1001,
     "bookCount": 1,
     "books": [
       "The Autobiography of Benjamin Franklin"
     ],
     "file": "books/franklin-autobiography.json",
-    "bytes": 350115
+    "bytes": 347053
   },
   {
     "id": "darwin-autobiography",
@@ -508,13 +508,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1887",
     "description": "Recollections of the development of his mind and character, from Shrewsbury to Down.",
-    "passageCount": 530,
+    "passageCount": 418,
     "bookCount": 1,
     "books": [
       "The Autobiography of Charles Darwin"
     ],
     "file": "books/darwin-autobiography.json",
-    "bytes": 131510
+    "bytes": 130315
   },
   {
     "id": "bsb-bible",
@@ -525,7 +525,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "2022",
     "description": "All 66 books in clear modern English, Genesis to Revelation. Public domain since 2023.",
-    "passageCount": 21314,
+    "passageCount": 19749,
     "bookCount": 66,
     "books": [
       "Genesis",
@@ -596,7 +596,7 @@ export const CATALOG: WorkMeta[] = [
       "Revelation"
     ],
     "file": "books/bsb-bible.json",
-    "bytes": 4356582
+    "bytes": 4331925
   },
   {
     "id": "kjv-bible",
@@ -607,7 +607,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "1611",
     "description": "Every verse of all 66 books, Genesis to Revelation. A Genesis verse beside one from Acts is fair game.",
-    "passageCount": 21268,
+    "passageCount": 20236,
     "bookCount": 66,
     "books": [
       "Genesis",
@@ -678,7 +678,7 @@ export const CATALOG: WorkMeta[] = [
       "Revelation"
     ],
     "file": "books/kjv-bible.json",
-    "bytes": 4570569
+    "bytes": 4554744
   },
   {
     "id": "communist-manifesto",
@@ -689,13 +689,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1848",
     "description": "From 'A spectre is haunting Europe' through Sections I–IV.",
-    "passageCount": 315,
+    "passageCount": 266,
     "bookCount": 1,
     "books": [
       "The Communist Manifesto"
     ],
     "file": "books/communist-manifesto.json",
-    "bytes": 75621
+    "bytes": 75104
   },
   {
     "id": "count-of-monte-cristo",
@@ -706,13 +706,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1844",
     "description": "All 117 chapters, from the Pharaon's return to Marseilles to 'Wait and hope.'",
-    "passageCount": 11174,
+    "passageCount": 7932,
     "bookCount": 1,
     "books": [
       "The Count of Monte Cristo"
     ],
     "file": "books/count-of-monte-cristo.json",
-    "bytes": 2788776
+    "bytes": 2751627
   },
   {
     "id": "great-gatsby",
@@ -723,13 +723,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1925",
     "description": "All nine chapters of West Egg, green light and the boats against the current.",
-    "passageCount": 1321,
+    "passageCount": 972,
     "bookCount": 1,
     "books": [
       "The Great Gatsby"
     ],
     "file": "books/great-gatsby.json",
-    "bytes": 289566
+    "bytes": 286070
   },
   {
     "id": "hunchback-of-notre-dame",
@@ -740,13 +740,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1831",
     "description": "Eleven books of Paris in 1482 — Esmeralda, Quasimodo and the cathedral.",
-    "passageCount": 4233,
+    "passageCount": 3217,
     "bookCount": 1,
     "books": [
       "The Hunchback of Notre-Dame"
     ],
     "file": "books/hunchback-of-notre-dame.json",
-    "bytes": 1070277
+    "bytes": 1058821
   },
   {
     "id": "mozart-letters",
@@ -757,13 +757,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1769–1781",
     "description": "Letter by letter from Salzburg, Italy, Mannheim and Paris — dates revealed only after you submit.",
-    "passageCount": 1821,
+    "passageCount": 1427,
     "bookCount": 1,
     "books": [
       "The Letters of Mozart"
     ],
     "file": "books/mozart-letters.json",
-    "bytes": 464647
+    "bytes": 459966
   },
   {
     "id": "lincoln-douglas-debates",
@@ -774,13 +774,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1858",
     "description": "Lincoln's speeches in all seven joint debates, Ottawa to Alton (Douglas's are not in this edition).",
-    "passageCount": 1316,
+    "passageCount": 995,
     "bookCount": 1,
     "books": [
       "The Lincoln–Douglas Debates"
     ],
     "file": "books/lincoln-douglas-debates.json",
-    "bytes": 354737
+    "bytes": 351382
   },
   {
     "id": "titanic",
@@ -791,13 +791,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1912",
     "description": "A survivor's account, from Southampton to the Carpathia — and the lessons of the loss.",
-    "passageCount": 1034,
+    "passageCount": 792,
     "bookCount": 1,
     "books": [
       "The Loss of the S. S. Titanic"
     ],
     "file": "books/titanic.json",
-    "bytes": 275353
+    "bytes": 272790
   },
   {
     "id": "the-metamorphosis",
@@ -808,13 +808,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1915",
     "description": "Gregor Samsa's transformation, in three parts.",
-    "passageCount": 452,
+    "passageCount": 385,
     "bookCount": 1,
     "books": [
       "The Metamorphosis"
     ],
     "file": "books/the-metamorphosis.json",
-    "bytes": 121869
+    "bytes": 121153
   },
   {
     "id": "murder-at-the-vicarage",
@@ -825,13 +825,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1930",
     "description": "Miss Marple's first full-length case, told by the vicar of St. Mary Mead.",
-    "passageCount": 1945,
+    "passageCount": 1230,
     "bookCount": 1,
     "books": [
       "The Murder at the Vicarage"
     ],
     "file": "books/murder-at-the-vicarage.json",
-    "bytes": 412647
+    "bytes": 405992
   },
   {
     "id": "nuremberg-trial",
@@ -842,7 +842,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1945–1946",
     "description": "Indictment, the first twenty-nine days of proceedings, and the Judgment — dates hidden until you submit.",
-    "passageCount": 18159,
+    "passageCount": 13950,
     "bookCount": 5,
     "books": [
       "Indictment",
@@ -852,7 +852,7 @@ export const CATALOG: WorkMeta[] = [
       "Judgment & Sentences"
     ],
     "file": "books/nuremberg-trial.json",
-    "bytes": 4826012
+    "bytes": 4795209
   },
   {
     "id": "odyssey",
@@ -863,13 +863,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "c. 8th c. BC / 1900",
     "description": "All twenty-four books in Butler's prose, from the invocation of the Muse to Minerva's peace on Ithaca.",
-    "passageCount": 2016,
+    "passageCount": 1763,
     "bookCount": 1,
     "books": [
       "The Odyssey"
     ],
     "file": "books/odyssey.json",
-    "bytes": 638152
+    "bytes": 635357
   },
   {
     "id": "oedipus-trilogy",
@@ -880,7 +880,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "c. 429–401 BCE",
     "description": "Oedipus the King, Oedipus at Colonus and Antigone, played as one continuous story.",
-    "passageCount": 780,
+    "passageCount": 646,
     "bookCount": 3,
     "books": [
       "Oedipus the King",
@@ -888,7 +888,7 @@ export const CATALOG: WorkMeta[] = [
       "Antigone"
     ],
     "file": "books/oedipus-trilogy.json",
-    "bytes": 196662
+    "bytes": 195326
   },
   {
     "id": "phantom-of-the-opera",
@@ -899,13 +899,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1910",
     "description": "From the Prologue's proof that the Opera ghost existed to Erik's last secret.",
-    "passageCount": 2006,
+    "passageCount": 1521,
     "bookCount": 1,
     "books": [
       "The Phantom of the Opera"
     ],
     "file": "books/phantom-of-the-opera.json",
-    "bytes": 477221
+    "bytes": 473569
   },
   {
     "id": "picture-of-dorian-gray",
@@ -916,13 +916,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1890",
     "description": "Twenty chapters of a portrait that ages in the attic.",
-    "passageCount": 1773,
+    "passageCount": 1332,
     "bookCount": 1,
     "books": [
       "The Picture of Dorian Gray"
     ],
     "file": "books/picture-of-dorian-gray.json",
-    "bytes": 444586
+    "bytes": 439649
   },
   {
     "id": "helen-keller-story",
@@ -933,13 +933,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1903",
     "description": "Part I, Chapters I–XXIII: Tuscumbia, Anne Sullivan, w-a-t-e-r and Radcliffe.",
-    "passageCount": 858,
+    "passageCount": 718,
     "bookCount": 1,
     "books": [
       "The Story of My Life"
     ],
     "file": "books/helen-keller-story.json",
-    "bytes": 211072
+    "bytes": 209488
   },
   {
     "id": "the-sun-also-rises",
@@ -950,13 +950,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1926",
     "description": "Paris, the fiesta at Pamplona and the road to Madrid, in three books.",
-    "passageCount": 2149,
+    "passageCount": 1361,
     "bookCount": 1,
     "books": [
       "The Sun Also Rises"
     ],
     "file": "books/the-sun-also-rises.json",
-    "bytes": 399398
+    "bytes": 390587
   },
   {
     "id": "peter-rabbit",
@@ -967,13 +967,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1902",
     "description": "Flopsy, Mopsy, Cotton-tail and Peter — and Mr. McGregor's garden.",
-    "passageCount": 44,
+    "passageCount": 36,
     "bookCount": 1,
     "books": [
       "The Tale of Peter Rabbit"
     ],
     "file": "books/peter-rabbit.json",
-    "bytes": 5746
+    "bytes": 5662
   },
   {
     "id": "three-little-pigs",
@@ -984,13 +984,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1890",
     "description": "From English Fairy Tales: straw, sticks and bricks, and the wolf at the door.",
-    "passageCount": 34,
+    "passageCount": 23,
     "bookCount": 1,
     "books": [
       "The Three Little Pigs"
     ],
     "file": "books/three-little-pigs.json",
-    "bytes": 5368
+    "bytes": 5310
   },
   {
     "id": "marco-polo",
@@ -1001,13 +1001,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "c. 1300 / 1903",
     "description": "The Prologue and all four books of the narrative — Yule's notes, essays and indices removed.",
-    "passageCount": 2376,
+    "passageCount": 1850,
     "bookCount": 1,
     "books": [
       "The Travels of Marco Polo"
     ],
     "file": "books/marco-polo.json",
-    "bytes": 587934
+    "bytes": 581504
   },
   {
     "id": "wizard-of-oz",
@@ -1018,13 +1018,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1900",
     "description": "From the Kansas cyclone down the yellow brick road to the Emerald City and home again.",
-    "passageCount": 945,
+    "passageCount": 790,
     "bookCount": 1,
     "books": [
       "The Wonderful Wizard of Oz"
     ],
     "file": "books/wizard-of-oz.json",
-    "bytes": 219264
+    "bytes": 217806
   },
   {
     "id": "treasure-island",
@@ -1035,13 +1035,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1883",
     "description": "Six parts, from the old sea-dog at the Admiral Benbow to Silver's last escape.",
-    "passageCount": 1548,
+    "passageCount": 1220,
     "bookCount": 1,
     "books": [
       "Treasure Island"
     ],
     "file": "books/treasure-island.json",
-    "bytes": 385401
+    "bytes": 381656
   },
   {
     "id": "twenty-thousand-leagues",
@@ -1052,13 +1052,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1870",
     "description": "Aboard the Nautilus with Captain Nemo, from the shifting reef to the Maelstrom.",
-    "passageCount": 2576,
+    "passageCount": 2031,
     "bookCount": 1,
     "books": [
       "Twenty Thousand Leagues Under the Seas"
     ],
     "file": "books/twenty-thousand-leagues.json",
-    "bytes": 625045
+    "bytes": 618905
   },
   {
     "id": "war-and-peace",
@@ -1069,12 +1069,12 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1869",
     "description": "All fifteen books and both epilogues, from Anna Pávlovna's soirée to the philosophy of history.",
-    "passageCount": 13827,
+    "passageCount": 10567,
     "bookCount": 1,
     "books": [
       "War and Peace"
     ],
     "file": "books/war-and-peace.json",
-    "bytes": 3405876
+    "bytes": 3366451
   }
 ];

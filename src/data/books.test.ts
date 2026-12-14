@@ -163,7 +163,8 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
     expect(lengths.filter((n) => n > 650).length / lengths.length).toBeLessThanOrEqual(0.002);
     const median = lengths[Math.floor(lengths.length / 2)];
     expect(median).toBeGreaterThanOrEqual(SHORT_TALES.has(id) ? 60 : 100);
-    expect(median).toBeLessThanOrEqual(320);
+    // Review merges join context-poor neighbours, so typical blocks run a little longer.
+    expect(median).toBeLessThanOrEqual(360);
   });
 });
 
@@ -397,6 +398,14 @@ describe("Bibles", () => {
     const texts = read("bsb-bible").passages.map(([, , t]) => t);
     expect(texts.filter((t) => /["[\]א-ת]/.test(t))).toEqual([]);
     expect(texts.filter((t) => (t.match(/“/g) ?? []).length !== (t.match(/”/g) ?? []).length)).toEqual([]);
+  });
+});
+
+describe("letters", () => {
+  it("Dracula keeps letters' sign-offs and signatures, without the italic document headings", () => {
+    const texts = read("dracula").passages.map(([, , t]) => t);
+    expect(texts.some((t) => t.includes("In haste” “Yours ever,” “JOHN SEWARD.”"))).toBe(true);
+    expect(texts.filter((t) => /Dr\. Seward’s Diary\.|^Letter,? (from )?\w/.test(t))).toEqual([]);
   });
 });
 
