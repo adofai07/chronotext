@@ -1,0 +1,56 @@
+// Boundary review, shared by the review tool (which collects the answers) and the book build
+// (applies the cached answers). The review only ever decides "merge" or "keep" at a boundary.
+
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { joinSuffix } from "./repeats.mjs";
+
+/** Bump when the review question changes, so cached answers to the old question are not reused. */
+export const REVIEW_VERSION = 1;
+/** A merge must still fit on a card. */
+export const MERGED_MAX = 650;
+
+export const reviewKey = (title, a, b) =>
+  createHash("sha1").update(`${REVIEW_VERSION}\n${title}\n${a}\n${b}`).digest("hex");
+
+/** Reads the review cache (JSON lines of { key, decision, reason, … }) into a Map by key. */
+export function loadReviews(file) {
+  const reviews = new Map();
+  if (!existsSync(file)) return reviews;
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (!line) continue;
+    const { key, decision, reason } = JSON.parse(line);
+    reviews.set(key, { decision, reason });
+  }
+  return reviews;
+}
+
+/** Two consecutive units the review looks at: same book and section, and short enough to join. */
+export const reviewable = (a, b, joiner = " ") => a.bookIndex === b.bookIndex && a.section === b.section && a.text.length + joiner.length + b.text.length <= MERGED_MAX;
+
+/**
+ * Joins consecutive units wherever the cached review says "merge", as long as the growing block
+ * still fits within MERGED_MAX. Keys use the original neighbouring texts, so the result does not
+ * depend on the order merges are applied. Returns { units, merged, missing } — `missing` counts
+ * reviewable boundaries with no cached answer (left unmerged).
+ */
+export function applyReviews(units, title, reviews, { joiner = " " } = {}) {
+  const out = [];
+  let merged = 0;
+  let missing = 0;
+  units.forEach((unit, i) => {
+    const previous = units[i - 1];
+    const block = out.at(-1);
+    if (previous && reviewable(previous, unit, joiner)) {
+      const answer = reviews.get(reviewKey(title, previous.text, unit.text));
+      if (!answer) missing++;
+      else if (answer.decision === "merge" && block.text.length + joiner.length + unit.text.length <= MERGED_MAX) {
+        out[out.length - 1] = { ...block, suffix: joinSuffix(block.suffix, unit.suffix), text: `${block.text}${joiner}${unit.text}` };
+        merged++;
+        return;
+      }
+    }
+    out.push({ ...unit });
+  });
+  return { units: out, merged, missing };
+}

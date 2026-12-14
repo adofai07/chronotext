@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteVersePassage, splitSentences } from "./lib/chunker.mjs";
 import { OMITTED_VERSES } from "./lib/canon.mjs";
 import { mergeRepeats, repeatKey } from "./lib/repeats.mjs";
+import { applyReviews, loadReviews } from "./lib/review.mjs";
 import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
 import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
 import { parseBible, parseBibleJson, parseLetters, parsePlay, parseProse, romanToInt, titleCase } from "./lib/parsers.mjs";
@@ -20,6 +21,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE_DIR = resolve(ROOT, ".cache/gutenberg");
 const WEB_CACHE_DIR = resolve(ROOT, ".cache/web");
 const OUT_DIR = resolve(ROOT, "public/books");
+const REVIEW_UNITS = resolve(ROOT, ".cache/review/units");
+const reviews = loadReviews(resolve(ROOT, ".cache/review/boundaries.jsonl"));
+const reviewStats = { merged: 0, missing: 0 };
 const CATALOG_FILE = resolve(ROOT, "src/data/catalog.ts");
 
 const args = process.argv.slice(2);
@@ -886,9 +890,19 @@ for (const work of WORKS) {
   }
   // A passage repeated word for word elsewhere cannot be placed, so each copy joins a neighbour.
   const joiner = ["play", "playset"].includes(work.books[0].kind) ? "\n" : " ";
-  const { units, merged, unresolved } = mergeRepeats(chunks, { joiner, hardMax: 900 });
-  if (unresolved.length) console.warn(`${work.id}: ${unresolved.length} repeated passage(s) could not be merged, e.g. "${unresolved[0].slice(0, 80)}"`);
-  if (verbose && merged) console.log(`${work.id}: merged ${merged} repeated passage(s)`);
+  const deduped = mergeRepeats(chunks, { joiner, hardMax: 900 });
+  if (deduped.unresolved.length) console.warn(`${work.id}: ${deduped.unresolved.length} repeated passage(s) could not be merged, e.g. "${deduped.unresolved[0].slice(0, 80)}"`);
+  if (verbose && deduped.merged) console.log(`${work.id}: merged ${deduped.merged} repeated passage(s)`);
+
+  // Boundary review: the review tool reads these units (never the merged output,
+  // so reviews do not cascade) and caches its answers, which are applied here.
+  mkdirSync(REVIEW_UNITS, { recursive: true });
+  writeFileSync(resolve(REVIEW_UNITS, `${work.id}.json`), JSON.stringify({ id: work.id, title: work.title, joiner, units: deduped.units }));
+  const reviewed = applyReviews(deduped.units, work.title, reviews, { joiner });
+  const units = reviewed.units;
+  reviewStats.merged += reviewed.merged;
+  reviewStats.missing += reviewed.missing;
+  if (verbose && (reviewed.merged || reviewed.missing)) console.log(`${work.id}: review merged ${reviewed.merged} boundary(ies), ${reviewed.missing} not reviewed yet`);
 
   const sectionKeys = new Map();
   const sections = [];
@@ -954,3 +968,4 @@ writeFileSync(
 writeFileSync(resolve(OUT_DIR, "manifest.json"), JSON.stringify(manifest, null, 2));
 
 console.table(report);
+console.log(`Boundary review: ${reviewStats.merged} boundaries merged, ${reviewStats.missing} reviewable boundaries not reviewed yet`);

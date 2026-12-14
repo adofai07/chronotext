@@ -4,6 +4,7 @@ import { cleanInline, containsBoilerplate, extractSubStory, stripBracketBlocks, 
 import { isJunkParagraph, parseBible, parseBibleJson, parsePlay, parseProse, romanToInt, titleCase } from "./parsers.mjs";
 import { BIBLE_CANON } from "./canon.mjs";
 import { joinSuffix, mergeRepeats } from "./repeats.mjs";
+import { applyReviews, reviewKey } from "./review.mjs";
 
 const wrap = (body, title = "A TEST BOOK") =>
   [
@@ -173,6 +174,39 @@ describe("modern Bible JSON", () => {
     ]);
     expect(quoteVersePassage(marked[1].text, marked[1], marked[1])).toBe("“And I will put enmity between you and the woman.”");
     expect(quoteVersePassage(marked[0].text, marked[0], marked[0]).endsWith("cursed are you.”")).toBe(true);
+  });
+});
+
+describe("Boundary review (applying cached answers)", () => {
+  const unit = (text, section = "Chapter 1", suffix) => ({ bookIndex: 0, section, suffix, text });
+  const answers = (title, pairs) => new Map(pairs.map(([a, b, decision]) => [reviewKey(title, a, b), { decision, reason: "" }]));
+
+  it("joins only where the review says merge, chaining consecutive merges", () => {
+    const units = [unit("“Passepartout?”"), unit("“Present,” responded Passepartout."), unit("“Good,” said the judge."), unit("The court rose.")];
+    const reviews = answers("Eighty Days", [
+      [units[0].text, units[1].text, "merge"],
+      [units[1].text, units[2].text, "merge"],
+      [units[2].text, units[3].text, "keep"],
+    ]);
+    const { units: out, merged, missing } = applyReviews(units, "Eighty Days", reviews);
+    expect(out.map((u) => u.text)).toEqual(["“Passepartout?” “Present,” responded Passepartout. “Good,” said the judge.", "The court rose."]);
+    expect([merged, missing]).toEqual([2, 0]);
+  });
+
+  it("never merges across sections or past the card size, and counts unreviewed boundaries", () => {
+    const long = "x".repeat(400);
+    const units = [unit(long), unit(long), unit("Short one.", "Chapter 2"), unit("Short two.", "Chapter 2")];
+    const reviews = answers("T", [[long, long, "merge"]]);
+    const { units: out, merged, missing } = applyReviews(units, "T", reviews);
+    expect(out).toHaveLength(4); // 801 characters would not fit on a card, so that pair is not even reviewable
+    expect([merged, missing]).toEqual([0, 1]);
+  });
+
+  it("combines verse ranges and ignores answers given to a different book or review version", () => {
+    const units = [unit("And God said, Let there be light.", "Genesis 1:", "3"), unit("And God saw the light.", "Genesis 1:", "4")];
+    const { units: out } = applyReviews(units, "KJV", answers("KJV", [[units[0].text, units[1].text, "merge"]]));
+    expect(out).toEqual([{ ...units[0], suffix: "3–4", text: "And God said, Let there be light. And God saw the light." }]);
+    expect(applyReviews(units, "BSB", answers("KJV", [[units[0].text, units[1].text, "merge"]])).units).toHaveLength(2);
   });
 });
 
