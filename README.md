@@ -2,6 +2,18 @@
 
 Pick a complete public-domain book, series or canon, get 2–6 passages from anywhere in its full text, and sort them into the order they appear. React + Vite + TypeScript, no backend.
 
+![The library: 54 full-text works across six categories, with search](docs/screenshots/library.jpg)
+
+| A round | The result |
+| --- | --- |
+| ![Four passages from Pride and Prejudice to drag into order](docs/screenshots/round.jpg) | ![Out of order: the blocks slide into their true order and show where each falls in the book](docs/screenshots/result.jpg) |
+
+Drag the blocks into order (01 is earliest) and check. A wrong answer animates the blocks into their true order and shows where each passage falls in the work. Hints (reveal a location, lock a block in place) help but break your win streak. Every round has a spoiler-free puzzle code for bug reports.
+
+![Reading mode, light theme](docs/screenshots/reader.jpg)
+
+Reading mode shows the whole text one chapter, scene, letter or session at a time, remembers your place, and opens from **Read in context** after a round.
+
 ```sh
 npm install
 npm run dev          # play
@@ -18,9 +30,10 @@ npm run build:books  # re-ingest the full texts from Project Gutenberg
 | `scripts/lib/` | `gutenberg.mjs` boilerplate/markup stripping · `parsers.mjs` prose/KJV/play structure · `chunker.mjs` sentence, verse and play-line grouping |
 | `public/books/<id>.json` | Generated compact full texts, lazy-loaded per work and cached in memory |
 | `src/data/catalog.ts` | Generated manifest (metadata, passage counts, file sizes) |
-| `src/data/decode.ts` | Compact JSON → `Passage[]` |
-| `src/utils/gameEngine.ts` | Sampling, derangement shuffle, locked-slot reordering, hints, scoring, streaks |
-| `src/components/` | `Header`, `BookSelector`, `GameBoard`, `SortableCard`, `HintToolbar`, `TimelineBar`, `ResultsSummary` |
+| `src/data/decode.ts` | Compact JSON → `Passage[]` and reader sections |
+| `src/utils/gameEngine.ts` | Sampling, uniform shuffle, locked-slot reordering, hints, scoring, streaks |
+| `src/utils/puzzleCode.ts` | Spoiler-free puzzle codes |
+| `src/components/` | `Header`, `BookSelector`, `GameBoard`, `SortableCard`, `HintToolbar`, `PuzzleCode`, `TimelineBar`, `ResultsSummary`, `Reader` |
 | `src/styles/theme.css` | Swiss tokens, light/dark, Allo `ROND 0`, block colours (contrast-tested) |
 
 ## Puzzle codes
