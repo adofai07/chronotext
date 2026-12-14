@@ -29,7 +29,7 @@ export default function App() {
   const [streak, updateStreak] = useStreak();
 
   const [screen, setScreen] = useState<"setup" | "game" | "read">("setup");
-  const [reading, setReading] = useState<{ work: WorkMeta; text: LoadedWork; section: number } | null>(null);
+  const [reading, setReading] = useState<{ work: WorkMeta; text: LoadedWork; section: number; passage?: number } | null>(null);
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [selectedId, setSelectedId] = useState(CATALOG[0].id);
   const [roundSize, setRoundSize] = useState(4);
@@ -77,7 +77,7 @@ export default function App() {
           ? Math.max(0, text.sections.findIndex((s) => atPassage >= s.start && atPassage < s.end))
           : Math.min(saved, text.sections.length - 1);
       setSelectedId(work.id);
-      setReading({ work, text, section });
+      setReading({ work, text, section, passage: atPassage });
       setScreen("read");
       window.scrollTo({ top: 0 });
     } catch (err) {
@@ -91,7 +91,7 @@ export default function App() {
     setReading((r) => {
       if (!r) return r;
       saveReadingPosition(r.work.id, section);
-      return { ...r, section };
+      return { ...r, section, passage: undefined };
     });
   }, []);
 
@@ -186,6 +186,7 @@ export default function App() {
             text={reading.text}
             sectionIndex={reading.section}
             onSection={turnSection}
+            focusPassage={reading.passage}
             onPlay={() => startRound(reading.work.id)}
             onClose={goToSetup}
           />

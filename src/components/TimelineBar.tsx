@@ -12,6 +12,10 @@ interface TimelineBarProps {
   showScale?: boolean;
   /** Show each marker's percentage next to it (single-marker card use). */
   showValue?: boolean;
+  /** Glide markers to new positions (e.g. the reader's position following the scroll). */
+  animate?: boolean;
+  /** Decimal places for the `showValue` percentage. */
+  decimals?: number;
   className?: string;
   ariaLabel?: string;
 }
@@ -23,7 +27,7 @@ function clamp(value: number): number {
 }
 
 /** Sleek Swiss horizontal progress track marking where passages fall across the whole work. */
-export function TimelineBar({ markers, showScale = false, showValue = false, className = "", ariaLabel }: TimelineBarProps) {
+export function TimelineBar({ markers, showScale = false, showValue = false, animate = false, decimals = 0, className = "", ariaLabel }: TimelineBarProps) {
   return (
     <div className={className} role="img" aria-label={ariaLabel ?? markers.map((m) => `${Math.round(m.percent)}%`).join(", ")}>
       <div className="relative h-5">
@@ -38,7 +42,7 @@ export function TimelineBar({ markers, showScale = false, showValue = false, cla
         {markers.map((marker) => (
           <div
             key={marker.key}
-            className="absolute top-0 flex h-5 -translate-x-1/2 items-center"
+            className={`absolute top-0 flex h-5 -translate-x-1/2 items-center ${animate ? "motion-safe:transition-[left] motion-safe:duration-200 motion-safe:ease-out" : ""}`}
             style={{ left: `${clamp(marker.percent)}%` }}
           >
             <div
@@ -63,7 +67,7 @@ export function TimelineBar({ markers, showScale = false, showValue = false, cla
         <div className="micro tnum mt-1 flex justify-between opacity-80">
           <span>0%</span>
           {showValue && markers[0] ? (
-            <span className="font-bold opacity-100">{Math.round(markers[0].percent)}% through</span>
+            <span className="font-bold opacity-100">{markers[0].percent.toFixed(decimals)}% through</span>
           ) : (
             <span>50%</span>
           )}
