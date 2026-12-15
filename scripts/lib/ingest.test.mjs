@@ -562,6 +562,7 @@ describe("new sources", () => {
       "PEP: 9999", "", "Scope", "=====", "",
       "* New __future__ imports", "    These are forbidden, e.g. in os.path or sys_path(), see :func:`len` and `spam`.", "",
       "Read more at www.python.org and in the :ref:`guide <guide>`.", "",
+      "Python 3.13 is out, e.g. 3.13.0a3 for alpha 3, where \"a\" == alpha. The == and != operators compare x == y.", "",
     ].join("\n");
     expect(parsePep(source)).toEqual([
       {
@@ -569,6 +570,7 @@ describe("new sources", () => {
         paragraphs: [
           "New `__future__` imports. These are forbidden, e.g. in `os.path` or `sys_path()`, see `len` and `spam`.",
           "Read more at www.python.org and in the guide.",
+          "Python 3.13 is out, e.g. `3.13.0a3` for alpha 3, where `\"a\"` `==` alpha. The `==` and `!=` operators compare `x == y`.",
         ],
       },
     ]);

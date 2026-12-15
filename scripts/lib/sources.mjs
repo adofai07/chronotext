@@ -155,6 +155,13 @@ const PROSE_ROLES = /^:(ref|doc|term|abbr|emphasis|strong|sup|sub|sup|title-refe
 // Code written without markup: dunders, calls ("len()", "os.path.join()"), snake_case names and
 // dotted names ("sys.modules", "typing.Any"), unless part of a URL, path or domain.
 const BARE_CODE = /(?<![\w.`/\\@-])(?:__\w+__(?:\(\))?|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\(\)|[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?:\.[A-Za-z_]\w*)*|_?[a-z]\w+(?:\.[A-Za-z_]\w*)+)(?![\w`/\\@-]|\.\w)/g; // not "e.g"
+// Release numbers with a pre-release or dev suffix ("3.13.0a3", "2.0.post1"; not "Python 3.13"),
+// and comparisons ('"a" == alpha').
+const BARE_VERSION = /(?<![\w.`/-])\d+(?:\.\d+)+(?:(?:a|b|rc)\d+|\.(?:dev|post)\d+)(?![\w`]|\.\w)/g;
+const OPERAND = String.raw`("[^"\n]{1,20}"|'[^'\n]{1,20}'|\w+(?:\.\w+)*(?:\(\))?)`;
+const BARE_COMPARISON = new RegExp(String.raw`(?<![\w"'\`.\u0000])${OPERAND}( ?)(==|!=)( ?)${OPERAND}(?![\w"'\`\u0000])`, "g");
+/** Words that make "the == and != operators" prose about an operator, not a comparison. */
+const PROSE_OPERAND = /^(the|a|an|and|or|nor|not|is|are|that|this|first|of|to|in|on|with|for|as|if|but|than|then|when|where|which|while)$/i;
 const DOMAIN = /\.(org|com|net|io|edu|gov|int|uk|de|fr|jp|html?|txt|rst|pdf|png|svg|py|pyc|pyw|pyi|pyd|so|dll|exe|toml|cfg|ini|json|yaml|yml|md|zip|whl|tar|gz|c|h)$/;
 
 /**
@@ -180,7 +187,23 @@ function pepInline(text, { code = false } = {}) {
     .replace(/`([^`<]+?)\s*<[^>]+>`__?/g, "$1") // `text <url>`_
     .replace(/`([^`]+)`_{1,2}/g, "$1") // `link`_
     .replace(/`([^`]+)`/g, (_, name) => asCode(name)); // `default role`
-  if (code) out = out.replace(BARE_CODE, (name) => (DOMAIN.test(name) && !name.endsWith("()") ? name : hold(name)));
+  if (code) {
+    const quoted = (s) => /^["']/.test(s);
+    const word = (s) => /^[a-z]{2,}$/.test(s);
+    const comparison = (whole, left, before, op, after, right) => {
+      if (PROSE_OPERAND.test(left) || PROSE_OPERAND.test(right)) return `${left}${before}${hold(op)}${after}${right}`;
+      // '"rc" == release candidate': the quoted value and the operator are code, the meaning is prose.
+      if (quoted(left) && word(right)) return `${hold(left)}${before}${hold(op)}${after}${right}`;
+      if (word(left) && quoted(right)) return `${left}${before}${hold(op)}${after}${hold(right)}`;
+      return hold(whole);
+    };
+    out = out
+      // Twice: "The == and != operators" shares "and" between two matches.
+      .replace(BARE_COMPARISON, comparison)
+      .replace(BARE_COMPARISON, comparison)
+      .replace(BARE_VERSION, hold)
+      .replace(BARE_CODE, (name) => (DOMAIN.test(name) && !name.endsWith("()") ? name : hold(name)));
+  }
   return out
     .replace(/\s*\[(#?[\w-]*|\d+)\]_/g, "") // [1]_ / [#note]_ citations
     .replace(/\b([A-Za-z][\w-]*?[A-Za-z0-9])__?(?=[\s.,;:!?)]|$)/g, "$1") // word_ link references (not __dunder__)

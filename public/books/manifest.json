@@ -349,7 +349,7 @@
     "format": "code",
     "yearLabel": "2000–2025",
     "description": "Every accepted, active and final PEP in the public domain, from PEP 1 to the 8000s — prose only, code examples removed.",
-    "passageCount": 21823,
+    "passageCount": 21826,
     "bookCount": 394,
     "books": [
       "PEP 1 — PEP Purpose and Guidelines",
@@ -748,7 +748,7 @@
       "PEP 8108 — 2027 Term Steering Council election"
     ],
     "file": "books/python-peps.json",
-    "bytes": 6188933
+    "bytes": 6189128
   },
   {
     "id": "robinson-crusoe",
