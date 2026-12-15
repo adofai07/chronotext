@@ -30,18 +30,22 @@ const FLIP_MS = 520;
 /**
  * Sorting strategy that understands locked slots. dnd-kit calls it for every item (including the
  * drag source, which renders as the dotted placeholder) with the current active/over indices; we
- * compute the projected order with the same helper used on drop, then translate each item from
- * its current slot rect to its projected slot rect. Locked items always resolve to zero offset.
+ * compute the projected order with the same helper used on drop, then stack the blocks (each as
+ * tall as its text) in that order and translate each item to its place in the stack.
  */
 function createLockedStrategy(order: string[], locked: ReadonlySet<string>): SortingStrategy {
   return ({ rects, activeIndex, overIndex, index }) => {
     if (activeIndex < 0 || overIndex < 0) return null;
-    const projected = moveUnlocked(order, locked, activeIndex, overIndex);
-    const target = projected.indexOf(order[index]);
     const current = rects[index];
-    const destination = rects[target];
-    if (!current || !destination) return null;
-    return { x: 0, y: destination.top - current.top, scaleX: 1, scaleY: 1 };
+    if (!current || rects.some((r) => !r)) return null;
+    const projected = moveUnlocked(order, locked, activeIndex, overIndex);
+    const gap = rects.length > 1 ? rects[1].top - (rects[0].top + rects[0].height) : 0;
+    let top = rects[0].top;
+    for (const id of projected) {
+      if (id === order[index]) return { x: 0, y: top - current.top, scaleX: 1, scaleY: 1 };
+      top += rects[order.indexOf(id)].height + gap;
+    }
+    return null;
   };
 }
 
@@ -200,7 +204,6 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
         role="list"
         aria-label={submitted ? "True chronological order" : "Your order, earliest first"}
         className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-y-3 sm:grid-cols-[4.25rem_minmax(0,1fr)]"
-        style={{ gridAutoRows: "1fr" }}
       >
         {rail}
         {submitted ? (
