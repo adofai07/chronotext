@@ -557,6 +557,23 @@ describe("new sources", () => {
     ]);
   });
 
+  it("sets PEP code written without markup, roles and default-role text as code spans", () => {
+    const source = [
+      "PEP: 9999", "", "Scope", "=====", "",
+      "* New __future__ imports", "    These are forbidden, e.g. in os.path or sys_path(), see :func:`len` and `spam`.", "",
+      "Read more at www.python.org and in the :ref:`guide <guide>`.", "",
+    ].join("\n");
+    expect(parsePep(source)).toEqual([
+      {
+        label: "Scope",
+        paragraphs: [
+          "New `__future__` imports. These are forbidden, e.g. in `os.path` or `sys_path()`, see `len` and `spam`.",
+          "Read more at www.python.org and in the guide.",
+        ],
+      },
+    ]);
+  });
+
   it("joins a sentence that carries on after code left out", () => {
     const source = [
       "PEP: 9999", "", "Style", "=====", "",

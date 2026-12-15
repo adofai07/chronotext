@@ -150,21 +150,38 @@ export function parseSpacelog(raw, { phases }) {
 const ADMONITIONS = /^\.\. (note|warning|important|tip|attention|caution|hint|seealso|epigraph|highlights|pull-quote)::\s*(.*)$/;
 const PEP_DROP_SECTIONS = /^(Copyright|References|Footnotes|Links|Reference Implementation|Implementation|Sample Implementation|Change ?log|Version History|Release Schedule|Release Manager and Crew|Features for .*|Open Issues|Appendix.*)$/i;
 
+// Roles whose text is prose or a link; any other role (:func:, :class:, :c:macro:, …) names code.
+const PROSE_ROLES = /^:(ref|doc|term|abbr|emphasis|strong|sup|sub|sup|title-reference|pep-reference|rfc-reference|download|numref|guilabel|menuselection|dfn|PEP|RFC):$/;
+// Code written without markup: dunders, calls ("len()", "os.path.join()"), snake_case names and
+// dotted names ("sys.modules", "typing.Any"), unless part of a URL, path or domain.
+const BARE_CODE = /(?<![\w.`/\\@-])(?:__\w+__(?:\(\))?|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\(\)|[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?:\.[A-Za-z_]\w*)*|_?[a-z]\w+(?:\.[A-Za-z_]\w*)+)(?![\w`/\\@-]|\.\w)/g; // not "e.g"
+const DOMAIN = /\.(org|com|net|io|edu|gov|int|uk|de|fr|jp|html?|txt|rst|pdf|png|svg|py|pyc|pyw|pyi|pyd|so|dll|exe|toml|cfg|ini|json|yaml|yml|md|zip|whl|tar|gz|c|h)$/;
+
 /**
- * Inline reStructuredText markup → plain text. With `code`, a ``literal`` becomes a `code span`
- * (one containing a backtick stays plain).
+ * Inline reStructuredText markup → plain text. With `code`, a ``literal``, a code role and
+ * `default-role text` become `code spans` (one containing a backtick stays plain), and so does
+ * code written without markup (`BARE_CODE`).
  */
 function pepInline(text, { code = false } = {}) {
   const literals = [];
-  return text
+  const hold = (literal) => `\u0000${literals.push(literal) - 1}\u0000`;
+  const asCode = (literal, plain = literal) => (code ? hold(literal) : plain);
+  let out = text
     // First, so a literal ``:alt:`` is not read as a role; restored at the end, untouched.
-    .replace(/``([^`]+)``/g, (_, literal) => `\u0000${literals.push(literal) - 1}\u0000`)
+    .replace(/``([^`]+)``/g, (_, literal) => hold(literal))
     .replace(/:pep:`([^`<]*?)\s*<(\d+)[^>]*>`/g, "$1") // :pep:`style guide <7>`
     .replace(/:pep:`(\d+)(#[^`]*)?`/g, (_, n) => `PEP ${Number(n)}`)
     .replace(/:rfc:`(\d+)`/g, "RFC $1")
-    .replace(/:[a-z:+-]+:`~?([^`<]*?)\s*(<[^>]*>)?`/g, "$1") // :func:`len`, :ref:`text <label>`
+    // :func:`len`, :ref:`text <label>`
+    .replace(/(:[a-zA-Z:+-]+:)`~?([^`<]*?)\s*(<[^>]*>)?`/g, (_, role, name) => {
+      const prose = PROSE_ROLES.test(role) || !/:(\w+:)?\w+:$/.test(role) || /\s\S+\s/.test(name.trim());
+      return prose || !name.trim() ? name : asCode(name.trim(), name);
+    })
     .replace(/`([^`<]+?)\s*<[^>]+>`__?/g, "$1") // `text <url>`_
-    .replace(/`([^`]+)`_{0,2}/g, "$1")
+    .replace(/`([^`]+)`_{1,2}/g, "$1") // `link`_
+    .replace(/`([^`]+)`/g, (_, name) => asCode(name)); // `default role`
+  if (code) out = out.replace(BARE_CODE, (name) => (DOMAIN.test(name) && !name.endsWith("()") ? name : hold(name)));
+  return out
     .replace(/\s*\[(#?[\w-]*|\d+)\]_/g, "") // [1]_ / [#note]_ citations
     .replace(/\b([A-Za-z][\w-]*?[A-Za-z0-9])__?(?=[\s.,;:!?)]|$)/g, "$1") // word_ link references (not __dunder__)
     .replace(/\*\*([^*]+)\*\*/g, "$1")
@@ -286,7 +303,12 @@ export function parsePep(source) {
   const closeParagraph = () => {
     if (!paragraph.length) return;
     const rawLines = paragraph;
-    let text = paragraph.map((l) => l.trim()).join(" ");
+    const lineTexts = paragraph.map((l) => l.trim());
+    // A term over its indented description ("* New __future__ imports" / "    These are …")
+    // ends where the description starts.
+    const contentIndent = (/^\s*(?:[*+-]|#\.|\d+[.)]|\(?[a-z]\))\s+/.exec(rawLines[0]) ?? /^\s*/.exec(rawLines[0]))[0].length;
+    if (rawLines.length > 1 && indentOf(rawLines[1]) > contentIndent && !/[.!?:;,]$/.test(lineTexts[0]) && /^["“(]?[A-Z]/.test(lineTexts[1])) lineTexts[0] += ".";
+    let text = lineTexts.join(" ");
     paragraph = [];
     let introducesCode = false;
     if (/::\s*$/.test(text)) {
