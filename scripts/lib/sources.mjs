@@ -78,7 +78,8 @@ export function parseStateOfTheUnion(raw) {
     seen.add(president);
     last = president.replace(/ \(second term\)$/, "");
     const paragraphs = blocksOf(rest.join("\n\n"))
-      .map((p) => cleanInline(p))
+      // One address opens its single quotes with a backtick (`goodness’).
+      .map((p) => cleanInline(p).replace(/`(?=\p{L})/gu, "‘"))
       .filter((p) => p && !isJunkParagraph(p));
     return { president, date, paragraphs };
   });
@@ -149,10 +150,15 @@ export function parseSpacelog(raw, { phases }) {
 const ADMONITIONS = /^\.\. (note|warning|important|tip|attention|caution|hint|seealso|epigraph|highlights|pull-quote)::\s*(.*)$/;
 const PEP_DROP_SECTIONS = /^(Copyright|References|Footnotes|Links|Reference Implementation|Implementation|Sample Implementation|Change ?log|Version History|Release Schedule|Release Manager and Crew|Features for .*|Open Issues|Appendix.*)$/i;
 
-/** Inline reStructuredText markup → plain text. */
-function pepInline(text) {
+/**
+ * Inline reStructuredText markup → plain text. With `code`, a ``literal`` becomes a `code span`
+ * (one containing a backtick stays plain).
+ */
+function pepInline(text, { code = false } = {}) {
+  const literals = [];
   return text
-    .replace(/``([^`]+)``/g, "$1") // first, so a literal ``:alt:`` is not read as a role
+    // First, so a literal ``:alt:`` is not read as a role; restored at the end, untouched.
+    .replace(/``([^`]+)``/g, (_, literal) => `\u0000${literals.push(literal) - 1}\u0000`)
     .replace(/:pep:`([^`<]*?)\s*<(\d+)[^>]*>`/g, "$1") // :pep:`style guide <7>`
     .replace(/:pep:`(\d+)(#[^`]*)?`/g, (_, n) => `PEP ${Number(n)}`)
     .replace(/:rfc:`(\d+)`/g, "RFC $1")
@@ -165,7 +171,12 @@ function pepInline(text) {
     .replace(/(^|[\s(“"'])\*([^*\s][^*]*?)\*/g, "$1$2")
     .replace(/\|([^|\s][^|]*?)\|/g, "$1")
     .replace(/\\(.)/g, "$1")
+    .replace(/`/g, "") // a stray mark from broken markup would open a code span
     .replace(/\s+/g, " ")
+    .replace(/\u0000(\d+)\u0000/g, (_, n) => {
+      const literal = literals[n].replace(/\s+/g, " ").trim();
+      return code && literal && !literal.includes("`") ? `\`${literal}\`` : literal;
+    })
     .trim();
 }
 
@@ -184,12 +195,27 @@ export function pepHeader(source) {
 
 /** A paragraph that carries on a sentence interrupted by an example. */
 const CONTINUATION = /^(except|which|where|whereas|when|while|without|with|but|and|or|nor|so|because|unless|if|then|that|than|instead|is|are|was|were|will|would|can|could|should|in|on|for|to|as|near|after|before|since|though|although|plus)\b/;
+/** Code kept with its paragraph must still fit on a card. */
+export const PEP_CODE = { maxLines: 12, maxChars: 420, maxWithParagraph: 560 };
+const CODE_DIRECTIVE = /^\.\. (code-block|code|sourcecode)::/;
+
+/** Lines of a code block without their common indentation, trailing spaces or blank edges. */
+function codeBlock(lines) {
+  const trimmed = lines.map((l) => l.replace(/\s+$/, ""));
+  const indent = Math.min(...trimmed.filter(Boolean).map((l) => /^ */.exec(l)[0].length));
+  const out = [];
+  for (const line of trimmed.map((l) => l.slice(indent))) if (line || (out.length && out.at(-1))) out.push(line);
+  while (out.length && !out.at(-1)) out.pop();
+  return out;
+}
 
 /**
- * A PEP's prose by section. Code (literal blocks after "::", code directives, doctests), tables,
- * directives, link targets and the references/copyright sections are left out; list items become
- * paragraphs. Section labels are the top heading, with " · subheading" below it.
- * Returns [{ label, paragraphs }].
+ * A PEP's text by section. Code examples (literal blocks after "::", code directives, doctests)
+ * stay with the paragraph before them as a fenced block ("\n```\n…\n```") when they fit on a card
+ * (`PEP_CODE`); ``literals`` become `code spans`. Longer code, tables, directives, link targets
+ * and the references/copyright sections are left out — and with them a sentence ending in ":" that
+ * only introduced them. List items become paragraphs. Section labels are the top heading, with
+ * " · subheading" below it. Returns [{ label, paragraphs }].
  */
 export function parsePep(source) {
   const lines = source.replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
@@ -202,19 +228,22 @@ export function parsePep(source) {
   let current = null;
   let dropSection = false;
   let skipDeeperThan = -1; // indentation of a block whose indented body is code or a directive
+  let capture = null; // the lines of a code block being skipped, { lines, directive }
   let paragraph = [];
   let paragraphIndent = 0;
   let inList = false;
   let leadIn = null; // the last paragraph kept, when it ends with ":" and what it introduces is still unknown
   let dropped = null; // the lead-in dropped last, until the next paragraph is kept
+  let codeTarget = null; // the paragraph a code block that follows right away belongs to
 
   /** "Don't do this:" introduces an example that is left out, so its last sentence goes too. */
   const dropLeadIn = () => {
+    codeTarget = null;
     if (!leadIn) return;
     const { paragraphs, index } = leadIn;
     leadIn = null;
     dropped = { paragraphs, original: paragraphs[index] };
-    const sentences = splitSentences(paragraphs[index]);
+    const sentences = splitSentences(paragraphs[index], { codeSpans: true });
     sentences.pop();
     if (sentences.length) paragraphs[index] = sentences.join(" ");
     else paragraphs.splice(index, 1);
@@ -230,46 +259,71 @@ export function parsePep(source) {
     } else current.paragraphs.push(text);
     dropped = null;
     const index = current.paragraphs.length - 1;
-    leadIn = /:$/.test(current.paragraphs[index]) ? { paragraphs: current.paragraphs, index } : null;
+    codeTarget = { paragraphs: current.paragraphs, index };
+    leadIn = /:$/.test(current.paragraphs[index]) ? codeTarget : null;
+  };
+  /** Appends a code block to the paragraph it follows, or leaves it out (with its lead-in). */
+  const attachCode = (rawLines) => {
+    const code = codeBlock(rawLines);
+    const text = code.join("\n");
+    const target = codeTarget;
+    const fits =
+      target && code.length > 0 && code.length <= PEP_CODE.maxLines && text.length <= PEP_CODE.maxChars && !text.includes("```") &&
+      target.paragraphs[target.index].length + text.length + 8 <= PEP_CODE.maxWithParagraph;
+    if (!fits) return dropLeadIn();
+    target.paragraphs[target.index] += `\n\`\`\`\n${text}\n\`\`\``;
+    leadIn = dropped = null;
+  };
+  const finishCapture = () => {
+    if (!capture) return;
+    const { lines: captured, directive } = capture;
+    capture = null;
+    // A directive's options (":linenos:") come before its body.
+    while (directive && captured.length && (!captured[0].trim() || /^\s*:[\w-]+:/.test(captured[0]))) captured.shift();
+    attachCode(captured);
   };
 
   const closeParagraph = () => {
     if (!paragraph.length) return;
-    let text = paragraph.join(" ");
+    const rawLines = paragraph;
+    let text = paragraph.map((l) => l.trim()).join(" ");
     paragraph = [];
     let introducesCode = false;
     if (/::\s*$/.test(text)) {
       skipDeeperThan = paragraphIndent;
+      capture = current && !dropSection ? { lines: [], directive: false } : null;
       introducesCode = /\S::\s*$/.test(text);
       text = text.replace(/\s*::\s*$/, introducesCode ? ":" : "");
-      if (!text) dropLeadIn(); // "::" on its own line, after a paragraph that ends with ":"
+      if (!text) return; // "::" on its own line, after a paragraph that ends with ":"
     }
     const item = /^([*+-]|#\.|\d+[.)]|\(?[a-z]\))\s+/.exec(text);
     // A list item is complete as written; a full stop marks where it ends.
     if (item) text = text.slice(item[0].length).replace(/([\p{L}\p{N})`*])$/u, "$1.");
     inList = Boolean(item) || (inList && paragraphIndent > 0);
-    // Doctests, table rows and listed signatures ("def get_events(tool_id: int)") are code.
     if (!current || dropSection) return;
-    if (/^>>>/.test(text) || /^[+|]/.test(text) || /^(``)?(def|class) \w+\(/.test(text)) return dropLeadIn();
-    const clean = pepInline(text);
-    // "Before:", "Rather not:" — a short lead-in whose example (code) is left out.
-    if (clean.length < 30 && /:$/.test(clean)) return;
-    if (clean && /[a-z]/.test(clean) && !isJunkParagraph(clean)) {
-      keep(clean);
-      if (introducesCode) dropLeadIn();
-    }
+    // A doctest is code; table rows and listed signatures ("def get_events(tool_id: int)") are left out.
+    if (/^>>>/.test(text)) return attachCode(rawLines);
+    if (/^[+|]/.test(text) || /^(``)?(def|class) \w+\(/.test(text)) return dropLeadIn();
+    const clean = pepInline(text, { code: true });
+    if (clean && /[a-z]/.test(clean) && !isJunkParagraph(clean)) keep(clean);
+    else codeTarget = null;
   };
 
   for (; i < lines.length; i++) {
     const line = lines[i];
     if (!line.trim()) {
       closeParagraph();
+      if (capture && skipDeeperThan >= 0) capture.lines.push("");
       continue;
     }
     const indent = indentOf(line);
     if (skipDeeperThan >= 0) {
-      if (indent > skipDeeperThan) continue;
+      if (indent > skipDeeperThan) {
+        capture?.lines.push(line);
+        continue;
+      }
       skipDeeperThan = -1;
+      finishCapture();
     }
     // Section heading: a title line with an underline (optionally an overline too).
     if (indent === 0 && i + 1 < lines.length && underline(lines[i + 1]) && !underline(line) && lines[i + 1].trim().length >= line.trim().length - 1) {
@@ -284,7 +338,7 @@ export function parsePep(source) {
       const label = levels.indexOf(char) === 0 ? top : `${top} · ${title}`;
       current = { label, paragraphs: [] };
       sections.push(current);
-      leadIn = dropped = null;
+      leadIn = dropped = codeTarget = null;
       i++;
       continue;
     }
@@ -297,14 +351,16 @@ export function parsePep(source) {
         continue;
       }
       skipDeeperThan = indent; // code-block, table, image, comment, link target, footnote
+      if (!current || dropSection) continue;
       // A plain-text block written as sentences (PEP 20's aphorisms) is prose, one line each.
       let prose = [];
-      if (/^\.\. code(-block)?:: text\s*$/.test(line.trim()) && current && !dropSection) {
+      if (/^\.\. code(-block)?:: text\s*$/.test(line.trim())) {
         const body = [];
         for (let j = i + 1; j < lines.length && (!lines[j].trim() || indentOf(lines[j]) > indent); j++) if (lines[j].trim()) body.push(lines[j].trim());
-        if (body.length && body.every((l) => /[a-z]/.test(l) && /[.!?]$/.test(l))) prose = body.map(pepInline);
+        if (body.length && body.every((l) => /[a-z]/.test(l) && /[.!?]$/.test(l))) prose = body.map((l) => pepInline(l, { code: true }));
       }
       if (prose.length) prose.forEach(keep);
+      else if (CODE_DIRECTIVE.test(line.trim())) capture = { lines: [], directive: true };
       else if (/^\.\. [\w:-]+::/.test(line.trim())) dropLeadIn(); // not comments, link targets or footnotes
       continue;
     }
@@ -324,9 +380,10 @@ export function parsePep(source) {
       continue;
     }
     if (!paragraph.length) paragraphIndent = indent;
-    paragraph.push(line.trim());
+    paragraph.push(line);
   }
   closeParagraph();
+  finishCapture();
   return sections.filter((s) => s.paragraphs.length);
 }
 

@@ -949,16 +949,17 @@ function unitsForBook(book, raw, id, reread) {
     return parseSpacelog(raw, { phases: book.phases }).flatMap((section) => groupPlayLines(section.speeches).map((text) => ({ section: section.label, text })));
   }
   if (book.kind === "peps") {
-    // Prose only: a PEP with little left once code and tables are gone (release schedules) is skipped.
+    // A PEP with little prose (release schedules: mostly tables) is skipped.
     return raw
       // PEP 333 is skipped: PEP 3333 restates it almost word for word.
       .filter(({ header, source }) => book.peps.statuses.test(header.status) && isPublicDomainPep(source) && !book.peps.skip.includes(Number(header.pep)))
       .flatMap(({ header, source }) => {
         const sections = parsePep(source);
-        if (sections.reduce((sum, s) => sum + s.paragraphs.join(" ").length, 0) < book.peps.minChars) return [];
+        const proseLength = (p) => p.replace(/\n```\n[\s\S]*?\n```/g, "").replace(/`/g, "").length;
+        if (sections.reduce((sum, s) => sum + s.paragraphs.reduce((n, p) => n + proseLength(p) + 1, 0), 0) < book.peps.minChars) return [];
         const title = `PEP ${Number(header.pep)} — ${header.title}`;
         const quoteStyle = detectQuoteStyle(source);
-        return sections.flatMap((section) => groupProse(section.paragraphs, { quoteStyle }).map((text) => ({ book: title, section: section.label, text })));
+        return sections.flatMap((section) => groupProse(section.paragraphs, { quoteStyle, code: true }).map((text) => ({ book: title, section: section.label, text })));
       });
   }
   if (book.kind === "opinions") {
@@ -1089,7 +1090,8 @@ for (const work of WORKS) {
   const joiner = ["play", "playset", "transcript"].includes(work.books[0].kind) ? "\n" : " ";
   // PEPs share boilerplate sections ("Security Implications: None known."), so a repeat may join the
   // neighbouring section of its PEP.
-  const deduped = mergeRepeats(chunks, { joiner, hardMax: 900, scope: work.books[0].kind === "peps" ? "book" : "section" });
+  const peps = work.books[0].kind === "peps";
+  const deduped = mergeRepeats(chunks, { joiner, hardMax: 900, scope: peps ? "book" : "section", ...(peps ? { sentences: { codeSpans: true } } : {}) });
   if (deduped.unresolved.length) console.warn(`${work.id}: ${deduped.unresolved.length} repeated passage(s) could not be merged, e.g. "${deduped.unresolved[0].slice(0, 80)}"`);
   if (verbose && deduped.merged) console.log(`${work.id}: merged ${deduped.merged} repeated passage(s)`);
 
@@ -1144,7 +1146,7 @@ function manifestEntry(work, books, passageCount, bytes) {
     author: work.author,
     category: work.category,
     isSeries: books.length > 1,
-    format: { bible: "verse", "bible-json": "verse", mormon: "verse", verses: "verse", play: "play", playset: "play", transcript: "play" }[work.books[0].kind] ?? "prose",
+    format: { bible: "verse", "bible-json": "verse", mormon: "verse", verses: "verse", play: "play", playset: "play", transcript: "play", peps: "code" }[work.books[0].kind] ?? "prose",
     yearLabel: work.yearLabel,
     description: work.description,
     passageCount,

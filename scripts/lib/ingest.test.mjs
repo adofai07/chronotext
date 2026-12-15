@@ -510,7 +510,7 @@ describe("new sources", () => {
     ]);
   });
 
-  it("keeps a PEP's prose and leaves out code, tables, directives and references", () => {
+  it("keeps a PEP's prose and short code, and leaves out tables, directives and references", () => {
     const source = [
       "PEP: 9999", "Title: Test", "Status: Final", "",
       "Abstract", "========", "",
@@ -524,31 +524,57 @@ describe("new sources", () => {
       "Copyright", "=========", "", "This document is placed in the public domain.", "",
     ].join("\n");
     expect(parsePep(source)).toEqual([
-      { label: "Abstract", paragraphs: ["This PEP adds spam() (see PEP 8 and the docs).", "first item.", "second item ends here."] },
+      {
+        label: "Abstract",
+        paragraphs: ["This PEP adds `spam()` (see PEP 8 and the docs).", "Example:\n```\nspam()\n```\n```\neggs()\n```", "first item.", "second item ends here."],
+      },
+      { label: "Abstract · Details", paragraphs: ["Before:\n```\nold()\n```"] },
     ]);
     expect(pepHeader(source)).toMatchObject({ pep: "9999", title: "Test", status: "Final" });
   });
 
-  it("drops a PEP sentence that introduces left-out code, but keeps one that introduces a list", () => {
+  it("keeps a PEP's short code with its lead-in, and drops a lead-in to code too long for a card", () => {
     const source = [
       "PEP: 9999", "", "Style", "=====", "",
-      "Inline comments should be rare. Don't do this::", "", "    x = x + 1  # increment", "",
-      "Future imports must appear first in the module, before other code:", "", ".. code-block:: python", "", "    from __future__ import annotations", "",
+      "Inline comments should be rare. Don't do this::", "", "    if x:", "        x = x + 1  # increment", "",
+      "Future imports must appear first in the module:", "", ".. code-block:: python", "   :linenos:", "", "    from __future__ import annotations", "",
       "The proposal makes the following changes to the checker:", "", "* names are checked.", "",
-      "The result is computed exactly as for the binary operator::", "", "    a + b", "",
-      "except that the operands are coerced first.", "",
+      "Inline comments are fine here. A long example follows::", "", ...Array.from({ length: 20 }, (_, k) => `    line_${k} = ${k}`), "",
+      "A doctest shows it:", "", ">>> 1 + 1", "2", "",
     ].join("\n");
     expect(parsePep(source)).toEqual([
       {
         label: "Style",
         paragraphs: [
-          "Inline comments should be rare.",
+          "Inline comments should be rare. Don't do this:\n```\nif x:\n    x = x + 1  # increment\n```",
+          "Future imports must appear first in the module:\n```\nfrom __future__ import annotations\n```",
           "The proposal makes the following changes to the checker:",
           "names are checked.",
-          "The result is computed exactly as for the binary operator: except that the operands are coerced first.",
+          "Inline comments are fine here.",
+          "A doctest shows it:\n```\n>>> 1 + 1\n2\n```",
         ],
       },
     ]);
+  });
+
+  it("joins a sentence that carries on after code left out", () => {
+    const source = [
+      "PEP: 9999", "", "Style", "=====", "",
+      "The result is computed exactly as for the binary operator::", "", ...Array.from({ length: 20 }, (_, k) => `    a${k} + b${k}`), "",
+      "except that the operands are coerced first.", "",
+    ].join("\n");
+    expect(parsePep(source)).toEqual([
+      { label: "Style", paragraphs: ["The result is computed exactly as for the binary operator: except that the operands are coerced first."] },
+    ]);
+  });
+
+  it("keeps code blocks whole when sentences are split and grouped", () => {
+    const paragraph = "Use it like this. Then call it:\n```\nx = f(1). Y = 2\nprint(\"done)\n```";
+    expect(splitSentences(paragraph, { codeSpans: true })).toEqual(["Use it like this.", "Then call it:\n```\nx = f(1). Y = 2\nprint(\"done)\n```"]);
+    expect(splitSentences("It returns. `None` is falsy.", { codeSpans: true })).toEqual(["It returns.", "`None` is falsy."]);
+    expect(splitSentences("Description: `Election. This is it.` Then vote.", { codeSpans: true })).toEqual(["Description: `Election. This is it.`", "Then vote."]);
+    // The unbalanced quotation mark inside the code adds no closing mark to the passage.
+    expect(groupProse([paragraph, "And that is all there is to say about it."], { quoteStyle: "straight", code: true })).toEqual([`${paragraph} And that is all there is to say about it.`]);
   });
 
   it("merges a repeat across sections of the same book when asked", () => {

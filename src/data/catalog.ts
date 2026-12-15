@@ -349,10 +349,10 @@ export const CATALOG: WorkMeta[] = [
     "author": "The Python community",
     "category": "series-canons",
     "isSeries": true,
-    "format": "prose",
+    "format": "code",
     "yearLabel": "2000–2025",
     "description": "Every accepted, active and final PEP in the public domain, from PEP 1 to the 8000s — prose only, code examples removed.",
-    "passageCount": 20007,
+    "passageCount": 21787,
     "bookCount": 394,
     "books": [
       "PEP 1 — PEP Purpose and Guidelines",
@@ -751,7 +751,7 @@ export const CATALOG: WorkMeta[] = [
       "PEP 8108 — 2027 Term Steering Council election"
     ],
     "file": "books/python-peps.json",
-    "bytes": 5596593
+    "bytes": 6183314
   },
   {
     "id": "robinson-crusoe",
@@ -1573,7 +1573,7 @@ export const CATALOG: WorkMeta[] = [
       "George W. Bush"
     ],
     "file": "books/state-of-the-union.json",
-    "bytes": 10433712
+    "bytes": 10433718
   },
   {
     "id": "supreme-court",

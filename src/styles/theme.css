@@ -115,6 +115,30 @@ select {
     font-variant-numeric: tabular-nums;
   }
 
+  /* Code in passages (PEPs): Fira Code on a faint tint of the text colour, so it reads on any block */
+  .code-block,
+  .code-span {
+    font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variation-settings: normal;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+
+  .code-block {
+    margin: 0.5em 0;
+    padding: 0.6em 0.8em;
+    font-size: 0.8em;
+    font-weight: 400;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .code-span {
+    padding: 0.05em 0.3em;
+    font-size: 0.86em;
+    overflow-wrap: anywhere;
+  }
+
   .display {
     font-weight: 800;
     line-height: 0.92;

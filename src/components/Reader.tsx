@@ -24,7 +24,6 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
   const { sections, passages } = text;
   const section = sections[sectionIndex];
   const verse = work.format === "verse";
-  const play = work.format === "play";
   const top = useRef<HTMLDivElement>(null);
   const rows = useRef(new Map<number, HTMLDivElement>());
   const inSection = (index?: number) => index !== undefined && index >= section.start && index < section.end;
@@ -169,7 +168,7 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
                 {verse && (
                   <span className="micro tnum pt-1.5 text-muted">{/§?\d+(?:–\d+)?$/.exec(passage.chapterOrSection)?.[0]}</span>
                 )}
-                <PassageText text={passage.text} play={play} className="text-[1.05rem] leading-[1.7] sm:text-[1.12rem]" />
+                <PassageText text={passage.text} format={work.format} className="text-[1.05rem] leading-[1.7] sm:text-[1.12rem]" />
               </div>
               );
           })}

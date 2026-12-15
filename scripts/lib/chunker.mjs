@@ -9,19 +9,38 @@ const ABBREVIATIONS = new Set([
 // Terminal punctuation, optional closing quotes/brackets, whitespace, then something that starts a
 // new sentence (optional opening quote/bracket and an upper-case letter or digit).
 const BOUNDARY = /([.!?]+|…|\.{3})(["'”’)\]]*)(\s+)(?=["'“‘(\[]*[A-Z0-9])/g;
+// The same, where a sentence may also open with a `code span`.
+const CODE_BOUNDARY = /([.!?]+|…|\.{3})(["'”’)\]`]*)(\s+)(?=["'“‘(\[`]*[A-Z0-9])/g;
+
+/** Where a paragraph's code blocks start (each "\n```\n…\n```"); they always end it. */
+export const CODE_FENCE = "\n```\n";
+/** Text without its code blocks and `code spans`, for tracking quotation marks. */
+export const proseOnly = (text) => text.replace(/\n```\n[\s\S]*?\n```/g, " ").replace(/`[^`\n]*`/g, "");
 
 /**
  * Splits running text into sentences, keeping abbreviations, initials and quoted dialogue intact.
  * `abbreviations` adds words that never end a sentence; `digitStarts: false` never starts one with
- * a digit (legal citations: "Ga. 1871", "Stat. 23").
+ * a digit (legal citations: "Ga. 1871", "Stat. 23"). With `codeSpans`, a sentence may open with a
+ * `code span`, and code blocks stay whole at the end of the last sentence.
  */
-export function splitSentences(text, { abbreviations, digitStarts = true } = {}) {
+export function splitSentences(text, { abbreviations, digitStarts = true, codeSpans = false } = {}) {
+  const fence = codeSpans ? text.indexOf(CODE_FENCE) : -1;
+  if (fence >= 0) {
+    const sentences = splitSentences(text.slice(0, fence), { abbreviations, digitStarts, codeSpans });
+    const code = text.slice(fence);
+    if (sentences.length) sentences[sentences.length - 1] += code;
+    else sentences.push(code);
+    return sentences;
+  }
+  const boundary = codeSpans ? CODE_BOUNDARY : BOUNDARY;
   const sentences = [];
   let start = 0;
-  BOUNDARY.lastIndex = 0;
+  boundary.lastIndex = 0;
   let match;
-  while ((match = BOUNDARY.exec(text))) {
+  while ((match = boundary.exec(text))) {
     const punct = match[1];
+    // Never inside a `code span` (an odd number of backticks before the boundary).
+    if (codeSpans && (text.slice(0, match.index + punct.length + match[2].length).match(/`/g) ?? []).length % 2 === 1) continue;
     if (punct === "." && match[2] === "") {
       if (!digitStarts && /\d/.test(text[match.index + match[0].length])) continue;
       const word = /([A-Za-z][A-Za-z.]*)$/.exec(text.slice(start, match.index))?.[1] ?? "";
@@ -134,7 +153,11 @@ export const PROSE_DEFAULTS = {
  * for as long as the passage stays within `hardMax`.
  */
 export function groupProse(paragraphs, options = {}) {
-  const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax, sentences: sentenceOptions } = { ...PROSE_DEFAULTS, ...options };
+  const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax, sentences, code = false } = { ...PROSE_DEFAULTS, ...options };
+  // With `code`, sentences may carry code (see splitSentences), which ends a sentence and holds no quotations.
+  const sentenceOptions = code ? { ...sentences, codeSpans: true } : sentences;
+  const ends = code ? (text) => /\n```$/.test(text) || endsSentence(text) : endsSentence;
+  const prose = code ? proseOnly : (text) => text;
   const [open, close] = QUOTE_MARKS[quoteStyle];
   /** @type {Array<{ text: string, startsOpen: boolean, endsOpen: boolean }>} */
   const passages = [];
@@ -169,7 +192,7 @@ export function groupProse(paragraphs, options = {}) {
     // Each paragraph reopens any quotation it continues, so quote state restarts here.
     // A paragraph opening in lower case also continues the sentence (e.g. after a quoted verse).
     const continuesSentence = /^\p{Ll}/u.test(paragraph);
-    const runsOn = buffer.length > 0 && (!endsSentence(buffer.at(-1)) || continuesSentence);
+    const runsOn = buffer.length > 0 && (!ends(buffer.at(-1)) || continuesSentence);
     // A sentence wrapped across paragraphs inside a quotation (a letter, a long speech) carries on
     // without a fresh opening mark: keep the passage and its quote state.
     const carriesQuote = runsOn && depth > 0 && !paragraph.trimStart().startsWith(open) && length + 1 + paragraph.length + 2 <= hardMax;
@@ -182,7 +205,7 @@ export function groupProse(paragraphs, options = {}) {
     }
     if (!carriesQuote && !reopens && (depth > 0 || (length >= min && !runsOn))) flush();
     // A paragraph normally starts outside any quotation; a poem stanza may continue one.
-    const continues = !carriesQuote && continuesQuotation(paragraph, quoteStyle);
+    const continues = !carriesQuote && continuesQuotation(prose(paragraph), quoteStyle);
     if (continues && buffer.length > 0) flush();
     if (!carriesQuote) depth = continues ? 1 : 0;
     // A passage that begins here takes the paragraph's state; one carried over keeps its own.
@@ -192,13 +215,13 @@ export function groupProse(paragraphs, options = {}) {
       const next = length === 0 ? sentence.length : length + 1 + sentence.length;
       const full = buffer.length >= maxSentences || next > max;
       const canStretch = depth > 0 && next <= quoteMax && buffer.length < maxSentences + 2;
-      const runOn = !endsSentence(buffer.at(-1) ?? ".") || (i === 0 && continuesSentence);
+      const runOn = !ends(buffer.at(-1) ?? ".") || (i === 0 && continuesSentence);
       const canFinish = buffer.length > 0 && runOn && next + 2 <= hardMax;
       if (buffer.length > 0 && full && !canStretch && !canFinish) {
         // A lead-in that cannot reach its continuation ("…did the following acts:") opens the next
         // passage instead of dangling at the end of this one.
         const leadIn = buffer.at(-1);
-        const carry = depth === 0 && buffer.length > 1 && !endsSentence(leadIn) && leadIn.length + 1 + sentence.length + 2 <= hardMax;
+        const carry = depth === 0 && buffer.length > 1 && !ends(leadIn) && leadIn.length + 1 + sentence.length + 2 <= hardMax;
         if (carry) {
           buffer.pop();
           length -= leadIn.length + 1;
@@ -211,9 +234,9 @@ export function groupProse(paragraphs, options = {}) {
       }
       buffer.push(sentence);
       length = length === 0 ? sentence.length : length + 1 + sentence.length;
-      depth = quoteDepthAfter(sentence, quoteStyle, depth);
+      depth = quoteDepthAfter(prose(sentence), quoteStyle, depth);
       // The paragraph's last sentence waits for the boundary, where a run-on next paragraph can join.
-      if (length >= target && depth === 0 && endsSentence(sentence) && i < sentences.length - 1) flush();
+      if (length >= target && depth === 0 && ends(sentence) && i < sentences.length - 1) flush();
     }
   }
   flush(true);

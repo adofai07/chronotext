@@ -2,7 +2,7 @@ import { useSortable, type NewIndexGetter } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Check, MapPin, Menu, Pin } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
-import type { Passage } from "../data";
+import type { Passage, TextFormat } from "../data";
 import { slotLabel } from "../utils/gameEngine";
 import { TimelineBar } from "./TimelineBar";
 
@@ -22,8 +22,8 @@ export interface CardFaceProps {
   result?: CardResult;
   /** Floating copy rendered inside the DragOverlay. */
   overlay?: boolean;
-  /** Render play speaker names ("HAMLET.") as labels. */
-  play?: boolean;
+  /** How the work is laid out: play speaker names ("HAMLET.") become labels, PEP code is set in Fira Code. */
+  format?: TextFormat;
   controls?: ReactNode;
 }
 
@@ -31,40 +31,66 @@ const hairline = "color-mix(in srgb, currentColor 35%, transparent)";
 
 // Play passages put each speech on its own line as "SPEAKER. text".
 const SPEAKER_RE = /^([A-Z][A-Z’' ]*[A-Z])\. /;
+// Code (PEPs): a fenced block "\n```\n…\n```" (odd parts after splitting) and `code spans`.
+const CODE_BLOCK_RE = /\n```\n([\s\S]*?)\n```[ \n]?/;
+const CODE_SPAN_RE = /`([^`\n]+)`/;
 
-/** Passage body: keeps verse line breaks and sets play speaker names as bold small labels. */
+/** A line of text with its `code spans` set in Fira Code. */
+function withCodeSpans(line: string) {
+  if (!line.includes("`")) return line;
+  return line.split(CODE_SPAN_RE).map((part, i) =>
+    i % 2 ? (
+      <code key={i} className="code-span">
+        {part}
+      </code>
+    ) : (
+      part
+    ),
+  );
+}
+
+/** Passage body: keeps verse line breaks, sets play speaker names as bold small labels and code in Fira Code. */
 export function PassageText({
   text,
-  play,
+  format,
   className = "text-[0.98rem] font-medium leading-[1.5] sm:text-[1.05rem]",
 }: {
   text: string;
-  play: boolean;
+  format: TextFormat;
   className?: string;
 }) {
   return (
-    <p className={className}>
-      {text.split("\n").map((line, i) => {
-        const speaker = play ? SPEAKER_RE.exec(line) : null;
-        return (
-          <span key={i} className="block">
-            {speaker ? (
-              <>
-                <span className="micro mr-1.5 font-extrabold">{speaker[1]}</span>
-                {line.slice(speaker[0].length)}
-              </>
-            ) : (
-              line
-            )}
-          </span>
-        );
-      })}
-    </p>
+    <div className={className}>
+      {(format === "code" ? text.split(CODE_BLOCK_RE) : [text]).map((part, p) =>
+        p % 2 ? (
+          <pre key={p} className="code-block">
+            <code>{part}</code>
+          </pre>
+        ) : (
+          part.split("\n").map((line, i) => {
+            if (!line) return null;
+            const speaker = format === "play" ? SPEAKER_RE.exec(line) : null;
+            return (
+              <span key={`${p}-${i}`} className="block">
+                {speaker ? (
+                  <>
+                    <span className="micro mr-1.5 font-extrabold">{speaker[1]}</span>
+                    {line.slice(speaker[0].length)}
+                  </>
+                ) : (
+                  format === "code" ? withCodeSpans(line) : line
+                )}
+              </span>
+            );
+          })
+        ),
+      )}
+    </div>
   );
 }
 
 /** Presentational colored sentence block (used in the list, the drag overlay and the results). */
-export function CardFace({ passage, colorIndex, citation, locked, result, overlay, play, controls }: CardFaceProps) {
+export function CardFace({ passage, colorIndex, citation, locked, result, overlay, format, controls }: CardFaceProps) {
   const exact = result && result.submittedIndex === result.trueIndex;
   const style: CSSProperties = {
     background: `var(--block-${colorIndex}-bg)`,
@@ -104,7 +130,7 @@ export function CardFace({ passage, colorIndex, citation, locked, result, overla
             )}
           </div>
         )}
-        <PassageText text={passage.text} play={play ?? false} />
+        <PassageText text={passage.text} format={format ?? "prose"} />
         {result && (
           <TimelineBar
             className="mt-auto pt-1"
@@ -148,7 +174,7 @@ interface SortableCardProps {
   locked: boolean;
   /** Live projected slot while this card is being dragged (null otherwise). */
   projectedIndex: number | null;
-  play: boolean;
+  format: TextFormat;
   getNewIndex: NewIndexGetter;
   style?: CSSProperties;
 }
@@ -161,7 +187,7 @@ export function SortableCard({
   citation,
   locked,
   projectedIndex,
-  play,
+  format,
   getNewIndex,
   style,
 }: SortableCardProps) {
@@ -187,7 +213,7 @@ export function SortableCard({
           colorIndex={colorIndex}
           citation={citation}
           locked={locked}
-          play={play}
+          format={format}
           controls={<DragHandle />}
         />
       </div>

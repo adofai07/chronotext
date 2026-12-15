@@ -15,6 +15,7 @@ export default {
       },
       fontFamily: {
         sans: ['"Allo"', "system-ui", "-apple-system", "sans-serif"],
+        mono: ['"Fira Code"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       letterSpacing: { micro: "0.1em" },
       transitionTimingFunction: { swiss: "cubic-bezier(0.22, 1, 0.36, 1)" },

@@ -34,11 +34,11 @@ export interface BookWork {
   passages: Passage[];
 }
 
-export type TextFormat = "prose" | "verse" | "play";
+export type TextFormat = "prose" | "verse" | "play" | "code";
 
 /** Catalog manifest entry (generated); the passages themselves are lazy-loaded from `file`. */
 export interface WorkMeta extends Omit<BookWork, "passages"> {
-  /** How passages are laid out: running prose, numbered verses, or dramatic speeches. */
+  /** How passages are laid out: running prose, numbered verses, dramatic speeches, or prose with code. */
   format: TextFormat;
   passageCount: number;
   bookCount: number;

@@ -21,10 +21,11 @@ export function joinSuffix(first, second) {
  * until no block is duplicated or no further merge is possible. When a whole neighbour would make
  * the block longer than `maxLength`, only the neighbour's adjacent sentence is borrowed (prose
  * without verse numbers). With `scope: "book"` a neighbour may also be in the next or previous
- * section of the same book (a merged block keeps its first section). Units: { bookIndex, section,
- * suffix?, text }. Returns { units, merged, unresolved } — `unresolved` lists texts still repeated.
+ * section of the same book (a merged block keeps its first section); `sentences` are splitSentences
+ * options for borrowing. Units: { bookIndex, section, suffix?, text }. Returns { units, merged,
+ * unresolved } — `unresolved` lists texts still repeated.
  */
-export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = Infinity, scope = "section" } = {}) {
+export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = Infinity, scope = "section", sentences: sentenceOptions } = {}) {
   let list = units.map((u) => ({ ...u }));
   let merged = 0;
   for (let pass = 0; pass < 8; pass++) {
@@ -38,7 +39,7 @@ export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = I
     /** Moves only the neighbour's nearest sentence into the block, when a whole merge is too long. */
     const borrow = (side, neighbour, unit) => {
       if (unit.suffix || joiner !== " " || neighbour.text.length + 1 + unit.text.length <= maxLength) return null;
-      const sentences = splitSentences(neighbour.text);
+      const sentences = splitSentences(neighbour.text, sentenceOptions);
       if (sentences.length < 2) return null;
       const taken = side === "previous" ? sentences.at(-1) : sentences[0];
       const rest = (side === "previous" ? sentences.slice(0, -1) : sentences.slice(1)).join(" ");

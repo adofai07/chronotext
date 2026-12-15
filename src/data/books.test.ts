@@ -29,6 +29,9 @@ const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|th
 const MARKUP = /\[Illustration|\[Footnote|_\w|\{|\}|<\/?[a-z][^>]*>|&(nbsp|amp|quot|lt|gt|#\d+);|\bNOTE \d+\.|\bNOTES?\.—/;
 /** PEPs name code (__init__, {name}, <stdint.h>), so only leftover reStructuredText counts there. */
 const PEP_MARKUP = /\[Illustration|\[Footnote|&(nbsp|amp|quot|lt|gt|#\d+);|``|:[a-z]+:`|`_/;
+/** PEP passages carry code ("\n```\n…\n```" blocks and `spans`); prose checks look past it. */
+const CODE_BLOCKS = /\n```\n[\s\S]*?\n```/g;
+const withoutCode = (text: string) => text.replace(CODE_BLOCKS, " [code]").replace(/`[^`\n]*`/g, "code");
 
 describe("decodeWork", () => {
   const compact: CompactWork = {
@@ -112,6 +115,7 @@ describe("full-text catalog", () => {
 describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id, meta) => {
   const compact = read(id);
   const passages = decodeWork(compact, meta.isSeries);
+  const prose = (text: string) => (meta.format === "code" ? withoutCode(text) : text);
 
   it("matches its manifest entry", () => {
     expect(compact.id).toBe(id);
@@ -136,7 +140,7 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
     for (const p of passages) {
       // A PEP may legitimately print "******" (it never came from Gutenberg).
       expect(p.text, p.id).not.toMatch(id === "python-peps" ? /project gutenberg|gutenberg\.org/i : BOILERPLATE);
-      expect(p.text, p.id).not.toMatch(id === "python-peps" ? PEP_MARKUP : MARKUP);
+      expect(prose(p.text), p.id).not.toMatch(id === "python-peps" ? PEP_MARKUP : MARKUP);
     }
   });
 
@@ -154,9 +158,9 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
 
   it("keeps quotation marks paired (no passage cut inside a quote)", () => {
     const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
-    const unbalanced = passages.filter((p) => count(p.text, /“/g) !== count(p.text, /”/g) || count(p.text, /"/g) % 2 === 1);
+    const unbalanced = passages.map((p) => prose(p.text)).filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1);
     // The few that remain are faithful to the source (letters that reopen “ on every line, ditto marks).
-    expect(unbalanced.length / passages.length, unbalanced.slice(0, 3).map((p) => p.text.slice(0, 80)).join(" | ")).toBeLessThanOrEqual(0.005);
+    expect(unbalanced.length / passages.length, unbalanced.slice(0, 3).map((t) => t.slice(0, 80)).join(" | ")).toBeLessThanOrEqual(0.005);
   });
 
   it("keeps passages readable: playable length, no empty text", () => {
@@ -470,15 +474,27 @@ describe("no verbatim repeats", () => {
     expect(text).not.toMatch(/delivered the opinion of the Court\./);
   });
 
-  it("PEPs: prose of the public-domain PEPs, code left out", () => {
+  it("PEPs: the public-domain PEPs, with short code examples kept whole", () => {
     const work = read("python-peps");
     expect(work.books[0]).toBe("PEP 1 — PEP Purpose and Guidelines");
     expect(work.books).toContain("PEP 8 — Style Guide for Python Code");
     expect(work.books.some((b) => b.startsWith("PEP 333 "))).toBe(false);
     const zen = work.passages.filter(([s]) => work.books[work.sections[s][0]] === "PEP 20 — The Zen of Python").map(([, , t]) => t).join(" ");
     expect(zen).toContain("Beautiful is better than ugly.");
-    const text = work.passages.map(([, , t]) => t).join("\n");
-    expect(text).not.toMatch(/^(>>>|def \w+\(|class \w+\()/m);
+    const texts = work.passages.map(([, , t]) => t);
+    // Outside code blocks, no doctest or signature line is left over.
+    expect(texts.map(withoutCode).join("\n")).not.toMatch(/^(>>>|def \w+\(|class \w+\()/m);
+    // Code blocks are fenced in pairs, fit on a card, and never open a passage; code spans pair up on every line.
+    const blocks = texts.flatMap((t) => t.match(CODE_BLOCKS) ?? []);
+    expect(blocks.length).toBeGreaterThan(1000);
+    for (const block of blocks) expect(block.split("\n").length - 3).toBeLessThanOrEqual(12);
+    for (const t of texts) {
+      expect(t.replace(CODE_BLOCKS, "").match(/```/g), t.slice(0, 80)).toBeNull();
+      expect(t.startsWith("\n```"), t.slice(0, 80)).toBe(false);
+      for (const line of t.replace(CODE_BLOCKS, "").split("\n")) expect((line.match(/`/g) ?? []).length % 2, line.slice(0, 80)).toBe(0);
+    }
+    expect(texts.some((t) => t.includes("\n```\n>>> "))).toBe(true); // doctests are code too
+    expect(texts.filter((t) => /`[^`\n]+`/.test(t.replace(CODE_BLOCKS, ""))).length).toBeGreaterThan(5000);
   });
 
   it("Nuremberg leaves out Day 1's re-reading of the Indictment", () => {
@@ -498,10 +514,11 @@ describe("no cut-off sentences across the catalog", () => {
 
   it.each(CATALOG.map((w) => w.id))("%s: passages end on a sentence or clause boundary", (id) => {
     const passages = read(id).passages;
-    const cut = passages.filter(([, , text]) => !COMPLETE.test(text.trim()) && !SIGN_OFF.test(text.trim()));
+    // A passage may end with a code block ("Don't do this:" [code]).
+    const cut = passages.map(([, , text]) => withoutCode(text).trim()).filter((text) => !COMPLETE.test(text) && !SIGN_OFF.test(text));
     // Plays and the KJV allow a phrase break (comma) inside sentences longer than a card.
     const limit = PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : 0.005;
-    expect(cut.length / passages.length, cut.slice(0, 3).map(([, , t]) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
+    expect(cut.length / passages.length, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
   });
 
   it.each(CATALOG.map((w) => w.id))("%s: passages do not start mid-sentence", (id) => {

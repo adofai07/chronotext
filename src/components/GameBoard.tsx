@@ -52,7 +52,6 @@ function prefersReducedMotion(): boolean {
 export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
   const { order, work, cards, colorOf, phase } = round;
   const submitted = phase === "submitted";
-  const play = work.format === "play";
   const locked = useMemo(() => new Set(round.locked), [round.locked]);
   const revealed = useMemo(() => new Set(round.revealed), [round.revealed]);
 
@@ -212,7 +211,7 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                 colorIndex={colorOf[id]}
                 citation={citationFor(id)}
                 result={round.score?.placements[id]}
-                play={play}
+                format={work.format}
               />
             </div>
           ))
@@ -235,7 +234,7 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                     citation={citationFor(id)}
                     locked={locked.has(id)}
                     projectedIndex={activeId === id ? projected : null}
-                    play={play}
+                    format={work.format}
                     getNewIndex={getNewIndex}
                   />
                 </div>
@@ -249,7 +248,7 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                     colorIndex={colorOf[activeCard.id]}
                     citation={citationFor(activeCard.id)}
                     overlay
-                    play={play}
+                    format={work.format}
                     controls={<DragHandle />}
                   />
                 </div>
