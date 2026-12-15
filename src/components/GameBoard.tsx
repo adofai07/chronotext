@@ -81,7 +81,30 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
   const overIndex = overId ? order.indexOf(overId) : -1;
   const projected = activeIndex >= 0 ? projectedSlot(order, locked, activeIndex, overIndex >= 0 ? overIndex : activeIndex) : null;
 
+  /** Block tops (relative to the list) and heights, measured when a drag starts. */
+  const dragLayout = useRef<{ tops: number[]; heights: number[] } | null>(null);
+  // Slot numbers follow the blocks: while dragging, each moves to the top of the block that
+  // would land in its slot (blocks are as tall as their text, so slots shift with the order).
+  const railShift = useMemo(() => {
+    const layout = dragLayout.current;
+    if (activeIndex < 0 || overIndex < 0 || !layout || layout.tops.length !== order.length) return null;
+    const projectedOrder = moveUnlocked(order, locked, activeIndex, overIndex);
+    const gap = order.length > 1 ? layout.tops[1] - (layout.tops[0] + layout.heights[0]) : 0;
+    let top = layout.tops[0];
+    return projectedOrder.map((id, i) => {
+      const shift = top - layout.tops[i];
+      top += layout.heights[order.indexOf(id)] + gap;
+      return shift;
+    });
+  }, [activeIndex, overIndex, order, locked]);
+
   const handleDragStart = ({ active }: DragStartEvent) => {
+    const list = listRef.current;
+    if (list) {
+      const listTop = list.getBoundingClientRect().top;
+      const rects = [...list.querySelectorAll<HTMLElement>("[role=listitem]")].map((el) => el.getBoundingClientRect());
+      dragLayout.current = { tops: rects.map((r) => r.top - listTop), heights: rects.map((r) => r.height) };
+    }
     setActiveId(String(active.id));
     setOverId(String(active.id));
   };
@@ -179,7 +202,13 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
       key={`slot-${i}`}
       aria-hidden="true"
       className="flex flex-col items-start gap-1 border-t border-ink pr-2 pt-2"
-      style={{ gridRow: i + 1, gridColumn: 1 }}
+      style={{
+        gridRow: i + 1,
+        gridColumn: 1,
+        transform: railShift?.[i] ? `translateY(${railShift[i]}px)` : undefined,
+        // Animate only while dragging: after the drop the rows reflow to the same place at once.
+        transition: railShift ? "transform 200ms ease" : undefined,
+      }}
     >
       <span className="tnum display text-[1.5rem] sm:text-[1.9rem]">{slotLabel(i)}</span>
       {!submitted && locked.has(id) && <Pin size={14} strokeWidth={1.5} className="text-muted" />}
