@@ -5,6 +5,7 @@ import { isJunkParagraph, parseBible, parseBibleJson, parsePlay, parseProse, rom
 import { BIBLE_CANON } from "./canon.mjs";
 import { joinSuffix, mergeRepeats } from "./repeats.mjs";
 import { applyReviews, reviewKey } from "./review.mjs";
+import { joinLineQuotes, parsePep, parseSpacelog, pepHeader } from "./sources.mjs";
 
 const wrap = (body, title = "A TEST BOOK") =>
   [
@@ -482,5 +483,62 @@ describe("stripBracketBlocks safety", () => {
     expect(out).toContain("Chapter text continues here.");
     expect(out).toContain("More text.");
     expect(out).not.toContain("Escalade");
+  });
+});
+
+describe("new sources", () => {
+  it("splits legal citations only at real sentence ends", () => {
+    const text = "See Plessy v. Ferguson, 163 U. S. 537 (1896). The Act of 1789, 1 Stat. 73, is void. So it is.";
+    expect(splitSentences(text, { abbreviations: new Set(["v"]), digitStarts: false })).toEqual([
+      "See Plessy v. Ferguson, 163 U. S. 537 (1896).",
+      "The Act of 1789, 1 Stat. 73, is void.",
+      "So it is.",
+    ]);
+  });
+
+  it("drops the per-line quotation marks of early reports", () => {
+    expect(joinLineQuotes("declares, that “ he shall commission “ all the officers of the United States.”")).toBe("declares, that “ he shall commission  all the officers of the United States.”");
+    expect(joinLineQuotes("he says, “I \"am next to consider the common law.\" Then")).toBe("he says, “I am next to consider the common law.” Then");
+  });
+
+  it("reads Spacelog entries, including call signs on the Moon", () => {
+    const raw = "[04:06:45:57]\nCDR (TRANQ): Houston, Tranquility Base here.\n\n[04:06:46:06]\n_page : 1\nCC: Roger, Tranquility. O<sub>2</sub> - - copy.\n\n[04:06:46:10]\nN: (Unidentifiable Noise)\n";
+    const sections = parseSpacelog(raw, { phases: [["00:00:00:00", "Earlier"], ["04:06:46:06", "On the Moon"]] });
+    expect(sections).toEqual([
+      { label: "Day 5 · Earlier", speeches: [{ speaker: "ARMSTRONG", lines: ["Houston, Tranquility Base here."] }] },
+      { label: "Day 5 · On the Moon", speeches: [{ speaker: "CAPCOM", lines: ["Roger, Tranquility. O2 — copy."] }] },
+    ]);
+  });
+
+  it("keeps a PEP's prose and leaves out code, tables, directives and references", () => {
+    const source = [
+      "PEP: 9999", "Title: Test", "Status: Final", "",
+      "Abstract", "========", "",
+      "This PEP adds ``spam()`` (see :pep:`8` and `the docs <https://x>`_ [1]_).", "",
+      "Example::", "", "    spam()", "",
+      ".. code-block:: python", "", "    eggs()", "",
+      "* first item", "* second item ends here.", "",
+      "Details", "-------", "",
+      "Before:", "", ".. code-block:: python", "", "    old()", "",
+      "=====  =====", "a      b", "=====  =====", "",
+      "Copyright", "=========", "", "This document is placed in the public domain.", "",
+    ].join("\n");
+    expect(parsePep(source)).toEqual([
+      { label: "Abstract", paragraphs: ["This PEP adds spam() (see PEP 8 and the docs).", "first item.", "second item ends here."] },
+    ]);
+    expect(pepHeader(source)).toMatchObject({ pep: "9999", title: "Test", status: "Final" });
+  });
+
+  it("merges a repeat across sections of the same book when asked", () => {
+    const units = [
+      { bookIndex: 0, section: "Motivation", text: "We need a faster parser for large files." },
+      { bookIndex: 0, section: "Security", text: "None known." },
+      { bookIndex: 1, section: "Motivation", text: "Users asked for better error messages." },
+      { bookIndex: 1, section: "Security", text: "None known." },
+    ];
+    expect(mergeRepeats(units).unresolved).toEqual(["None known."]);
+    const { units: out, unresolved } = mergeRepeats(units, { scope: "book" });
+    expect(unresolved).toEqual([]);
+    expect(out.map((u) => u.text)).toEqual(["We need a faster parser for large files. None known.", "Users asked for better error messages. None known."]);
   });
 });

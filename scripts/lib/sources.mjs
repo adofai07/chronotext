@@ -1,0 +1,390 @@
+// Parsers for the non-novel sources: the Book of Mormon, the State of the Union addresses, the
+// Apollo 11 air-to-ground transcript, Python Enhancement Proposals and Supreme Court opinions.
+import { MORMON_CANON } from "./canon.mjs";
+import { splitSentences } from "./chunker.mjs";
+import { cleanInline, stripBracketBlocks, stripGutenbergBoilerplate } from "./gutenberg.mjs";
+import { decodeEntities } from "./html.mjs";
+import { isJunkParagraph, titleCase } from "./parsers.mjs";
+
+const blocksOf = (text) => text.split(/\n\s*\n/).map((b) => b.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
+
+/**
+ * The Book of Mormon (Gutenberg #17): "C:V text" verses (4 Nephi's are "4 Nephi 1:1 …") under
+ * book headings. Book and chapter summaries before the verses are left out. Same output as
+ * parseBible, verified against the chapter counts of MORMON_CANON.
+ */
+export function parseBookOfMormon(raw) {
+  const blocks = blocksOf(stripGutenbergBoilerplate(raw));
+  // The body starts at the second "THE FIRST BOOK OF NEPHI" (the first is in the contents).
+  const start = blocks.map((b, i) => (b.startsWith(MORMON_CANON[0].heading) ? i : -1)).filter((i) => i >= 0)[1];
+  if (start === undefined) throw new Error("Book of Mormon: could not find 1 Nephi");
+  const books = [];
+  let book = null;
+  let lastVerse = null;
+  for (const text of blocks.slice(start)) {
+    const next = MORMON_CANON[books.length];
+    if (next && text.length < 80 && text.startsWith(next.heading)) {
+      book = { name: next.name, number: books.length + 1, chapters: [] };
+      books.push(book);
+      lastVerse = null;
+      continue;
+    }
+    const refs = [...text.matchAll(/(?:^|\s)(?:4 Nephi )?(\d+):(\d+)\s/g)];
+    if (!refs.length || refs[0].index !== 0) {
+      // A block inside a chapter without a verse number continues the verse before it.
+      if (lastVerse && !/ Chapter \d+$/.test(text) && /[a-z]/.test(text)) lastVerse.text += ` ${cleanInline(text)}`;
+      if (/ Chapter \d+$/.test(text)) lastVerse = null;
+      continue;
+    }
+    refs.forEach((ref, k) => {
+      const end = k + 1 < refs.length ? refs[k + 1].index : text.length;
+      lastVerse = { verse: Number(ref[2]), text: cleanInline(text.slice(ref.index + ref[0].length, end)) };
+      (book.chapters[Number(ref[1]) - 1] ??= []).push(lastVerse);
+    });
+  }
+  if (books.length !== MORMON_CANON.length) throw new Error(`Book of Mormon: expected 15 books, found ${books.length}`);
+  books.forEach((b, i) => {
+    if (b.chapters.length !== MORMON_CANON[i].chapters || b.chapters.some((c) => !c?.length)) {
+      throw new Error(`Book of Mormon: ${b.name} has ${b.chapters.length} chapters, expected ${MORMON_CANON[i].chapters}`);
+    }
+  });
+  return books;
+}
+
+// The source names some presidents two ways.
+const PRESIDENT_NAMES = {
+  "Martin van Buren": "Martin Van Buren",
+  "George Herbert Walker Bush": "George H. W. Bush",
+  "George H.W. Bush": "George H. W. Bush",
+  "William J. Clinton": "Bill Clinton",
+};
+
+/**
+ * State of the Union Addresses (Gutenberg #5050): addresses separated by "***", each headed
+ * "State of the Union Address / President / Date". A president returning after a gap (Cleveland)
+ * gets a second book. Returns [{ president, date, paragraphs }].
+ */
+export function parseStateOfTheUnion(raw) {
+  const parts = stripBracketBlocks(stripGutenbergBoilerplate(raw)).split(/^\*{3}\s*$/m).slice(1);
+  const seen = new Set();
+  let last = null;
+  return parts.map((part) => {
+    const [heading, ...rest] = part.trim().split(/\n\s*\n/);
+    const [kind, name, date] = heading.split("\n").map((l) => l.trim());
+    if (kind !== "State of the Union Address" || !name || !date) throw new Error(`State of the Union: unexpected heading "${heading.slice(0, 80)}"`);
+    const plain = name.replace(/^by /, "");
+    let president = PRESIDENT_NAMES[plain] ?? plain;
+    if (president !== last && seen.has(president)) president = `${president} (second term)`;
+    seen.add(president);
+    last = president.replace(/ \(second term\)$/, "");
+    const paragraphs = blocksOf(rest.join("\n\n"))
+      .map((p) => cleanInline(p))
+      .filter((p) => p && !isJunkParagraph(p));
+    return { president, date, paragraphs };
+  });
+}
+
+/** Mission roles in the transcript, by the names players know. */
+const APOLLO_SPEAKERS = {
+  CDR: "ARMSTRONG",
+  LMP: "ALDRIN",
+  CMP: "COLLINS",
+  CC: "CAPCOM",
+  CT: "COMM TECH",
+  SC: "SPACECRAFT",
+  MS: "MOBILE STATION",
+  MSFN: "MSFN",
+  HORNET: "HORNET",
+  "SWIM 1": "SWIMMER",
+  "PRESIDENT NIXON": "PRESIDENT NIXON",
+};
+
+/** A long transmission (a read-out PAD) as lines of whole sentences up to `max` characters. */
+function packSentences(text, max) {
+  if (text.length <= max) return [text];
+  const lines = [];
+  for (const sentence of splitSentences(text)) {
+    if (lines.length && lines.at(-1).length + 1 + sentence.length <= max) lines[lines.length - 1] += ` ${sentence}`;
+    else lines.push(sentence);
+  }
+  return lines;
+}
+
+/**
+ * A Spacelog transcript (github.com/Spacelog): "[DD:HH:MM:SS]" entries of "SPEAKER: text" plus
+ * "_page"/"_tape" metadata lines. Entries are grouped into sections by mission phase and mission
+ * day; `phases` is a list of [first GET "DD:HH:MM:SS", title]. Returns
+ * [{ label, speeches: [{ speaker, lines }] }] for the play chunker.
+ */
+export function parseSpacelog(raw, { phases }) {
+  const sections = [];
+  for (const entry of raw.replace(/\r\n?/g, "\n").split(/\n(?=\[\d\d:\d\d:\d\d:\d\d\]\n)/)) {
+    const time = /^\[(\d\d):(\d\d):(\d\d):(\d\d)\]/.exec(entry);
+    if (!time) continue;
+    const lines = entry.split("\n").slice(1).filter((l) => !l.startsWith("_"));
+    // "CDR: …", or with the spacecraft's call sign on the Moon: "CDR (TRANQ): …".
+    const speech = /^([A-Z][A-Z0-9 ]*?)(?: \([A-Z ]+\))?:\s*([\s\S]*)$/.exec(lines.join("\n").trim());
+    if (!speech) continue;
+    const text = speech[2]
+      .replace(/\[glossary:([^\]|]+)(?:\|[^\]]*)?\]/g, "$1")
+      .replace(/\[time:[^\]|]*\|([^\]]*)\]/g, "$1")
+      .replace(/<[^>]+>/g, "") // O<sub>2</sub>
+      .replace(/\*{3}/g, "...") // NASA's mark for a garbled word
+      .replace(/\s+/g, " ")
+      // The transcript marks a break-off or pause with " - -" (or " -"): a dash.
+      .replace(/\s-(?:\s-)*(?=\s|$)/g, " —")
+      .trim();
+    // "..." (unintelligible) and "(Unidentifiable Noise)" are not speech.
+    if (!/[A-Za-z]/.test(text) || /^\([^)]*\)$/.test(text)) continue;
+    const get = time.slice(1, 5).join(":");
+    const phase = phases.filter(([from]) => from <= get).at(-1)[1];
+    const label = `Day ${Number(time[1]) + 1} · ${phase}`;
+    if (sections.at(-1)?.label !== label) sections.push({ label, speeches: [] });
+    sections.at(-1).speeches.push({ speaker: APOLLO_SPEAKERS[speech[1]] ?? speech[1].replace(/\d/g, "").trim(), lines: packSentences(text, 280) });
+  }
+  return sections;
+}
+
+// ── Python Enhancement Proposals (reStructuredText) ───────────────────────────
+const ADMONITIONS = /^\.\. (note|warning|important|tip|attention|caution|hint|seealso|epigraph|highlights|pull-quote)::\s*(.*)$/;
+const PEP_DROP_SECTIONS = /^(Copyright|References|Footnotes|Links|Reference Implementation|Implementation|Sample Implementation|Change ?log|Version History|Release Schedule|Release Manager and Crew|Features for .*|Open Issues|Appendix.*)$/i;
+
+/** Inline reStructuredText markup → plain text. */
+function pepInline(text) {
+  return text
+    .replace(/``([^`]+)``/g, "$1") // first, so a literal ``:alt:`` is not read as a role
+    .replace(/:pep:`([^`<]*?)\s*<(\d+)[^>]*>`/g, "$1") // :pep:`style guide <7>`
+    .replace(/:pep:`(\d+)(#[^`]*)?`/g, (_, n) => `PEP ${Number(n)}`)
+    .replace(/:rfc:`(\d+)`/g, "RFC $1")
+    .replace(/:[a-z:+-]+:`~?([^`<]*?)\s*(<[^>]*>)?`/g, "$1") // :func:`len`, :ref:`text <label>`
+    .replace(/`([^`<]+?)\s*<[^>]+>`__?/g, "$1") // `text <url>`_
+    .replace(/`([^`]+)`_{0,2}/g, "$1")
+    .replace(/\s*\[(#?[\w-]*|\d+)\]_/g, "") // [1]_ / [#note]_ citations
+    .replace(/\b([A-Za-z][\w-]*?[A-Za-z0-9])__?(?=[\s.,;:!?)]|$)/g, "$1") // word_ link references (not __dunder__)
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/(^|[\s(“"'])\*([^*\s][^*]*?)\*/g, "$1$2")
+    .replace(/\|([^|\s][^|]*?)\|/g, "$1")
+    .replace(/\\(.)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Header fields of a PEP ("PEP: 8", "Title: …", "Status: Final"). */
+export function pepHeader(source) {
+  const header = {};
+  let key = null;
+  for (const line of source.replace(/\r\n?/g, "\n").split("\n")) {
+    if (!line.trim()) break;
+    const m = /^([A-Za-z-]+):\s*(.*)$/.exec(line);
+    if (m) header[(key = m[1].toLowerCase())] = m[2].trim();
+    else if (key) header[key] += ` ${line.trim()}`;
+  }
+  return header;
+}
+
+/**
+ * A PEP's prose by section. Code (literal blocks after "::", code directives, doctests), tables,
+ * directives, link targets and the references/copyright sections are left out; list items become
+ * paragraphs. Section labels are the top heading, with " · subheading" below it.
+ * Returns [{ label, paragraphs }].
+ */
+export function parsePep(source) {
+  const lines = source.replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
+  let i = lines.findIndex((l) => !l.trim()); // skip the header fields
+  const underline = (l) => /^([=\-~^'"`#*+.:_])\1{2,}\s*$/.test(l);
+  const indentOf = (l) => /^ */.exec(l)[0].length;
+  const levels = [];
+  const sections = [];
+  let top = null;
+  let current = null;
+  let dropSection = false;
+  let skipDeeperThan = -1; // indentation of a block whose indented body is code or a directive
+  let paragraph = [];
+  let paragraphIndent = 0;
+  let inList = false;
+
+  const closeParagraph = () => {
+    if (!paragraph.length) return;
+    let text = paragraph.join(" ");
+    paragraph = [];
+    if (/::\s*$/.test(text)) {
+      skipDeeperThan = paragraphIndent;
+      text = text.replace(/\s*::\s*$/, (m) => (/\S::/.test(text.slice(-3)) ? ":" : ""));
+    }
+    const item = /^([*+-]|#\.|\d+[.)]|\(?[a-z]\))\s+/.exec(text);
+    // A list item is complete as written; a full stop marks where it ends.
+    if (item) text = text.slice(item[0].length).replace(/([\p{L}\p{N})`*])$/u, "$1.");
+    inList = Boolean(item) || (inList && paragraphIndent > 0);
+    // Doctests, table rows and listed signatures ("def get_events(tool_id: int)") are code.
+    if (!current || dropSection || /^>>>/.test(text) || /^[+|]/.test(text) || /^(``)?(def|class) \w+\(/.test(text)) return;
+    const clean = pepInline(text);
+    // "Before:", "Rather not:" — a short lead-in whose example (code) is left out.
+    if (clean.length < 30 && /:$/.test(clean)) return;
+    if (clean && /[a-z]/.test(clean) && !isJunkParagraph(clean)) current.paragraphs.push(clean);
+  };
+
+  for (; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) {
+      closeParagraph();
+      continue;
+    }
+    const indent = indentOf(line);
+    if (skipDeeperThan >= 0) {
+      if (indent > skipDeeperThan) continue;
+      skipDeeperThan = -1;
+    }
+    // Section heading: a title line with an underline (optionally an overline too).
+    if (indent === 0 && i + 1 < lines.length && underline(lines[i + 1]) && !underline(line) && lines[i + 1].trim().length >= line.trim().length - 1) {
+      closeParagraph();
+      const char = lines[i + 1].trim()[0] + (i > 0 && underline(lines[i - 1]) ? "o" : "");
+      if (!levels.includes(char)) levels.push(char);
+      const title = pepInline(line.trim());
+      if (levels.indexOf(char) === 0) {
+        top = title;
+        dropSection = PEP_DROP_SECTIONS.test(title);
+      }
+      const label = levels.indexOf(char) === 0 ? top : `${top} · ${title}`;
+      current = { label, paragraphs: [] };
+      sections.push(current);
+      i++;
+      continue;
+    }
+    if (underline(line)) continue; // overline of a heading, or a transition
+    if (/^\.\.(\s|$)/.test(line.trim())) {
+      closeParagraph();
+      const admonition = ADMONITIONS.exec(line.trim());
+      if (admonition) {
+        if (admonition[2]) paragraph.push(admonition[2]), (paragraphIndent = indent + 3);
+        continue;
+      }
+      skipDeeperThan = indent; // code-block, table, image, comment, link target, footnote
+      // A plain-text block written as sentences (PEP 20's aphorisms) is prose, one line each.
+      if (/^\.\. code(-block)?:: text\s*$/.test(line.trim()) && current && !dropSection) {
+        const body = [];
+        for (let j = i + 1; j < lines.length && (!lines[j].trim() || indentOf(lines[j]) > indent); j++) if (lines[j].trim()) body.push(lines[j].trim());
+        if (body.length && body.every((l) => /[a-z]/.test(l) && /[.!?]$/.test(l))) current.paragraphs.push(...body.map(pepInline));
+      }
+      continue;
+    }
+    if (/^\s*(\+[-=+]+\+|=+(\s+=+)+)\s*$/.test(line)) {
+      // A grid or simple table: skip to the next blank line after its last border.
+      closeParagraph();
+      while (i + 1 < lines.length && lines[i + 1].trim()) i++;
+      continue;
+    }
+    // A new list item starts a new paragraph.
+    if (paragraph.length && /^\s*([*+-]|#\.|\d+[.)])\s+\S/.test(line) && indent <= paragraphIndent) closeParagraph();
+    // An indented block that is not part of a list is a quotation or an example: left out.
+    if (!paragraph.length && indent > 0 && !inList && !ADMONITIONS.test(line)) {
+      skipDeeperThan = indent - 1;
+      continue;
+    }
+    if (!paragraph.length) paragraphIndent = indent;
+    paragraph.push(line.trim());
+  }
+  closeParagraph();
+  return sections.filter((s) => s.paragraphs.length);
+}
+
+// ── Supreme Court opinions (Caselaw Access Project HTML) ──────────────────────
+const OPINION_LABELS = {
+  majority: "Opinion of the Court",
+  concurrence: "Concurrence",
+  dissent: "Dissent",
+  "concurring-in-part-and-dissenting-in-part": "Concurring in Part, Dissenting in Part",
+};
+// How an opinion opens: "Mr. Justice Black, concurring." / "Per Curiam." / "Opinion of the court."
+const OPINION_START = /^(?:M[a-z]{1,2}\.?\s+)?(?:Chief\s+)?Justice\b|^P[a-z]{2} Curiam|^Opinion of\s+the court/i;
+// The attribution before the opinion's first sentence (OCR has "Me."/"Mb." for "Mr.").
+const ATTRIBUTION =
+  /^(?:(?:M[a-z]{1,2}\.?\s+)?(?:Chief\s+)?Justice\b[\s\S]{0,320}?\b(?:delivered the opinion of the court[^.:]*|dissenting(?: in (?:Nos?\.|[^.:])*)?|concurring(?: in (?:Nos?\.|[^.:])*)?)|P[a-z]{2} Curiam|Opinion of\s+the court)[.:]\s*/i;
+
+const htmlText = (html) =>
+  decodeEntities(
+    html
+      .replace(/<a [^>]*class="(?:page-label|footnotemark)"[^>]*>[\s\S]*?<\/a>/g, "")
+      .replace(/<[^>]+>/g, " "),
+  )
+    .replace(/[•■„°¡~^«»®©|_{}]+/g, " ") // scanning specks
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .trim();
+
+// Characters that do not occur in the opinions' text: a paragraph full of them is a garbled scan.
+const SCAN_NOISE = /[^\p{L}\p{N}\s.,;:'"“”‘’()[\]\-–—§$%&?!/]/gu;
+const isGarbled = (text) => {
+  const tokens = text.split(" ");
+  const short = tokens.filter((t) => t.replace(/[^\p{L}]/gu, "").length <= 2 && !/^\d/.test(t)).length / tokens.length;
+  const noise = (text.match(SCAN_NOISE) ?? []).length / text.length;
+  return noise > 0.06 || (short > 0.45 && noise > 0.02);
+};
+
+/**
+ * Early reports open every line of a quotation with a quotation mark, and the scan keeps them
+ * mid-sentence ("declares, that “ he shall commission “ all the officers"). Inside a quotation,
+ * such opening marks are dropped, a straight closing mark becomes ” to match, and a straight mark
+ * outside any quotation is dropped.
+ */
+export function joinLineQuotes(text) {
+  let open = false;
+  return text.replace(/[“”"]/g, (mark, at) => {
+    const before = text[at - 1] ?? " ";
+    const after = text[at + 1] ?? " ";
+    const opens = mark === "“" || (mark === '"' && /[\s(\-—]/.test(before) && /\S/.test(after));
+    if (opens) {
+      if (open) return "";
+      open = true;
+      return "“";
+    }
+    // A straight mark that neither opens nor closes a quotation is a speck ("insertion" of").
+    if (!open) return mark === '"' ? "" : mark;
+    open = false;
+    return "”";
+  });
+}
+
+/** "TANEY" / "BlackmUn" / "McLEAN" → "Taney" / "Blackmun" / "McLean". */
+const justiceName = (word) => {
+  const name = word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+  return name.replace(/^(Mc|O’|O')(\w)/, (_, prefix, c) => prefix + c.toUpperCase());
+};
+
+/**
+ * One case's opinions: [{ label, paragraphs }], footnotes and page numbers removed. Opinions are
+ * labelled by kind and author ("Dissent (Harlan)"); a lone Roman numeral paragraph opens a part
+ * ("… · Part II"). `keep` limits the kinds included; `authors` fixes names by opinion index;
+ * `lineQuotes` repairs the quotation marks of early reports (see joinLineQuotes). Paragraphs of
+ * scan noise are left out.
+ */
+export function parseOpinions(html, { keep, authors = {}, lineQuotes = false } = {}) {
+  const opinions = [];
+  for (const [, type, body] of html.matchAll(/<article class="opinion" data-type="([^"]*)">([\s\S]*?)<\/article>/g)) {
+    const paragraphs = [...body.replace(/<aside[\s\S]*?<\/aside>/g, "").matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => htmlText(m[1])).filter(Boolean);
+    // An opinion the source split in two continues without a new attribution.
+    if (opinions.length && !OPINION_START.test(paragraphs.join(" "))) opinions.at(-1).paragraphs.push(...paragraphs);
+    else opinions.push({ type, paragraphs });
+  }
+  const sections = [];
+  opinions.forEach((opinion, index) => {
+    if (keep && !keep.includes(opinion.type)) return;
+    const joined = opinion.paragraphs.join("\n");
+    const name = authors[index] ?? /(?:Chief\s+)?Justice\s+["“]?([A-Za-z’']{3,})/.exec(joined.slice(0, 200))?.[1];
+    const perCuriam = /^P[a-z]{2} Curiam/i.test(joined);
+    const kind = OPINION_LABELS[opinion.type] ?? titleCase(opinion.type.replace(/-/g, " "));
+    const base = perCuriam ? "Per Curiam Opinion" : name ? `${kind} (${justiceName(name)})` : kind;
+    let section = { label: base, paragraphs: [] };
+    sections.push(section);
+    const attribution = ATTRIBUTION.exec(joined)?.[0] ?? /^(?:M[a-z]{1,2}\.?\s+)?(?:Chief\s+)?Justice\s+\S+\.\s*/.exec(joined)?.[0] ?? "";
+    for (const paragraph of joined.slice(attribution.length).split("\n")) {
+      const part = /^([IVX]+)\.?$/.exec(paragraph.trim());
+      if (part) {
+        section = { label: `${base} · Part ${part[1]}`, paragraphs: [] };
+        sections.push(section);
+      } else if (paragraph.trim() && !isJunkParagraph(paragraph.trim()) && !isGarbled(paragraph.trim())) {
+        section.paragraphs.push(lineQuotes ? joinLineQuotes(paragraph.trim()).replace(/\s+/g, " ") : paragraph.trim());
+      }
+    }
+  });
+  return sections.filter((s) => s.paragraphs.length);
+}

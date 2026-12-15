@@ -26,3 +26,12 @@ export const OMITTED_VERSES = {
   "Luke 17": [36], "Luke 23": [17], "John 5": [4],
   "Acts 8": [37], "Acts 15": [34], "Acts 24": [7], "Acts 28": [29], "Romans 16": [24],
 };
+
+/** The fifteen books of the Book of Mormon: Gutenberg heading, name, chapter count. */
+export const MORMON_CANON = [
+  ["THE FIRST BOOK OF NEPHI", "1 Nephi", 22], ["THE SECOND BOOK OF NEPHI", "2 Nephi", 33], ["THE BOOK OF JACOB", "Jacob", 7],
+  ["THE BOOK OF ENOS", "Enos", 1], ["THE BOOK OF JAROM", "Jarom", 1], ["THE BOOK OF OMNI", "Omni", 1],
+  ["THE WORDS OF MORMON", "Words of Mormon", 1], ["THE BOOK OF MOSIAH", "Mosiah", 29], ["THE BOOK OF ALMA", "Alma", 63],
+  ["THE BOOK OF HELAMAN", "Helaman", 16], ["THIRD BOOK OF NEPHI", "3 Nephi", 30], ["FOURTH NEPHI", "4 Nephi", 1],
+  ["THE BOOK OF MORMON", "Mormon", 9], ["THE BOOK OF ETHER", "Ether", 15], ["THE BOOK OF MORONI", "Moroni", 10],
+].map(([heading, name, chapters]) => ({ heading, name, chapters }));

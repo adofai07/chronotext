@@ -22,10 +22,13 @@ const THIRD_WAVE = [
   "franklin-autobiography", "helen-keller-story", "darwin-autobiography", "marco-polo", "mozart-letters",
   "lincoln-douglas-debates", "titanic", "nuremberg-trial", "911-commission-report", "art-of-war", "communist-manifesto",
 ];
+const FOURTH_WAVE = ["book-of-mormon", "python-peps", "apollo-11", "state-of-the-union", "supreme-court"];
 const SHORT_TALES = new Set(["jack-and-the-beanstalk", "hansel-and-gretel", "cinderella", "snow-white", "peter-rabbit", "three-little-pigs"]);
 const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
 /** HTML remnants, editorial NOTE blocks, page/footnote markup. */
 const MARKUP = /\[Illustration|\[Footnote|_\w|\{|\}|<\/?[a-z][^>]*>|&(nbsp|amp|quot|lt|gt|#\d+);|\bNOTE \d+\.|\bNOTES?\.—/;
+/** PEPs name code (__init__, {name}, <stdint.h>), so only leftover reStructuredText counts there. */
+const PEP_MARKUP = /\[Illustration|\[Footnote|&(nbsp|amp|quot|lt|gt|#\d+);|``|:[a-z]+:`|`_/;
 
 describe("decodeWork", () => {
   const compact: CompactWork = {
@@ -66,14 +69,14 @@ describe("decodeWork", () => {
 
 describe("full-text catalog", () => {
   it("lists only full-text public-domain works in the four categories", () => {
-    expect(CATALOG.map((w) => w.id).sort()).toEqual([...ORIGINAL_WORKS, ...NEW_WORKS, ...THIRD_WAVE].sort());
-    expect(CATALOG).toHaveLength(55);
+    expect(CATALOG.map((w) => w.id).sort()).toEqual([...ORIGINAL_WORKS, ...NEW_WORKS, ...THIRD_WAVE, ...FOURTH_WAVE].sort());
+    expect(CATALOG).toHaveLength(60);
     expect(filterCatalog(CATALOG, "novels")).toHaveLength(27);
-    expect(filterCatalog(CATALOG, "series-canons")).toHaveLength(4);
+    expect(filterCatalog(CATALOG, "series-canons")).toHaveLength(6);
     expect(filterCatalog(CATALOG, "plays-epics")).toHaveLength(4);
     expect(filterCatalog(CATALOG, "fairy-tales-kids")).toHaveLength(9);
     expect(filterCatalog(CATALOG, "memoirs-letters")).toHaveLength(5);
-    expect(filterCatalog(CATALOG, "history-documents")).toHaveLength(6);
+    expect(filterCatalog(CATALOG, "history-documents")).toHaveLength(9);
     expect(CATALOG.some((w) => /potter|dune|rings/i.test(w.title))).toBe(false);
   });
 
@@ -131,8 +134,9 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
 
   it("contains zero Project Gutenberg boilerplate or markup", () => {
     for (const p of passages) {
-      expect(p.text, p.id).not.toMatch(BOILERPLATE);
-      expect(p.text, p.id).not.toMatch(MARKUP);
+      // A PEP may legitimately print "******" (it never came from Gutenberg).
+      expect(p.text, p.id).not.toMatch(id === "python-peps" ? /project gutenberg|gutenberg\.org/i : BOILERPLATE);
+      expect(p.text, p.id).not.toMatch(id === "python-peps" ? PEP_MARKUP : MARKUP);
     }
   });
 
@@ -414,9 +418,66 @@ describe("no verbatim repeats", () => {
   it.each(CATALOG.map((w) => w.id))("%s: every passage's text is unique within the work", (id) => {
     const seen = new Set<string>();
     const repeats = read(id).passages.filter(([, , text]) => seen.size === seen.add(key(text)).size);
-    // BSB: three word-for-word parallels (1 Kings 8 / 2 Chronicles 6, 2 Kings 19 / Isaiah 37) are
-    // too long to merge into a card; they stay readable and are never dealt.
-    expect(repeats.length, repeats.map(([, , t]) => t.slice(0, 60)).join(" | ")).toBeLessThanOrEqual(id === "bsb-bible" ? 3 : 0);
+    // Some word-for-word repeats are too long to merge into a card; they stay readable and are never
+    // dealt. BSB: parallels (1 Kings 8 / 2 Chronicles 6, 2 Kings 19 / Isaiah 37). State of the
+    // Union: Andrew Johnson sent whole paragraphs of 1867 again in 1868. PEPs: PEP 13 restates
+    // PEP 8016's governance rules.
+    const allowed: Record<string, number> = { "bsb-bible": 3, "state-of-the-union": 19, "python-peps": 6 };
+    expect(repeats.length, repeats.map(([, , t]) => t.slice(0, 60)).join(" | ")).toBeLessThanOrEqual(allowed[id] ?? 0);
+  });
+
+  it("Book of Mormon: fifteen books from 1 Nephi 1:1 to Moroni 10:34", () => {
+    const work = read("book-of-mormon");
+    expect(work.books).toEqual(["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormon", "Mosiah", "Alma", "Helaman", "3 Nephi", "4 Nephi", "Mormon", "Ether", "Moroni"]);
+    const passages = decodeWork(work, true);
+    expect(passages[0].chapterOrSection).toMatch(/^1 Nephi 1:1(–\d+)?$/);
+    expect(passages[0].text).toMatch(/^I, Nephi, having been born of goodly parents/);
+    expect(passages.at(-1)!.chapterOrSection).toMatch(/^Moroni 10:(\d+–)?34$/);
+  });
+
+  it("Apollo 11: the crew by name, from launch to splashdown", () => {
+    const work = read("apollo-11");
+    const text = work.passages.map(([, , t]) => t).join("\n");
+    // On the Moon the crew speak under the call signs EAGLE and TRANQ.
+    expect(text).toMatch(/ARMSTRONG\. Houston, Tranquility Base here\.\s+(ARMSTRONG\. )?The Eagle has landed\./);
+    expect(text).toContain("ARMSTRONG. That's one small step for man, one giant leap for mankind.");
+    expect(text).not.toMatch(/^(CDR|LMP|CMP|CC)\. /m);
+    expect(work.sections[0][1]).toBe("Day 1 · Launch");
+    expect(work.sections.at(-1)![1]).toMatch(/Splashdown$/);
+  });
+
+  it("State of the Union: 222 addresses, Washington 1790 to George W. Bush 2008", () => {
+    const work = read("state-of-the-union");
+    expect(work.sections).toHaveLength(222);
+    expect(work.books[0]).toBe("George Washington");
+    expect(work.books).toContain("Grover Cleveland (second term)");
+    expect(work.books.at(-1)).toBe("George W. Bush");
+    expect(work.sections.at(-1)![1]).toBe("January 28, 2008");
+  });
+
+  it("Supreme Court: 24 cases in order, every opinion labelled by its author", () => {
+    const work = read("supreme-court");
+    expect(work.books).toHaveLength(24);
+    expect(work.books[0]).toBe("Marbury v. Madison (1803)");
+    expect(work.books.at(-1)).toBe("Citizens United v. FEC (2010)");
+    const labels = work.sections.map(([, label]) => label);
+    expect(labels).toContain("Dissent (Harlan)");
+    for (const label of labels) expect(label).toMatch(/^(Opinion of the Court|Per Curiam Opinion|Concurrence|Dissent|Concurring in Part, Dissenting in Part)\b/);
+    const text = work.passages.map(([, , t]) => t).join(" ");
+    expect(text).toContain("It is emphatically the province and duty of the judicial department to say what the law is.");
+    expect(text).toContain("Separate educational facilities are inherently unequal.");
+    expect(text).not.toMatch(/delivered the opinion of the Court\./);
+  });
+
+  it("PEPs: prose of the public-domain PEPs, code left out", () => {
+    const work = read("python-peps");
+    expect(work.books[0]).toBe("PEP 1 — PEP Purpose and Guidelines");
+    expect(work.books).toContain("PEP 8 — Style Guide for Python Code");
+    expect(work.books.some((b) => b.startsWith("PEP 333 "))).toBe(false);
+    const zen = work.passages.filter(([s]) => work.books[work.sections[s][0]] === "PEP 20 — The Zen of Python").map(([, , t]) => t).join(" ");
+    expect(zen).toContain("Beautiful is better than ugly.");
+    const text = work.passages.map(([, , t]) => t).join("\n");
+    expect(text).not.toMatch(/^(>>>|def \w+\(|class \w+\()/m);
   });
 
   it("Nuremberg leaves out Day 1's re-reading of the Indictment", () => {
@@ -445,7 +506,9 @@ describe("no cut-off sentences across the catalog", () => {
   it.each(CATALOG.map((w) => w.id))("%s: passages do not start mid-sentence", (id) => {
     const passages = read(id).passages;
     const lower = passages.filter(([, , text]) => /^[\p{Ll}]/u.test(text) && !/^[’'](?:tis|twas|twill)/i.test(text));
-    expect(lower.length / passages.length, lower.slice(0, 3).map(([, , t]) => t.slice(0, 60)).join(" | ")).toBeLessThan(0.003);
+    // PEP sentences may open with a name in lower case ("zip() returns …", "reStructuredText uses …").
+    const limit = id === "python-peps" ? 0.01 : 0.003;
+    expect(lower.length / passages.length, lower.slice(0, 3).map(([, , t]) => t.slice(0, 60)).join(" | ")).toBeLessThan(limit);
   });
 });
 

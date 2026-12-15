@@ -20,10 +20,11 @@ export function joinSuffix(first, second) {
  * section, choosing the side that makes the block unique (then the shorter result), and repeats
  * until no block is duplicated or no further merge is possible. When a whole neighbour would make
  * the block longer than `maxLength`, only the neighbour's adjacent sentence is borrowed (prose
- * without verse numbers). Units: { bookIndex, section, suffix?, text }. Returns
- * { units, merged, unresolved } — `unresolved` lists texts still repeated.
+ * without verse numbers). With `scope: "book"` a neighbour may also be in the next or previous
+ * section of the same book (a merged block keeps its first section). Units: { bookIndex, section,
+ * suffix?, text }. Returns { units, merged, unresolved } — `unresolved` lists texts still repeated.
  */
-export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = Infinity } = {}) {
+export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = Infinity, scope = "section" } = {}) {
   let list = units.map((u) => ({ ...u }));
   let merged = 0;
   for (let pass = 0; pass < 8; pass++) {
@@ -32,7 +33,7 @@ export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = I
     const repeated = (u) => counts.get(repeatKey(u.text)) > 1;
     if (!list.some(repeated)) return { units: list, merged, unresolved: [] };
 
-    const sameSection = (a, b) => a && b && a.bookIndex === b.bookIndex && a.section === b.section;
+    const sameSection = (a, b) => a && b && a.bookIndex === b.bookIndex && (scope === "book" || a.section === b.section);
     const join = (a, b) => ({ ...a, suffix: joinSuffix(a.suffix, b.suffix), text: `${a.text}${joiner}${b.text}` });
     /** Moves only the neighbour's nearest sentence into the block, when a whole merge is too long. */
     const borrow = (side, neighbour, unit) => {

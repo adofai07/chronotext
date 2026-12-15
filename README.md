@@ -2,7 +2,9 @@
 
 Pick a complete public-domain book, series or canon, get 2–6 passages from anywhere in its full text, and sort them into the order they appear. React + Vite + TypeScript, no backend.
 
-![The library: 55 full-text works across six categories, with search](docs/screenshots/library.jpg)
+60 works: novels, plays and epics, fairy tales, memoirs and letters, two Bibles (KJV and BSB), the Book of Mormon, and documents — the Apollo 11 air-to-ground transcript, every State of the Union address from 1790 to 2008, 24 landmark Supreme Court opinions, the Python Enhancement Proposals, the Nuremberg trial and the 9/11 Commission Report.
+
+![The library: full-text works across six categories, with search](docs/screenshots/library.jpg)
 
 | A round | The result |
 | --- | --- |
@@ -19,7 +21,7 @@ npm install
 npm run dev          # play
 npm test             # engine, ingest and generated-data audits
 npm run build        # type-check + production build
-npm run build:books  # re-ingest the full texts from Project Gutenberg
+npm run build:books  # re-ingest the full texts (Project Gutenberg and the sources below)
 ```
 
 ## Layout
@@ -27,7 +29,7 @@ npm run build:books  # re-ingest the full texts from Project Gutenberg
 | Path | What |
 | --- | --- |
 | `scripts/build-books.mjs` | Catalog config + ingestion: fetch Gutenberg text (cached in `.cache/gutenberg`), parse, chunk, write output |
-| `scripts/lib/` | `gutenberg.mjs` boilerplate/markup stripping · `parsers.mjs` prose/KJV/play structure · `chunker.mjs` sentence, verse and play-line grouping |
+| `scripts/lib/` | `gutenberg.mjs` boilerplate/markup stripping · `parsers.mjs` prose/KJV/play structure · `sources.mjs` Book of Mormon, State of the Union, Spacelog transcript, PEP and court-opinion parsers · `chunker.mjs` sentence, verse and play-line grouping · `repeats.mjs` / `review.mjs` repeat merging and boundary reviews |
 | `public/books/<id>.json` | Generated compact full texts, lazy-loaded per work and cached in memory |
 | `src/data/catalog.ts` | Generated manifest (metadata, passage counts, file sizes) |
 | `src/data/decode.ts` | Compact JSON → `Passage[]` and reader sections |
@@ -46,6 +48,7 @@ Add an entry to `WORKS` in `scripts/build-books.mjs` with its Gutenberg id(s) an
 
 - `kind: "prose"` with `prose.headings` (`{ re, label(match, state) }`); optionally `startAt`, `endAt`, `prepare`, `subtitles`.
 - `kind: "play"` for Gutenberg Shakespeare layouts, `kind: "bible"` for the KJV verse format.
+- Sources outside Gutenberg are cached in `.cache/web`: the 9/11 Report (`commission`), the Apollo 11 transcript from [Spacelog](https://github.com/Spacelog/Spacelog) (`transcript`), PEPs from [python/peps](https://github.com/python/peps) at a pinned commit, public-domain/CC0 ones only (`peps`), and Supreme Court opinions from the [Caselaw Access Project](https://static.case.law) (`opinions`).
 - Several `books` make a series; `isSeries` and book numbers follow automatically.
 
-Then run `npm run build:books` and `npm test`. The audit fails if boilerplate leaks, ordering breaks or coverage is thin.
+Then run `npm run build:books` and `npm test`. The audit fails if boilerplate leaks, ordering breaks or coverage is thin. A boundary review then decides which neighbouring passages to merge; its answers are cached and applied by the next `npm run build:books`.

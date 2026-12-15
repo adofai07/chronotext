@@ -10,8 +10,12 @@ const ABBREVIATIONS = new Set([
 // new sentence (optional opening quote/bracket and an upper-case letter or digit).
 const BOUNDARY = /([.!?]+|…|\.{3})(["'”’)\]]*)(\s+)(?=["'“‘(\[]*[A-Z0-9])/g;
 
-/** Splits running text into sentences, keeping abbreviations, initials and quoted dialogue intact. */
-export function splitSentences(text) {
+/**
+ * Splits running text into sentences, keeping abbreviations, initials and quoted dialogue intact.
+ * `abbreviations` adds words that never end a sentence; `digitStarts: false` never starts one with
+ * a digit (legal citations: "Ga. 1871", "Stat. 23").
+ */
+export function splitSentences(text, { abbreviations, digitStarts = true } = {}) {
   const sentences = [];
   let start = 0;
   BOUNDARY.lastIndex = 0;
@@ -19,8 +23,9 @@ export function splitSentences(text) {
   while ((match = BOUNDARY.exec(text))) {
     const punct = match[1];
     if (punct === "." && match[2] === "") {
+      if (!digitStarts && /\d/.test(text[match.index + match[0].length])) continue;
       const word = /([A-Za-z][A-Za-z.]*)$/.exec(text.slice(start, match.index))?.[1] ?? "";
-      if (ABBREVIATIONS.has(word.toLowerCase()) || /^[A-Z]$/.test(word) || /^(?:[A-Za-z]\.)+[A-Za-z]$/.test(word)) {
+      if (ABBREVIATIONS.has(word.toLowerCase()) || abbreviations?.has(word.toLowerCase()) || /^[A-Z]$/.test(word) || /^(?:[A-Za-z]\.)+[A-Za-z]$/.test(word)) {
         continue; // "Mr. Holmes", "J. H. Watson", "i.e. this"
       }
     }
@@ -129,7 +134,7 @@ export const PROSE_DEFAULTS = {
  * for as long as the passage stays within `hardMax`.
  */
 export function groupProse(paragraphs, options = {}) {
-  const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax } = { ...PROSE_DEFAULTS, ...options };
+  const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax, sentences: sentenceOptions } = { ...PROSE_DEFAULTS, ...options };
   const [open, close] = QUOTE_MARKS[quoteStyle];
   /** @type {Array<{ text: string, startsOpen: boolean, endsOpen: boolean }>} */
   const passages = [];
@@ -182,7 +187,7 @@ export function groupProse(paragraphs, options = {}) {
     if (!carriesQuote) depth = continues ? 1 : 0;
     // A passage that begins here takes the paragraph's state; one carried over keeps its own.
     if (buffer.length === 0) startsOpen = continues;
-    const sentences = splitSentences(paragraph);
+    const sentences = splitSentences(paragraph, sentenceOptions);
     for (const [i, sentence] of sentences.entries()) {
       const next = length === 0 ? sentence.length : length + 1 + sentence.length;
       const full = buffer.length >= maxSentences || next > max;

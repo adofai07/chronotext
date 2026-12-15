@@ -6,7 +6,8 @@
 //   npm run build:books -- --verbose  # print each work's first and last passage
 //
 // Outputs public/books/<id>.json (compact, lazy-loaded by the app) and src/data/catalog.ts (manifest).
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteVersePassage, splitSentences } from "./lib/chunker.mjs";
@@ -16,6 +17,7 @@ import { applyReviews, loadReviews } from "./lib/review.mjs";
 import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
 import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
 import { parseBible, parseBibleJson, parseLetters, parsePlay, parseProse, romanToInt, titleCase } from "./lib/parsers.mjs";
+import { parseBookOfMormon, parseOpinions, parsePep, parseSpacelog, parseStateOfTheUnion, pepHeader } from "./lib/sources.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE_DIR = resolve(ROOT, ".cache/gutenberg");
@@ -131,8 +133,10 @@ const DEFENDANT_SUBHEADS =/^(Crimes against Peace|War Crimes and Crimes against 
 /**
  * Book kinds: "prose" (chaptered prose, optionally `extract`ed from a larger volume), "bible",
  * "play" (acts & scenes), "playset" (one play of a collection, no acts), "tale" (short tale cut from
- * an anthology), "letters" (numbered letters with datelines), "verses" (numbered verses) and
- * "commission" (the 9/11 Report's HTML chapters).
+ * an anthology), "letters" (numbered letters with datelines), "verses" (numbered verses),
+ * "commission" (the 9/11 Report's HTML chapters), "mormon" (the Book of Mormon's verses),
+ * "sotu" (State of the Union addresses), "transcript" (a Spacelog radio transcript), "peps"
+ * (Python Enhancement Proposals) and "opinions" (Supreme Court cases).
  * @type {Array<{ id: string, title: string, author: string, category: string, yearLabel: string, description: string, books: Array<{ title: string, gutenberg?: number, kind: string, prose?: object, play?: object, tale?: { start: RegExp, end: RegExp }, extract?: { start: RegExp, end: RegExp }, letters?: object }> }>}
  */
 const WORKS = [
@@ -153,6 +157,24 @@ const WORKS = [
     yearLabel: "2022",
     description: "All 66 books in clear modern English, Genesis to Revelation. Public domain since 2023.",
     books: [{ title: "The Bible", source: "scripts/sources/bsb.json", kind: "bible-json" }],
+  },
+  {
+    id: "book-of-mormon",
+    title: "The Book of Mormon",
+    author: "tr. Joseph Smith, Jun.",
+    category: "series-canons",
+    yearLabel: "1830",
+    description: "All fifteen books, 1 Nephi to Moroni, verse by verse.",
+    books: [{ title: "The Book of Mormon", gutenberg: 17, kind: "mormon" }],
+  },
+  {
+    id: "python-peps",
+    title: "Python Enhancement Proposals",
+    author: "The Python community",
+    category: "series-canons",
+    yearLabel: "2000–2025",
+    description: "Every accepted, active and final PEP in the public domain, from PEP 1 to the 8000s — prose only, code examples removed.",
+    books: [{ title: "PEPs", kind: "peps", peps: { commit: "cbd95e700de5abbf7efafdbecc6a882a91217b23", statuses: /^(Final|Active|Accepted|Provisional)$/, minChars: 800, skip: [333] } }],
   },
   {
     id: "sherlock-holmes",
@@ -598,6 +620,80 @@ const WORKS = [
       { title: "The Lincoln–Douglas Debates", gutenberg: 2656, kind: "prose", prose: { ...DEBATE_PROSE, startAt: /^LINCOLN AND DOUGLAS FOURTH DEBATE/ } },
     ],
   },
+  {
+    id: "apollo-11",
+    title: "NASA Apollo 11 Air-to-Ground Voice Transcription",
+    author: "NASA Manned Spacecraft Center",
+    category: "history-documents",
+    yearLabel: "1969",
+    description: "Every word between Houston and the crew, launch to splashdown — readouts, the landing and the first steps.",
+    books: [
+      {
+        title: "Apollo 11",
+        kind: "transcript",
+        // NASA's Technical Air-to-Ground transcript as cleaned by the Spacelog project.
+        url: "https://raw.githubusercontent.com/Spacelog/Spacelog/master/missions/a11/transcripts/TEC",
+        // Mission phases by ground elapsed time (Spacelog's own act boundaries).
+        phases: [
+          ["00:00:00:00", "Launch"], ["00:00:14:44", "Earth Orbit"], ["00:02:51:08", "To the Moon"],
+          ["03:04:15:47", "Lunar Orbit"], ["04:04:17:06", "Descent to the Moon"], ["04:06:46:06", "On the Moon"],
+          ["05:00:59:04", "Return to Lunar Orbit"], ["05:15:35:14", "Towards Earth"], ["07:21:28:35", "Splashdown"],
+        ],
+      },
+    ],
+  },
+  {
+    id: "state-of-the-union",
+    title: "U.S. State of the Union Addresses",
+    author: "Presidents of the United States",
+    category: "history-documents",
+    yearLabel: "1790–2008",
+    description: "All 222 addresses from Washington to George W. Bush, president by president — dates hidden until you submit.",
+    books: [{ title: "State of the Union", gutenberg: 5050, kind: "sotu" }],
+  },
+  {
+    id: "supreme-court",
+    title: "U.S. Supreme Court Landmark Opinions",
+    author: "Supreme Court of the United States",
+    category: "history-documents",
+    yearLabel: "1803–2010",
+    description: "Twenty-four landmark cases from Marbury v. Madison to Citizens United, with their concurrences and dissents.",
+    books: [
+      {
+        title: "Supreme Court",
+        kind: "opinions",
+        // Caselaw Access Project paths (U.S. Reports volume / first page).
+        cases: [
+          // lineQuotes: early reports mark every line of a quotation (see joinLineQuotes).
+          { title: "Marbury v. Madison", year: 1803, path: "us/5/0137-01", authors: { 0: "Marshall" }, lineQuotes: true },
+          { title: "McCulloch v. Maryland", year: 1819, path: "us/17/0316-01", lineQuotes: true },
+          { title: "Gibbons v. Ogden", year: 1824, path: "us/22/0001-01", lineQuotes: true },
+          // The Court's opinion and the two dissents; the four concurrences are left out.
+          { title: "Dred Scott v. Sandford", year: 1857, path: "us/60/0393-02", keep: ["majority", "dissent"], authors: { 4: "McLean" }, lineQuotes: true },
+          { title: "Plessy v. Ferguson", year: 1896, path: "us/163/0537-01" },
+          { title: "Lochner v. New York", year: 1905, path: "us/198/0045-01" },
+          { title: "Schenck v. United States", year: 1919, path: "us/249/0047-01" },
+          { title: "Korematsu v. United States", year: 1944, path: "us/323/0214-01" },
+          { title: "Brown v. Board of Education", year: 1954, path: "us/347/0483-01" },
+          { title: "Mapp v. Ohio", year: 1961, path: "us/367/0643-01" },
+          { title: "Gideon v. Wainwright", year: 1963, path: "us/372/0335-01" },
+          { title: "New York Times Co. v. Sullivan", year: 1964, path: "us/376/0254-01" },
+          { title: "Griswold v. Connecticut", year: 1965, path: "us/381/0479-01" },
+          { title: "Miranda v. Arizona", year: 1966, path: "us/384/0436-01" },
+          { title: "Loving v. Virginia", year: 1967, path: "us/388/0001-01" },
+          { title: "Tinker v. Des Moines", year: 1969, path: "us/393/0503-01" },
+          { title: "Brandenburg v. Ohio", year: 1969, path: "us/395/0444-01" },
+          { title: "New York Times Co. v. United States", year: 1971, path: "us/403/0713-01" },
+          { title: "Roe v. Wade", year: 1973, path: "us/410/0113-01" },
+          { title: "United States v. Nixon", year: 1974, path: "us/418/0683-01" },
+          { title: "Texas v. Johnson", year: 1989, path: "us/491/0397-01" },
+          { title: "Bush v. Gore", year: 2000, path: "us/531/0098-01" },
+          { title: "District of Columbia v. Heller", year: 2008, path: "us/554/0570-01" },
+          { title: "Citizens United v. FEC", year: 2010, path: "us/558/0310-01" },
+        ],
+      },
+    ],
+  },
   history("titanic", "The Loss of the S. S. Titanic", "Lawrence Beesley", "1912",
     "A survivor's account, from Southampton to the Carpathia — and the lessons of the loss.", 6675,
     { headings: [romanChapter(/^CHAPTER ([IVX]+)\s*$/)], endAt: /^THE END\s*$/ }),
@@ -772,9 +868,108 @@ async function fetchCommissionReport() {
   return asGutenbergText(chapters.join("\n\n"), "THE 9/11 COMMISSION REPORT");
 }
 
+/** A web page or file, cached in .cache/web under `name`. */
+async function fetchWeb(url, name) {
+  const cached = resolve(WEB_CACHE_DIR, name);
+  if (!refresh && existsSync(cached)) return readFileSync(cached, "utf8");
+  const response = await fetch(url, { headers: { "User-Agent": "chrono-text-build/1.0" } });
+  if (!response.ok) throw new Error(`Could not download ${url}: HTTP ${response.status}`);
+  const text = await response.text();
+  mkdirSync(dirname(cached), { recursive: true });
+  writeFileSync(cached, text);
+  return text;
+}
+
+/** The PEP sources at a pinned commit of github.com/python/peps: [{ header, source }] by number. */
+async function fetchPeps(commit) {
+  const dir = resolve(WEB_CACHE_DIR, `peps-${commit}`);
+  if (refresh || !existsSync(dir)) {
+    const response = await fetch(`https://codeload.github.com/python/peps/tar.gz/${commit}`, { headers: { "User-Agent": "chrono-text-build/1.0" } });
+    if (!response.ok) throw new Error(`Could not download the PEPs: HTTP ${response.status}`);
+    const archive = resolve(WEB_CACHE_DIR, `peps-${commit}.tar.gz`);
+    writeFileSync(archive, Buffer.from(await response.arrayBuffer()));
+    mkdirSync(dir, { recursive: true });
+    // Relative paths: GNU tar reads "C:\…" as a remote host.
+    execFileSync("tar", ["-xzf", `peps-${commit}.tar.gz`, "-C", `peps-${commit}`, "--strip-components=2", `peps-${commit}/peps`], { cwd: WEB_CACHE_DIR });
+  }
+  return readdirSync(dir)
+    .filter((f) => /^pep-\d+\.rst$/.test(f))
+    .map((f) => {
+      const source = readFileSync(resolve(dir, f), "utf8");
+      return { header: pepHeader(source), source };
+    })
+    .sort((a, b) => Number(a.header.pep) - Number(b.header.pep));
+}
+
+/** Loads what a book is read from: a Gutenberg text, a vendored file or a web source. */
+async function loadSource(book) {
+  if (book.kind === "commission") return fetchCommissionReport();
+  if (book.kind === "transcript") return fetchWeb(book.url, "apollo-11-TEC.txt");
+  if (book.kind === "peps") return fetchPeps(book.peps.commit);
+  if (book.kind === "opinions") {
+    return Promise.all(
+      book.cases.map(async (c) => {
+        const [, volume, page] = /^(.+)\/([^/]+)$/.exec(c.path);
+        return { ...c, html: await fetchWeb(`https://static.case.law/${volume}/html/${page}.html`, `cases/${c.path.replace(/\//g, "_")}.html`) };
+      }),
+    );
+  }
+  if (book.source) return readFileSync(resolve(ROOT, book.source), "utf8");
+  return fetchText(book.gutenberg);
+}
+
+/** Citations: "Plessy v. Ferguson", "Art. I, § 8", "163 U. S. 537", "(Ga. 1871)" never end a sentence. */
+const LEGAL_SENTENCES = { abbreviations: new Set(["v", "art", "arts", "sec", "secs", "cl", "amend"]), digitStarts: false };
+
+/** A PEP whose Copyright section places it in the public domain (or under CC0). */
+const isPublicDomainPep = (source) => /public domain|CC0/i.test(source.slice(Math.max(0, source.search(/^Copyright\s*\n[=-]+/m))));
+
 // ── Chunking into units ───────────────────────────────────────────────────────
 /** @returns {Array<{ section: string, suffix?: string, text: string }>} */
 function unitsForBook(book, raw, id, reread) {
+  if (book.kind === "mormon") {
+    return parseBookOfMormon(raw).flatMap((b) =>
+      b.chapters.flatMap((verses, c) =>
+        groupVerses(verses).map((g) => ({
+          book: b.name,
+          section: `${b.name} ${c + 1}:`,
+          suffix: g.from === g.to ? String(g.from) : `${g.from}–${g.to}`,
+          text: g.text,
+        })),
+      ),
+    );
+  }
+  if (book.kind === "sotu") {
+    const quoteStyle = detectQuoteStyle(raw);
+    return parseStateOfTheUnion(raw).flatMap((address) =>
+      groupProse(address.paragraphs, { quoteStyle }).map((text) => ({ book: address.president, section: address.date, text })),
+    );
+  }
+  if (book.kind === "transcript") {
+    return parseSpacelog(raw, { phases: book.phases }).flatMap((section) => groupPlayLines(section.speeches).map((text) => ({ section: section.label, text })));
+  }
+  if (book.kind === "peps") {
+    // Prose only: a PEP with little left once code and tables are gone (release schedules) is skipped.
+    return raw
+      // PEP 333 is skipped: PEP 3333 restates it almost word for word.
+      .filter(({ header, source }) => book.peps.statuses.test(header.status) && isPublicDomainPep(source) && !book.peps.skip.includes(Number(header.pep)))
+      .flatMap(({ header, source }) => {
+        const sections = parsePep(source);
+        if (sections.reduce((sum, s) => sum + s.paragraphs.join(" ").length, 0) < book.peps.minChars) return [];
+        const title = `PEP ${Number(header.pep)} — ${header.title}`;
+        const quoteStyle = detectQuoteStyle(source);
+        return sections.flatMap((section) => groupProse(section.paragraphs, { quoteStyle }).map((text) => ({ book: title, section: section.label, text })));
+      });
+  }
+  if (book.kind === "opinions") {
+    return raw.flatMap((c) => {
+      const sections = parseOpinions(c.html, c);
+      const quoteStyle = detectQuoteStyle(sections.flatMap((s) => s.paragraphs).join(" "));
+      return sections.flatMap((section) =>
+        groupProse(section.paragraphs, { quoteStyle, sentences: LEGAL_SENTENCES }).map((text) => ({ book: `${c.title} (${c.year})`, section: section.label, text })),
+      );
+    });
+  }
   if (book.kind === "bible-json") {
     return parseBibleJson(JSON.parse(raw), { omitted: OMITTED_VERSES }).flatMap((b) =>
       b.chapters.flatMap((chapter, c) => {
@@ -879,7 +1074,7 @@ for (const work of WORKS) {
   const bookTitles = [];
   const chunks = [];
   for (const book of work.books) {
-    const raw = book.kind === "commission" ? await fetchCommissionReport() : book.source ? readFileSync(resolve(ROOT, book.source), "utf8") : await fetchText(book.gutenberg);
+    const raw = await loadSource(book);
     // Paragraphs a session merely re-reads from an earlier book of the work are left out.
     const reread = work.rereadSections && { sections: work.rereadSections, earlier: repeatKey(chunks.map((u) => u.text).join(" ")) };
     const bookUnits = unitsForBook(book, raw, work.id, reread);
@@ -891,8 +1086,10 @@ for (const work of WORKS) {
     }
   }
   // A passage repeated word for word elsewhere cannot be placed, so each copy joins a neighbour.
-  const joiner = ["play", "playset"].includes(work.books[0].kind) ? "\n" : " ";
-  const deduped = mergeRepeats(chunks, { joiner, hardMax: 900 });
+  const joiner = ["play", "playset", "transcript"].includes(work.books[0].kind) ? "\n" : " ";
+  // PEPs share boilerplate sections ("Security Implications: None known."), so a repeat may join the
+  // neighbouring section of its PEP.
+  const deduped = mergeRepeats(chunks, { joiner, hardMax: 900, scope: work.books[0].kind === "peps" ? "book" : "section" });
   if (deduped.unresolved.length) console.warn(`${work.id}: ${deduped.unresolved.length} repeated passage(s) could not be merged, e.g. "${deduped.unresolved[0].slice(0, 80)}"`);
   if (verbose && deduped.merged) console.log(`${work.id}: merged ${deduped.merged} repeated passage(s)`);
 
@@ -947,7 +1144,7 @@ function manifestEntry(work, books, passageCount, bytes) {
     author: work.author,
     category: work.category,
     isSeries: books.length > 1,
-    format: { bible: "verse", "bible-json": "verse", verses: "verse", play: "play", playset: "play" }[work.books[0].kind] ?? "prose",
+    format: { bible: "verse", "bible-json": "verse", mormon: "verse", verses: "verse", play: "play", playset: "play", transcript: "play" }[work.books[0].kind] ?? "prose",
     yearLabel: work.yearLabel,
     description: work.description,
     passageCount,
