@@ -529,6 +529,28 @@ describe("new sources", () => {
     expect(pepHeader(source)).toMatchObject({ pep: "9999", title: "Test", status: "Final" });
   });
 
+  it("drops a PEP sentence that introduces left-out code, but keeps one that introduces a list", () => {
+    const source = [
+      "PEP: 9999", "", "Style", "=====", "",
+      "Inline comments should be rare. Don't do this::", "", "    x = x + 1  # increment", "",
+      "Future imports must appear first in the module, before other code:", "", ".. code-block:: python", "", "    from __future__ import annotations", "",
+      "The proposal makes the following changes to the checker:", "", "* names are checked.", "",
+      "The result is computed exactly as for the binary operator::", "", "    a + b", "",
+      "except that the operands are coerced first.", "",
+    ].join("\n");
+    expect(parsePep(source)).toEqual([
+      {
+        label: "Style",
+        paragraphs: [
+          "Inline comments should be rare.",
+          "The proposal makes the following changes to the checker:",
+          "names are checked.",
+          "The result is computed exactly as for the binary operator: except that the operands are coerced first.",
+        ],
+      },
+    ]);
+  });
+
   it("merges a repeat across sections of the same book when asked", () => {
     const units = [
       { bookIndex: 0, section: "Motivation", text: "We need a faster parser for large files." },

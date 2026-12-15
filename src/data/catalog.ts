@@ -301,13 +301,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1969",
     "description": "Every word between Houston and the crew, launch to splashdown — readouts, the landing and the first steps.",
-    "passageCount": 3752,
+    "passageCount": 2753,
     "bookCount": 1,
     "books": [
       "Apollo 11"
     ],
     "file": "books/apollo-11.json",
-    "bytes": 783775
+    "bytes": 773812
   },
   {
     "id": "peter-pan",
@@ -352,7 +352,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "2000–2025",
     "description": "Every accepted, active and final PEP in the public domain, from PEP 1 to the 8000s — prose only, code examples removed.",
-    "passageCount": 23971,
+    "passageCount": 20007,
     "bookCount": 394,
     "books": [
       "PEP 1 — PEP Purpose and Guidelines",
@@ -751,7 +751,7 @@ export const CATALOG: WorkMeta[] = [
       "PEP 8108 — 2027 Term Steering Council election"
     ],
     "file": "books/python-peps.json",
-    "bytes": 5873188
+    "bytes": 5596593
   },
   {
     "id": "robinson-crusoe",
@@ -1116,7 +1116,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "1830",
     "description": "All fifteen books, 1 Nephi to Moroni, verse by verse.",
-    "passageCount": 5979,
+    "passageCount": 5372,
     "bookCount": 15,
     "books": [
       "1 Nephi",
@@ -1136,7 +1136,7 @@ export const CATALOG: WorkMeta[] = [
       "Moroni"
     ],
     "file": "books/book-of-mormon.json",
-    "bytes": 1521875
+    "bytes": 1513661
   },
   {
     "id": "communist-manifesto",
@@ -1527,7 +1527,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1790–2008",
     "description": "All 222 addresses from Washington to George W. Bush, president by president — dates hidden until you submit.",
-    "passageCount": 40333,
+    "passageCount": 31017,
     "bookCount": 41,
     "books": [
       "George Washington",
@@ -1573,7 +1573,7 @@ export const CATALOG: WorkMeta[] = [
       "George W. Bush"
     ],
     "file": "books/state-of-the-union.json",
-    "bytes": 10547684
+    "bytes": 10433712
   },
   {
     "id": "supreme-court",
@@ -1584,7 +1584,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1803–2010",
     "description": "Twenty-four landmark cases from Marbury v. Madison to Citizens United, with their concurrences and dissents.",
-    "passageCount": 8119,
+    "passageCount": 6166,
     "bookCount": 24,
     "books": [
       "Marbury v. Madison (1803)",
@@ -1613,7 +1613,7 @@ export const CATALOG: WorkMeta[] = [
       "Citizens United v. FEC (2010)"
     ],
     "file": "books/supreme-court.json",
-    "bytes": 2171895
+    "bytes": 2148958
   },
   {
     "id": "war-and-peace",

@@ -182,6 +182,9 @@ export function pepHeader(source) {
   return header;
 }
 
+/** A paragraph that carries on a sentence interrupted by an example. */
+const CONTINUATION = /^(except|which|where|whereas|when|while|without|with|but|and|or|nor|so|because|unless|if|then|that|than|instead|is|are|was|were|will|would|can|could|should|in|on|for|to|as|near|after|before|since|though|although|plus)\b/;
+
 /**
  * A PEP's prose by section. Code (literal blocks after "::", code directives, doctests), tables,
  * directives, link targets and the references/copyright sections are left out; list items become
@@ -202,25 +205,59 @@ export function parsePep(source) {
   let paragraph = [];
   let paragraphIndent = 0;
   let inList = false;
+  let leadIn = null; // the last paragraph kept, when it ends with ":" and what it introduces is still unknown
+  let dropped = null; // the lead-in dropped last, until the next paragraph is kept
+
+  /** "Don't do this:" introduces an example that is left out, so its last sentence goes too. */
+  const dropLeadIn = () => {
+    if (!leadIn) return;
+    const { paragraphs, index } = leadIn;
+    leadIn = null;
+    dropped = { paragraphs, original: paragraphs[index] };
+    const sentences = splitSentences(paragraphs[index]);
+    sentences.pop();
+    if (sentences.length) paragraphs[index] = sentences.join(" ");
+    else paragraphs.splice(index, 1);
+  };
+  const keep = (text) => {
+    // "…is the same as:" [code] "except that…" — the sentence goes on after the example, so the
+    // lead-in comes back and the two halves are joined.
+    if (dropped && dropped.paragraphs === current.paragraphs && CONTINUATION.test(text)) {
+      const { paragraphs, original } = dropped;
+      const last = paragraphs.length - 1;
+      if (last >= 0 && original.startsWith(paragraphs[last])) paragraphs[last] = `${original} ${text}`;
+      else paragraphs.push(`${original} ${text}`);
+    } else current.paragraphs.push(text);
+    dropped = null;
+    const index = current.paragraphs.length - 1;
+    leadIn = /:$/.test(current.paragraphs[index]) ? { paragraphs: current.paragraphs, index } : null;
+  };
 
   const closeParagraph = () => {
     if (!paragraph.length) return;
     let text = paragraph.join(" ");
     paragraph = [];
+    let introducesCode = false;
     if (/::\s*$/.test(text)) {
       skipDeeperThan = paragraphIndent;
-      text = text.replace(/\s*::\s*$/, (m) => (/\S::/.test(text.slice(-3)) ? ":" : ""));
+      introducesCode = /\S::\s*$/.test(text);
+      text = text.replace(/\s*::\s*$/, introducesCode ? ":" : "");
+      if (!text) dropLeadIn(); // "::" on its own line, after a paragraph that ends with ":"
     }
     const item = /^([*+-]|#\.|\d+[.)]|\(?[a-z]\))\s+/.exec(text);
     // A list item is complete as written; a full stop marks where it ends.
     if (item) text = text.slice(item[0].length).replace(/([\p{L}\p{N})`*])$/u, "$1.");
     inList = Boolean(item) || (inList && paragraphIndent > 0);
     // Doctests, table rows and listed signatures ("def get_events(tool_id: int)") are code.
-    if (!current || dropSection || /^>>>/.test(text) || /^[+|]/.test(text) || /^(``)?(def|class) \w+\(/.test(text)) return;
+    if (!current || dropSection) return;
+    if (/^>>>/.test(text) || /^[+|]/.test(text) || /^(``)?(def|class) \w+\(/.test(text)) return dropLeadIn();
     const clean = pepInline(text);
     // "Before:", "Rather not:" — a short lead-in whose example (code) is left out.
     if (clean.length < 30 && /:$/.test(clean)) return;
-    if (clean && /[a-z]/.test(clean) && !isJunkParagraph(clean)) current.paragraphs.push(clean);
+    if (clean && /[a-z]/.test(clean) && !isJunkParagraph(clean)) {
+      keep(clean);
+      if (introducesCode) dropLeadIn();
+    }
   };
 
   for (; i < lines.length; i++) {
@@ -247,6 +284,7 @@ export function parsePep(source) {
       const label = levels.indexOf(char) === 0 ? top : `${top} · ${title}`;
       current = { label, paragraphs: [] };
       sections.push(current);
+      leadIn = dropped = null;
       i++;
       continue;
     }
@@ -260,16 +298,20 @@ export function parsePep(source) {
       }
       skipDeeperThan = indent; // code-block, table, image, comment, link target, footnote
       // A plain-text block written as sentences (PEP 20's aphorisms) is prose, one line each.
+      let prose = [];
       if (/^\.\. code(-block)?:: text\s*$/.test(line.trim()) && current && !dropSection) {
         const body = [];
         for (let j = i + 1; j < lines.length && (!lines[j].trim() || indentOf(lines[j]) > indent); j++) if (lines[j].trim()) body.push(lines[j].trim());
-        if (body.length && body.every((l) => /[a-z]/.test(l) && /[.!?]$/.test(l))) current.paragraphs.push(...body.map(pepInline));
+        if (body.length && body.every((l) => /[a-z]/.test(l) && /[.!?]$/.test(l))) prose = body.map(pepInline);
       }
+      if (prose.length) prose.forEach(keep);
+      else if (/^\.\. [\w:-]+::/.test(line.trim())) dropLeadIn(); // not comments, link targets or footnotes
       continue;
     }
     if (/^\s*(\+[-=+]+\+|=+(\s+=+)+)\s*$/.test(line)) {
       // A grid or simple table: skip to the next blank line after its last border.
       closeParagraph();
+      dropLeadIn();
       while (i + 1 < lines.length && lines[i + 1].trim()) i++;
       continue;
     }
@@ -278,6 +320,7 @@ export function parsePep(source) {
     // An indented block that is not part of a list is a quotation or an example: left out.
     if (!paragraph.length && indent > 0 && !inList && !ADMONITIONS.test(line)) {
       skipDeeperThan = indent - 1;
+      dropLeadIn();
       continue;
     }
     if (!paragraph.length) paragraphIndent = indent;
