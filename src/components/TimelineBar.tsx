@@ -1,3 +1,5 @@
+import { useLocale } from "../i18n/locale";
+
 export interface TimelineMarker {
   key: string;
   percent: number;
@@ -28,6 +30,7 @@ function clamp(value: number): number {
 
 /** Sleek Swiss horizontal progress track marking where passages fall across the whole work. */
 export function TimelineBar({ markers, showScale = false, showValue = false, animate = false, decimals = 0, className = "", ariaLabel }: TimelineBarProps) {
+  const { t } = useLocale();
   return (
     <div className={className} role="img" aria-label={ariaLabel ?? markers.map((m) => `${Math.round(m.percent)}%`).join(", ")}>
       <div className="relative h-5">
@@ -67,7 +70,7 @@ export function TimelineBar({ markers, showScale = false, showValue = false, ani
         <div className="micro tnum mt-1 flex justify-between opacity-80">
           <span>0%</span>
           {showValue && markers[0] ? (
-            <span className="font-bold opacity-100">{markers[0].percent.toFixed(decimals)}% through</span>
+            <span className="font-bold opacity-100">{t.through(markers[0].percent.toFixed(decimals))}</span>
           ) : (
             <span>50%</span>
           )}

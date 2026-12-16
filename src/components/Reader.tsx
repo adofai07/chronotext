@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, BookOpen, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { langTagOf, type LoadedWork, type WorkMeta } from "../data";
+import { useLocale } from "../i18n/locale";
 import { ContentsMenu } from "./ContentsMenu";
 import { PassageText } from "./SortableCard";
 import { TimelineBar } from "./TimelineBar";
@@ -21,6 +22,7 @@ interface ReaderProps {
 const READING_LINE = 0.3;
 
 export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPlay, onClose }: ReaderProps) {
+  const { t } = useLocale();
   const { sections, passages } = text;
   const section = sections[sectionIndex];
   const verse = work.format === "verse";
@@ -89,7 +91,7 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
         onClick={() => onSection(target)}
       >
         {dir === -1 && <ArrowLeft size={16} strokeWidth={1.5} />}
-        <span className="truncate">{disabled ? (dir === -1 ? "Beginning" : "The end") : sections[target].title}</span>
+        <span className="truncate">{disabled ? (dir === -1 ? t.beginning : t.theEnd) : sections[target].title}</span>
         {dir === 1 && <ArrowRight size={16} strokeWidth={1.5} />}
       </button>
     );
@@ -100,11 +102,11 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
       <aside className="col-span-12 lg:col-span-4">
         <div className="space-y-6 lg:sticky lg:top-6">
           <button type="button" className="micro flex items-center gap-2 text-muted hover:text-ink" onClick={onClose}>
-            <ArrowLeft size={14} strokeWidth={1.5} /> Back to the library
+            <ArrowLeft size={14} strokeWidth={1.5} /> {t.backToLibrary}
           </button>
           <div>
             <p className="micro flex items-center gap-2 text-muted">
-              <BookOpen size={14} strokeWidth={1.5} /> Reading
+              <BookOpen size={14} strokeWidth={1.5} /> {t.reading}
             </p>
             <h1 lang={langTagOf(work)} className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">
               {work.title}
@@ -118,7 +120,7 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
 
           <div>
             <p className="micro mb-5 flex justify-between text-muted">
-              <span>Position in the work</span>
+              <span>{t.positionInWork}</span>
               <span className="tnum">
                 {String(sectionIndex + 1).padStart(2, "0")} / {String(sections.length).padStart(2, "0")}
               </span>
@@ -128,7 +130,7 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
 
           <button type="button" className="btn btn-solid h-12 w-full justify-between px-5" onClick={onPlay}>
             <span className="flex items-center gap-2">
-              <Play size={16} strokeWidth={1.5} /> Play a round
+              <Play size={16} strokeWidth={1.5} /> {t.playRound}
             </span>
             <ArrowRight size={16} strokeWidth={1.5} />
           </button>
@@ -137,11 +139,11 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
 
       <article className="col-span-12 lg:col-span-8" aria-labelledby="reader-section">
         {/* Above the text so the buttons stay put whatever the section's length. */}
-        <nav className="flex gap-2" aria-label="Section navigation">
+        <nav className="flex gap-2" aria-label={t.sectionNavigation}>
           {navButton(-1)}
           {navButton(1)}
         </nav>
-        <p className="micro mt-2 text-center text-muted">← → keys turn sections</p>
+        <p className="micro mt-2 text-center text-muted">{t.keysTurnSections}</p>
         <header className="rule-b mt-8 pb-4">
           {work.isSeries && (
             <p lang={langTagOf(work)} className="micro text-muted">

@@ -1,7 +1,9 @@
+import type { Locale } from "../i18n/strings";
 import { INITIAL_STREAK, type StreakState } from "./gameEngine";
 
 const STATS_KEY = "chrono-text:streak";
 const THEME_KEY = "chrono-text:theme";
+const LOCALE_KEY = "chrono-text:locale";
 
 export type Theme = "light" | "dark";
 
@@ -46,6 +48,18 @@ export function loadTheme(): Theme {
 
 export function saveTheme(theme: Theme): void {
   write(THEME_KEY, theme);
+}
+
+/** The interface language the viewer chose; on a first visit, Korean if the browser prefers it. */
+export function loadLocale(): Locale {
+  const stored = read(LOCALE_KEY);
+  if (stored === "en" || stored === "ko") return stored;
+  const preferred = typeof navigator !== "undefined" ? (navigator.languages ?? [navigator.language]) : [];
+  return preferred.some((tag) => /^ko(?:-|$)/i.test(tag)) ? "ko" : "en";
+}
+
+export function saveLocale(locale: Locale): void {
+  write(LOCALE_KEY, locale);
 }
 
 const READING_KEY = (workId: string) => `chrono-text:reading:${workId}`;

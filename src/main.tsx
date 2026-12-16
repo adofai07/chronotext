@@ -4,6 +4,7 @@ import "@fontsource/fira-code/500.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { LocaleProvider } from "./i18n/locale";
 import "./styles/theme.css";
 
 // Noto Sans KR for Korean texts. Its @font-face list (~90 KB) loads after first paint, in its own
@@ -12,6 +13,8 @@ void import("@fontsource-variable/noto-sans-kr");
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <LocaleProvider>
+      <App />
+    </LocaleProvider>
   </StrictMode>,
 );

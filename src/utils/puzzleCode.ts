@@ -19,7 +19,17 @@ export interface PuzzleSpec {
   dealt: number[];
 }
 
-export class PuzzleCodeError extends Error {}
+/** Why a puzzle code was refused, so the interface can say it in the player's language. */
+export type PuzzleCodeProblem = "damaged" | "not-a-code" | "card-count" | "other-work" | "other-data" | "unknown-work";
+
+export class PuzzleCodeError extends Error {
+  constructor(
+    message: string,
+    readonly problem: PuzzleCodeProblem = "damaged",
+  ) {
+    super(message);
+  }
+}
 
 const PREFIX = "CT2";
 const FORMAT_VERSION = 1;
@@ -138,7 +148,7 @@ export function encodePuzzle({ workId, passageCount, dealt }: PuzzleSpec, random
 export function decodePuzzle(code: string): PuzzleSpec {
   const parts = code.trim().split(".");
   if (parts.length !== 3 || parts[0].toUpperCase() !== PREFIX) {
-    throw new PuzzleCodeError(`Not a CHRONO // TEXT puzzle code (expected ${PREFIX}.…)`);
+    throw new PuzzleCodeError(`Not a CHRONO // TEXT puzzle code (expected ${PREFIX}.…)`, "not-a-code");
   }
   const [, workId, body] = parts;
   if (!/^[a-z0-9-]+$/.test(workId)) throw new PuzzleCodeError("This puzzle code is damaged");
@@ -160,7 +170,7 @@ export function decodePuzzle(code: string): PuzzleSpec {
   const passageCount = readVarint(data, cursor);
   const cards = data[cursor.at++];
   if (cards === undefined || cards < MIN_CARDS || cards > MAX_CARDS) {
-    throw new PuzzleCodeError(`A puzzle needs ${MIN_CARDS}–${MAX_CARDS} passages`);
+    throw new PuzzleCodeError(`A puzzle needs ${MIN_CARDS}–${MAX_CARDS} passages`, "card-count");
   }
   const dealt = Array.from({ length: cards }, () => readVarint(data, cursor));
   if (cursor.at !== data.length || new Set(dealt).size !== dealt.length || dealt.some((i) => i >= passageCount)) {

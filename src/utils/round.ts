@@ -61,9 +61,9 @@ export function createRound(
 
 /** Recreates the exact round a puzzle code describes (same passages, same starting order). */
 export function createRoundFromCode(work: WorkMeta, passages: readonly Passage[], spec: PuzzleSpec): Round {
-  if (spec.workId !== work.id) throw new PuzzleCodeError(`This code is for a different work (${spec.workId})`);
+  if (spec.workId !== work.id) throw new PuzzleCodeError(`This code is for a different work (${spec.workId})`, "other-work");
   if (spec.passageCount !== passages.length) {
-    throw new PuzzleCodeError("This code was made with a different version of the book data");
+    throw new PuzzleCodeError("This code was made with a different version of the book data", "other-data");
   }
   return roundFromDeal(
     work,

@@ -3,6 +3,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { Check, MapPin, Menu, Pin } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import type { Passage, TextFormat } from "../data";
+import { useLocale } from "../i18n/locale";
 import { slotLabel } from "../utils/gameEngine";
 import { TimelineBar } from "./TimelineBar";
 
@@ -95,6 +96,7 @@ export function PassageText({
 
 /** Presentational colored sentence block (used in the list, the drag overlay and the results). */
 export function CardFace({ passage, colorIndex, citation, locked, result, overlay, format, lang, controls }: CardFaceProps) {
+  const { t } = useLocale();
   const exact = result && result.submittedIndex === result.trueIndex;
   const style: CSSProperties = {
     background: `var(--block-${colorIndex}-bg)`,
@@ -113,12 +115,12 @@ export function CardFace({ passage, colorIndex, citation, locked, result, overla
               (exact ? (
                 <span className="inline-flex items-center gap-1 bg-current px-1.5 py-0.5">
                   <span style={{ color: `var(--block-${colorIndex}-bg)` }} className="inline-flex items-center gap-1">
-                    <Check size={12} strokeWidth={2.5} /> Exact
+                    <Check size={12} strokeWidth={2.5} /> {t.exact}
                   </span>
                 </span>
               ) : (
                 <span className="tnum border border-current px-1.5 py-0.5">
-                  Your {slotLabel(result.submittedIndex)} → {slotLabel(result.trueIndex)}
+                  {t.yourSlot(slotLabel(result.submittedIndex), slotLabel(result.trueIndex))}
                 </span>
               ))}
             {citation && (
@@ -129,7 +131,7 @@ export function CardFace({ passage, colorIndex, citation, locked, result, overla
             )}
             {locked && !result && (
               <span className="inline-flex items-center gap-1 border border-current px-1.5 py-0.5">
-                <Pin size={11} strokeWidth={2} /> Locked
+                <Pin size={11} strokeWidth={2} /> {t.locked}
               </span>
             )}
           </div>
@@ -140,7 +142,7 @@ export function CardFace({ passage, colorIndex, citation, locked, result, overla
             className="mt-auto pt-1"
             markers={[{ key: passage.id, percent: passage.locationPercent }]}
             showValue
-            ariaLabel={`${Math.round(passage.locationPercent)}% of the way through the work`}
+            ariaLabel={t.throughWork(Math.round(passage.locationPercent))}
           />
         )}
       </div>
@@ -197,6 +199,7 @@ export function SortableCard({
   getNewIndex,
   style,
 }: SortableCardProps) {
+  const { t } = useLocale();
   const { setNodeRef, listeners, isDragging, transform, transition } = useSortable({
     id: passage.id,
     // Locked cards can't be picked up but stay droppable so the projection can skip past them.
@@ -208,7 +211,7 @@ export function SortableCard({
     <div
       ref={setNodeRef}
       data-card-id={passage.id}
-      aria-roledescription={locked ? "locked card" : "draggable card"}
+      aria-roledescription={locked ? t.lockedCard : t.draggableCard}
       className={`relative h-full touch-manipulation select-none ${locked ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}
       style={{ ...style, transform: CSS.Translate.toString(transform), transition }}
       {...(locked ? {} : listeners)}
@@ -230,7 +233,7 @@ export function SortableCard({
           style={{ borderColor: `var(--block-${colorIndex}-bg)` }}
           aria-hidden="true"
         >
-          <span className="micro tnum">Position {slotLabel(projectedIndex ?? index)}</span>
+          <span className="micro tnum">{t.position(slotLabel(projectedIndex ?? index))}</span>
         </div>
       )}
     </div>

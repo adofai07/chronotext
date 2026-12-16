@@ -36,7 +36,8 @@ npm run build:books  # re-ingest the full texts (Project Gutenberg and the sourc
 | `src/utils/gameEngine.ts` | Sampling, uniform shuffle, locked-slot reordering, hints, scoring, streaks |
 | `src/utils/puzzleCode.ts` | Spoiler-free puzzle codes |
 | `src/components/` | `Header`, `BookSelector`, `GameBoard`, `SortableCard`, `HintToolbar`, `PuzzleCode`, `TimelineBar`, `ResultsSummary`, `Reader` |
-| `src/styles/theme.css` | Swiss tokens, light/dark, Allo `ROND 0`, Fira Code for code, block colours (contrast-tested) |
+| `src/i18n/` | Interface strings in English and Korean; the header's language switch picks one, and the catalog shows only works in that language |
+| `src/styles/theme.css` | Swiss tokens, light/dark, Allo `ROND 0` with Noto Sans KR for Hangul, Fira Code for code, block colours (contrast-tested) |
 
 ## Puzzle codes
 
@@ -50,5 +51,6 @@ Add an entry to `WORKS` in `scripts/build-books.mjs` with its Gutenberg id(s) an
 - `kind: "play"` for Gutenberg Shakespeare layouts, `kind: "bible"` for the KJV verse format.
 - Sources outside Gutenberg are cached in `.cache/web`: the 9/11 Report (`commission`), the Apollo 11 transcript from [Spacelog](https://github.com/Spacelog/Spacelog) (`transcript`), PEPs from [python/peps](https://github.com/python/peps) at a pinned commit, public-domain/CC0 ones only, with code examples short enough for a card kept and set in Fira Code (`peps`), and Supreme Court opinions from the [Caselaw Access Project](https://static.case.law) (`opinions`).
 - Several `books` make a series; `isSeries` and book numbers follow automatically.
+- Works in other languages are modules in `scripts/works/<language>/` (see `scripts/works/README.md`). Their metadata and citations are in that language, since they appear only in its interface.
 
 Then run `npm run build:books` and `npm test`. The audit fails if boilerplate leaks, ordering breaks or coverage is thin. A boundary review then decides which neighbouring passages to merge; its answers are cached and applied by the next `npm run build:books`.

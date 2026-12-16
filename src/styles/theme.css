@@ -2,16 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Korean texts are set in Noto Sans KR; Allo stays as the fallback for anything it leaves out. */
-:lang(ko) {
-  font-family: "Noto Sans KR Variable", "Allo", system-ui, sans-serif;
+/* Hangul has no capitals, so the wide tracking of small uppercase labels only spreads it apart. */
+:lang(ko) .micro {
+  letter-spacing: 0.02em;
 }
 
 /* ── Swiss theme tokens ──────────────────────────────────────────────────────
    Light: warm archival paper. Dark: matte charcoal. Block colours are tuned per
    theme so the paired ink always clears WCAG AA (checked in theme.test.ts). */
 :root {
-  /* Hangul outside Korean texts (citations, menus) falls back to Noto Sans KR, not a system font. */
+  /* Latin is set in Allo everywhere; Hangul (which Allo lacks) falls back to Noto Sans KR. */
   font-family: "Allo", "Noto Sans KR Variable", system-ui, -apple-system, sans-serif;
   font-optical-sizing: auto;
   font-variation-settings: "ROND" 0;

@@ -7,20 +7,11 @@ import { HintToolbar } from "./components/HintToolbar";
 import { PuzzleCode } from "./components/PuzzleCode";
 import { Reader } from "./components/Reader";
 import { ResultsSummary } from "./components/ResultsSummary";
-import {
-  CATALOG,
-  CATEGORY_LABELS,
-  LANGUAGE_LABELS,
-  langTagOf,
-  loadPassages,
-  loadWork,
-  type CategoryFilter,
-  type LanguageFilter,
-  type LoadedWork,
-  type WorkMeta,
-} from "./data";
+import { CATALOG, filterLanguage, langTagOf, loadPassages, loadWork, type CategoryFilter, type LoadedWork, type WorkMeta } from "./data";
 import { useStreak } from "./hooks/useStreak";
 import { useTheme } from "./hooks/useTheme";
+import { useLocale } from "./i18n/locale";
+import { LOCALES, type Locale, type Strings } from "./i18n/strings";
 import { loadReadingPosition, saveReadingPosition } from "./utils/storage";
 import {
   applyHintToStreak,
@@ -35,14 +26,23 @@ import {
 import { decodePuzzle, PuzzleCodeError } from "./utils/puzzleCode";
 import { createRound, createRoundFromCode, type Round } from "./utils/round";
 
+/** What went wrong, in the player's language (a puzzle code says why it was refused). */
+function errorMessage(err: unknown, t: Strings, fallback: string): string {
+  return err instanceof PuzzleCodeError ? t.puzzleProblems[err.problem] : fallback;
+}
+
+const isLocale = (language: string): language is Locale => LOCALES.some((l) => l.id === language);
+
 export default function App() {
+  const { locale, setLocale, t } = useLocale();
   const [theme, toggleTheme] = useTheme();
   const [streak, updateStreak] = useStreak();
 
   const [screen, setScreen] = useState<"setup" | "game" | "read">("setup");
   const [reading, setReading] = useState<{ work: WorkMeta; text: LoadedWork; section: number; passage?: number } | null>(null);
   const [category, setCategory] = useState<CategoryFilter>("all");
-  const [language, setLanguage] = useState<LanguageFilter>("all");
+  // The catalog shows only works written in the interface language.
+  const works = filterLanguage(CATALOG, locale);
   const [roundSize, setRoundSize] = useState(4);
   const [round, setRound] = useState<Round | null>(null);
   const [loading, setLoading] = useState(false);
@@ -69,13 +69,13 @@ export default function App() {
         setScreen("game");
         window.scrollTo({ top: 0 });
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not load this text.");
+        setError(errorMessage(err, t, t.loadTextFailed));
       } finally {
         setLoading(false);
         setLoadingId(null);
       }
     },
-    [roundSize],
+    [roundSize, t],
   );
 
   /** Opens the reader at a passage's section, or where this viewer last stopped reading. */
@@ -96,12 +96,12 @@ export default function App() {
       setScreen("read");
       window.scrollTo({ top: 0 });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load this text.");
+      setError(errorMessage(err, t, t.loadTextFailed));
     } finally {
       setLoading(false);
       setLoadingId(null);
     }
-  }, []);
+  }, [t]);
 
   const turnSection = useCallback((section: number) => {
     setReading((r) => {
@@ -118,17 +118,19 @@ export default function App() {
     try {
       const spec = decodePuzzle(code);
       const work = CATALOG.find((w) => w.id === spec.workId);
-      if (!work) throw new PuzzleCodeError(`No work called “${spec.workId}” in this catalog`);
+      if (!work) throw new PuzzleCodeError(`No work called “${spec.workId}” in this catalog`, "unknown-work");
       const replay = createRoundFromCode(work, await loadPassages(work), spec);
+      // A shared code for a work in another language opens the site in that language.
+      if (isLocale(work.language)) setLocale(work.language);
       setRound(replay);
       setScreen("game");
       window.scrollTo({ top: 0 });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load this puzzle.");
+      setError(errorMessage(err, t, t.loadPuzzleFailed));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t, setLocale]);
 
   // Open a shared puzzle from the URL once, then tidy the address bar.
   useEffect(() => {
@@ -191,7 +193,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <a href="#main" className="micro sr-only bg-ink p-2 text-canvas focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50">
-        Skip to content
+        {t.skipToContent}
       </a>
       <Header streak={streak} theme={theme} onToggleTheme={toggleTheme} onHome={goToSetup} />
       <main id="main" className="mx-auto max-w-[1400px] px-4 pt-8 sm:px-6 lg:px-10 lg:pt-12">
@@ -207,11 +209,9 @@ export default function App() {
           />
         ) : screen === "setup" || !round ? (
           <BookSelector
-            works={CATALOG}
+            works={works}
             category={category}
             onCategory={setCategory}
-            language={language}
-            onLanguage={setLanguage}
             roundSize={roundSize}
             onRoundSize={setRoundSize}
             onPlay={startRound}
@@ -226,23 +226,20 @@ export default function App() {
             <aside className="col-span-12 lg:col-span-4">
               <div className="space-y-7 lg:sticky lg:top-6">
                 <button type="button" className="micro flex items-center gap-2 text-muted hover:text-ink" onClick={goToSetup}>
-                  <ArrowLeft size={14} strokeWidth={1.5} /> Change book
+                  <ArrowLeft size={14} strokeWidth={1.5} /> {t.changeBook}
                 </button>
-                <div>
-                  <p className="micro text-muted">Now sorting</p>
-                  <h1 lang={langTagOf(round.work)} className="display mt-2 text-[2.4rem] sm:text-[3rem]">
-                    {round.work.title}
-                  </h1>
-                  {round.work.englishTitle && <p className="mt-1 text-sm font-semibold">{round.work.englishTitle}</p>}
+                <div lang={langTagOf(round.work)}>
+                  <p className="micro text-muted">{t.nowSorting}</p>
+                  <h1 className="display mt-2 text-[2.4rem] sm:text-[3rem]">{round.work.title}</h1>
                   <p className="mt-2 text-sm text-muted">
                     {round.work.author} · {round.work.yearLabel}
                   </p>
                 </div>
                 <dl className="grid grid-cols-3 border-l border-t border-rule">
                   {[
-                    ["Passages", String(round.order.length).padStart(2, "0")],
-                    ["Pool", round.work.passageCount.toLocaleString("en-US")],
-                    ["Books", String(round.work.bookCount).padStart(2, "0")],
+                    [t.passagesStat, String(round.order.length).padStart(2, "0")],
+                    [t.poolStat, round.work.passageCount.toLocaleString(t.numberLocale)],
+                    [t.booksStat, String(round.work.bookCount).padStart(2, "0")],
                   ].map(([label, value]) => (
                     <div key={label} className="border-b border-r border-rule p-3">
                       <dt className="micro text-muted">{label}</dt>
@@ -260,12 +257,11 @@ export default function App() {
                 />
                 <PuzzleCode code={round.code} />
                 <p className="micro hidden text-muted lg:block">
-                  {round.work.language !== "en" && `${LANGUAGE_LABELS[round.work.language]} · `}
-                  {CATEGORY_LABELS[round.work.category]} · Full text · sampled from anywhere in the {round.work.isSeries ? "series" : "work"}
+                  {t.roundFooter(t.categories[round.work.category], round.work.isSeries)}
                 </p>
               </div>
             </aside>
-            <section className="col-span-12 lg:col-span-8" aria-label="Round">
+            <section className="col-span-12 lg:col-span-8" aria-label={t.roundRegion}>
               <GameBoard
                 key={round.number}
                 round={round}

@@ -14,6 +14,7 @@ import { SortableContext, type NewIndexGetter, type SortingStrategy } from "@dnd
 import { ArrowRight, Pin } from "lucide-react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { formatCitation, langTagOf } from "../data";
+import { useLocale } from "../i18n/locale";
 import { moveUnlocked, projectedSlot, slotLabel } from "../utils/gameEngine";
 import type { Round } from "../utils/round";
 import { CardFace, DragHandle, SortableCard } from "./SortableCard";
@@ -55,6 +56,7 @@ function prefersReducedMotion(): boolean {
 
 export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
   const { order, work, cards, colorOf, phase } = round;
+  const { t } = useLocale();
   const submitted = phase === "submitted";
   const lang = langTagOf(work);
   const locked = useMemo(() => new Set(round.locked), [round.locked]);
@@ -190,11 +192,7 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
     };
   }, [submitted]);
 
-  const status = submitted
-    ? round.outcome === "wrong"
-      ? "Out of order — blocks moved to their true chronological slots."
-      : "Correct order."
-    : "Drag the blocks into order. 01 is earliest.";
+  const status = submitted ? (round.outcome === "wrong" ? t.statusWrong : t.statusCorrect) : t.statusPlaying;
 
   const citationFor = (id: string) => (submitted || revealed.has(id) ? formatCitation(work, cards[id]) : null);
 
@@ -226,13 +224,13 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
         aria-live="polite"
       >
         <span>{status}</span>
-        <span className="hidden sm:inline">Earliest ↑ · Latest ↓</span>
+        <span className="hidden sm:inline">{t.earliestLatest}</span>
       </div>
 
       <div
         ref={listRef}
         role="list"
-        aria-label={submitted ? "True chronological order" : "Your order, earliest first"}
+        aria-label={submitted ? t.trueOrder : t.yourOrder}
         className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-y-3 sm:grid-cols-[4.25rem_minmax(0,1fr)]"
       >
         {rail}
@@ -296,9 +294,9 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
 
       {!submitted && (
         <div className="mt-6 flex flex-col-reverse items-stretch justify-between gap-3 border-t border-ink pt-4 sm:flex-row sm:items-center">
-          <p className="micro text-muted">Drag any unlocked block by grabbing it anywhere · Locked blocks stay put</p>
+          <p className="micro text-muted">{t.dragHelp}</p>
           <button type="button" className="btn btn-solid h-14 justify-between gap-6 px-6 text-sm" onClick={handleSubmit}>
-            Check order <ArrowRight size={18} strokeWidth={1.5} />
+            {t.checkOrder} <ArrowRight size={18} strokeWidth={1.5} />
           </button>
         </div>
       )}

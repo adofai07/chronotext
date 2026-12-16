@@ -1,6 +1,7 @@
 import { ArrowLeft, Check, ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { ReaderSection } from "../data";
+import { useLocale } from "../i18n/locale";
 
 interface ContentsMenuProps {
   sections: ReaderSection[];
@@ -20,6 +21,7 @@ interface Group {
  * sections; single works list their sections directly.
  */
 export function ContentsMenu({ sections, sectionIndex, onSection }: ContentsMenuProps) {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   // Book shown in the panel: null is the list of books.
   const [book, setBook] = useState<number | null>(null);
@@ -104,7 +106,7 @@ export function ContentsMenu({ sections, sectionIndex, onSection }: ContentsMenu
   return (
     <div ref={root} className="relative" onKeyDown={onKeyDown}>
       <span className="micro rule-t block pt-2 text-muted" id="contents-label">
-        Contents
+        {t.contents}
       </span>
       <button
         ref={toggle}
@@ -135,7 +137,7 @@ export function ContentsMenu({ sections, sectionIndex, onSection }: ContentsMenu
           {shown === null ? (
             <>
               <p className="micro rule-b flex shrink-0 justify-between px-3 py-2.5 text-muted">
-                <span>Books</span>
+                <span>{t.booksHeading}</span>
                 <span className="tnum">{groups.length}</span>
               </p>
               <ul className="overflow-y-auto py-1" role="menu">
@@ -171,7 +173,7 @@ export function ContentsMenu({ sections, sectionIndex, onSection }: ContentsMenu
                   onClick={() => setBook(null)}
                 >
                   <ArrowLeft size={14} strokeWidth={1.5} />
-                  <span className="min-w-0 flex-1 truncate">All books</span>
+                  <span className="min-w-0 flex-1 truncate">{t.allBooks}</span>
                   <span className="truncate normal-case tracking-normal text-ink">{shown.book}</span>
                 </button>
               )}
