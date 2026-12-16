@@ -14,7 +14,7 @@ export default {
         accent: "var(--accent)",
       },
       fontFamily: {
-        sans: ['"Allo"', "system-ui", "-apple-system", "sans-serif"],
+        sans: ['"Allo"', '"Noto Sans KR Variable"', "system-ui", "-apple-system", "sans-serif"],
         mono: ['"Fira Code"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       letterSpacing: { micro: "0.1em" },

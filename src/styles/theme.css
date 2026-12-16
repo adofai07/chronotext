@@ -11,7 +11,8 @@
    Light: warm archival paper. Dark: matte charcoal. Block colours are tuned per
    theme so the paired ink always clears WCAG AA (checked in theme.test.ts). */
 :root {
-  font-family: "Allo", system-ui, -apple-system, sans-serif;
+  /* Hangul outside Korean texts (citations, menus) falls back to Noto Sans KR, not a system font. */
+  font-family: "Allo", "Noto Sans KR Variable", system-ui, -apple-system, sans-serif;
   font-optical-sizing: auto;
   font-variation-settings: "ROND" 0;
   color-scheme: light;
