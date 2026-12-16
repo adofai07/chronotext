@@ -806,7 +806,7 @@ async function loadWorkModules() {
   if (!existsSync(dir)) return [];
   const works = [];
   for (const language of readdirSync(dir).filter((d) => statSync(resolve(dir, d)).isDirectory()).sort()) {
-    for (const file of readdirSync(resolve(dir, language)).filter((f) => f.endsWith(".mjs") && !f.startsWith("_")).sort()) {
+    for (const file of readdirSync(resolve(dir, language)).filter((f) => f.endsWith(".mjs") && !f.startsWith("_") && !f.endsWith(".test.mjs")).sort()) {
       let module;
       try {
         module = await import(pathToFileURL(resolve(dir, language, file)).href);

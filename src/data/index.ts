@@ -66,9 +66,12 @@ export function isLoaded(work: WorkMeta): boolean {
   return cache.has(work.id);
 }
 
-/** Location label: book title for multi-book series/canons, then the chapter/section. */
+/**
+ * Location label: book title for multi-book series/canons, then the chapter/section. A section
+ * named after its book (a short story with no parts) is cited once.
+ */
 export function formatCitation(work: Pick<WorkMeta, "isSeries">, passage: Passage): string {
-  return work.isSeries ? `${passage.bookTitle} · ${passage.chapterOrSection}` : passage.chapterOrSection;
+  return work.isSeries && passage.chapterOrSection !== passage.bookTitle ? `${passage.bookTitle} · ${passage.chapterOrSection}` : passage.chapterOrSection;
 }
 
 export function formatBytes(bytes: number): string {

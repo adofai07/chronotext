@@ -17,9 +17,10 @@ const CODE_BOUNDARY = /([.!?]+|…|\.{3})(["'”’)\]`]*)(\s+)(?=["'“‘(\[`]
 // Korean has no capital letters to mark a new sentence, so terminal punctuation and a space are the
 // evidence. An ellipsis is a pause unless a quotation closes after it ("…”"), and a quotation
 // followed by a quotative verb ("“가자.” 하고 말했다") is still the same sentence.
-const KO_BOUNDARY = /([.!?]+|…+|\.{3})(["'”’」』)\]]*)(\s+)(?=\S)/g;
-const KO_RUNS_ON =
-  /^(?:하고|하고는|하구|하구서|하며|하면서|하는|하는데|하니|하니까|하니깐|하자|하자니|하여|하였다|하였고|하였으나|하였더니|하였지만|했다|했고|했으나|했더니|했지만|한다|한즉|하던|하더니|하더라|하므로|하매|하면|해서|하곤|라고|이라고|라며|라면서|라는|란)(?=[\s,.!?…]|$)/;
+const KO_BOUNDARY = /([.!?]+|…+|\.{3})(["'”’」』〉》)\]]*)(\s+)(?=\S)/g;
+// Any form of 하다 (하고, 하면서도, 했다, 할, 합니다, 허드니 …) or of the quotative 라 (라고, 이라고, 란) that
+// follows a quotation carries the sentence on; a new sentence rarely opens with one.
+const KO_RUNS_ON = /^(?:하|허|해|했|한|할|함|합|하였|하셨|하시|라|이라|란)[가-힣]{0,6}(?=[\s,.!?…'"”’」』〉》)]|$)/;
 
 /** Where a paragraph's code blocks start (each "\n```\n…\n```"); they always end it. */
 export const CODE_FENCE = "\n```\n";
@@ -51,7 +52,7 @@ export function splitSentences(text, { abbreviations, digitStarts = true, codeSp
   while ((match = boundary.exec(text))) {
     const punct = match[1];
     if (korean) {
-      const closed = /["”’」』]/.test(match[2]);
+      const closed = /["'”’」』〉》]/.test(match[2]);
       if (/^(…+|\.{3})$/.test(punct) && !closed) continue;
       if (closed && KO_RUNS_ON.test(text.slice(match.index + match[0].length))) continue;
     }
@@ -138,7 +139,7 @@ function scanQuotes(text, style, depth) {
  * True when text ends a sentence: terminal punctuation or a broken-off dash, optionally inside
  * closing quotes/brackets. A trailing colon, semicolon or comma means the sentence runs on.
  */
-export const endsSentence = (text) => /(?:[.!?…]|—)[\s'"’”」』)\]*_]*$/.test(text.trim());
+export const endsSentence = (text) => /(?:[.!?…]|[—―])[\s'"’”」』〉》)\]*_]*$/.test(text.trim());
 
 export const PROSE_DEFAULTS = {
   min: 120,
@@ -188,6 +189,8 @@ export function groupProse(paragraphs, options = {}) {
   let buffer = [];
   let length = 0;
   let depth = 0;
+  /** Quote depth before the buffer's last sentence. */
+  let depthBeforeLast = 0;
   let startsOpen = false;
 
   const flush = (final = false) => {
@@ -206,7 +209,7 @@ export function groupProse(paragraphs, options = {}) {
         // Keep both halves balanced: close the previous quotation and reopen it if it continues.
         previous.text = `${previous.text}${previous.endsOpen ? close : ""} ${passage.startsOpen ? open : ""}${passage.text}`;
         previous.endsOpen = passage.endsOpen;
-      }
+      } else onDrop?.(passage.text);
       return;
     }
     passages.push(passage);
@@ -245,7 +248,8 @@ export function groupProse(paragraphs, options = {}) {
         // A lead-in that cannot reach its continuation ("…did the following acts:") opens the next
         // passage instead of dangling at the end of this one.
         const leadIn = buffer.at(-1);
-        const carry = depth === 0 && buffer.length > 1 && !ends(leadIn) && leadIn.length + 1 + sentence.length + 2 <= hardMax;
+        // Not when the lead-in closes a quotation opened earlier: the passage left behind would end inside it.
+        const carry = depth === 0 && depthBeforeLast === 0 && buffer.length > 1 && !ends(leadIn) && leadIn.length + 1 + sentence.length + 2 <= hardMax;
         if (carry) {
           buffer.pop();
           length -= leadIn.length + 1;
@@ -258,6 +262,7 @@ export function groupProse(paragraphs, options = {}) {
       }
       buffer.push(sentence);
       length = length === 0 ? sentence.length : length + 1 + sentence.length;
+      depthBeforeLast = depth;
       depth = quoteDepthAfter(prose(sentence), quoteStyle, depth);
       // The paragraph's last sentence waits for the boundary, where a run-on next paragraph can join.
       if (length >= target && depth === 0 && ends(sentence) && i < sentences.length - 1) flush();

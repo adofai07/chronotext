@@ -73,7 +73,8 @@ export function PassageText({
           </pre>
         ) : (
           part.split("\n").map((line, i) => {
-            if (!line) return null;
+            // An empty line between lines is a stanza break.
+            if (!line) return i > 0 ? <span key={`${p}-${i}`} className="block h-[0.75em]" aria-hidden="true" /> : null;
             const speaker = format === "play" ? SPEAKER_RE.exec(line) : null;
             return (
               <span key={`${p}-${i}`} className="block">

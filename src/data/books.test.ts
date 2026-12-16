@@ -522,16 +522,18 @@ describe("no verbatim repeats", () => {
 describe("no cut-off sentences across the catalog", () => {
   // Ends a sentence (or a broken-off speech / stage direction), or a clause (; :) where a single
   // sentence is longer than a card. Letter sign-offs ("Yours ever,”") are complete as written.
-  const COMPLETE = /(?:[.!?…—;:]|\])[\s'"’”」』)\]*_]*$/;
+  const COMPLETE = /(?:[.!?…—―;:]|\])[\s'"’”」』〉》)\]*_]*$/;
   const SIGN_OFF = /,[’”"]?$/;
   const PLAYS = new Set(["hamlet", "romeo-and-juliet", "oedipus-trilogy"]);
+  /** Poems end lines (and so passages) wherever the poet does, punctuated or not. */
+  const POEMS = new Set(["colonial-era-poems"]);
 
   it.each(CATALOG.map((w) => w.id))("%s: passages end on a sentence or clause boundary", (id) => {
     const passages = read(id).passages;
     // A passage may end with a code block ("Don't do this:" [code]).
     const cut = passages.map(([, , text]) => withoutCode(text).trim()).filter((text) => !COMPLETE.test(text) && !SIGN_OFF.test(text));
     // Plays and the KJV allow a phrase break (comma) inside sentences longer than a card.
-    const limit = PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : 0.005;
+    const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : 0.005;
     expect(cut.length / passages.length, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
   });
 

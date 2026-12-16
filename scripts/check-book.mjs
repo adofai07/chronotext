@@ -2,7 +2,7 @@
 // Checks one built book file against the corpus rules in src/data/books.test.ts, before the work is
 // in the catalog (e.g. while a work module is being written):
 //
-//   node scripts/check-book.mjs <id> [--lang=ko]
+//   node scripts/check-book.mjs <id> [--lang=ko] [--poems]   (--poems: lines may end unpunctuated)
 //
 // Prints each rule with its measured value and exits with 1 if any fails.
 
@@ -14,6 +14,7 @@ import { scaled } from "./lib/languages.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const id = process.argv[2];
 const lang = process.argv.find((a) => a.startsWith("--lang="))?.slice(7) ?? "en";
+const poems = process.argv.includes("--poems");
 if (!id) throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko]");
 const work = JSON.parse(readFileSync(resolve(ROOT, `public/books/${id}.json`), "utf8"));
 const texts = work.passages.map(([, , text]) => text);
@@ -21,7 +22,7 @@ const chars = (n) => scaled(n, lang);
 
 const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
 const MARKUP = /\[Illustration|\[Footnote|_\w|\{|\}|<\/?[a-z][^>]*>|&(nbsp|amp|quot|lt|gt|#\d+);|\bNOTE \d+\.|\bNOTES?\.—/;
-const COMPLETE = /(?:[.!?…—;:]|\])[\s'"’”」』)\]*_]*$/;
+const COMPLETE = /(?:[.!?…—―;:]|\])[\s'"’”」』〉》)\]*_]*$/;
 const SIGN_OFF = /,[’”"]?$/;
 const count = (text, re) => (text.match(re) ?? []).length;
 const fraction = (list) => list.length / texts.length;
@@ -41,7 +42,7 @@ const rules = [
   [`≤ 0.2% over ${chars(650)} characters`, fraction(lengths.filter((n) => n > chars(650))), fraction(lengths.filter((n) => n > chars(650))) <= 0.002],
   [`median between ${chars(100)} and ${chars(360)}`, median, median >= chars(100) && median <= chars(360)],
   ["≤ 0.5% unbalanced quotation marks", fraction(unbalanced), fraction(unbalanced) <= 0.005, unbalanced],
-  ["≤ 0.5% ending mid-sentence", fraction(cut), fraction(cut) <= 0.005, cut.map((t) => `…${t.slice(-50)}`)],
+  ["≤ 0.5% ending mid-sentence", fraction(cut), poems || fraction(cut) <= 0.005, cut.map((t) => `…${t.slice(-50)}`)],
   ["no boilerplate", texts.filter((t) => BOILERPLATE.test(t)).length, !texts.some((t) => BOILERPLATE.test(t)), texts.filter((t) => BOILERPLATE.test(t))],
   ["no markup", texts.filter((t) => MARKUP.test(t)).length, !texts.some((t) => MARKUP.test(t)), texts.filter((t) => MARKUP.test(t))],
   ["spans 0–0.5% to 99.5–100%", `${percents[0]}–${percents.at(-1)}`, percents[0] <= 0.5 && percents.at(-1) >= 99.5 && percents.every((p, i) => i === 0 || p >= percents[i - 1])],

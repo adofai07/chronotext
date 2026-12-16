@@ -10,10 +10,10 @@ export default {
   title: "무정",                  // in the work's own language and script
   englishTitle: "The Heartless", // what English readers know it as
   language: "ko",
-  author: "이광수 (Yi Kwang-su)",
+  author: "이광수",
   category: "novels",            // novels | series-canons | plays-epics | fairy-tales-kids | memoirs-letters | history-documents
   yearLabel: "1917",
-  description: "…",              // in English: the interface stays English
+  description: "…",              // in the work's language: a work is shown only in its own language's interface
   books: [
     {
       title: "무정",
@@ -21,7 +21,7 @@ export default {
       //   fetchWeb(url, cacheName) → string, fetchBytes(url, cacheName) → Buffer, fetchText(gutenbergId) → string
       load: ({ fetchWeb }) => fetchWeb("https://…", "ko/mujeong.json"),
       // How it becomes passages: [{ book?, section, suffix?, text }] in reading order. `section` is the
-      // citation label, in English ("Chapter 12"). The helpers are bound to the work's language, so
+      // citation label, in the work's language ("제12장"). The helpers are bound to the work's language, so
       // groupProse and splitSentences follow the language's rules and character budgets.
       units: (raw, { groupProse }) => parse(raw).flatMap((chapter) =>
         groupProse(chapter.paragraphs).map((text) => ({ section: chapter.label, text }))),
@@ -66,3 +66,16 @@ Rules for every work:
 - **Only the work itself.** Leave out editors' notes, footnotes, glosses, tables of contents, source
   credits and wiki markup.
 - **Faithful text.** Keep the author's words and punctuation. Fixing encoding problems and markup is fine.
+
+## Korean conventions
+
+Korean works appear only in the Korean interface, so all of their metadata and citations are Korean:
+
+- `author`: the Korean name only ("심훈"); several authors are listed with commas.
+- `description`: one Korean sentence in the catalog's style, e.g. "농촌 계몽에 젊음을 바친 박동혁과 채영신의 이야기."
+- `englishTitle` stays, for search.
+- Section labels:
+  - **Chapters:** "제N장", plus the chapter's own title when the source has one ("제1장 쌍두취 행진곡"). Parts as the source names them ("상편", "제1부").
+  - **Numbered parts of a story:** the bare number ("3"). The reader shows bare numbers as a grid.
+  - **A story, essay or poem with no parts:** its own title. When that equals the book title, the citation shows it once.
+- **Poems:** one line per `\n` and a stanza break as `\n\n` (shown as a gap). Check with `node scripts/check-book.mjs <id> --lang=ko --poems`.

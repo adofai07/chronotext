@@ -145,7 +145,7 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
         </nav>
         <p className="micro mt-2 text-center text-muted">{t.keysTurnSections}</p>
         <header className="rule-b mt-8 pb-4">
-          {work.isSeries && (
+          {work.isSeries && section.bookTitle !== section.title && (
             <p lang={langTagOf(work)} className="micro text-muted">
               {section.bookTitle}
             </p>
