@@ -807,7 +807,15 @@ async function loadWorkModules() {
   const works = [];
   for (const language of readdirSync(dir).filter((d) => statSync(resolve(dir, d)).isDirectory()).sort()) {
     for (const file of readdirSync(resolve(dir, language)).filter((f) => f.endsWith(".mjs") && !f.startsWith("_")).sort()) {
-      const module = await import(pathToFileURL(resolve(dir, language, file)).href);
+      let module;
+      try {
+        module = await import(pathToFileURL(resolve(dir, language, file)).href);
+      } catch (error) {
+        // With --only, a broken module of another work (e.g. one still being written) is skipped.
+        if (!only || only.includes(file.replace(/\.mjs$/, ""))) throw error;
+        console.warn(`scripts/works/${language}/${file}: skipped (${error.message})`);
+        continue;
+      }
       for (const work of [module.default].flat()) {
         if (work.language !== language) throw new Error(`scripts/works/${language}/${file}: language must be "${language}"`);
         works.push(work);
