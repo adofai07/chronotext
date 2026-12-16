@@ -160,6 +160,8 @@ const BARE_CODE = /(?<![\w.`/\\@-])(?:__\w+__(?:\(\))?|[A-Za-z_]\w*(?:\.[A-Za-z_
 const BARE_VERSION = /(?<![\w.`/-])\d+(?:\.\d+)+(?:(?:a|b|rc)\d+|\.(?:dev|post)\d+)(?![\w`]|\.\w)/g;
 const OPERAND = String.raw`("[^"\n]{1,20}"|'[^'\n]{1,20}'|\w+(?:\.\w+)*(?:\(\))?)`;
 const BARE_COMPARISON = new RegExp(String.raw`(?<![\w"'\`.\u0000])${OPERAND}( ?)(==|!=)( ?)${OPERAND}(?![\w"'\`\u0000])`, "g");
+const CHAIN_OPERAND = String.raw`(?:\u0000\d+\u0000|[\w.*]+(?:\(\))?)`;
+const LITERAL_CHAIN = new RegExp(String.raw`(?<![\w.*\u0000])${CHAIN_OPERAND}(?: ?(?:<=|>=|==|!=|<|>) ?${CHAIN_OPERAND})+(?![\w\u0000])`, "g");
 /** Words that make "the == and != operators" prose about an operator, not a comparison. */
 const PROSE_OPERAND = /^(the|a|an|and|or|nor|not|is|are|that|this|first|of|to|in|on|with|for|as|if|but|than|then|when|where|which|while)$/i;
 const DOMAIN = /\.(org|com|net|io|edu|gov|int|uk|de|fr|jp|html?|txt|rst|pdf|png|svg|py|pyc|pyw|pyi|pyd|so|dll|exe|toml|cfg|ini|json|yaml|yml|md|zip|whl|tar|gz|c|h)$/;
@@ -197,6 +199,12 @@ function pepInline(text, { code = false } = {}) {
       if (word(left) && quoted(right)) return `${left}${before}${hold(op)}${after}${hold(right)}`;
       return hold(whole);
     };
+    // "``2**16`` <= i <= TOPCHAR": a comparison chain around a literal is one code span.
+    out = out.replace(LITERAL_CHAIN, (chain) => {
+      const operands = chain.split(/ ?(?:<=|>=|==|!=|<|>) ?/);
+      if (!operands.some((o) => o.startsWith("\u0000")) || operands.some((o) => PROSE_OPERAND.test(o))) return chain;
+      return hold(chain.replace(/ ?(<=|>=|==|!=|<|>) ?/g, " $1 ").replace(/\u0000(\d+)\u0000/g, (_, n) => literals[n]));
+    });
     out = out
       // Twice: "The == and != operators" shares "and" between two matches.
       .replace(BARE_COMPARISON, comparison)
