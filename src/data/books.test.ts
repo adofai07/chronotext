@@ -172,7 +172,7 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
     const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
     const unbalanced = passages
       .map((p) => prose(p.text))
-      .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || count(t, /「/g) !== count(t, /」/g));
+      .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || count(t, /「/g) !== count(t, /」/g) || count(t, /『/g) !== count(t, /』/g));
     // The few that remain are faithful to the source (letters that reopen “ on every line, ditto marks).
     expect(unbalanced.length / passages.length, unbalanced.slice(0, 3).map((t) => t.slice(0, 80)).join(" | ")).toBeLessThanOrEqual(0.005);
   });

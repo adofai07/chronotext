@@ -112,6 +112,22 @@ describe("languages", () => {
     expect(detectQuoteStyle("「가자」 하고 「어디로?」")).toBe("corner");
     expect(quoteDepthAfter("「가자, 어서", "corner")).toBe(1);
     expect(quoteDepthAfter("「가자」", "corner")).toBe(0);
+    expect(detectQuoteStyle("『가자』 하고 『어디로?』 「책」")).toBe("whiteCorner");
+    expect(quoteDepthAfter("『가자, 어서", "whiteCorner")).toBe(1);
+  });
+
+  it("reports passages left out for length", () => {
+    const dropped = [];
+    groupProse([`${"아".repeat(500)}.`], { lang: "ko", onDrop: (text) => dropped.push(text) });
+    expect(dropped).toHaveLength(1);
+  });
+
+  it("groups a poem's lines in Korean budgets, keeping line breaks", () => {
+    const lines = Array.from({ length: 12 }, (_, i) => ({ verse: i + 1, text: `${i + 1}행 별 헤는 밤에 바람이 분다` }));
+    const groups = groupVerses(lines, { lang: "ko", joiner: "\n" });
+    expect(groups[0].text.split("\n").length).toBeGreaterThan(1);
+    for (const g of groups) expect(g.text.length).toBeLessThanOrEqual(Math.round(280 * 0.6));
+    expect(groups.map((g) => g.text).join("\n").split("\n")).toHaveLength(12);
   });
 });
 

@@ -896,11 +896,17 @@ async function fetchCommissionReport() {
   return asGutenbergText(chapters.join("\n\n"), "THE 9/11 COMMISSION REPORT");
 }
 
-/** A binary file (an archive, a non-UTF-8 text), cached in .cache/web under `name`. */
-async function fetchBytes(url, name) {
+/** Identifies the build to the sites it reads from (Wikimedia asks for a way to reach the operator). */
+const USER_AGENT = "chrono-text-build/1.0 (+https://github.com/adofai07/chronotext)";
+
+/**
+ * A binary file (an archive, a non-UTF-8 text), cached in .cache/web under `name`. `headers` are
+ * sent as well, e.g. a Range for one slice of a large file (give each slice its own `name`).
+ */
+async function fetchBytes(url, name, { headers = {} } = {}) {
   const cached = resolve(WEB_CACHE_DIR, name);
   if (!refresh && existsSync(cached)) return readFileSync(cached);
-  const response = await fetch(url, { headers: { "User-Agent": "chrono-text-build/1.0" } });
+  const response = await fetch(url, { headers: { "User-Agent": USER_AGENT, ...headers } });
   if (!response.ok) throw new Error(`Could not download ${url}: HTTP ${response.status}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   mkdirSync(dirname(cached), { recursive: true });
@@ -908,11 +914,11 @@ async function fetchBytes(url, name) {
   return bytes;
 }
 
-/** A web page or file, cached in .cache/web under `name`. */
-async function fetchWeb(url, name) {
+/** A web page or file, cached in .cache/web under `name`; `headers` as for fetchBytes. */
+async function fetchWeb(url, name, { headers = {} } = {}) {
   const cached = resolve(WEB_CACHE_DIR, name);
   if (!refresh && existsSync(cached)) return readFileSync(cached, "utf8");
-  const response = await fetch(url, { headers: { "User-Agent": "chrono-text-build/1.0" } });
+  const response = await fetch(url, { headers: { "User-Agent": USER_AGENT, ...headers } });
   if (!response.ok) throw new Error(`Could not download ${url}: HTTP ${response.status}`);
   const text = await response.text();
   mkdirSync(dirname(cached), { recursive: true });
@@ -978,7 +984,7 @@ const chunkHelpers = (lang) => ({
   lang,
   groupProse: (paragraphs, options = {}) => groupProse(paragraphs, { quoteStyle: detectQuoteStyle(paragraphs.join(" ")), lang, ...options }),
   splitSentences: (text, options = {}) => splitSentences(text, { lang, ...options }),
-  groupVerses,
+  groupVerses: (verses, options = {}) => groupVerses(verses, { lang, ...options }),
   groupPlayLines,
   detectQuoteStyle,
   parseProse,
@@ -1151,7 +1157,8 @@ for (const work of WORKS) {
     }
   }
   // A passage repeated word for word elsewhere cannot be placed, so each copy joins a neighbour.
-  const joiner = ["play", "playset", "transcript"].includes(work.books[0].kind) ? "\n" : " ";
+  // Lines of a play or poem stay on their own lines when blocks are joined (a work may set `joiner`).
+  const joiner = work.joiner ?? (["play", "playset", "transcript"].includes(work.books[0].kind) ? "\n" : " ");
   // PEPs share boilerplate sections ("Security Implications: None known."), so a repeat may join the
   // neighbouring section of its PEP.
   const peps = work.books[0].kind === "peps";
@@ -1221,7 +1228,10 @@ function manifestEntry(work, books, passageCount, bytes) {
     author: work.author,
     category: work.category,
     isSeries: books.length > 1,
-    format: { bible: "verse", "bible-json": "verse", mormon: "verse", verses: "verse", play: "play", playset: "play", transcript: "play", peps: "code" }[work.books[0].kind] ?? "prose",
+    format:
+      work.format ??
+      { bible: "verse", "bible-json": "verse", mormon: "verse", verses: "verse", play: "play", playset: "play", transcript: "play", peps: "code" }[work.books[0].kind] ??
+      "prose",
     yearLabel: work.yearLabel,
     description: work.description,
     passageCount,

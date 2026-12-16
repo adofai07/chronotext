@@ -30,6 +30,21 @@ export default {
 };
 ```
 
+Optional work fields:
+
+- `format`: `"prose"` (the default for custom books), or `"verse"` only when units carry verse numbers in `suffix` (the reader
+  shows them in a gutter). Line breaks (`\n`) in a passage are kept on screen in every format, so poems stay `"prose"`.
+- `joiner`: what joins two blocks when they are merged. The default is `" "`; use `"\n"` for poems so their lines stay apart.
+
+Helpers in detail:
+
+- `fetchWeb(url, name, { headers })` and `fetchBytes(url, name, { headers })` send the build's User-Agent, which names the repo, plus any
+  `headers`, such as a `Range` for one slice of a large file. Give each slice its own cache `name`.
+- `units` helpers: `groupProse(paragraphs, options)` takes the options in scripts/lib/chunker.mjs, including `onDrop(text)` to count
+  passages left out for being too long. `splitSentences` and `groupVerses(verses, { joiner })` are already bound to the language,
+  so its budgets are scaled.
+- `groupProse` has no "scene break" marker: to end a passage at a break, group each scene separately.
+
 A work may also use the built-in kinds (`gutenberg` + `kind: "prose"` + `prose: {…}`) when its source is
 a Project Gutenberg text.
 

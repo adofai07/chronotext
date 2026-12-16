@@ -76,12 +76,12 @@ export function splitSentences(text, { abbreviations, digitStarts = true, codeSp
 
 // ── Quotation tracking ────────────────────────────────────────────────────────
 
-export const QUOTE_MARKS = { curly: ["“", "”"], straight: ['"', '"'], single: ["‘", "’"], corner: ["「", "」"] };
+export const QUOTE_MARKS = { curly: ["“", "”"], straight: ['"', '"'], single: ["‘", "’"], corner: ["「", "」"], whiteCorner: ["『", "』"] };
 
 /** Picks a text's primary quotation style from whichever opening mark it uses most. */
 export function detectQuoteStyle(text) {
   const count = (re) => (text.match(re) ?? []).length;
-  const counts = { curly: count(/“/g), straight: count(/"/g), single: count(/‘/g), corner: count(/「/g) };
+  const counts = { curly: count(/“/g), straight: count(/"/g), single: count(/‘/g), corner: count(/「/g), whiteCorner: count(/『/g) };
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
 }
 
@@ -113,7 +113,7 @@ function scanQuotes(text, style, depth) {
     const ch = text[i];
     const prev = text[i - 1] ?? " ";
     const next = text[i + 1] ?? " ";
-    if (style === "curly" || style === "corner") {
+    if (style === "curly" || style === "corner" || style === "whiteCorner") {
       if (ch === open) depth++;
       else if (ch === close) closeOne();
     } else if (style === "straight") {
@@ -168,13 +168,16 @@ export const PROSE_DEFAULTS = {
  * Run-on paragraphs: a paragraph that ends mid-sentence ("…and said:" before a quoted speech, or a
  * sentence wrapped across paragraphs) never closes a passage; it carries into the next paragraph
  * for as long as the passage stays within `hardMax`.
+ *
+ * `lang` scales every character budget (see LANGUAGE_SCALE); `onDrop(text)` is told about each
+ * passage left out for being longer than `hardMax`.
  */
 export function groupProse(paragraphs, options = {}) {
   const { lang = "en", ...rest } = options;
   const settings = { ...PROSE_DEFAULTS, ...rest };
   // Character budgets are for English; other languages scale them (see LANGUAGE_SCALE).
   for (const key of ["min", "target", "max", "minKeep", "hardMax", "quoteMax"]) settings[key] = Math.round(settings[key] * scaleFor(lang));
-  const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax, sentences, code = false } = settings;
+  const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax, sentences, code = false, onDrop } = settings;
   // With `code`, sentences may carry code (see splitSentences), which ends a sentence and holds no quotations.
   const sentenceOptions = { ...sentences, lang, ...(code ? { codeSpans: true } : {}) };
   const ends = code ? (text) => /\n```$/.test(text) || endsSentence(text) : endsSentence;
@@ -194,7 +197,7 @@ export function groupProse(paragraphs, options = {}) {
     length = 0;
     startsOpen = depth > 0;
     // The cap includes any quotation marks added when the passage is rendered.
-    if (passage.text.length + Number(passage.startsOpen) + Number(passage.endsOpen) > hardMax) return;
+    if (passage.text.length + Number(passage.startsOpen) + Number(passage.endsOpen) > hardMax) return void onDrop?.(passage.text);
     if (passage.text.length < minKeep) {
       // A section made of one tiny sentence (e.g. a one-line chapter) is still kept.
       if (final && passages.length === 0 && passage.text.length >= 10) return void passages.push(passage);
@@ -270,11 +273,16 @@ export const VERSE_DEFAULTS = { min: 100, max: 280, maxVerses: 3, sentenceMax: 6
  * Groups consecutive verses of one chapter: substantial verses stand alone, short ones are joined
  * (2–3 verses) until the passage reaches ~100 characters without exceeding ~280. A passage never
  * stops mid-sentence while it can still reach the sentence's end within `sentenceMax` characters
- * and `sentenceMaxVerses` verses (KJV sentences often run across several verses).
+ * and `sentenceMaxVerses` verses (KJV sentences often run across several verses). `lang` scales the
+ * character budgets; `joiner` goes between verses (a newline keeps a poem's lines).
  * Input: [{ verse: number, text }]. Output: [{ from, to, text }].
  */
 export function groupVerses(verses, options = {}) {
-  const { min, max, maxVerses, sentenceMax, sentenceMaxVerses } = { ...VERSE_DEFAULTS, ...options };
+  const { lang = "en", joiner = " ", ...rest } = options;
+  const settings = { ...VERSE_DEFAULTS, ...rest };
+  // Character budgets are for English; other languages scale them (see LANGUAGE_SCALE).
+  for (const key of ["min", "max", "sentenceMax"]) settings[key] = Math.round(settings[key] * scaleFor(lang));
+  const { min, max, maxVerses, sentenceMax, sentenceMaxVerses } = settings;
   const groups = [];
   let buffer = [];
   let length = 0;
@@ -282,12 +290,12 @@ export function groupVerses(verses, options = {}) {
     if (buffer.length === 0) return;
     // A verse may carry several numbers ("5, 6."): `lastVerse` closes the range.
     const last = buffer.at(-1);
-    groups.push({ from: buffer[0].verse, to: last.lastVerse ?? last.verse, text: buffer.map((v) => v.text).join(" ") });
+    groups.push({ from: buffer[0].verse, to: last.lastVerse ?? last.verse, text: buffer.map((v) => v.text).join(joiner) });
     buffer = [];
     length = 0;
   };
   for (const verse of verses) {
-    const next = length === 0 ? verse.text.length : length + 1 + verse.text.length;
+    const next = length === 0 ? verse.text.length : length + joiner.length + verse.text.length;
     const full = buffer.length >= maxVerses || length >= min || next > max;
     // Many verses end mid-sentence ("…and for days, and years:"); keep going to the sentence's end.
     // A verse opening in lower case ("they and every kind…") continues the sentence, even after a dash.
@@ -295,7 +303,7 @@ export function groupVerses(verses, options = {}) {
     const canExtend = midSentence && next <= sentenceMax && buffer.length < sentenceMaxVerses;
     if (buffer.length > 0 && full && !canExtend) flush();
     buffer.push(verse);
-    length = length === 0 ? verse.text.length : length + 1 + verse.text.length;
+    length = length === 0 ? verse.text.length : length + joiner.length + verse.text.length;
   }
   flush();
   return groups;

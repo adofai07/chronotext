@@ -88,7 +88,7 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
 export const CATEGORY_LABELS: Record<SourceCategory, string> = {
   novels: "Novels",
   "series-canons": "Series & Canons",
-  "plays-epics": "Plays & Epics",
+  "plays-epics": "Plays & Poetry",
   "fairy-tales-kids": "Fairy Tales & Kids",
   "memoirs-letters": "Memoirs & Letters",
   "history-documents": "History & Documents",
