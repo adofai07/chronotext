@@ -178,11 +178,14 @@ function pepInline(text, { code = false } = {}) {
   let out = text
     // First, so a literal ``:alt:`` is not read as a role; restored at the end, untouched.
     .replace(/``([^`]+)``/g, (_, literal) => hold(literal))
+    // :Field name: body (a field after an unpunctuated one ends the earlier one with a full stop)
+    .replace(/(?<=[^\s.!?:;,])(\s+):([A-Z][\w ]*\w):(?=\s)/g, ".$1$2:")
+    .replace(/(^|\s):([A-Z][\w ]*\w):(?=\s)/g, "$1$2:")
     .replace(/:pep:`([^`<]*?)\s*<(\d+)[^>]*>`/g, "$1") // :pep:`style guide <7>`
     .replace(/:pep:`(\d+)(#[^`]*)?`/g, (_, n) => `PEP ${Number(n)}`)
     .replace(/:rfc:`(\d+)`/g, "RFC $1")
     // :func:`len`, :ref:`text <label>`
-    .replace(/(:[a-zA-Z:+-]+:)`~?([^`<]*?)\s*(<[^>]*>)?`/g, (_, role, name) => {
+    .replace(/(:[\w.:+-]+:)`~?([^`<]*?)\s*(<[^>]*>)?`/g, (_, role, name) => {
       const prose = PROSE_ROLES.test(role) || !/:(\w+:)?\w+:$/.test(role) || /\s\S+\s/.test(name.trim());
       return prose || !name.trim() ? name : asCode(name.trim(), name);
     })
@@ -221,6 +224,9 @@ function pepInline(text, { code = false } = {}) {
     .replace(/\\(.)/g, "$1")
     .replace(/`/g, "") // a stray mark from broken markup would open a code span
     .replace(/\s+/g, " ")
+    // reStructuredText dashes: "1--255" is a range, any other "--" or "---" an em dash (not in URLs).
+    .replace(/\S+/g, (word) => (word.includes("/") ? word : word.replace(/(?<=\d)--(?=\d)/g, "–").replace(/(?<=[\p{L}\p{N}).,])-{2,3}(?=[\p{L}\p{N}("'])/gu, "—")))
+    .replace(/(?<= )-{2,3}(?= )/g, "—")
     .replace(/\u0000(\d+)\u0000/g, (_, n) => {
       const literal = literals[n].replace(/\s+/g, " ").trim();
       return code && literal && !literal.includes("`") ? `\`${literal}\`` : literal;
@@ -352,6 +358,8 @@ export function parsePep(source) {
     const item = /^([*+-]|#\.|\d+[.)]|\(?[a-z]\))\s+/.exec(text);
     // A list item is complete as written; a full stop marks where it ends.
     if (item) text = text.slice(item[0].length).replace(/([\p{L}\p{N})`*])$/u, "$1.");
+    // So does a field list (":Contact person: Fredrik Lundh").
+    else if (/^:[A-Z][\w ]*\w:(\s|$)/.test(text)) text = text.replace(/([\p{L}\p{N})`*/])$/u, "$1.");
     inList = Boolean(item) || (inList && paragraphIndent > 0);
     if (!current || dropSection) return;
     // A doctest is code; table rows and listed signatures ("def get_events(tool_id: int)") are left out.

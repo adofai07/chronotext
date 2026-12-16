@@ -564,6 +564,9 @@ describe("new sources", () => {
       "Read more at www.python.org and in the :ref:`guide <guide>`.", "",
       "Python 3.13 is out, e.g. 3.13.0a3 for alpha 3, where \"a\" == alpha. The == and != operators compare x == y.", "",
       "For ``2**16`` <= i <= TOPCHAR, and when ``u0`` <``u1``; a ``b`` < the rest.", "",
+      "* ``isqrt_rem()`` --- a root -- or two--in codes 1--255; see :external+py3.12:mod:`uu`, ``--help`` and https://a.org/x--y.", "",
+      ":Clock: An instrument. :Civil Time: Time of day.", "",
+      ":Web site: http://a.org/", ":Contact person:", "    Ann Lee", "", "Ann has ceded it.", "",
     ].join("\n");
     expect(parsePep(source)).toEqual([
       {
@@ -573,6 +576,10 @@ describe("new sources", () => {
           "Read more at www.python.org and in the guide.",
           "Python 3.13 is out, e.g. `3.13.0a3` for alpha 3, where `\"a\"` `==` alpha. The `==` and `!=` operators compare `x == y`.",
           "For `2**16 <= i <= TOPCHAR`, and when `u0 < u1`; a `b` < the rest.",
+          "`isqrt_rem()` — a root — or two—in codes 1–255; see `uu`, `--help` and https://a.org/x--y.",
+          "Clock: An instrument. Civil Time: Time of day.",
+          "Web site: http://a.org/. Contact person: Ann Lee.",
+          "Ann has ceded it.",
         ],
       },
     ]);
