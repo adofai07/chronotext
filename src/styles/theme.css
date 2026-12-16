@@ -153,8 +153,13 @@ select {
 
   .display {
     font-weight: 800;
-    line-height: 0.92;
+    line-height: 1.06;
     letter-spacing: -0.02em;
+  }
+
+  /* Hangul syllables fill the whole em box, so stacked lines need more room. */
+  :lang(ko) .display {
+    line-height: 1.15;
   }
 
   .rule-t {
