@@ -5,7 +5,7 @@ import type { PuzzleCodeProblem } from "../utils/puzzleCode";
 export type Locale = "en" | "ko";
 
 export const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
-  { id: "en", label: "EN" },
+  { id: "en", label: "English" },
   { id: "ko", label: "한국어" },
 ];
 

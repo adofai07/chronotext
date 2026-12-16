@@ -1,0 +1,111 @@
+import { Check, ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useLocale } from "../i18n/locale";
+import { LOCALES, type Locale } from "../i18n/strings";
+
+/** Interface-language picker, styled like the reader's Contents menu. Each language shows only its own works. */
+export function LanguageMenu() {
+  const { locale, setLocale, t } = useLocale();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLUListElement>(null);
+  const current = LOCALES.find((l) => l.id === locale)!;
+
+  const close = (refocus = true) => {
+    setOpen(false);
+    if (refocus) toggle.current?.focus();
+  };
+
+  // Close on an outside click.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) close(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+
+  // Opens on the current language, focused.
+  useEffect(() => {
+    if (open) panel.current?.querySelector<HTMLElement>("[data-current]")?.focus();
+  }, [open]);
+
+  const choose = (id: Locale) => {
+    setLocale(id);
+    close();
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!open) return;
+    // Keys stay in the menu (the reader turns sections on ← →).
+    event.stopPropagation();
+    const items = [...(panel.current?.querySelectorAll<HTMLElement>("[data-item]") ?? [])];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const move = (index: number) => {
+      event.preventDefault();
+      items[Math.min(items.length - 1, Math.max(0, index))]?.focus();
+    };
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    } else if (event.key === "ArrowDown") move(at + 1);
+    else if (event.key === "ArrowUp") move(at - 1);
+    else if (event.key === "Home") move(0);
+    else if (event.key === "End") move(items.length - 1);
+    else if (event.key === "Tab") close(false);
+  };
+
+  return (
+    <div ref={root} className="relative w-[8rem]" onKeyDown={onKeyDown}>
+      <button
+        ref={toggle}
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-label={`${t.language}: ${current.label}`}
+        className="flex h-11 w-full items-center justify-between gap-2 border border-ink bg-canvas px-3 text-left text-sm font-semibold hover:bg-surface"
+        onClick={() => (open ? close() : setOpen(true))}
+      >
+        <span lang={current.id} className="truncate">
+          {current.label}
+        </span>
+        <ChevronDown size={16} strokeWidth={1.5} className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <ul
+          ref={panel}
+          role="menu"
+          aria-label={t.language}
+          className="absolute inset-x-0 top-full z-30 -mt-px border border-ink bg-canvas py-1"
+          style={{ boxShadow: "var(--shadow)" }}
+        >
+          {LOCALES.map(({ id, label }) => {
+            const active = id === locale;
+            return (
+              <li key={id} role="none">
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={active}
+                  data-item
+                  {...(active ? { "data-current": "" } : {})}
+                  lang={id}
+                  className={`flex min-h-10 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold outline-offset-[-2px] ${
+                    active ? "bg-ink text-canvas" : "hover:bg-surface"
+                  }`}
+                  onClick={() => choose(id)}
+                >
+                  <span>{label}</span>
+                  {active && <Check size={14} strokeWidth={2} className="shrink-0" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

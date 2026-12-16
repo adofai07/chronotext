@@ -1,8 +1,8 @@
 import { Moon, Sun } from "lucide-react";
 import { useLocale } from "../i18n/locale";
-import { LOCALES } from "../i18n/strings";
 import type { StreakState } from "../utils/gameEngine";
 import type { Theme } from "../utils/storage";
+import { LanguageMenu } from "./LanguageMenu";
 
 interface HeaderProps {
   streak: StreakState;
@@ -16,7 +16,7 @@ function pad(value: number): string {
 }
 
 export function Header({ streak, theme, onToggleTheme, onHome }: HeaderProps) {
-  const { locale, setLocale, t } = useLocale();
+  const { t } = useLocale();
   return (
     <header className="rule-b">
       <div className="mx-auto grid max-w-[1400px] grid-cols-12 items-end gap-x-6 px-4 py-5 sm:px-6 lg:px-10">
@@ -46,23 +46,8 @@ export function Header({ streak, theme, onToggleTheme, onHome }: HeaderProps) {
             </div>
           </dl>
           <div className="ml-2 flex items-end gap-2">
-            {/* Each language shows only the works written in it. */}
-            <div className="flex border border-ink" role="radiogroup" aria-label={t.language}>
-              {LOCALES.map(({ id, label }) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  lang={id}
-                  aria-checked={id === locale}
-                  onClick={() => setLocale(id)}
-                  className={`micro h-[2.625rem] px-3 transition-colors ${id === locale ? "bg-ink text-canvas" : "hover:bg-surface"}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <button type="button" className="btn" onClick={onToggleTheme} aria-label={t.themeAction(theme)}>
+            <LanguageMenu />
+            <button type="button" className="btn sm:w-[6.75rem]" onClick={onToggleTheme} aria-label={t.themeAction(theme)}>
               {theme === "dark" ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
               <span className="hidden sm:inline">{t.themeLabel(theme)}</span>
             </button>
