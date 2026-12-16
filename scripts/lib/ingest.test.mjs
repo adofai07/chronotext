@@ -84,6 +84,35 @@ describe("splitSentences", () => {
   it("handles ellipses", () => {
     expect(splitSentences("Well… perhaps. And then... Nothing.")).toEqual(["Well… perhaps.", "And then...", "Nothing."]);
   });
+
+  it("splits Korean on terminal punctuation and a space, without capital letters", () => {
+    const ko = (text) => splitSentences(text, { lang: "ko" });
+    expect(ko("비가 왔다. 그리고 그쳤다! 정말이냐? 그렇다.")).toEqual(["비가 왔다.", "그리고 그쳤다!", "정말이냐?", "그렇다."]);
+    // A quotation is its own sentence, unless a quotative verb carries the sentence on.
+    expect(ko("“가자.” 김첨지는 일어섰다.")).toEqual(["“가자.”", "김첨지는 일어섰다."]);
+    expect(ko("“가자.” 하고 김첨지는 일어섰다. 비가 왔다.")).toEqual(["“가자.” 하고 김첨지는 일어섰다.", "비가 왔다."]);
+    expect(ko("「왜 그래?」 라고 물었다.")).toEqual(["「왜 그래?」 라고 물었다."]);
+    // An ellipsis is a pause, unless a quotation closes after it.
+    expect(ko("그런데… 이상하다. “글쎄…” 그는 웃었다.")).toEqual(["그런데… 이상하다.", "“글쎄…”", "그는 웃었다."]);
+    // Numbers and English words keep their full stops.
+    expect(ko("3.5원을 받았다. Mr. 김이 왔다.")).toEqual(["3.5원을 받았다.", "Mr. 김이 왔다."]);
+  });
+});
+
+describe("languages", () => {
+  it("scales Korean passages to 0.6 of the English character budgets", () => {
+    const sentences = Array.from({ length: 40 }, (_, i) => `${i}번째 문장은 이렇게 조금 길게 이어지면서 여러 가지 이야기를 한꺼번에 담아 두려고 애를 쓴다.`);
+    const english = groupProse([sentences.join(" ")]);
+    const korean = groupProse([sentences.join(" ")], { lang: "ko" });
+    expect(korean.length).toBeGreaterThan(english.length);
+    for (const passage of korean) expect(passage.length).toBeLessThanOrEqual(Math.round(320 * 0.6));
+  });
+
+  it("tracks 「corner」 quotations like curly ones", () => {
+    expect(detectQuoteStyle("「가자」 하고 「어디로?」")).toBe("corner");
+    expect(quoteDepthAfter("「가자, 어서", "corner")).toBe(1);
+    expect(quoteDepthAfter("「가자」", "corner")).toBe(0);
+  });
 });
 
 describe("groupProse", () => {

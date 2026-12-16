@@ -15,6 +15,7 @@ const passages: Passage[] = Array.from({ length: 1500 }, (_, i) => ({
 const work: WorkMeta = {
   id: "demo-work",
   title: "Demo",
+  language: "en",
   author: "Anon",
   category: "novels",
   isSeries: false,

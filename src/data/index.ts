@@ -1,16 +1,31 @@
 import { CATALOG } from "./catalog";
 import { decodeSections, decodeWork, type ReaderSection } from "./decode";
-import type { CompactWork, Passage, SourceCategory, WorkMeta } from "./types";
+import type { CompactWork, Language, Passage, SourceCategory, WorkMeta } from "./types";
 
 export * from "./types";
 export { CATALOG };
 export type { ReaderSection };
 
 export type CategoryFilter = "all" | SourceCategory;
+export type LanguageFilter = "all" | Language;
 
 export function filterCatalog(works: WorkMeta[], filter: CategoryFilter): WorkMeta[] {
   return filter === "all" ? works : works.filter((w) => w.category === filter);
 }
+
+export function filterLanguage(works: WorkMeta[], filter: LanguageFilter): WorkMeta[] {
+  return filter === "all" ? works : works.filter((w) => w.language === filter);
+}
+
+/** The languages the catalog has works in, English first, then by number of works. */
+export function catalogLanguages(works: WorkMeta[]): Language[] {
+  const counts = new Map<Language, number>();
+  for (const work of works) counts.set(work.language, (counts.get(work.language) ?? 0) + 1);
+  return [...counts.keys()].sort((a, b) => Number(b === "en") - Number(a === "en") || counts.get(b)! - counts.get(a)! || a.localeCompare(b));
+}
+
+/** The tag passages are rendered with, so each script gets its own font ("zh-Hant" → Noto Sans TC). */
+export const langTagOf = (work: Pick<WorkMeta, "language" | "langTag">): string => work.langTag ?? work.language;
 
 /** Lower-case, accent-free form so "miserables" finds "Les Misérables". */
 function fold(text: string): string {
@@ -22,7 +37,7 @@ export function searchCatalog(works: WorkMeta[], query: string): WorkMeta[] {
   const terms = fold(query).split(/\s+/).filter(Boolean);
   if (terms.length === 0) return works;
   return works.filter((work) => {
-    const haystack = fold([work.title, work.author, ...work.books].join(" "));
+    const haystack = fold([work.title, work.englishTitle ?? "", work.author, ...work.books].join(" "));
     return terms.every((term) => haystack.includes(term));
   });
 }

@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import { samplePassages } from "../utils/gameEngine";
 import { CATALOG } from "./catalog";
 import { decodeSections, decodeWork } from "./decode";
+import { scaled } from "../../scripts/lib/languages.mjs";
 import { filterCatalog, formatCitation, searchCatalog } from "./index";
-import type { CompactWork } from "./types";
+import { LANGUAGE_LABELS, type CompactWork } from "./types";
 
 const BOOKS_DIR = new URL("../../public/books/", import.meta.url);
+/** The English catalog; works in other languages are checked on their own (see "other languages"). */
+const ENGLISH = CATALOG.filter((w) => w.language === "en");
 const read = (id: string) => JSON.parse(readFileSync(new URL(`${id}.json`, BOOKS_DIR), "utf8")) as CompactWork;
 const ORIGINAL_WORKS = ["alice", "bsb-bible", "dracula", "frankenstein", "great-gatsby", "hamlet", "kjv-bible", "moby-dick", "odyssey", "pride-and-prejudice", "sherlock-holmes"];
 const NEW_WORKS = [
@@ -72,14 +75,14 @@ describe("decodeWork", () => {
 
 describe("full-text catalog", () => {
   it("lists only full-text public-domain works in the four categories", () => {
-    expect(CATALOG.map((w) => w.id).sort()).toEqual([...ORIGINAL_WORKS, ...NEW_WORKS, ...THIRD_WAVE, ...FOURTH_WAVE].sort());
-    expect(CATALOG).toHaveLength(60);
-    expect(filterCatalog(CATALOG, "novels")).toHaveLength(27);
-    expect(filterCatalog(CATALOG, "series-canons")).toHaveLength(6);
-    expect(filterCatalog(CATALOG, "plays-epics")).toHaveLength(4);
-    expect(filterCatalog(CATALOG, "fairy-tales-kids")).toHaveLength(9);
-    expect(filterCatalog(CATALOG, "memoirs-letters")).toHaveLength(5);
-    expect(filterCatalog(CATALOG, "history-documents")).toHaveLength(9);
+    expect(ENGLISH.map((w) => w.id).sort()).toEqual([...ORIGINAL_WORKS, ...NEW_WORKS, ...THIRD_WAVE, ...FOURTH_WAVE].sort());
+    expect(ENGLISH).toHaveLength(60);
+    expect(filterCatalog(ENGLISH, "novels")).toHaveLength(27);
+    expect(filterCatalog(ENGLISH, "series-canons")).toHaveLength(6);
+    expect(filterCatalog(ENGLISH, "plays-epics")).toHaveLength(4);
+    expect(filterCatalog(ENGLISH, "fairy-tales-kids")).toHaveLength(9);
+    expect(filterCatalog(ENGLISH, "memoirs-letters")).toHaveLength(5);
+    expect(filterCatalog(ENGLISH, "history-documents")).toHaveLength(9);
     expect(CATALOG.some((w) => /potter|dune|rings/i.test(w.title))).toBe(false);
   });
 
@@ -91,14 +94,21 @@ describe("full-text catalog", () => {
   });
 
   it("search matches titles, authors, series books and ignores accents and case", () => {
-    const ids = (q: string) => searchCatalog(CATALOG, q).map((w) => w.id);
+    const ids = (q: string) => searchCatalog(ENGLISH, q).map((w) => w.id);
     expect(ids("miserables")).toEqual(["les-miserables"]);
     expect(ids("GRIMM")).toEqual(expect.arrayContaining(["cinderella", "hansel-and-gretel", "snow-white"]));
     expect(ids("baskervilles")).toEqual(["sherlock-holmes"]);
     expect(ids("verne")).toHaveLength(2);
     expect(ids("jane austen")).toEqual(expect.arrayContaining(["pride-and-prejudice", "sense-and-sensibility"]));
-    expect(ids("   ")).toHaveLength(CATALOG.length);
+    expect(ids("   ")).toHaveLength(ENGLISH.length);
     expect(ids("zzz")).toEqual([]);
+  });
+
+  it("gives every work a language, and works not in English their English title", () => {
+    for (const work of CATALOG) {
+      expect(Object.keys(LANGUAGE_LABELS), work.id).toContain(work.language);
+      if (work.language !== "en") expect(work.englishTitle, work.id).toMatch(/\w/);
+    }
   });
 
   it("has a generated JSON file for every manifest entry and nothing else", () => {
@@ -116,6 +126,8 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
   const compact = read(id);
   const passages = decodeWork(compact, meta.isSeries);
   const prose = (text: string) => (meta.format === "code" ? withoutCode(text) : text);
+  /** Character budgets are for English; other languages scale them (scripts/lib/languages.mjs). */
+  const chars = (n: number) => scaled(n, meta.language);
 
   it("matches its manifest entry", () => {
     expect(compact.id).toBe(id);
@@ -158,22 +170,24 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
 
   it("keeps quotation marks paired (no passage cut inside a quote)", () => {
     const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
-    const unbalanced = passages.map((p) => prose(p.text)).filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1);
+    const unbalanced = passages
+      .map((p) => prose(p.text))
+      .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || count(t, /「/g) !== count(t, /」/g));
     // The few that remain are faithful to the source (letters that reopen “ on every line, ditto marks).
     expect(unbalanced.length / passages.length, unbalanced.slice(0, 3).map((t) => t.slice(0, 80)).join(" | ")).toBeLessThanOrEqual(0.005);
   });
 
   it("keeps passages readable: playable length, no empty text", () => {
     const lengths = passages.map((p) => p.text.length).sort((a, b) => a - b);
-    expect(lengths[0]).toBeGreaterThanOrEqual(10);
+    expect(lengths[0]).toBeGreaterThanOrEqual(chars(10));
     // A verbatim repeat may borrow a neighbour's sentence to become unique (a handful of legal paragraphs).
-    expect(lengths.at(-1)).toBeLessThanOrEqual(900);
+    expect(lengths.at(-1)).toBeLessThanOrEqual(chars(900));
     // The Book of Mormon has a dozen single verses over 650 characters, which cannot be split.
-    expect(lengths.filter((n) => n > 650).length / lengths.length).toBeLessThanOrEqual(id === "book-of-mormon" ? 0.003 : 0.002);
+    expect(lengths.filter((n) => n > chars(650)).length / lengths.length).toBeLessThanOrEqual(id === "book-of-mormon" ? 0.003 : 0.002);
     const median = lengths[Math.floor(lengths.length / 2)];
-    expect(median).toBeGreaterThanOrEqual(SHORT_TALES.has(id) ? 60 : 100);
+    expect(median).toBeGreaterThanOrEqual(chars(SHORT_TALES.has(id) ? 60 : 100));
     // Review merges join context-poor neighbours, so typical blocks run a little longer.
-    expect(median).toBeLessThanOrEqual(360);
+    expect(median).toBeLessThanOrEqual(chars(360));
   });
 });
 
@@ -508,7 +522,7 @@ describe("no verbatim repeats", () => {
 describe("no cut-off sentences across the catalog", () => {
   // Ends a sentence (or a broken-off speech / stage direction), or a clause (; :) where a single
   // sentence is longer than a card. Letter sign-offs ("Yours ever,”") are complete as written.
-  const COMPLETE = /(?:[.!?…—;:]|\])[\s'"’”)\]*_]*$/;
+  const COMPLETE = /(?:[.!?…—;:]|\])[\s'"’”」』)\]*_]*$/;
   const SIGN_OFF = /,[’”"]?$/;
   const PLAYS = new Set(["hamlet", "romeo-and-juliet", "oedipus-trilogy"]);
 

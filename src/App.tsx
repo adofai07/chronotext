@@ -7,7 +7,18 @@ import { HintToolbar } from "./components/HintToolbar";
 import { PuzzleCode } from "./components/PuzzleCode";
 import { Reader } from "./components/Reader";
 import { ResultsSummary } from "./components/ResultsSummary";
-import { CATALOG, CATEGORY_LABELS, loadPassages, loadWork, type CategoryFilter, type LoadedWork, type WorkMeta } from "./data";
+import {
+  CATALOG,
+  CATEGORY_LABELS,
+  LANGUAGE_LABELS,
+  langTagOf,
+  loadPassages,
+  loadWork,
+  type CategoryFilter,
+  type LanguageFilter,
+  type LoadedWork,
+  type WorkMeta,
+} from "./data";
 import { useStreak } from "./hooks/useStreak";
 import { useTheme } from "./hooks/useTheme";
 import { loadReadingPosition, saveReadingPosition } from "./utils/storage";
@@ -31,6 +42,7 @@ export default function App() {
   const [screen, setScreen] = useState<"setup" | "game" | "read">("setup");
   const [reading, setReading] = useState<{ work: WorkMeta; text: LoadedWork; section: number; passage?: number } | null>(null);
   const [category, setCategory] = useState<CategoryFilter>("all");
+  const [language, setLanguage] = useState<LanguageFilter>("all");
   const [selectedId, setSelectedId] = useState(CATALOG[0].id);
   const [roundSize, setRoundSize] = useState(4);
   const [round, setRound] = useState<Round | null>(null);
@@ -195,6 +207,8 @@ export default function App() {
             works={CATALOG}
             category={category}
             onCategory={setCategory}
+            language={language}
+            onLanguage={setLanguage}
             selectedId={selectedId}
             onSelect={setSelectedId}
             roundSize={roundSize}
@@ -214,7 +228,10 @@ export default function App() {
                 </button>
                 <div>
                   <p className="micro text-muted">Now sorting</p>
-                  <h1 className="display mt-2 text-[2.4rem] sm:text-[3rem]">{round.work.title}</h1>
+                  <h1 lang={langTagOf(round.work)} className="display mt-2 text-[2.4rem] sm:text-[3rem]">
+                    {round.work.title}
+                  </h1>
+                  {round.work.englishTitle && <p className="mt-1 text-sm font-semibold">{round.work.englishTitle}</p>}
                   <p className="mt-2 text-sm text-muted">
                     {round.work.author} · {round.work.yearLabel}
                   </p>
@@ -241,6 +258,7 @@ export default function App() {
                 />
                 <PuzzleCode code={round.code} />
                 <p className="micro hidden text-muted lg:block">
+                  {round.work.language !== "en" && `${LANGUAGE_LABELS[round.work.language]} · `}
                   {CATEGORY_LABELS[round.work.category]} · Full text · sampled from anywhere in the {round.work.isSeries ? "series" : "work"}
                 </p>
               </div>

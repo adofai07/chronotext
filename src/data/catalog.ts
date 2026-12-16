@@ -5,6 +5,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "a-christmas-carol",
     "title": "A Christmas Carol",
+    "language": "en",
     "author": "Charles Dickens",
     "category": "novels",
     "isSeries": false,
@@ -22,6 +23,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "a-tale-of-two-cities",
     "title": "A Tale of Two Cities",
+    "language": "en",
     "author": "Charles Dickens",
     "category": "novels",
     "isSeries": false,
@@ -39,6 +41,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "huckleberry-finn",
     "title": "Adventures of Huckleberry Finn",
+    "language": "en",
     "author": "Mark Twain",
     "category": "novels",
     "isSeries": false,
@@ -56,6 +59,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "alice",
     "title": "Alice's Adventures (Complete Duology)",
+    "language": "en",
     "author": "Lewis Carroll",
     "category": "series-canons",
     "isSeries": true,
@@ -74,6 +78,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "all-quiet-on-the-western-front",
     "title": "All Quiet on the Western Front",
+    "language": "en",
     "author": "Erich Maria Remarque · tr. A. W. Wheen",
     "category": "novels",
     "isSeries": false,
@@ -91,6 +96,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "around-the-world-in-eighty-days",
     "title": "Around the World in Eighty Days",
+    "language": "en",
     "author": "Jules Verne",
     "category": "novels",
     "isSeries": false,
@@ -108,6 +114,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "cinderella",
     "title": "Cinderella",
+    "language": "en",
     "author": "Brothers Grimm",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -125,6 +132,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "crime-and-punishment",
     "title": "Crime and Punishment",
+    "language": "en",
     "author": "Fyodor Dostoyevsky · tr. Constance Garnett",
     "category": "novels",
     "isSeries": false,
@@ -142,6 +150,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "dracula",
     "title": "Dracula",
+    "language": "en",
     "author": "Bram Stoker",
     "category": "novels",
     "isSeries": false,
@@ -159,6 +168,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "frankenstein",
     "title": "Frankenstein",
+    "language": "en",
     "author": "Mary Shelley",
     "category": "novels",
     "isSeries": false,
@@ -176,6 +186,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "gullivers-travels",
     "title": "Gulliver's Travels",
+    "language": "en",
     "author": "Jonathan Swift",
     "category": "novels",
     "isSeries": false,
@@ -193,6 +204,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "hamlet",
     "title": "Hamlet",
+    "language": "en",
     "author": "William Shakespeare",
     "category": "plays-epics",
     "isSeries": false,
@@ -210,6 +222,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "hansel-and-gretel",
     "title": "Hansel and Gretel",
+    "language": "en",
     "author": "Brothers Grimm",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -227,6 +240,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "jack-and-the-beanstalk",
     "title": "Jack and the Beanstalk",
+    "language": "en",
     "author": "Joseph Jacobs",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -244,6 +258,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "jane-eyre",
     "title": "Jane Eyre",
+    "language": "en",
     "author": "Charlotte Brontë",
     "category": "novels",
     "isSeries": false,
@@ -261,6 +276,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "les-miserables",
     "title": "Les Misérables",
+    "language": "en",
     "author": "Victor Hugo · tr. Isabel F. Hapgood",
     "category": "novels",
     "isSeries": false,
@@ -278,6 +294,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "moby-dick",
     "title": "Moby-Dick",
+    "language": "en",
     "author": "Herman Melville",
     "category": "novels",
     "isSeries": false,
@@ -295,6 +312,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "apollo-11",
     "title": "NASA Apollo 11 Air-to-Ground Voice Transcription",
+    "language": "en",
     "author": "NASA Manned Spacecraft Center",
     "category": "history-documents",
     "isSeries": false,
@@ -312,6 +330,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "peter-pan",
     "title": "Peter Pan",
+    "language": "en",
     "author": "J. M. Barrie",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -329,6 +348,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "pride-and-prejudice",
     "title": "Pride and Prejudice",
+    "language": "en",
     "author": "Jane Austen",
     "category": "novels",
     "isSeries": false,
@@ -346,6 +366,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "python-peps",
     "title": "Python Enhancement Proposals",
+    "language": "en",
     "author": "The Python community",
     "category": "series-canons",
     "isSeries": true,
@@ -756,6 +777,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "robinson-crusoe",
     "title": "Robinson Crusoe",
+    "language": "en",
     "author": "Daniel Defoe",
     "category": "novels",
     "isSeries": false,
@@ -773,6 +795,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "romeo-and-juliet",
     "title": "Romeo and Juliet",
+    "language": "en",
     "author": "William Shakespeare",
     "category": "plays-epics",
     "isSeries": false,
@@ -790,6 +813,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "sense-and-sensibility",
     "title": "Sense and Sensibility",
+    "language": "en",
     "author": "Jane Austen",
     "category": "novels",
     "isSeries": false,
@@ -807,6 +831,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "sherlock-holmes",
     "title": "Sherlock Holmes",
+    "language": "en",
     "author": "Arthur Conan Doyle",
     "category": "series-canons",
     "isSeries": true,
@@ -827,6 +852,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "snow-white",
     "title": "Snow White",
+    "language": "en",
     "author": "Brothers Grimm",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -844,6 +870,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "jekyll-and-hyde",
     "title": "Strange Case of Dr. Jekyll and Mr. Hyde",
+    "language": "en",
     "author": "Robert Louis Stevenson",
     "category": "novels",
     "isSeries": false,
@@ -861,6 +888,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "911-commission-report",
     "title": "The 9/11 Commission Report",
+    "language": "en",
     "author": "National Commission on Terrorist Attacks Upon the United States",
     "category": "history-documents",
     "isSeries": false,
@@ -878,6 +906,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "pinocchio",
     "title": "The Adventures of Pinocchio",
+    "language": "en",
     "author": "Carlo Collodi · tr. Carol Della Chiesa",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -895,6 +924,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "art-of-war",
     "title": "The Art of War",
+    "language": "en",
     "author": "Sun Tzu · tr. Lionel Giles",
     "category": "history-documents",
     "isSeries": false,
@@ -912,6 +942,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "franklin-autobiography",
     "title": "The Autobiography of Benjamin Franklin",
+    "language": "en",
     "author": "Benjamin Franklin",
     "category": "memoirs-letters",
     "isSeries": false,
@@ -929,6 +960,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "darwin-autobiography",
     "title": "The Autobiography of Charles Darwin",
+    "language": "en",
     "author": "Charles Darwin",
     "category": "memoirs-letters",
     "isSeries": false,
@@ -946,6 +978,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "bsb-bible",
     "title": "The Bible (BSB — Full Canon)",
+    "language": "en",
     "author": "Berean Standard Bible",
     "category": "series-canons",
     "isSeries": true,
@@ -1028,6 +1061,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "kjv-bible",
     "title": "The Bible (KJV — Full Canon)",
+    "language": "en",
     "author": "King James Version",
     "category": "series-canons",
     "isSeries": true,
@@ -1110,6 +1144,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "book-of-mormon",
     "title": "The Book of Mormon",
+    "language": "en",
     "author": "tr. Joseph Smith, Jun.",
     "category": "series-canons",
     "isSeries": true,
@@ -1141,6 +1176,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "communist-manifesto",
     "title": "The Communist Manifesto",
+    "language": "en",
     "author": "Karl Marx & Friedrich Engels",
     "category": "history-documents",
     "isSeries": false,
@@ -1158,6 +1194,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "count-of-monte-cristo",
     "title": "The Count of Monte Cristo",
+    "language": "en",
     "author": "Alexandre Dumas",
     "category": "novels",
     "isSeries": false,
@@ -1175,6 +1212,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "great-gatsby",
     "title": "The Great Gatsby",
+    "language": "en",
     "author": "F. Scott Fitzgerald",
     "category": "novels",
     "isSeries": false,
@@ -1192,6 +1230,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "hunchback-of-notre-dame",
     "title": "The Hunchback of Notre-Dame",
+    "language": "en",
     "author": "Victor Hugo · tr. Isabel F. Hapgood",
     "category": "novels",
     "isSeries": false,
@@ -1209,6 +1248,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "mozart-letters",
     "title": "The Letters of Wolfgang Amadeus Mozart",
+    "language": "en",
     "author": "W. A. Mozart · tr. Lady Wallace",
     "category": "memoirs-letters",
     "isSeries": false,
@@ -1226,6 +1266,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "lincoln-douglas-debates",
     "title": "The Lincoln–Douglas Debates",
+    "language": "en",
     "author": "Abraham Lincoln",
     "category": "history-documents",
     "isSeries": false,
@@ -1243,6 +1284,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "titanic",
     "title": "The Loss of the S. S. Titanic",
+    "language": "en",
     "author": "Lawrence Beesley",
     "category": "history-documents",
     "isSeries": false,
@@ -1260,6 +1302,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "the-metamorphosis",
     "title": "The Metamorphosis",
+    "language": "en",
     "author": "Franz Kafka · tr. David Wyllie",
     "category": "novels",
     "isSeries": false,
@@ -1277,6 +1320,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "murder-at-the-vicarage",
     "title": "The Murder at the Vicarage",
+    "language": "en",
     "author": "Agatha Christie",
     "category": "novels",
     "isSeries": false,
@@ -1294,6 +1338,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "nuremberg-trial",
     "title": "The Nuremberg Trial Transcripts",
+    "language": "en",
     "author": "International Military Tribunal",
     "category": "history-documents",
     "isSeries": true,
@@ -1315,6 +1360,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "odyssey",
     "title": "The Odyssey",
+    "language": "en",
     "author": "Homer · tr. Samuel Butler",
     "category": "plays-epics",
     "isSeries": false,
@@ -1332,6 +1378,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "oedipus-trilogy",
     "title": "The Oedipus Trilogy",
+    "language": "en",
     "author": "Sophocles · tr. F. Storr",
     "category": "plays-epics",
     "isSeries": true,
@@ -1351,6 +1398,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "phantom-of-the-opera",
     "title": "The Phantom of the Opera",
+    "language": "en",
     "author": "Gaston Leroux",
     "category": "novels",
     "isSeries": false,
@@ -1368,6 +1416,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "picture-of-dorian-gray",
     "title": "The Picture of Dorian Gray",
+    "language": "en",
     "author": "Oscar Wilde",
     "category": "novels",
     "isSeries": false,
@@ -1385,6 +1434,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "helen-keller-story",
     "title": "The Story of My Life",
+    "language": "en",
     "author": "Helen Keller",
     "category": "memoirs-letters",
     "isSeries": false,
@@ -1402,6 +1452,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "the-sun-also-rises",
     "title": "The Sun Also Rises",
+    "language": "en",
     "author": "Ernest Hemingway",
     "category": "novels",
     "isSeries": false,
@@ -1419,6 +1470,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "peter-rabbit",
     "title": "The Tale of Peter Rabbit",
+    "language": "en",
     "author": "Beatrix Potter",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -1436,6 +1488,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "three-little-pigs",
     "title": "The Three Little Pigs",
+    "language": "en",
     "author": "Joseph Jacobs",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -1453,6 +1506,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "marco-polo",
     "title": "The Travels of Marco Polo",
+    "language": "en",
     "author": "Marco Polo & Rustichello da Pisa · ed. Yule & Cordier",
     "category": "memoirs-letters",
     "isSeries": false,
@@ -1470,6 +1524,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "wizard-of-oz",
     "title": "The Wonderful Wizard of Oz",
+    "language": "en",
     "author": "L. Frank Baum",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -1487,6 +1542,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "treasure-island",
     "title": "Treasure Island",
+    "language": "en",
     "author": "Robert Louis Stevenson",
     "category": "novels",
     "isSeries": false,
@@ -1504,6 +1560,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "twenty-thousand-leagues",
     "title": "Twenty Thousand Leagues Under the Seas",
+    "language": "en",
     "author": "Jules Verne",
     "category": "novels",
     "isSeries": false,
@@ -1521,6 +1578,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "state-of-the-union",
     "title": "U.S. State of the Union Addresses",
+    "language": "en",
     "author": "Presidents of the United States",
     "category": "history-documents",
     "isSeries": true,
@@ -1578,6 +1636,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "supreme-court",
     "title": "U.S. Supreme Court Landmark Opinions",
+    "language": "en",
     "author": "Supreme Court of the United States",
     "category": "history-documents",
     "isSeries": true,
@@ -1618,6 +1677,7 @@ export const CATALOG: WorkMeta[] = [
   {
     "id": "war-and-peace",
     "title": "War and Peace",
+    "language": "en",
     "author": "Leo Tolstoy · tr. Louise & Aylmer Maude",
     "category": "novels",
     "isSeries": false,

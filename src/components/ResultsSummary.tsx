@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, Library, RotateCcw } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { langTagOf } from "../data";
 import type { StreakState } from "../utils/gameEngine";
 import { slotLabel } from "../utils/gameEngine";
 import type { Round } from "../utils/round";
@@ -63,7 +64,9 @@ export function ResultsSummary({ round, streak, onNewRound, onChangeBook, onRead
 
       <div className="mt-8">
         <p className="micro mb-6 flex justify-between text-muted">
-          <span>Where this round falls in {round.work.title}</span>
+          <span>
+            Where this round falls in <span lang={langTagOf(round.work)}>{round.work.title}</span>
+          </span>
           <span className="tnum">0–100%</span>
         </p>
         <TimelineBar

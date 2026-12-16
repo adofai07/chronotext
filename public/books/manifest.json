@@ -2,6 +2,7 @@
   {
     "id": "a-christmas-carol",
     "title": "A Christmas Carol",
+    "language": "en",
     "author": "Charles Dickens",
     "category": "novels",
     "isSeries": false,
@@ -19,6 +20,7 @@
   {
     "id": "a-tale-of-two-cities",
     "title": "A Tale of Two Cities",
+    "language": "en",
     "author": "Charles Dickens",
     "category": "novels",
     "isSeries": false,
@@ -36,6 +38,7 @@
   {
     "id": "huckleberry-finn",
     "title": "Adventures of Huckleberry Finn",
+    "language": "en",
     "author": "Mark Twain",
     "category": "novels",
     "isSeries": false,
@@ -53,6 +56,7 @@
   {
     "id": "alice",
     "title": "Alice's Adventures (Complete Duology)",
+    "language": "en",
     "author": "Lewis Carroll",
     "category": "series-canons",
     "isSeries": true,
@@ -71,6 +75,7 @@
   {
     "id": "all-quiet-on-the-western-front",
     "title": "All Quiet on the Western Front",
+    "language": "en",
     "author": "Erich Maria Remarque · tr. A. W. Wheen",
     "category": "novels",
     "isSeries": false,
@@ -88,6 +93,7 @@
   {
     "id": "around-the-world-in-eighty-days",
     "title": "Around the World in Eighty Days",
+    "language": "en",
     "author": "Jules Verne",
     "category": "novels",
     "isSeries": false,
@@ -105,6 +111,7 @@
   {
     "id": "cinderella",
     "title": "Cinderella",
+    "language": "en",
     "author": "Brothers Grimm",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -122,6 +129,7 @@
   {
     "id": "crime-and-punishment",
     "title": "Crime and Punishment",
+    "language": "en",
     "author": "Fyodor Dostoyevsky · tr. Constance Garnett",
     "category": "novels",
     "isSeries": false,
@@ -139,6 +147,7 @@
   {
     "id": "dracula",
     "title": "Dracula",
+    "language": "en",
     "author": "Bram Stoker",
     "category": "novels",
     "isSeries": false,
@@ -156,6 +165,7 @@
   {
     "id": "frankenstein",
     "title": "Frankenstein",
+    "language": "en",
     "author": "Mary Shelley",
     "category": "novels",
     "isSeries": false,
@@ -173,6 +183,7 @@
   {
     "id": "gullivers-travels",
     "title": "Gulliver's Travels",
+    "language": "en",
     "author": "Jonathan Swift",
     "category": "novels",
     "isSeries": false,
@@ -190,6 +201,7 @@
   {
     "id": "hamlet",
     "title": "Hamlet",
+    "language": "en",
     "author": "William Shakespeare",
     "category": "plays-epics",
     "isSeries": false,
@@ -207,6 +219,7 @@
   {
     "id": "hansel-and-gretel",
     "title": "Hansel and Gretel",
+    "language": "en",
     "author": "Brothers Grimm",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -224,6 +237,7 @@
   {
     "id": "jack-and-the-beanstalk",
     "title": "Jack and the Beanstalk",
+    "language": "en",
     "author": "Joseph Jacobs",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -241,6 +255,7 @@
   {
     "id": "jane-eyre",
     "title": "Jane Eyre",
+    "language": "en",
     "author": "Charlotte Brontë",
     "category": "novels",
     "isSeries": false,
@@ -258,6 +273,7 @@
   {
     "id": "les-miserables",
     "title": "Les Misérables",
+    "language": "en",
     "author": "Victor Hugo · tr. Isabel F. Hapgood",
     "category": "novels",
     "isSeries": false,
@@ -275,6 +291,7 @@
   {
     "id": "moby-dick",
     "title": "Moby-Dick",
+    "language": "en",
     "author": "Herman Melville",
     "category": "novels",
     "isSeries": false,
@@ -292,6 +309,7 @@
   {
     "id": "apollo-11",
     "title": "NASA Apollo 11 Air-to-Ground Voice Transcription",
+    "language": "en",
     "author": "NASA Manned Spacecraft Center",
     "category": "history-documents",
     "isSeries": false,
@@ -309,6 +327,7 @@
   {
     "id": "peter-pan",
     "title": "Peter Pan",
+    "language": "en",
     "author": "J. M. Barrie",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -326,6 +345,7 @@
   {
     "id": "pride-and-prejudice",
     "title": "Pride and Prejudice",
+    "language": "en",
     "author": "Jane Austen",
     "category": "novels",
     "isSeries": false,
@@ -343,6 +363,7 @@
   {
     "id": "python-peps",
     "title": "Python Enhancement Proposals",
+    "language": "en",
     "author": "The Python community",
     "category": "series-canons",
     "isSeries": true,
@@ -753,6 +774,7 @@
   {
     "id": "robinson-crusoe",
     "title": "Robinson Crusoe",
+    "language": "en",
     "author": "Daniel Defoe",
     "category": "novels",
     "isSeries": false,
@@ -770,6 +792,7 @@
   {
     "id": "romeo-and-juliet",
     "title": "Romeo and Juliet",
+    "language": "en",
     "author": "William Shakespeare",
     "category": "plays-epics",
     "isSeries": false,
@@ -787,6 +810,7 @@
   {
     "id": "sense-and-sensibility",
     "title": "Sense and Sensibility",
+    "language": "en",
     "author": "Jane Austen",
     "category": "novels",
     "isSeries": false,
@@ -804,6 +828,7 @@
   {
     "id": "sherlock-holmes",
     "title": "Sherlock Holmes",
+    "language": "en",
     "author": "Arthur Conan Doyle",
     "category": "series-canons",
     "isSeries": true,
@@ -824,6 +849,7 @@
   {
     "id": "snow-white",
     "title": "Snow White",
+    "language": "en",
     "author": "Brothers Grimm",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -841,6 +867,7 @@
   {
     "id": "jekyll-and-hyde",
     "title": "Strange Case of Dr. Jekyll and Mr. Hyde",
+    "language": "en",
     "author": "Robert Louis Stevenson",
     "category": "novels",
     "isSeries": false,
@@ -858,6 +885,7 @@
   {
     "id": "911-commission-report",
     "title": "The 9/11 Commission Report",
+    "language": "en",
     "author": "National Commission on Terrorist Attacks Upon the United States",
     "category": "history-documents",
     "isSeries": false,
@@ -875,6 +903,7 @@
   {
     "id": "pinocchio",
     "title": "The Adventures of Pinocchio",
+    "language": "en",
     "author": "Carlo Collodi · tr. Carol Della Chiesa",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -892,6 +921,7 @@
   {
     "id": "art-of-war",
     "title": "The Art of War",
+    "language": "en",
     "author": "Sun Tzu · tr. Lionel Giles",
     "category": "history-documents",
     "isSeries": false,
@@ -909,6 +939,7 @@
   {
     "id": "franklin-autobiography",
     "title": "The Autobiography of Benjamin Franklin",
+    "language": "en",
     "author": "Benjamin Franklin",
     "category": "memoirs-letters",
     "isSeries": false,
@@ -926,6 +957,7 @@
   {
     "id": "darwin-autobiography",
     "title": "The Autobiography of Charles Darwin",
+    "language": "en",
     "author": "Charles Darwin",
     "category": "memoirs-letters",
     "isSeries": false,
@@ -943,6 +975,7 @@
   {
     "id": "bsb-bible",
     "title": "The Bible (BSB — Full Canon)",
+    "language": "en",
     "author": "Berean Standard Bible",
     "category": "series-canons",
     "isSeries": true,
@@ -1025,6 +1058,7 @@
   {
     "id": "kjv-bible",
     "title": "The Bible (KJV — Full Canon)",
+    "language": "en",
     "author": "King James Version",
     "category": "series-canons",
     "isSeries": true,
@@ -1107,6 +1141,7 @@
   {
     "id": "book-of-mormon",
     "title": "The Book of Mormon",
+    "language": "en",
     "author": "tr. Joseph Smith, Jun.",
     "category": "series-canons",
     "isSeries": true,
@@ -1138,6 +1173,7 @@
   {
     "id": "communist-manifesto",
     "title": "The Communist Manifesto",
+    "language": "en",
     "author": "Karl Marx & Friedrich Engels",
     "category": "history-documents",
     "isSeries": false,
@@ -1155,6 +1191,7 @@
   {
     "id": "count-of-monte-cristo",
     "title": "The Count of Monte Cristo",
+    "language": "en",
     "author": "Alexandre Dumas",
     "category": "novels",
     "isSeries": false,
@@ -1172,6 +1209,7 @@
   {
     "id": "great-gatsby",
     "title": "The Great Gatsby",
+    "language": "en",
     "author": "F. Scott Fitzgerald",
     "category": "novels",
     "isSeries": false,
@@ -1189,6 +1227,7 @@
   {
     "id": "hunchback-of-notre-dame",
     "title": "The Hunchback of Notre-Dame",
+    "language": "en",
     "author": "Victor Hugo · tr. Isabel F. Hapgood",
     "category": "novels",
     "isSeries": false,
@@ -1206,6 +1245,7 @@
   {
     "id": "mozart-letters",
     "title": "The Letters of Wolfgang Amadeus Mozart",
+    "language": "en",
     "author": "W. A. Mozart · tr. Lady Wallace",
     "category": "memoirs-letters",
     "isSeries": false,
@@ -1223,6 +1263,7 @@
   {
     "id": "lincoln-douglas-debates",
     "title": "The Lincoln–Douglas Debates",
+    "language": "en",
     "author": "Abraham Lincoln",
     "category": "history-documents",
     "isSeries": false,
@@ -1240,6 +1281,7 @@
   {
     "id": "titanic",
     "title": "The Loss of the S. S. Titanic",
+    "language": "en",
     "author": "Lawrence Beesley",
     "category": "history-documents",
     "isSeries": false,
@@ -1257,6 +1299,7 @@
   {
     "id": "the-metamorphosis",
     "title": "The Metamorphosis",
+    "language": "en",
     "author": "Franz Kafka · tr. David Wyllie",
     "category": "novels",
     "isSeries": false,
@@ -1274,6 +1317,7 @@
   {
     "id": "murder-at-the-vicarage",
     "title": "The Murder at the Vicarage",
+    "language": "en",
     "author": "Agatha Christie",
     "category": "novels",
     "isSeries": false,
@@ -1291,6 +1335,7 @@
   {
     "id": "nuremberg-trial",
     "title": "The Nuremberg Trial Transcripts",
+    "language": "en",
     "author": "International Military Tribunal",
     "category": "history-documents",
     "isSeries": true,
@@ -1312,6 +1357,7 @@
   {
     "id": "odyssey",
     "title": "The Odyssey",
+    "language": "en",
     "author": "Homer · tr. Samuel Butler",
     "category": "plays-epics",
     "isSeries": false,
@@ -1329,6 +1375,7 @@
   {
     "id": "oedipus-trilogy",
     "title": "The Oedipus Trilogy",
+    "language": "en",
     "author": "Sophocles · tr. F. Storr",
     "category": "plays-epics",
     "isSeries": true,
@@ -1348,6 +1395,7 @@
   {
     "id": "phantom-of-the-opera",
     "title": "The Phantom of the Opera",
+    "language": "en",
     "author": "Gaston Leroux",
     "category": "novels",
     "isSeries": false,
@@ -1365,6 +1413,7 @@
   {
     "id": "picture-of-dorian-gray",
     "title": "The Picture of Dorian Gray",
+    "language": "en",
     "author": "Oscar Wilde",
     "category": "novels",
     "isSeries": false,
@@ -1382,6 +1431,7 @@
   {
     "id": "helen-keller-story",
     "title": "The Story of My Life",
+    "language": "en",
     "author": "Helen Keller",
     "category": "memoirs-letters",
     "isSeries": false,
@@ -1399,6 +1449,7 @@
   {
     "id": "the-sun-also-rises",
     "title": "The Sun Also Rises",
+    "language": "en",
     "author": "Ernest Hemingway",
     "category": "novels",
     "isSeries": false,
@@ -1416,6 +1467,7 @@
   {
     "id": "peter-rabbit",
     "title": "The Tale of Peter Rabbit",
+    "language": "en",
     "author": "Beatrix Potter",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -1433,6 +1485,7 @@
   {
     "id": "three-little-pigs",
     "title": "The Three Little Pigs",
+    "language": "en",
     "author": "Joseph Jacobs",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -1450,6 +1503,7 @@
   {
     "id": "marco-polo",
     "title": "The Travels of Marco Polo",
+    "language": "en",
     "author": "Marco Polo & Rustichello da Pisa · ed. Yule & Cordier",
     "category": "memoirs-letters",
     "isSeries": false,
@@ -1467,6 +1521,7 @@
   {
     "id": "wizard-of-oz",
     "title": "The Wonderful Wizard of Oz",
+    "language": "en",
     "author": "L. Frank Baum",
     "category": "fairy-tales-kids",
     "isSeries": false,
@@ -1484,6 +1539,7 @@
   {
     "id": "treasure-island",
     "title": "Treasure Island",
+    "language": "en",
     "author": "Robert Louis Stevenson",
     "category": "novels",
     "isSeries": false,
@@ -1501,6 +1557,7 @@
   {
     "id": "twenty-thousand-leagues",
     "title": "Twenty Thousand Leagues Under the Seas",
+    "language": "en",
     "author": "Jules Verne",
     "category": "novels",
     "isSeries": false,
@@ -1518,6 +1575,7 @@
   {
     "id": "state-of-the-union",
     "title": "U.S. State of the Union Addresses",
+    "language": "en",
     "author": "Presidents of the United States",
     "category": "history-documents",
     "isSeries": true,
@@ -1575,6 +1633,7 @@
   {
     "id": "supreme-court",
     "title": "U.S. Supreme Court Landmark Opinions",
+    "language": "en",
     "author": "Supreme Court of the United States",
     "category": "history-documents",
     "isSeries": true,
@@ -1615,6 +1674,7 @@
   {
     "id": "war-and-peace",
     "title": "War and Peace",
+    "language": "en",
     "author": "Leo Tolstoy · tr. Louise & Aylmer Maude",
     "category": "novels",
     "isSeries": false,

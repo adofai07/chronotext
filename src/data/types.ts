@@ -22,9 +22,18 @@ export interface Passage {
   text: string;
 }
 
+/** The language a work's text is in (the interface itself stays in English). */
+export type Language = "en" | "fr" | "de" | "es" | "it" | "cs" | "pl" | "ko" | "ja" | "zh";
+
 export interface BookWork {
   id: string;
+  /** In the work's own language and script ("Madame Bovary", "吾輩は猫である"). */
   title: string;
+  /** For works not in English: the title English readers know ("I Am a Cat"). */
+  englishTitle?: string;
+  language: Language;
+  /** BCP 47 tag for rendering when it is more specific than `language` ("zh-Hant"). */
+  langTag?: string;
   author: string;
   category: SourceCategory;
   /** True for multi-book series or canons (the Bible, Sherlock Holmes, the Alice duology). */
@@ -62,6 +71,19 @@ export interface CompactWork {
   sections: Array<[bookIndex: number, label: string]>;
   passages: Array<[sectionIndex: number, locationPercent: number, text: string, suffix?: string]>;
 }
+
+export const LANGUAGE_LABELS: Record<Language, string> = {
+  en: "English",
+  fr: "French",
+  de: "German",
+  es: "Spanish",
+  it: "Italian",
+  cs: "Czech",
+  pl: "Polish",
+  ko: "Korean",
+  ja: "Japanese",
+  zh: "Chinese",
+};
 
 export const CATEGORY_LABELS: Record<SourceCategory, string> = {
   novels: "Novels",

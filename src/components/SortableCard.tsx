@@ -24,6 +24,8 @@ export interface CardFaceProps {
   overlay?: boolean;
   /** How the work is laid out: play speaker names ("HAMLET.") become labels, PEP code is set in Fira Code. */
   format?: TextFormat;
+  /** The text's language (BCP 47), so it is read and set in the right font. */
+  lang?: string;
   controls?: ReactNode;
 }
 
@@ -53,14 +55,16 @@ function withCodeSpans(line: string) {
 export function PassageText({
   text,
   format,
+  lang,
   className = "text-[0.98rem] font-medium leading-[1.5] sm:text-[1.05rem]",
 }: {
   text: string;
   format: TextFormat;
+  lang?: string;
   className?: string;
 }) {
   return (
-    <div className={className}>
+    <div lang={lang} className={className}>
       {(format === "code" ? text.split(CODE_BLOCK_RE) : [text]).map((part, p) =>
         p % 2 ? (
           <pre key={p} className="code-block">
@@ -90,7 +94,7 @@ export function PassageText({
 }
 
 /** Presentational colored sentence block (used in the list, the drag overlay and the results). */
-export function CardFace({ passage, colorIndex, citation, locked, result, overlay, format, controls }: CardFaceProps) {
+export function CardFace({ passage, colorIndex, citation, locked, result, overlay, format, lang, controls }: CardFaceProps) {
   const exact = result && result.submittedIndex === result.trueIndex;
   const style: CSSProperties = {
     background: `var(--block-${colorIndex}-bg)`,
@@ -130,7 +134,7 @@ export function CardFace({ passage, colorIndex, citation, locked, result, overla
             )}
           </div>
         )}
-        <PassageText text={passage.text} format={format ?? "prose"} />
+        <PassageText text={passage.text} format={format ?? "prose"} lang={lang} />
         {result && (
           <TimelineBar
             className="mt-auto pt-1"
@@ -175,6 +179,7 @@ interface SortableCardProps {
   /** Live projected slot while this card is being dragged (null otherwise). */
   projectedIndex: number | null;
   format: TextFormat;
+  lang?: string;
   getNewIndex: NewIndexGetter;
   style?: CSSProperties;
 }
@@ -188,6 +193,7 @@ export function SortableCard({
   locked,
   projectedIndex,
   format,
+  lang,
   getNewIndex,
   style,
 }: SortableCardProps) {
@@ -214,6 +220,7 @@ export function SortableCard({
           citation={citation}
           locked={locked}
           format={format}
+          lang={lang}
           controls={<DragHandle />}
         />
       </div>

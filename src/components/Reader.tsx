@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, BookOpen, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { LoadedWork, WorkMeta } from "../data";
+import { langTagOf, type LoadedWork, type WorkMeta } from "../data";
 import { ContentsMenu } from "./ContentsMenu";
 import { PassageText } from "./SortableCard";
 import { TimelineBar } from "./TimelineBar";
@@ -106,7 +106,9 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
             <p className="micro flex items-center gap-2 text-muted">
               <BookOpen size={14} strokeWidth={1.5} /> Reading
             </p>
-            <h1 className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">{work.title}</h1>
+            <h1 lang={langTagOf(work)} className="display mt-2 text-[2.2rem] sm:text-[2.8rem]">
+              {work.title}
+            </h1>
             <p className="mt-2 text-sm text-muted">
               {work.author} · {work.yearLabel}
             </p>
@@ -141,7 +143,11 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
         </nav>
         <p className="micro mt-2 text-center text-muted">← → keys turn sections</p>
         <header className="rule-b mt-8 pb-4">
-          {work.isSeries && <p className="micro text-muted">{section.bookTitle}</p>}
+          {work.isSeries && (
+            <p lang={langTagOf(work)} className="micro text-muted">
+              {section.bookTitle}
+            </p>
+          )}
           <h2 id="reader-section" className="display mt-1 text-[1.8rem] sm:text-[2.2rem]">
             {section.title}
           </h2>
@@ -168,7 +174,7 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
                 {verse && (
                   <span className="micro tnum pt-1.5 text-muted">{/§?\d+(?:–\d+)?$/.exec(passage.chapterOrSection)?.[0]}</span>
                 )}
-                <PassageText text={passage.text} format={work.format} className="text-[1.05rem] leading-[1.7] sm:text-[1.12rem]" />
+                <PassageText text={passage.text} format={work.format} lang={langTagOf(work)} className="text-[1.05rem] leading-[1.7] sm:text-[1.12rem]" />
               </div>
               );
           })}

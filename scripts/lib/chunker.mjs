@@ -1,5 +1,7 @@
 // Sentence splitting and passage grouping for prose, verses and dramatic verse.
 
+import { scaleFor } from "./languages.mjs";
+
 const ABBREVIATIONS = new Set([
   "mr", "mrs", "ms", "messrs", "mme", "mlle", "dr", "st", "jr", "sr", "capt", "col", "gen", "lt", "lieut",
   "sgt", "maj", "rev", "prof", "hon", "esq", "gov", "no", "vs", "etc", "viz", "mt", "ft", "sq", "co", "ltd",
@@ -12,6 +14,13 @@ const BOUNDARY = /([.!?]+|…|\.{3})(["'”’)\]]*)(\s+)(?=["'“‘(\[]*[A-Z0-
 // The same, where a sentence may also open with a `code span`.
 const CODE_BOUNDARY = /([.!?]+|…|\.{3})(["'”’)\]`]*)(\s+)(?=["'“‘(\[`]*[A-Z0-9])/g;
 
+// Korean has no capital letters to mark a new sentence, so terminal punctuation and a space are the
+// evidence. An ellipsis is a pause unless a quotation closes after it ("…”"), and a quotation
+// followed by a quotative verb ("“가자.” 하고 말했다") is still the same sentence.
+const KO_BOUNDARY = /([.!?]+|…+|\.{3})(["'”’」』)\]]*)(\s+)(?=\S)/g;
+const KO_RUNS_ON =
+  /^(?:하고|하고는|하구|하구서|하며|하면서|하는|하는데|하니|하니까|하니깐|하자|하자니|하여|하였다|하였고|하였으나|하였더니|하였지만|했다|했고|했으나|했더니|했지만|한다|한즉|하던|하더니|하더라|하므로|하매|하면|해서|하곤|라고|이라고|라며|라면서|라는|란)(?=[\s,.!?…]|$)/;
+
 /** Where a paragraph's code blocks start (each "\n```\n…\n```"); they always end it. */
 export const CODE_FENCE = "\n```\n";
 /** Text without its code blocks and `code spans`, for tracking quotation marks. */
@@ -21,24 +30,31 @@ export const proseOnly = (text) => text.replace(/\n```\n[\s\S]*?\n```/g, " ").re
  * Splits running text into sentences, keeping abbreviations, initials and quoted dialogue intact.
  * `abbreviations` adds words that never end a sentence; `digitStarts: false` never starts one with
  * a digit (legal citations: "Ga. 1871", "Stat. 23"). With `codeSpans`, a sentence may open with a
- * `code span`, and code blocks stay whole at the end of the last sentence.
+ * `code span`, and code blocks stay whole at the end of the last sentence. `lang` is the text's
+ * language ("ko" uses Korean rules; anything else, English).
  */
-export function splitSentences(text, { abbreviations, digitStarts = true, codeSpans = false } = {}) {
+export function splitSentences(text, { abbreviations, digitStarts = true, codeSpans = false, lang = "en" } = {}) {
   const fence = codeSpans ? text.indexOf(CODE_FENCE) : -1;
   if (fence >= 0) {
-    const sentences = splitSentences(text.slice(0, fence), { abbreviations, digitStarts, codeSpans });
+    const sentences = splitSentences(text.slice(0, fence), { abbreviations, digitStarts, codeSpans, lang });
     const code = text.slice(fence);
     if (sentences.length) sentences[sentences.length - 1] += code;
     else sentences.push(code);
     return sentences;
   }
-  const boundary = codeSpans ? CODE_BOUNDARY : BOUNDARY;
+  const korean = lang === "ko";
+  const boundary = korean ? KO_BOUNDARY : codeSpans ? CODE_BOUNDARY : BOUNDARY;
   const sentences = [];
   let start = 0;
   boundary.lastIndex = 0;
   let match;
   while ((match = boundary.exec(text))) {
     const punct = match[1];
+    if (korean) {
+      const closed = /["”’」』]/.test(match[2]);
+      if (/^(…+|\.{3})$/.test(punct) && !closed) continue;
+      if (closed && KO_RUNS_ON.test(text.slice(match.index + match[0].length))) continue;
+    }
     // Never inside a `code span` (an odd number of backticks before the boundary).
     if (codeSpans && (text.slice(0, match.index + punct.length + match[2].length).match(/`/g) ?? []).length % 2 === 1) continue;
     if (punct === "." && match[2] === "") {
@@ -60,12 +76,12 @@ export function splitSentences(text, { abbreviations, digitStarts = true, codeSp
 
 // ── Quotation tracking ────────────────────────────────────────────────────────
 
-export const QUOTE_MARKS = { curly: ["“", "”"], straight: ['"', '"'], single: ["‘", "’"] };
+export const QUOTE_MARKS = { curly: ["“", "”"], straight: ['"', '"'], single: ["‘", "’"], corner: ["「", "」"] };
 
 /** Picks a text's primary quotation style from whichever opening mark it uses most. */
 export function detectQuoteStyle(text) {
   const count = (re) => (text.match(re) ?? []).length;
-  const counts = { curly: count(/“/g), straight: count(/"/g), single: count(/‘/g) };
+  const counts = { curly: count(/“/g), straight: count(/"/g), single: count(/‘/g), corner: count(/「/g) };
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
 }
 
@@ -92,13 +108,14 @@ function scanQuotes(text, style, depth) {
     if (depth > 0) depth--;
     else unmatched++;
   };
+  const [open, close] = QUOTE_MARKS[style];
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     const prev = text[i - 1] ?? " ";
     const next = text[i + 1] ?? " ";
-    if (style === "curly") {
-      if (ch === "“") depth++;
-      else if (ch === "”") closeOne();
+    if (style === "curly" || style === "corner") {
+      if (ch === open) depth++;
+      else if (ch === close) closeOne();
     } else if (style === "straight") {
       if (ch !== '"') continue;
       // Opens after a space or bracket; after a dash only when a word follows ("said—"Yes"),
@@ -121,7 +138,7 @@ function scanQuotes(text, style, depth) {
  * True when text ends a sentence: terminal punctuation or a broken-off dash, optionally inside
  * closing quotes/brackets. A trailing colon, semicolon or comma means the sentence runs on.
  */
-export const endsSentence = (text) => /(?:[.!?…]|—)[\s'"’”)\]*_]*$/.test(text.trim());
+export const endsSentence = (text) => /(?:[.!?…]|—)[\s'"’”」』)\]*_]*$/.test(text.trim());
 
 export const PROSE_DEFAULTS = {
   min: 120,
@@ -153,9 +170,13 @@ export const PROSE_DEFAULTS = {
  * for as long as the passage stays within `hardMax`.
  */
 export function groupProse(paragraphs, options = {}) {
-  const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax, sentences, code = false } = { ...PROSE_DEFAULTS, ...options };
+  const { lang = "en", ...rest } = options;
+  const settings = { ...PROSE_DEFAULTS, ...rest };
+  // Character budgets are for English; other languages scale them (see LANGUAGE_SCALE).
+  for (const key of ["min", "target", "max", "minKeep", "hardMax", "quoteMax"]) settings[key] = Math.round(settings[key] * scaleFor(lang));
+  const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax, sentences, code = false } = settings;
   // With `code`, sentences may carry code (see splitSentences), which ends a sentence and holds no quotations.
-  const sentenceOptions = code ? { ...sentences, codeSpans: true } : sentences;
+  const sentenceOptions = { ...sentences, lang, ...(code ? { codeSpans: true } : {}) };
   const ends = code ? (text) => /\n```$/.test(text) || endsSentence(text) : endsSentence;
   const prose = code ? proseOnly : (text) => text;
   const [open, close] = QUOTE_MARKS[quoteStyle];
@@ -178,7 +199,7 @@ export function groupProse(paragraphs, options = {}) {
       // A section made of one tiny sentence (e.g. a one-line chapter) is still kept.
       if (final && passages.length === 0 && passage.text.length >= 10) return void passages.push(passage);
       const previous = passages.at(-1);
-      if (previous !== undefined && previous.text.length + 1 + passage.text.length <= max + 80) {
+      if (previous !== undefined && previous.text.length + 1 + passage.text.length <= max + Math.round(80 * scaleFor(lang))) {
         // Keep both halves balanced: close the previous quotation and reopen it if it continues.
         previous.text = `${previous.text}${previous.endsOpen ? close : ""} ${passage.startsOpen ? open : ""}${passage.text}`;
         previous.endsOpen = passage.endsOpen;

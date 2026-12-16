@@ -1,0 +1,53 @@
+# Works in other languages
+
+Each file `scripts/works/<language>/<id>.mjs` default-exports one work, and `npm run build:books` picks it up.
+The `<language>` folder is the language code (`ko`, …), and each work's `language` must match it.
+Files whose names start with `_` are shared helpers, not works.
+
+```js
+export default {
+  id: "mujeong",                 // unique across the catalog; also the book file name
+  title: "무정",                  // in the work's own language and script
+  englishTitle: "The Heartless", // what English readers know it as
+  language: "ko",
+  author: "이광수 (Yi Kwang-su)",
+  category: "novels",            // novels | series-canons | plays-epics | fairy-tales-kids | memoirs-letters | history-documents
+  yearLabel: "1917",
+  description: "…",              // in English: the interface stays English
+  books: [
+    {
+      title: "무정",
+      // Where the text comes from. Helpers cache every download under .cache/web, so reruns work offline:
+      //   fetchWeb(url, cacheName) → string, fetchBytes(url, cacheName) → Buffer, fetchText(gutenbergId) → string
+      load: ({ fetchWeb }) => fetchWeb("https://…", "ko/mujeong.json"),
+      // How it becomes passages: [{ book?, section, suffix?, text }] in reading order. `section` is the
+      // citation label, in English ("Chapter 12"). The helpers are bound to the work's language, so
+      // groupProse and splitSentences follow the language's rules and character budgets.
+      units: (raw, { groupProse }) => parse(raw).flatMap((chapter) =>
+        groupProse(chapter.paragraphs).map((text) => ({ section: chapter.label, text }))),
+    },
+  ],
+};
+```
+
+A work may also use the built-in kinds (`gutenberg` + `kind: "prose"` + `prose: {…}`) when its source is
+a Project Gutenberg text.
+
+Build one work without touching the catalog (safe while other works are being built):
+
+```sh
+node scripts/build-books.mjs --only=mujeong --no-catalog --verbose
+```
+
+Then `npm run build:books` writes every book and the catalog, and the boundary review
+checks each boundary between passages.
+
+Rules for every work:
+
+- **Public domain everywhere it is served.** In Korea, an author who died before 1963 is out of copyright.
+  In the US, anything published before 1931 is out of copyright, and so is a work whose author died before
+  1946 (it was already public domain in Korea in 1996, so US copyright was never restored).
+  Modern editions must not add copyrighted material such as annotations, modernised rewrites or translations.
+- **Only the work itself.** Leave out editors' notes, footnotes, glosses, tables of contents, source
+  credits and wiki markup.
+- **Faithful text.** Keep the author's words and punctuation. Fixing encoding problems and markup is fine.

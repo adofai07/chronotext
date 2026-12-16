@@ -4,16 +4,19 @@
 //   npm run build:books -- --refresh # ignore the download cache
 //   npm run build:books -- --only=hamlet,kjv-bible
 //   npm run build:books -- --verbose  # print each work's first and last passage
+//   npm run build:books -- --only=x --no-catalog  # write x's book file only, leave the catalog alone
 //
 // Outputs public/books/<id>.json (compact, lazy-loaded by the app) and src/data/catalog.ts (manifest).
+// Works in other languages live in scripts/works/<language>/<id>.mjs (see scripts/works/README.md).
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteVersePassage, splitSentences } from "./lib/chunker.mjs";
 import { OMITTED_VERSES } from "./lib/canon.mjs";
 import { mergeRepeats, repeatKey } from "./lib/repeats.mjs";
-import { applyReviews, loadReviews } from "./lib/review.mjs";
+import { scaled } from "./lib/languages.mjs";
+import { MERGED_MAX, applyReviews, loadReviews } from "./lib/review.mjs";
 import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
 import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
 import { parseBible, parseBibleJson, parseLetters, parsePlay, parseProse, romanToInt, titleCase } from "./lib/parsers.mjs";
@@ -32,6 +35,7 @@ const args = process.argv.slice(2);
 const refresh = args.includes("--refresh");
 const verbose = args.includes("--verbose");
 const only = args.find((a) => a.startsWith("--only="))?.slice(7).split(",");
+const writeCatalog = !args.includes("--no-catalog");
 
 // ── Heading helpers ───────────────────────────────────────────────────────────
 const romanChapter = (re) => ({ re, label: (m) => `Chapter ${romanToInt(m[1])}` });
@@ -139,7 +143,7 @@ const DEFENDANT_SUBHEADS =/^(Crimes against Peace|War Crimes and Crimes against 
  * (Python Enhancement Proposals) and "opinions" (Supreme Court cases).
  * @type {Array<{ id: string, title: string, author: string, category: string, yearLabel: string, description: string, books: Array<{ title: string, gutenberg?: number, kind: string, prose?: object, play?: object, tale?: { start: RegExp, end: RegExp }, extract?: { start: RegExp, end: RegExp }, letters?: object }> }>}
  */
-const WORKS = [
+const BUILT_IN_WORKS = [
   {
     id: "kjv-bible",
     title: "The Bible (KJV — Full Canon)",
@@ -791,6 +795,30 @@ const WORKS = [
     }),
 ];
 
+/**
+ * Works in other languages: each file in scripts/works/<language>/ default-exports one work (or an
+ * array of works) in the same shape as above, plus `language`, an optional `englishTitle` and
+ * `langTag`. A book may bring its own `load(helpers)` and `units(raw, helpers)` (see SOURCE_HELPERS
+ * and unitsForBook) instead of a built-in kind.
+ */
+async function loadWorkModules() {
+  const dir = resolve(ROOT, "scripts/works");
+  if (!existsSync(dir)) return [];
+  const works = [];
+  for (const language of readdirSync(dir).filter((d) => statSync(resolve(dir, d)).isDirectory()).sort()) {
+    for (const file of readdirSync(resolve(dir, language)).filter((f) => f.endsWith(".mjs") && !f.startsWith("_")).sort()) {
+      const module = await import(pathToFileURL(resolve(dir, language, file)).href);
+      for (const work of [module.default].flat()) {
+        if (work.language !== language) throw new Error(`scripts/works/${language}/${file}: language must be "${language}"`);
+        works.push(work);
+      }
+    }
+  }
+  return works;
+}
+
+const WORKS = [...BUILT_IN_WORKS.map((work) => ({ language: "en", ...work })), ...(await loadWorkModules())];
+
 function memoir(id, title, author, yearLabel, description, gutenberg, prose) {
   return { id, title, author, category: "memoirs-letters", yearLabel, description, books: [{ title, gutenberg, kind: "prose", prose }] };
 }
@@ -868,6 +896,18 @@ async function fetchCommissionReport() {
   return asGutenbergText(chapters.join("\n\n"), "THE 9/11 COMMISSION REPORT");
 }
 
+/** A binary file (an archive, a non-UTF-8 text), cached in .cache/web under `name`. */
+async function fetchBytes(url, name) {
+  const cached = resolve(WEB_CACHE_DIR, name);
+  if (!refresh && existsSync(cached)) return readFileSync(cached);
+  const response = await fetch(url, { headers: { "User-Agent": "chrono-text-build/1.0" } });
+  if (!response.ok) throw new Error(`Could not download ${url}: HTTP ${response.status}`);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  mkdirSync(dirname(cached), { recursive: true });
+  writeFileSync(cached, bytes);
+  return bytes;
+}
+
 /** A web page or file, cached in .cache/web under `name`. */
 async function fetchWeb(url, name) {
   const cached = resolve(WEB_CACHE_DIR, name);
@@ -901,8 +941,12 @@ async function fetchPeps(commit) {
     .sort((a, b) => Number(a.header.pep) - Number(b.header.pep));
 }
 
+/** Fetching helpers a work module's `load` gets: cached downloads, so reruns work offline. */
+const SOURCE_HELPERS = { fetchText, fetchWeb, fetchBytes, refresh };
+
 /** Loads what a book is read from: a Gutenberg text, a vendored file or a web source. */
 async function loadSource(book) {
+  if (book.load) return book.load(SOURCE_HELPERS);
   if (book.kind === "commission") return fetchCommissionReport();
   if (book.kind === "transcript") return fetchWeb(book.url, "apollo-11-TEC.txt");
   if (book.kind === "peps") return fetchPeps(book.peps.commit);
@@ -925,8 +969,24 @@ const LEGAL_SENTENCES = { abbreviations: new Set(["v", "art", "arts", "sec", "se
 const isPublicDomainPep = (source) => /public domain|CC0/i.test(source.slice(Math.max(0, source.search(/^Copyright\s*\n[=-]+/m))));
 
 // ── Chunking into units ───────────────────────────────────────────────────────
-/** @returns {Array<{ section: string, suffix?: string, text: string }>} */
-function unitsForBook(book, raw, id, reread) {
+/**
+ * Chunking helpers a work module's `units(raw, helpers)` gets, bound to the work's language:
+ * `groupProse(paragraphs, options)` and `splitSentences(text, options)` take the same options as in
+ * scripts/lib/chunker.mjs, with `lang` (and for groupProse a detected `quoteStyle`) already set.
+ */
+const chunkHelpers = (lang) => ({
+  lang,
+  groupProse: (paragraphs, options = {}) => groupProse(paragraphs, { quoteStyle: detectQuoteStyle(paragraphs.join(" ")), lang, ...options }),
+  splitSentences: (text, options = {}) => splitSentences(text, { lang, ...options }),
+  groupVerses,
+  groupPlayLines,
+  detectQuoteStyle,
+  parseProse,
+});
+
+/** @returns {Array<{ book?: string, section: string, suffix?: string, text: string }>} */
+function unitsForBook(book, raw, id, reread, lang = "en") {
+  if (book.units) return book.units(raw, chunkHelpers(lang));
   if (book.kind === "mormon") {
     return parseBookOfMormon(raw).flatMap((b) =>
       b.chapters.flatMap((verses, c) =>
@@ -942,7 +1002,7 @@ function unitsForBook(book, raw, id, reread) {
   if (book.kind === "sotu") {
     const quoteStyle = detectQuoteStyle(raw);
     return parseStateOfTheUnion(raw).flatMap((address) =>
-      groupProse(address.paragraphs, { quoteStyle }).map((text) => ({ book: address.president, section: address.date, text })),
+      groupProse(address.paragraphs, { quoteStyle, lang }).map((text) => ({ book: address.president, section: address.date, text })),
     );
   }
   if (book.kind === "transcript") {
@@ -1008,14 +1068,14 @@ function unitsForBook(book, raw, id, reread) {
   if (book.kind === "tale") {
     const story = extractSubStory(raw, book.tale.start, book.tale.end);
     const sections = parseProse(story, { id, startAt: book.tale.start, initialLabel: "Tale", headings: [] });
-    const passages = groupProse(sections.flatMap((section) => section.paragraphs), { ...TALE_CHUNKS, quoteStyle: detectQuoteStyle(story) });
+    const passages = groupProse(sections.flatMap((section) => section.paragraphs), { ...TALE_CHUNKS, quoteStyle: detectQuoteStyle(story), lang });
     // Short tales have no chapters, so sections name the stage of the story.
     return passages.map((text, i) => ({ section: stageOf(i, passages.length), text }));
   }
   if (book.kind === "letters") {
     const quoteStyle = detectQuoteStyle(raw);
     return parseLetters(raw, book.letters).flatMap((letter) =>
-      groupProse(letter.paragraphs, { quoteStyle }).map((text) => ({ section: letter.label, text })),
+      groupProse(letter.paragraphs, { quoteStyle, lang }).map((text) => ({ section: letter.label, text })),
     );
   }
   const source = book.extract ? extractSubStory(raw, book.extract.start, book.extract.end) : raw;
@@ -1025,7 +1085,7 @@ function unitsForBook(book, raw, id, reread) {
       const before = section.paragraphs.length;
       // Sentences (30+ characters) found verbatim earlier are re-read; the rest of the session stays.
       const isReread = (sentence) => repeatKey(sentence).length >= 30 && reread.earlier.includes(repeatKey(sentence));
-      section.paragraphs = section.paragraphs.map((p) => splitSentences(p).filter((s) => !isReread(s)).join(" ")).filter((p) => /\p{L}/u.test(p));
+      section.paragraphs = section.paragraphs.map((p) => splitSentences(p, { lang }).filter((s) => !isReread(s)).join(" ")).filter((p) => /\p{L}/u.test(p));
       if (verbose && before > section.paragraphs.length) console.log(`${id}: ${section.label}: ${before - section.paragraphs.length} paragraph(s) fully re-read`);
     }
   }
@@ -1054,7 +1114,7 @@ function unitsForBook(book, raw, id, reread) {
     });
   }
   const quoteStyle = detectQuoteStyle(source);
-  return sections.flatMap((section) => groupProse(section.paragraphs, { quoteStyle }).map((text) => ({ section: section.label, text })));
+  return sections.flatMap((section) => groupProse(section.paragraphs, { quoteStyle, lang }).map((text) => ({ section: section.label, text })));
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
@@ -1066,7 +1126,11 @@ const report = [];
 for (const work of WORKS) {
   const existing = resolve(OUT_DIR, `${work.id}.json`);
   if (only && !only.includes(work.id)) {
-    if (!existsSync(existing)) throw new Error(`${work.id}: no existing output to keep; drop --only`);
+    if (!existsSync(existing)) {
+      // A work added elsewhere (e.g. another work module) and not built yet stays out of the catalog.
+      console.warn(`${work.id}: not built yet, left out of the catalog`);
+      continue;
+    }
     const kept = JSON.parse(readFileSync(existing, "utf8"));
     manifest.push(manifestEntry(work, kept.books, kept.passages.length, statSync(existing).size));
     continue;
@@ -1078,7 +1142,7 @@ for (const work of WORKS) {
     const raw = await loadSource(book);
     // Paragraphs a session merely re-reads from an earlier book of the work are left out.
     const reread = work.rereadSections && { sections: work.rereadSections, earlier: repeatKey(chunks.map((u) => u.text).join(" ")) };
-    const bookUnits = unitsForBook(book, raw, work.id, reread);
+    const bookUnits = unitsForBook(book, raw, work.id, reread, work.language);
     for (const unit of bookUnits) {
       const title = unit.book ?? book.title;
       let bookIndex = bookTitles.indexOf(title);
@@ -1091,15 +1155,23 @@ for (const work of WORKS) {
   // PEPs share boilerplate sections ("Security Implications: None known."), so a repeat may join the
   // neighbouring section of its PEP.
   const peps = work.books[0].kind === "peps";
-  const deduped = mergeRepeats(chunks, { joiner, hardMax: 900, scope: peps ? "book" : "section", ...(peps ? { sentences: { codeSpans: true } } : {}) });
+  const lang = work.language;
+  const deduped = mergeRepeats(chunks, {
+    joiner,
+    maxLength: scaled(650, lang),
+    hardMax: scaled(900, lang),
+    scope: peps ? "book" : "section",
+    sentences: { lang, ...(peps ? { codeSpans: true } : {}) },
+  });
   if (deduped.unresolved.length) console.warn(`${work.id}: ${deduped.unresolved.length} repeated passage(s) could not be merged, e.g. "${deduped.unresolved[0].slice(0, 80)}"`);
   if (verbose && deduped.merged) console.log(`${work.id}: merged ${deduped.merged} repeated passage(s)`);
 
   // Boundary review: the review tool reads these units (never the merged output,
   // so reviews do not cascade) and caches its answers, which are applied here.
   mkdirSync(REVIEW_UNITS, { recursive: true });
-  writeFileSync(resolve(REVIEW_UNITS, `${work.id}.json`), JSON.stringify({ id: work.id, title: work.title, joiner, units: deduped.units }));
-  const reviewed = applyReviews(deduped.units, work.title, reviews, { joiner });
+  const maxMerged = scaled(MERGED_MAX, lang);
+  writeFileSync(resolve(REVIEW_UNITS, `${work.id}.json`), JSON.stringify({ id: work.id, title: work.title, language: lang, joiner, maxMerged, units: deduped.units }));
+  const reviewed = applyReviews(deduped.units, work.title, reviews, { joiner, maxMerged });
   const units = reviewed.units;
   reviewStats.merged += reviewed.merged;
   reviewStats.missing += reviewed.missing;
@@ -1143,6 +1215,9 @@ function manifestEntry(work, books, passageCount, bytes) {
   return {
     id: work.id,
     title: work.title,
+    ...(work.englishTitle ? { englishTitle: work.englishTitle } : {}),
+    language: work.language,
+    ...(work.langTag ? { langTag: work.langTag } : {}),
     author: work.author,
     category: work.category,
     isSeries: books.length > 1,
@@ -1160,13 +1235,15 @@ function manifestEntry(work, books, passageCount, bytes) {
 // The catalog is listed alphabetically by full title ("The Great Gatsby" files under T).
 manifest.sort((a, b) => a.title.localeCompare(b.title, "en"));
 
-writeFileSync(
-  CATALOG_FILE,
-  `// AUTO-GENERATED by scripts/build-books.mjs — do not edit by hand. Run \`npm run build:books\`.\n` +
-    `import type { WorkMeta } from "./types";\n\n` +
-    `export const CATALOG: WorkMeta[] = ${JSON.stringify(manifest, null, 2)};\n`,
-);
-writeFileSync(resolve(OUT_DIR, "manifest.json"), JSON.stringify(manifest, null, 2));
+if (writeCatalog) {
+  writeFileSync(
+    CATALOG_FILE,
+    `// AUTO-GENERATED by scripts/build-books.mjs — do not edit by hand. Run \`npm run build:books\`.\n` +
+      `import type { WorkMeta } from "./types";\n\n` +
+      `export const CATALOG: WorkMeta[] = ${JSON.stringify(manifest, null, 2)};\n`,
+  );
+  writeFileSync(resolve(OUT_DIR, "manifest.json"), JSON.stringify(manifest, null, 2));
+}
 
 console.table(report);
 console.log(`Boundary review: ${reviewStats.merged} boundaries merged, ${reviewStats.missing} reviewable boundaries not reviewed yet`);

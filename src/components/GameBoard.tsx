@@ -13,7 +13,7 @@ import {
 import { SortableContext, type NewIndexGetter, type SortingStrategy } from "@dnd-kit/sortable";
 import { ArrowRight, Pin } from "lucide-react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { formatCitation } from "../data";
+import { formatCitation, langTagOf } from "../data";
 import { moveUnlocked, projectedSlot, slotLabel } from "../utils/gameEngine";
 import type { Round } from "../utils/round";
 import { CardFace, DragHandle, SortableCard } from "./SortableCard";
@@ -56,6 +56,7 @@ function prefersReducedMotion(): boolean {
 export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
   const { order, work, cards, colorOf, phase } = round;
   const submitted = phase === "submitted";
+  const lang = langTagOf(work);
   const locked = useMemo(() => new Set(round.locked), [round.locked]);
   const revealed = useMemo(() => new Set(round.revealed), [round.revealed]);
 
@@ -244,6 +245,7 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                 citation={citationFor(id)}
                 result={round.score?.placements[id]}
                 format={work.format}
+                lang={lang}
               />
             </div>
           ))
@@ -267,6 +269,7 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                     locked={locked.has(id)}
                     projectedIndex={activeId === id ? projected : null}
                     format={work.format}
+                lang={lang}
                     getNewIndex={getNewIndex}
                   />
                 </div>
@@ -281,6 +284,7 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                     citation={citationFor(activeCard.id)}
                     overlay
                     format={work.format}
+                lang={lang}
                     controls={<DragHandle />}
                   />
                 </div>

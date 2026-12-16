@@ -1,12 +1,26 @@
 import { ArrowRight, BookOpen, Loader2, Search, X } from "lucide-react";
 import { useState } from "react";
-import { CATEGORY_LABELS, filterCatalog, formatBytes, searchCatalog, type CategoryFilter, type WorkMeta } from "../data";
+import {
+  CATEGORY_LABELS,
+  LANGUAGE_LABELS,
+  catalogLanguages,
+  filterCatalog,
+  filterLanguage,
+  formatBytes,
+  langTagOf,
+  searchCatalog,
+  type CategoryFilter,
+  type LanguageFilter,
+  type WorkMeta,
+} from "../data";
 import { ROUND_SIZES } from "../utils/gameEngine";
 
 interface BookSelectorProps {
   works: WorkMeta[];
   category: CategoryFilter;
   onCategory: (category: CategoryFilter) => void;
+  language: LanguageFilter;
+  onLanguage: (language: LanguageFilter) => void;
   selectedId: string;
   onSelect: (id: string) => void;
   roundSize: number;
@@ -43,6 +57,8 @@ export function BookSelector({
   works,
   category,
   onCategory,
+  language,
+  onLanguage,
   selectedId,
   onSelect,
   roundSize,
@@ -55,7 +71,9 @@ export function BookSelector({
 }: BookSelectorProps) {
   const [query, setQuery] = useState("");
   const [code, setCode] = useState("");
-  const visible = searchCatalog(filterCatalog(works, category), query);
+  const inLanguage = filterLanguage(works, language);
+  const visible = searchCatalog(filterCatalog(inLanguage, category), query);
+  const languages: LanguageFilter[] = ["all", ...catalogLanguages(works)];
   const selected = works.find((w) => w.id === selectedId);
 
   const startButton = (
@@ -87,11 +105,35 @@ export function BookSelector({
             </p>
           </div>
 
+          <section aria-labelledby="step-language">
+            <StepLabel n="01">Language</StepLabel>
+            <div id="step-language" className="mt-3 grid grid-cols-3 border-l border-t border-rule" role="group" aria-label="Filter by language">
+              {languages.map((id) => {
+                const count = filterLanguage(works, id).length;
+                const active = id === language;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onLanguage(id)}
+                    className={`flex items-center justify-between gap-2 border-b border-r border-rule px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+                      id === "all" ? "col-span-3" : ""
+                    } ${active ? "bg-ink text-canvas" : "hover:bg-surface"}`}
+                  >
+                    {id === "all" ? "All" : LANGUAGE_LABELS[id]}
+                    <span className="tnum micro opacity-70">{String(count).padStart(2, "0")}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
           <section aria-labelledby="step-category">
-            <StepLabel n="01">Category</StepLabel>
+            <StepLabel n="02">Category</StepLabel>
             <div id="step-category" className="mt-3 grid grid-cols-2 border-l border-t border-rule" role="group" aria-label="Filter by category">
               {FILTERS.map((filter) => {
-                const count = filterCatalog(works, filter.id).length;
+                const count = filterCatalog(inLanguage, filter.id).length;
                 const active = filter.id === category;
                 return (
                   <button
@@ -112,7 +154,7 @@ export function BookSelector({
           </section>
 
           <section>
-            <StepLabel n="02">Passages per round</StepLabel>
+            <StepLabel n="03">Passages per round</StepLabel>
             <div className="mt-3 grid grid-cols-5 border-l border-t border-ink" role="radiogroup" aria-label="Round size">
               {ROUND_SIZES.map((size) => (
                 <button
@@ -132,10 +174,12 @@ export function BookSelector({
           </section>
 
           <section className="hidden lg:block">
-            <StepLabel n="03">Start</StepLabel>
+            <StepLabel n="04">Start</StepLabel>
             {selected && (
               <p className="mb-3 mt-3 text-sm">
-                <span className="font-bold">{selected.title}</span>
+                <span lang={langTagOf(selected)} className="font-bold">
+                  {selected.title}
+                </span>
                 <span className="text-muted"> · {roundSize} passages</span>
               </p>
             )}
@@ -199,7 +243,9 @@ export function BookSelector({
         </label>
         {visible.length === 0 && (
           <p className="micro rule-b py-8 text-center text-muted">
-            No works match “{query}”{category !== "all" ? ` in ${CATEGORY_LABELS[category]}` : ""}
+            No works match{query ? ` “${query}”` : ""}
+            {language !== "all" ? ` in ${LANGUAGE_LABELS[language]}` : ""}
+            {category !== "all" ? ` in ${CATEGORY_LABELS[category]}` : ""}
           </p>
         )}
         <ul className="grid sm:grid-cols-2">
@@ -220,12 +266,16 @@ export function BookSelector({
                   <div className="micro flex w-full items-center justify-between gap-2">
                     <span className="tnum">{String(index).padStart(2, "0")}</span>
                     <span className="flex gap-1.5">
+                      {work.language !== "en" && <span className="border border-current px-1.5 py-0.5">{LANGUAGE_LABELS[work.language]}</span>}
                       {work.isSeries && <span className="border border-current px-1.5 py-0.5">Series</span>}
                       <span className="border border-current px-1.5 py-0.5">{CATEGORY_LABELS[work.category]}</span>
                     </span>
                   </div>
                   <div>
-                    <h3 className="text-[1.35rem] font-extrabold leading-[1.05] tracking-[-0.01em]">{work.title}</h3>
+                    <h3 lang={langTagOf(work)} className="text-[1.35rem] font-extrabold leading-[1.05] tracking-[-0.01em]">
+                      {work.title}
+                    </h3>
+                    {work.englishTitle && <p className="mt-1 text-sm font-semibold">{work.englishTitle}</p>}
                     <p className={`mt-1 text-sm ${active ? "opacity-80" : "text-muted"}`}>
                       {work.author} · {work.yearLabel}
                     </p>
@@ -250,7 +300,9 @@ export function BookSelector({
           </p>
         )}
         <div className="micro mb-2 flex justify-between text-muted">
-          <span className="truncate pr-4">{selected?.title}</span>
+          <span lang={selected && langTagOf(selected)} className="truncate pr-4">
+            {selected?.title}
+          </span>
           <span className="tnum">{roundSize} passages</span>
         </div>
         {startButton}

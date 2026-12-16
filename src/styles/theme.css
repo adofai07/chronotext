@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Korean texts are set in Noto Sans KR; Allo stays as the fallback for anything it leaves out. */
+:lang(ko) {
+  font-family: "Noto Sans KR Variable", "Allo", system-ui, sans-serif;
+}
+
 /* ── Swiss theme tokens ──────────────────────────────────────────────────────
    Light: warm archival paper. Dark: matte charcoal. Block colours are tuned per
    theme so the paired ink always clears WCAG AA (checked in theme.test.ts). */

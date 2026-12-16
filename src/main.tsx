@@ -6,6 +6,10 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles/theme.css";
 
+// Noto Sans KR for Korean texts. Its @font-face list (~90 KB) loads after first paint, in its own
+// chunk; the fonts themselves are split by Unicode range, so only glyphs a page shows download.
+void import("@fontsource-variable/noto-sans-kr");
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

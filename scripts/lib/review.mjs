@@ -7,7 +7,7 @@ import { joinSuffix } from "./repeats.mjs";
 
 /** Bump when the review question changes, so cached answers to the old question are not reused. */
 export const REVIEW_VERSION = 1;
-/** A merge must still fit on a card. */
+/** A merge must still fit on a card (in English; other languages scale it, see LANGUAGE_SCALE). */
 export const MERGED_MAX = 650;
 
 export const reviewKey = (title, a, b) =>
@@ -26,7 +26,8 @@ export function loadReviews(file) {
 }
 
 /** Two consecutive units the review looks at: same book and section, and short enough to join. */
-export const reviewable = (a, b, joiner = " ") => a.bookIndex === b.bookIndex && a.section === b.section && a.text.length + joiner.length + b.text.length <= MERGED_MAX;
+export const reviewable = (a, b, joiner = " ", maxMerged = MERGED_MAX) =>
+  a.bookIndex === b.bookIndex && a.section === b.section && a.text.length + joiner.length + b.text.length <= maxMerged;
 
 /**
  * Joins consecutive units wherever the cached review says "merge", as long as the growing block
@@ -34,17 +35,17 @@ export const reviewable = (a, b, joiner = " ") => a.bookIndex === b.bookIndex &&
  * depend on the order merges are applied. Returns { units, merged, missing } — `missing` counts
  * reviewable boundaries with no cached answer (left unmerged).
  */
-export function applyReviews(units, title, reviews, { joiner = " " } = {}) {
+export function applyReviews(units, title, reviews, { joiner = " ", maxMerged = MERGED_MAX } = {}) {
   const out = [];
   let merged = 0;
   let missing = 0;
   units.forEach((unit, i) => {
     const previous = units[i - 1];
     const block = out.at(-1);
-    if (previous && reviewable(previous, unit, joiner)) {
+    if (previous && reviewable(previous, unit, joiner, maxMerged)) {
       const answer = reviews.get(reviewKey(title, previous.text, unit.text));
       if (!answer) missing++;
-      else if (answer.decision === "merge" && block.text.length + joiner.length + unit.text.length <= MERGED_MAX) {
+      else if (answer.decision === "merge" && block.text.length + joiner.length + unit.text.length <= maxMerged) {
         out[out.length - 1] = { ...block, suffix: joinSuffix(block.suffix, unit.suffix), text: `${block.text}${joiner}${unit.text}` };
         merged++;
         return;
