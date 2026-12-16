@@ -21,18 +21,22 @@ interface BookSelectorProps {
   onCategory: (category: CategoryFilter) => void;
   language: LanguageFilter;
   onLanguage: (language: LanguageFilter) => void;
-  selectedId: string;
-  onSelect: (id: string) => void;
   roundSize: number;
   onRoundSize: (size: number) => void;
-  onStart: () => void;
+  /** Starts a round from a work. */
+  onPlay: (id: string) => void;
+  /** Opens a work in the reader. */
+  onRead: (id: string) => void;
   /** Replays the round described by a puzzle code. */
   onLoadCode: (code: string) => void;
-  /** Opens the selected work in the reader. */
-  onRead: () => void;
+  /** The work whose full text is loading, if any (its card shows a spinner). */
+  loadingId: string | null;
   loading: boolean;
   error: string | null;
 }
+
+/** Card controls show on hover or focus where there is a pointer that hovers, and always on touch screens. */
+const REVEAL = "transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100";
 
 const FILTERS: Array<{ id: CategoryFilter; label: string }> = [
   { id: "all", label: "All" },
@@ -59,13 +63,12 @@ export function BookSelector({
   onCategory,
   language,
   onLanguage,
-  selectedId,
-  onSelect,
   roundSize,
   onRoundSize,
-  onStart,
-  onLoadCode,
+  onPlay,
   onRead,
+  onLoadCode,
+  loadingId,
   loading,
   error,
 }: BookSelectorProps) {
@@ -74,22 +77,9 @@ export function BookSelector({
   const inLanguage = filterLanguage(works, language);
   const visible = searchCatalog(filterCatalog(inLanguage, category), query);
   const languages: LanguageFilter[] = ["all", ...catalogLanguages(works)];
-  const selected = works.find((w) => w.id === selectedId);
-
-  const startButton = (
-    <div className="flex gap-2">
-      <button type="button" className="btn btn-solid h-14 min-w-0 flex-1 justify-between px-5 text-sm" onClick={onStart} disabled={!selected || loading}>
-        <span>{loading ? "Loading full text…" : "Start Round"}</span>
-        {loading ? <Loader2 size={18} strokeWidth={1.5} className="animate-spin" /> : <ArrowRight size={18} strokeWidth={1.5} />}
-      </button>
-      <button type="button" className="btn h-14 shrink-0 px-4 text-sm" onClick={onRead} disabled={!selected || loading} aria-label={`Read ${selected?.title ?? "the book"}`}>
-        <BookOpen size={18} strokeWidth={1.5} /> Read
-      </button>
-    </div>
-  );
 
   return (
-    <div className="grid grid-cols-12 gap-x-6 gap-y-10 pb-28 lg:pb-16">
+    <div className="grid grid-cols-12 gap-x-6 gap-y-10 pb-16">
       <aside className="col-span-12 lg:col-span-4">
         <div className="space-y-8 lg:sticky lg:top-6">
           <div>
@@ -173,24 +163,6 @@ export function BookSelector({
             </div>
           </section>
 
-          <section className="hidden lg:block">
-            <StepLabel n="04">Start</StepLabel>
-            {selected && (
-              <p className="mb-3 mt-3 text-sm">
-                <span lang={langTagOf(selected)} className="font-bold">
-                  {selected.title}
-                </span>
-                <span className="text-muted"> · {roundSize} passages</span>
-              </p>
-            )}
-            {startButton}
-            {error && (
-              <p role="alert" className="micro mt-3 text-[var(--accent)]">
-                {error}
-              </p>
-            )}
-          </section>
-
           <form
             aria-label="Load a puzzle code"
             onSubmit={(event) => {
@@ -241,6 +213,11 @@ export function BookSelector({
             </button>
           )}
         </label>
+        {error && (
+          <p role="alert" className="micro rule-b py-3 text-[var(--accent)]">
+            {error}
+          </p>
+        )}
         {visible.length === 0 && (
           <p className="micro rule-b py-8 text-center text-muted">
             No works match{query ? ` “${query}”` : ""}
@@ -251,62 +228,62 @@ export function BookSelector({
         <ul className="grid sm:grid-cols-2">
           {visible.map((work) => {
             const index = works.indexOf(work) + 1;
-            const active = work.id === selectedId;
+            const pending = work.id === loadingId;
             return (
-              <li key={work.id} className="rule-b sm:odd:border-r sm:odd:border-rule">
-                <button
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onSelect(work.id)}
-                  onDoubleClick={onStart}
-                  className={`group flex h-full w-full flex-col gap-4 p-5 text-left transition-colors ${
-                    active ? "bg-ink text-canvas" : "hover:bg-surface"
-                  }`}
-                >
-                  <div className="micro flex w-full items-center justify-between gap-2">
-                    <span className="tnum">{String(index).padStart(2, "0")}</span>
-                    <span className="flex gap-1.5">
-                      {work.language !== "en" && <span className="border border-current px-1.5 py-0.5">{LANGUAGE_LABELS[work.language]}</span>}
-                      {work.isSeries && <span className="border border-current px-1.5 py-0.5">Series</span>}
-                      <span className="border border-current px-1.5 py-0.5">{CATEGORY_LABELS[work.category]}</span>
-                    </span>
-                  </div>
-                  <div>
-                    <h3 lang={langTagOf(work)} className="text-[1.35rem] font-extrabold leading-[1.05] tracking-[-0.01em]">
-                      {work.title}
-                    </h3>
-                    {work.englishTitle && <p className="mt-1 text-sm font-semibold">{work.englishTitle}</p>}
-                    <p className={`mt-1 text-sm ${active ? "opacity-80" : "text-muted"}`}>
-                      {work.author} · {work.yearLabel}
-                    </p>
-                  </div>
-                  <p className={`text-[0.85rem] leading-snug ${active ? "opacity-80" : "text-muted"}`}>{work.description}</p>
-                  <p className="micro tnum mt-auto flex flex-wrap gap-x-3">
+              // The Play button's overlay (::after) covers the card, so a click anywhere on it plays.
+              <li key={work.id} className="rule-b group relative flex flex-col gap-4 p-5 transition-colors hover:bg-surface sm:odd:border-r sm:odd:border-rule">
+                <div className="micro flex w-full items-center justify-between gap-2">
+                  <span className="tnum">{String(index).padStart(2, "0")}</span>
+                  <span className="flex gap-1.5">
+                    {work.language !== "en" && <span className="border border-current px-1.5 py-0.5">{LANGUAGE_LABELS[work.language]}</span>}
+                    {work.isSeries && <span className="border border-current px-1.5 py-0.5">Series</span>}
+                    <span className="border border-current px-1.5 py-0.5">{CATEGORY_LABELS[work.category]}</span>
+                  </span>
+                </div>
+                <div>
+                  <h3 lang={langTagOf(work)} className="text-[1.35rem] font-extrabold leading-[1.05] tracking-[-0.01em]">
+                    {work.title}
+                  </h3>
+                  {work.englishTitle && <p className="mt-1 text-sm font-semibold">{work.englishTitle}</p>}
+                  <p className="mt-1 text-sm text-muted">
+                    {work.author} · {work.yearLabel}
+                  </p>
+                </div>
+                <p className="text-[0.85rem] leading-snug text-muted">{work.description}</p>
+                <div className="mt-auto flex items-end justify-between gap-3">
+                  <p className="micro tnum flex flex-wrap gap-x-3">
                     <span>{work.passageCount.toLocaleString("en-US")} passages</span>
                     {work.isSeries && <span>{work.bookCount} books</span>}
                     <span className="opacity-70">Full text · {formatBytes(work.bytes)}</span>
                   </p>
-                </button>
+                  <div className={`flex shrink-0 ${pending ? "" : REVEAL}`}>
+                    <button
+                      type="button"
+                      onClick={() => onRead(work.id)}
+                      disabled={loading}
+                      aria-label={`Read ${work.title}`}
+                      title="Read"
+                      className="relative z-10 flex h-10 w-10 items-center justify-center border border-r-0 border-ink bg-canvas text-ink transition-colors enabled:hover:bg-surface"
+                    >
+                      <BookOpen size={16} strokeWidth={1.5} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onPlay(work.id)}
+                      disabled={loading}
+                      aria-label={`Play ${work.title}`}
+                      title="Play"
+                      className="flex h-10 w-10 items-center justify-center border border-ink bg-ink text-canvas after:absolute after:inset-0 after:content-[''] disabled:cursor-wait"
+                    >
+                      {pending ? <Loader2 size={18} strokeWidth={1.5} className="animate-spin" /> : <ArrowRight size={18} strokeWidth={1.5} />}
+                    </button>
+                  </div>
+                </div>
               </li>
             );
           })}
         </ul>
       </section>
-
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink bg-canvas px-4 py-3 lg:hidden">
-        {error && (
-          <p role="alert" className="micro mb-2 text-[var(--accent)]">
-            {error}
-          </p>
-        )}
-        <div className="micro mb-2 flex justify-between text-muted">
-          <span lang={selected && langTagOf(selected)} className="truncate pr-4">
-            {selected?.title}
-          </span>
-          <span className="tnum">{roundSize} passages</span>
-        </div>
-        {startButton}
-      </div>
     </div>
   );
 }

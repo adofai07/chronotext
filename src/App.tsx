@@ -43,10 +43,11 @@ export default function App() {
   const [reading, setReading] = useState<{ work: WorkMeta; text: LoadedWork; section: number; passage?: number } | null>(null);
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [language, setLanguage] = useState<LanguageFilter>("all");
-  const [selectedId, setSelectedId] = useState(CATALOG[0].id);
   const [roundSize, setRoundSize] = useState(4);
   const [round, setRound] = useState<Round | null>(null);
   const [loading, setLoading] = useState(false);
+  /** The work whose full text is loading for a round or the reader. */
+  const [loadingId, setLoadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   /** Passage ids already dealt this session, per work, so recent passages aren't repeated. */
@@ -57,6 +58,7 @@ export default function App() {
       const work = CATALOG.find((w) => w.id === workId);
       if (!work) return;
       setLoading(true);
+      setLoadingId(work.id);
       setError(null);
       try {
         const passages = await loadPassages(work);
@@ -70,6 +72,7 @@ export default function App() {
         setError(err instanceof Error ? err.message : "Could not load this text.");
       } finally {
         setLoading(false);
+        setLoadingId(null);
       }
     },
     [roundSize],
@@ -80,6 +83,7 @@ export default function App() {
     const work = CATALOG.find((w) => w.id === workId);
     if (!work) return;
     setLoading(true);
+    setLoadingId(work.id);
     setError(null);
     try {
       const text = await loadWork(work);
@@ -88,7 +92,6 @@ export default function App() {
         atPassage !== undefined
           ? Math.max(0, text.sections.findIndex((s) => atPassage >= s.start && atPassage < s.end))
           : Math.min(saved, text.sections.length - 1);
-      setSelectedId(work.id);
       setReading({ work, text, section, passage: atPassage });
       setScreen("read");
       window.scrollTo({ top: 0 });
@@ -96,6 +99,7 @@ export default function App() {
       setError(err instanceof Error ? err.message : "Could not load this text.");
     } finally {
       setLoading(false);
+      setLoadingId(null);
     }
   }, []);
 
@@ -116,7 +120,6 @@ export default function App() {
       const work = CATALOG.find((w) => w.id === spec.workId);
       if (!work) throw new PuzzleCodeError(`No work called “${spec.workId}” in this catalog`);
       const replay = createRoundFromCode(work, await loadPassages(work), spec);
-      setSelectedId(work.id);
       setRound(replay);
       setScreen("game");
       window.scrollTo({ top: 0 });
@@ -209,13 +212,12 @@ export default function App() {
             onCategory={setCategory}
             language={language}
             onLanguage={setLanguage}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
             roundSize={roundSize}
             onRoundSize={setRoundSize}
-            onStart={() => startRound(selectedId)}
+            onPlay={startRound}
             onLoadCode={startFromCode}
-            onRead={() => startReading(selectedId)}
+            onRead={(id) => startReading(id)}
+            loadingId={loadingId}
             loading={loading}
             error={error}
           />
