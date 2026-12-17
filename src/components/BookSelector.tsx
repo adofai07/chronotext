@@ -217,7 +217,6 @@ export function BookSelector({
                       onClick={() => onPlay(work.id)}
                       disabled={loading}
                       aria-label={t.playWork(work.title)}
-                      title={t.play}
                       className="flex h-10 w-10 items-center justify-center border border-ink bg-ink text-canvas after:absolute after:inset-0 after:content-[''] disabled:cursor-wait"
                     >
                       {pending ? <Loader2 size={18} strokeWidth={1.5} className="animate-spin" /> : <ArrowRight size={18} strokeWidth={1.5} />}
