@@ -37,7 +37,7 @@ npm run build:books  # re-ingest the full texts (Project Gutenberg and the sourc
 | `src/utils/puzzleCode.ts` | Spoiler-free puzzle codes |
 | `src/components/` | `Header`, `BookSelector`, `GameBoard`, `SortableCard`, `HintToolbar`, `PuzzleCode`, `TimelineBar`, `ResultsSummary`, `Reader` |
 | `src/i18n/` | Interface strings in English and Korean; the header's language switch picks one, and the catalog shows only works in that language |
-| `src/styles/theme.css` | Swiss tokens, light/dark, Allo `ROND 0` with Noto Sans KR for Hangul, Fira Code for code, block colours (contrast-tested) |
+| `src/styles/theme.css` | Swiss tokens, light/dark, Allo `ROND 0` with Noto Sans KR for Hangul (and Chrono Hanja, src/assets/fonts, for the Hanja it lacks), Fira Code for code, block colours (contrast-tested) |
 
 ## Puzzle codes
 

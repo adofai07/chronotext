@@ -35,16 +35,18 @@
 //
 // Normalised: NFC, ◯ → ○ (the mark of the 1948 print), the half-width corner brackets ｢｣ → 「」, the
 // one-dot leader ․ → ·, runs of spaces inside a line → one space. ERRATA fixes the edition's markup
-// slips: two labels ('의장 이승만원', one without its two-space gap) and 38 quotations missing one of
-// their marks. The edition marks characters it could not read with '/' ('일흔네 분으로 //하기로') and once
-// '○'; they are shown as □ (ILLEGIBLE), which the record means, and their five passages stay.
+// slips: two labels ('의장 이승만원', one without its two-space gap), a line break inside a sentence
+// (제25차) and 38 quotations missing one of their marks. The edition marks characters it could not read
+// with '/' ('일흔네 분으로 //하기로') and once '○'; they are shown as □ (ILLEGIBLE), which the record
+// means, and their five passages stay.
 //
 // Layout: every paragraph of the edition starts a line of its own. A turn opens with its speaker's
 // label as the edition prints it, after ○: '○부의장 김동원 제17차 회의 개회하겠읍니다.' A passage that
 // continues a long turn has no label, as in the source. Passages are grouped by groupProse over turns
 // (each turn, or recorded time, is one paragraph for it; the lines inside a turn are its sentences),
 // so a passage ends at a sentence end, never on a stage direction, a heading or a signature, which run
-// on into the next sentence; the period after an item number ('二. ', '1. ') never ends a sentence.
+// on into the next sentence; the period after an item number ('二. ', '1. ', '-. ', and inside a line
+// '참고 1. 도별, 2. 추첨') never ends a sentence, so a number never ends a passage without its item.
 // Nothing is dropped: a sentence too long for a passage (six in speeches, and the preamble as read in
 // the first and the third reading) is cut after a clause's comma (splitLong). Lists read out without
 // punctuation stay whole, up to a card's 540 characters, so they end on the sentence after them: the
@@ -162,6 +164,8 @@ export const ERRATA = {
   ],
   25: [
     ["◯의장 이승만원  이의없으면", "◯의장 이승만  이의없으면"],
+    // A line break inside a sentence, where the paragraph runs on: '… 제한하자는 이 때에 우리로서는 …'.
+    ["제한하자는 이\n때에 우리로서는", "제한하자는 이 때에 우리로서는"],
     // The edition's note on who read the article; the article stays as a line of the turn before.
     ["(발언자 서상일 의원 또는 기록원 ???)  「제25조", "  「제25조"],
     ["(탈선이요.」 하는 이 있음)", "(「탈선이요.」 하는 이 있음)"],
@@ -334,10 +338,12 @@ export function parseTurns(lines) {
 // Each line of a turn is prefixed with LINE, so groupProse (which joins sentences with spaces) leaves a
 // mark where the line began; marks inside a passage become line breaks.
 const LINE = "\u0001";
-// The space after an item number at the start of a line ('二. 집회한 의원은', '1. 국정의 기본적 계획')
-// is held as GLUE while grouping, so the number's period never reads as a sentence end.
+// The space after an item number ('二. 집회한 의원은', '1. 국정의 기본적 계획', '-. 성명 류성갑') is held
+// as GLUE while grouping, so the number's period never reads as a sentence end and a passage never ends
+// on a number whose item is in the next. A number starts a line, opens a quotation ('「一. 국회의원은')
+// or stands as a word inside a line ('참고 1. 도별, 2. 추첨').
 const GLUE = "\u0003";
-const ITEM = /^((?:[一二三四五六七八九十]{1,3}|\d{1,2}|[가나다라마바사아자차카타파하])\.) /;
+const ITEM = /(?<=^「?| )((?:[一二三四五六七八九十]{1,3}|\d{1,2}|[가나다라마바사아자차카타파하]|-)\.) /g;
 
 /**
  * A sentence longer than LONG_SENTENCE is cut (splitLong); a list read out (isList) stays whole up to

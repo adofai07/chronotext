@@ -9,6 +9,8 @@ const texts = book.passages.map(([, , text]) => text);
 const bookOf = (passage: Book["passages"][number]) => book.books[book.sections[passage[0]][0]];
 const passagesOf = (title: string) => book.passages.filter((p) => bookOf(p) === title).map(([, , text]) => text);
 const labelsOf = (title: string) => book.sections.filter(([b]) => book.books[b] === title).map(([, label]) => label);
+// The boundary review may merge neighbouring passages of a section, joining them with a space, up to
+// 390 characters; the checks hold before and after it (checked against simulated merges from none to all).
 
 const HANJA = "\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF";
 
@@ -19,7 +21,9 @@ describe("kang-kyeong-ae-fiction", () => {
       "파금", "어머니와 딸", "그 여자", "월사금", "부자", "채전", "축구전", "유무", "소금", "인간문제",
       "동정", "모자", "원고료 이백원", "해고", "번뇌", "지하촌", "산남", "어둠", "마약",
     ]);
-    expect(book.passages.length).toBeGreaterThan(4500);
+    // 4,677 before the review; merging every boundary it may merge would leave 1,601.
+    expect(book.passages.length).toBeGreaterThan(1550);
+    expect(book.passages.length).toBeLessThan(4800);
   });
 
   it("has Korean metadata", () => {
@@ -49,14 +53,18 @@ describe("kang-kyeong-ae-fiction", () => {
   });
 
   it("runs from the opening of 파금 to the close of 마약, in reading order", () => {
-    expect(texts[0]).toBe(
-      "인천 진남포를 왕래하는 기선 영덕환은 옹진 기린도를 외로이 뒤에 남겨놓고 검은 연기를 길게 뽑으며 서편으로 서편으로 향하여 움직이고 있다. " +
-        "동쪽 하늘에 엉킨 구름 속으로 손길같이 내뽑는 붉은 햇발이 음습한 안개를 일시에 거두어 먼 산 밑에 흰 막을 드리우고 그 위로 보이는 푸른 하늘은 사람의 마음을 가볍게 한다.",
-    );
-    expect(texts.at(-1)).toBe(
-      "그는 응 하고 울었다. 그리고 기어라도 볼까, 다리 팔을 움직이다 그만 쓰러진다. 아가 아가 어쭉 일어나봐 흥 제, 남편은 어찌될 줄 알고. " +
-        "이제 등록한 아편장이가 될지 어떨지 고요히 숨이 끊어지고 만다.",
-    );
+    expect(
+      texts[0].startsWith(
+        "인천 진남포를 왕래하는 기선 영덕환은 옹진 기린도를 외로이 뒤에 남겨놓고 검은 연기를 길게 뽑으며 서편으로 서편으로 향하여 움직이고 있다. " +
+          "동쪽 하늘에 엉킨 구름 속으로 손길같이 내뽑는 붉은 햇발이 음습한 안개를 일시에 거두어 먼 산 밑에 흰 막을 드리우고 그 위로 보이는 푸른 하늘은 사람의 마음을 가볍게 한다.",
+      ),
+    ).toBe(true);
+    expect(
+      texts.at(-1)!.endsWith(
+        "그는 응 하고 울었다. 그리고 기어라도 볼까, 다리 팔을 움직이다 그만 쓰러진다. 아가 아가 어쭉 일어나봐 흥 제, 남편은 어찌될 줄 알고. " +
+          "이제 등록한 아편장이가 될지 어떨지 고요히 숨이 끊어지고 만다.",
+      ),
+    ).toBe(true);
     const percents = book.passages.map(([, percent]) => percent);
     expect(percents.every((p, i) => i === 0 || p >= percents[i - 1])).toBe(true);
   });
@@ -64,35 +72,37 @@ describe("kang-kyeong-ae-fiction", () => {
   it("keeps each work whole: 인간문제's prologue and last line, 소금's censored close", () => {
     const human = passagesOf("인간문제");
     expect(human[0]).toMatch(/^이 산등에 올라서면 용연 동네는 저렇게 뻔히 들여다볼 수가 있다\./);
-    expect(human.at(-1)).toBe("그러면 앞으로 이 당면한 큰 문제를 풀어 나갈 인간이 누굴까?");
+    expect(human.at(-1)!.endsWith("그러면 앞으로 이 당면한 큰 문제를 풀어 나갈 인간이 누굴까?")).toBe(true);
     // 서장 ends at the ornament; the novel proper opens on the spring at 원소.
     const prologue = book.sections.findIndex(([b, label]) => book.books[b] === "인간문제" && label === "서장");
     const inPrologue = book.passages.filter(([s]) => s === prologue).map(([, , text]) => text);
     expect(inPrologue.at(-1)).toMatch(/예나 지금이나 저 원소의 물은 푸르고 푸르다\. 흰 옷감을 보면 물들이고 싶게 그렇게 푸르다\.$/);
-    expect(human[inPrologue.length]).toBe(
-      "억새풀이 길길이 자란 그 밑으로 봄을 만난 저 원소 물이 도랑으로 새어 흐르고 또 흐른다. " +
-        "그 주위로 죽 돌아선 늙은 버드나무는 겉보기에는 다 죽은 듯하건만, 그 속에서 새 움이 파랗게 돋아난다.",
-    );
+    expect(
+      human[inPrologue.length].startsWith(
+        "억새풀이 길길이 자란 그 밑으로 봄을 만난 저 원소 물이 도랑으로 새어 흐르고 또 흐른다. " +
+          "그 주위로 죽 돌아선 늙은 버드나무는 겉보기에는 다 죽은 듯하건만, 그 속에서 새 움이 파랗게 돋아난다.",
+      ),
+    ).toBe(true);
     // The printed text breaks off at '어젯밤' (the lacuna mark's '……' stays); the 2020 reconstruction
     // (with ○ for unread characters) is left out.
-    expect(passagesOf("소금").at(-1)).toBe(
-      "순사는 그의 눈치를 채고 이것이 관염이 아닌 것을 곧 알았다. 그래서 그는 이렇게 소리치며 그의 손을 잡아 낚아챘다. 별안간 그의 몸은 화끈 달며 어젯밤……",
-    );
+    expect(
+      passagesOf("소금").at(-1)!.endsWith(
+        "순사는 그의 눈치를 채고 이것이 관염이 아닌 것을 곧 알았다. 그래서 그는 이렇게 소리치며 그의 손을 잡아 낚아챘다. 별안간 그의 몸은 화끈 달며 어젯밤……",
+      ),
+    ).toBe(true);
     expect(passagesOf("어머니와 딸").at(-1)).toMatch(/옥이는 어려부터 귀에 젖은 그 음성에 발길이 무거워졌다\.$/);
   });
 
   it("ends a passage at each gap, marked as the source marks it", () => {
-    // 소금's mid-sentence lacuna keeps the mark's '……' on both sides; the editors' words are gone.
+    // 소금's mid-sentence lacuna keeps the mark's '……' on both sides; the editors' words are gone. (The
+    // review may join the passages on either side of a gap again, with a space.)
     const salt = passagesOf("소금");
-    const before = salt.findIndex((t) => t.endsWith("비로소 안심하고……"));
-    expect(before).toBeGreaterThan(0);
-    expect(salt[before + 1]).toMatch(/^……한숨 끝에 탄식하였다\./);
+    expect(salt.findIndex((t) => /비로소 안심하고……(?: |$)/.test(t))).toBeGreaterThan(0);
+    expect(salt.join(" ")).toContain("비로소 안심하고…… ……한숨 끝에 탄식하였다.");
     // 파금's '(중략)' and '(하략)' are the 1931 newspaper's marks of a cut: kept, each closing a passage.
     const zither = passagesOf("파금");
-    expect(zither.filter((t) => /\((?:중략|하략)\)/.test(t))).toEqual([
-      expect.stringMatching(/펄펄거린다\.\(중략\)$/),
-      expect.stringMatching(/마치 미친 사람 모양으로 \(하략\)$/),
-    ]);
+    expect(`${zither.join(" ")} `.match(/\S+ ?\((?:중략|하략)\)(?= )/g)).toEqual(["펄펄거린다.(중략)", "모양으로 (하략)"]);
+    expect(zither.join(" ")).toContain("마치 미친 사람 모양으로 (하략)");
   });
 
   it("keeps a quotation or question with the quotative that finishes its sentence", () => {
@@ -187,27 +197,30 @@ describe("kang-kyeong-ae-fiction", () => {
   });
 
   it("keeps 파금's songs in one passage each, line by line, and R's account in 번뇌 quoted throughout", () => {
+    // Each is a passage of its own, or (where the review joined a neighbour) set off from it by a space.
+    const whole = (passages: string[], lines: string[]) => passages.some((t) => ` ${t} `.includes(` ${lines.join("\n")} `));
     const song = passagesOf("파금").filter((t) => t.includes("오빠여! 어머니는 울으시어요."));
-    expect(song).toEqual([
-      [
+    expect(song).toHaveLength(1);
+    expect(
+      whole(song, [
         "오빠여! 어머니는 울으시어요.", "내 머리 만지시며 울으시어요.", "엄지손 피 나도록 긁어모은 돈", "양복쟁강구 오빠 뺏어갔대요.",
         "오빠여! 어머니는 울으시어요.", "내 머리 만지시며 울으시어요.", "조밥에 된장 먹고 농사 지은 것", "수염난 할아버님 뺏어 갔대요.",
-      ].join("\n"),
-    ]);
+      ]),
+    ).toBe(true);
     // The weeders' song, with the sentence that announces it and the one that names it.
-    expect(passagesOf("파금")).toContain(
-      [
+    expect(
+      whole(passagesOf("파금"), [
         "그때에 온 데 없는 농부의 김매기 소리가 처량하게 들린다.", "왜 생겨, 왜 생겼나, 왜 생겨, 고다지도 알뜰히 왜 생겼노.",
         "억배기 신짝을 발에다 칠칠 끌며 정든 님을 따라갈까 보다.", "하루 종일 피땀을 흘리고 집으로 돌아오는 평화의 노래이다.",
-      ].join("\n"),
-    );
+      ]),
+    ).toBe(true);
     // 채전's two numbered conditions, one per line as the source sets them, with their frame.
-    expect(passagesOf("채전")).toContain(
-      [
+    expect(
+      whole(passagesOf("채전"), [
         "다음날 아침 맹서방은 수방의 아버지인 왕서방과 마주 앉고 이러한 조건을 제출하였다.", "1. 어떠한 일이 있더라도 우리들을 겨울까지 내보내지 말 일.",
         "2. 우리들의 옷을 한 번씩 해줄 일.", "이 두 조건을 듣지 않으면 그들은 오늘로 나가겠다는 것이다.",
-      ].join("\n"),
-    );
+      ]),
+    ).toBe(true);
     // 인간문제's songs keep their lines too, set off by a line break from the prose around them.
     const human = passagesOf("인간문제").join("\n\n");
     for (const block of [
@@ -223,16 +236,23 @@ describe("kang-kyeong-ae-fiction", () => {
       "와꾸 와꾸 잘 돌아라\n핑핑 잘 돌아라\n발전기 소음을 타고 이런 노래가 꺼졌다…… 살았다…… 하였다. 선비도 어느덧 그 노래에 맞추어,\n" +
         "와꾸 와꾸 잘 돌아라\n핑핑 잘 돌아라\n네가 잘 돌면 상금\n네가 못 돌면 벌금\n겨우 이렇게 입 속으로 부른 선비는",
     ]) expect(human, block).toContain(block);
-    // Line breaks come only with these songs and 채전's list: never doubled, never beside a space.
-    expect(book.passages.filter(([, , text]) => text.includes("\n")).map(bookOf)).toEqual(["파금", "파금", "채전", ...Array<string>(8).fill("인간문제")]);
+    // Line breaks come only with these songs and 채전's list (2 passages of 파금, 1 of 채전 and 8 of 인간문제
+    // before the review): never doubled, never beside a space.
+    const lineBreaks = Object.fromEntries(
+      book.books.map((title) => [title, passagesOf(title).join(" ").split("\n").length - 1]).filter(([, breaks]) => breaks),
+    );
+    expect(lineBreaks).toEqual({ 파금: 10, 채전: 3, 인간문제: 39 });
     for (const text of texts) expect(text).not.toMatch(/\n\n| \n|\n /);
-    // R speaks from '아주머니 지루한 대로 들어주세요' to '오늘밤만을 제발 용서해주셔요', with 계순's
-    // '"세수허세요."' inside; every passage of it opens and closes as speech.
+    // R speaks from '아주머니 지루한 대로 들어주세요' to '오늘밤만을 제발 용서해주셔요' (some 3,100 characters), with
+    // 계순's '"세수허세요."' inside; every passage of it opens and closes as speech.
     const torment = passagesOf("번뇌");
     const from = torment.findIndex((t) => t.includes("아주머니 지루한 대로 들어주세요"));
     const to = torment.findIndex((t) => t.includes("오늘밤만을 제발 용서해주셔요"));
-    expect(to - from).toBeGreaterThan(10);
-    for (const t of torment.slice(from + 1, to + 1)) expect(t, t).toMatch(/^".*"$/);
+    const account = torment.join(" ");
+    expect(account.indexOf("오늘밤만을 제발 용서해주셔요") - account.indexOf("아주머니 지루한 대로 들어주세요")).toBeGreaterThan(3000);
+    for (const t of torment.slice(from + 1, to)) expect(t, t).toMatch(/^".*"$/);
+    // (The review may join the narration after it to the last.)
+    expect(torment[to]).toMatch(/^".*오늘밤만을 제발 용서해주셔요\."(?: |$)/);
     expect(torment.join("\n")).toContain('조금 있다가," "세수허세요." "나는 벌떡 일어나서 나오니');
   });
 
@@ -245,8 +265,9 @@ describe("kang-kyeong-ae-fiction", () => {
       expect((text.match(/'/g) ?? []).length % 2, text).toBe(0);
     }
     // A speech that runs over several paragraphs is speech in every passage (유무's account of the dream).
-    expect(texts.find((t) => t.includes("달은 밝았수."))).toMatch(/^"달은 밝았수\./);
-    expect(texts.find((t) => t.includes("다음은 내차례우."))).toMatch(/^"다음은 내차례우\./);
+    // (Each paragraph opens a passage, or follows the space where the review joined it to the one before.)
+    expect(texts.find((t) => t.includes("달은 밝았수."))).toMatch(/(?:^| )"달은 밝았수\./);
+    expect(texts.find((t) => t.includes("다음은 내차례우."))).toMatch(/(?:^| )"다음은 내차례우\./);
   });
 
   it("applies the errata", () => {

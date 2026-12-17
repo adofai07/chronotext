@@ -7,6 +7,14 @@ const work = JSON.parse(readFileSync(new URL("../../../public/books/kim-yu-jeong
 const texts = work.passages.map(([, , text]) => text);
 const bookOf = (passage: CompactWork["passages"][number]) => work.books[work.sections[passage[0]][0]];
 const passagesOf = (book: string) => work.passages.filter((p) => bookOf(p) === book).map(([, , text]) => text);
+/**
+ * A passage opens (closes) with `piece`, or holds it whole. The boundary review may join neighbouring
+ * passages of a section with a space, up to 390 characters, so the piece may also follow (precede) that space.
+ * The checks hold before and after the review (checked against simulated merges from none to all).
+ */
+const opensWith = (text: string, piece: string) => ` ${text}`.includes(` ${piece}`);
+const closesWith = (text: string, piece: string) => `${text} `.includes(`${piece} `);
+const holds = (text: string, piece: string) => ` ${text} `.includes(` ${piece} `);
 
 /** Each story (book), in order of first publication. */
 const STORIES = [
@@ -67,7 +75,8 @@ describe("김유정 단편선", () => {
     expect([...work.books, ...work.sections.map(([, label]) => label)].filter((s) => /[A-Za-z]/.test(s))).toEqual([]);
     const order = work.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section >= order[i - 1])).toBe(true);
-    for (const title of STORIES) expect(passagesOf(title).length, title).toBeGreaterThan(20);
+    // More than 3,000 characters each (연기 has 3,140): over 20 passages before the review, 9 or more after it.
+    for (const title of STORIES) expect(passagesOf(title).join(" ").length, title).toBeGreaterThan(3000);
     // Each part of 산골 opens on its own first line.
     const openings = ["머리 위에서 굽어보던 햇님이", "두 손등으로 눈물을 씻고", "이뿐이는 남다른 부끄럼으로", "가득히 품에 찬 서러움을", "모든 새들은 어제와 같이"];
     PARTS.forEach((part, i) => {
@@ -78,10 +87,12 @@ describe("김유정 단편선", () => {
   });
 
   it("opens with 산골 나그네's first lines and closes with 연기's last", () => {
-    expect(texts[0]).toBe(
-      "밤이 깊어도 술군은 역시 들지 않는다. 메주 뜨는 냄새와 같이 쾨쾨한 냄새로 방 안은 괴괴하다. 웃간에서는 쥐들이 찍찍거린다. 홀어머니는 쪽떨어진 화로를 끼고 앉아서 쓸쓸한대로 곰곰 생각에 젖는다.",
-    );
-    expect(texts.at(-1)).toBe("이불속에는 아즉도 아까의 그 연기가 남아 있는것이다.");
+    expect(
+      texts[0].startsWith(
+        "밤이 깊어도 술군은 역시 들지 않는다. 메주 뜨는 냄새와 같이 쾨쾨한 냄새로 방 안은 괴괴하다. 웃간에서는 쥐들이 찍찍거린다. 홀어머니는 쪽떨어진 화로를 끼고 앉아서 쓸쓸한대로 곰곰 생각에 젖는다.",
+      ),
+    ).toBe(true);
+    expect(` ${texts.at(-1)}`.endsWith(" 이불속에는 아즉도 아까의 그 연기가 남아 있는것이다.")).toBe(true);
   });
 
   it("starts and ends each story on its own first and last lines", () => {
@@ -259,8 +270,8 @@ describe("김유정 단편선", () => {
       expect(texts.some((t) => t.includes(whole)), whole).toBe(true);
     }
     // 산골's 490-character sentence breaks where its source paragraph does, before one whole speech.
-    expect(texts.some((t) => t.endsWith("하고 되레 퉁명스러이 뻗댐에는 더 책하지 않고,"))).toBe(true);
-    expect(texts.some((t) => t.startsWith("\"어 망할 자식두 다 많어이!\" 하고") && t.includes("\"너보고 누가 밭 매달랬어? 가, 어여 가, 가.\" 하고"))).toBe(true);
+    expect(texts.some((t) => closesWith(t, "하고 되레 퉁명스러이 뻗댐에는 더 책하지 않고,"))).toBe(true);
+    expect(texts.some((t) => opensWith(t, "\"어 망할 자식두 다 많어이!\" 하고") && t.includes("\"너보고 누가 밭 매달랬어? 가, 어여 가, 가.\" 하고"))).toBe(true);
   });
 
   it("ends every passage on a sentence end but four: 산골's two long sentences and 가을's bill of sale", () => {
@@ -275,15 +286,21 @@ describe("김유정 단편선", () => {
       ["가을", "내 안해는 물러달라지 않기로 맹세합니다"],
     ];
     const open = work.passages.filter(([, , text]) => !complete.test(text.trim()));
-    expect(open.map((p, i) => [bookOf(p), p[2].slice(-(expected[i]?.[1].length ?? 24))])).toEqual(expected);
+    // The review may join the passage after one of them to it, so fewer may be left, but no other.
+    for (const [book, end] of expected) expect(passagesOf(book).some((t) => closesWith(t, end)), end).toBe(true);
+    const left = expected.filter(([book, end]) => open.some((p) => bookOf(p) === book && p[2].endsWith(end)));
+    expect(open.map((p, i) => [bookOf(p), p[2].slice(-(left[i]?.[1].length ?? 24))])).toEqual(left);
   });
 
   it("sets 가을's bill of sale on its own lines, as a passage of its own, and the line added to it", () => {
-    expect(texts).toContain("매매게약서\n일금 오십원야라\n우금은 내 안해의 대금으로써 정히 영수합니다\n갑술년 시월 이십일\n조복만\n황거풍 전");
+    // (A passage of its own before the review, which may join it to the sentences around it.)
+    expect(texts.some((t) => holds(t, "매매게약서\n일금 오십원야라\n우금은 내 안해의 대금으로써 정히 영수합니다\n갑술년 시월 이십일\n조복만\n황거풍 전"))).toBe(true);
     const added = texts.find((t) => t.includes("써주라 하니까\n"));
-    expect(added?.endsWith("옆에서 복만이가 그대루 써주라 하니까\n어떠한 일이 있드라도 내 안해는 물러달라지 않기로 맹세합니다")).toBe(true);
-    expect(texts[texts.indexOf(added!) + 1].startsWith("그제서야 조끼 단추구녁에")).toBe(true);
-    expect(texts.filter((t) => t.includes("\n"))).toHaveLength(2);
+    expect(closesWith(added!, "옆에서 복만이가 그대루 써주라 하니까\n어떠한 일이 있드라도 내 안해는 물러달라지 않기로 맹세합니다")).toBe(true);
+    expect(passagesOf("가을").join(" ")).toContain("물러달라지 않기로 맹세합니다 그제서야 조끼 단추구녁에");
+    // Its six line breaks are the only ones in the work.
+    expect(passagesOf("가을").join(" ").split("\n")).toHaveLength(7);
+    expect(texts.join(" ").split("\n")).toHaveLength(7);
   });
 
   it("keeps the 공유마당 record's own spacing in 봄·봄 and 솥", () => {

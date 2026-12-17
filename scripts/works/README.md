@@ -149,9 +149,18 @@ above: title, author, description and section labels in Korean, `englishTitle` f
     clauses, a quotation or long note cut by a passage boundary is closed and reopened (the unit's `closes` and `opens`), and
     fragments under `shortBelow` join across the cut. `regularVerseSpans(text, { longest })` keeps verses in regular 5- or
     7-character lines whole.
-- Passages render with `lang="ko"`, so Hanja take their Korean forms from Noto Sans KR. It covers 4,619 of the 20,989 CJK
-  Unified Ideographs (the KS X 1001 Hanja) and 266 compatibility ideographs, none in Extension A or B: rarer characters and
-  variant forms (髙, 徳, 㑹; 6.6% of the Han characters in the 삼국사기/삼국유사 sources) come from Korean system fonts first.
+- Passages render with `lang="ko"`, so Hanja take their Korean forms from Noto Sans KR. Its slices cover 4,619 of the 20,989
+  CJK Unified Ideographs (the KS X 1001 Hanja) and 266 compatibility ideographs, none in Extension A or B; rarer characters
+  and variant forms (国, 髙, 㑹) come from "Chrono Hanja", a subset of the full Noto Sans KR and, for what that lacks, Noto Sans
+  CJK KR (SIL OFL 1.1, src/assets/fonts/OFL-hanja.txt; renamed, as the licence reserves "Source"). It holds exactly the
+  characters the books and the interface use that the slices lack, so after building a work that may bring new ones,
+  regenerate it (needs `pip install "fonttools[woff]" uharfbuzz`; the corpus tests fail on a character it lacks):
+
+  ```sh
+  python scripts/fonts/hanja.py
+  ```
+
+  It prints the characters neither font has (Extension B characters, which fall back to system fonts).
 
 ## Old Hangul
 
@@ -165,9 +174,10 @@ A work whose text has Old Hangul (conjoining jamo, e.g. ᄒᆞᆫ, ᄆᆞᄋᆞ�
 - Its passages are set in "Chrono Old Hangul" (`.old-hangul` in src/styles/theme.css): Allo for Latin and digits, then a
   subset of NAVER's 나눔바른고딕 옛한글 (SIL OFL 1.1, src/assets/fonts/OFL.txt; renamed, as the licence reserves "Nanum"), then
   Noto Sans KR. The font downloads only when such a work's text is on screen.
-- The subset (src/assets/fonts/old-hangul.woff2) covers the characters of the built Old Hangul works plus every conjoining
-  jamo. After building or changing an Old Hangul work, regenerate it (needs `pip install "fonttools[woff]"`, and uharfbuzz to
-  check that syllables still compose):
+- The subset (src/assets/fonts/old-hangul.woff2, about 56 KB) is cut to the works: it keeps the glyphs HarfBuzz shapes the
+  built Old Hangul works' passages to (precomposed and decomposed), and checks that every passage still shapes exactly as in
+  the full font. An old syllable no work uses would show as loose jamo, so after building or changing an Old Hangul work,
+  regenerate it (needs `pip install "fonttools[woff]" uharfbuzz`):
 
   ```sh
   python scripts/fonts/old-hangul.py

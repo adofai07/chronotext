@@ -45,6 +45,12 @@ const CODE_BLOCKS = /\n```\n[\s\S]*?\n```/g;
 const withoutCode = (text: string) => text.replace(CODE_BLOCKS, " [code]").replace(/`[^`\n]*`/g, "code");
 /** One Old Hangul syllable in conjoining jamo (or a modern syllable with an old final), with its tone mark. */
 const OLD_SYLLABLE = /[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*[〮〯]?|[가-힣][ᆨ-ᇿퟋ-ퟻ]+[〮〯]?/g;
+/**
+ * How many passages a work's size and shares are taken of. The boundary review merges neighbouring
+ * passages, which lowers the count but adds no long, cut-off or lower-case-opening passage; so a book counts
+ * at least as its length in passages of 200 characters, about the chunker's average (scaled for the language).
+ */
+const passageBase = (texts: string[], language: string) => Math.max(texts.length, texts.reduce((sum, text) => sum + text.length, 0) / scaled(200, language));
 
 describe("decodeWork", () => {
   const compact: CompactWork = {
@@ -161,13 +167,14 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
   });
 
   it("has substantial full-text coverage", () => {
+    const size = passageBase(passages.map((p) => p.text), meta.language);
     if (SHORT_TALES.has(id)) {
       // Short tales use the tight 1–2 sentence profile and five stage sections.
-      expect(passages.length).toBeGreaterThanOrEqual(18);
+      expect(size).toBeGreaterThanOrEqual(18);
       expect(compact.sections.map(([, label]) => label)).toEqual(["Beginning", "Early", "Middle", "Late", "Finale"]);
     } else {
       // Shortest full texts: The Art of War, The Communist Manifesto (~300 passages, 5–13 sections).
-      expect(passages.length).toBeGreaterThan(250);
+      expect(size).toBeGreaterThan(250);
       expect(compact.sections.length).toBeGreaterThanOrEqual(3);
     }
   });
@@ -198,7 +205,8 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
       .map((p) => prose(p.text))
       .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || count(t, /「/g) !== count(t, /」/g) || count(t, /『/g) !== count(t, /』/g));
     // The few that remain are faithful to the source (letters that reopen “ on every line, ditto marks).
-    expect(unbalanced.length / passages.length, unbalanced.slice(0, 3).map((t) => t.slice(0, 80)).join(" | ")).toBeLessThanOrEqual(0.005);
+    const share = unbalanced.length / passageBase(passages.map((p) => p.text), meta.language);
+    expect(share, unbalanced.slice(0, 3).map((t) => t.slice(0, 80)).join(" | ")).toBeLessThanOrEqual(0.005);
   });
 
   it("keeps passages readable: playable length, no empty text", () => {
@@ -209,10 +217,12 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
     // A verbatim repeat may borrow a neighbour's sentence to become unique (a handful of legal paragraphs).
     expect(lengths.at(-1)).toBeLessThanOrEqual(chars(900));
     // The Book of Mormon has a dozen single verses over 650 characters, which cannot be split.
-    expect(lengths.filter((n) => n > chars(650)).length / lengths.length).toBeLessThanOrEqual(id === "book-of-mormon" ? 0.003 : 0.002);
+    const long = lengths.filter((n) => n > chars(650)).length;
+    expect(long / passageBase(passages.map((p) => p.text), meta.language)).toBeLessThanOrEqual(id === "book-of-mormon" ? 0.003 : 0.002);
     const median = lengths[Math.floor(lengths.length / 2)];
     expect(median).toBeGreaterThanOrEqual(chars(SHORT_TALES.has(id) ? 60 : 100));
-    // Review merges join context-poor neighbours, so typical blocks run a little longer.
+    // Review merges join context-poor neighbours, so typical blocks run a little longer. Unlike the
+    // shares above, this is meant to fail if the review merges most of a work (about 60% of its boundaries).
     expect(median).toBeLessThanOrEqual(chars(360));
   });
 });
@@ -368,6 +378,27 @@ describe("Old Hangul works", () => {
     for (const work of CATALOG.filter((w) => w.oldHangul)) {
       const used = new Set(read(work.id).passages.flatMap(([, , text]) => [...text.normalize("NFC"), ...text.normalize("NFD")]));
       expect([...used].filter((ch) => HANGUL.test(ch) && !covered.has(ch)).join(""), work.id).toBe("");
+    }
+  });
+});
+
+describe("Han characters", () => {
+  /** What Chrono Hanja covers, and what neither of its fonts has, written by scripts/fonts/hanja.py beside hanja.css. */
+  const hanja = JSON.parse(readFileSync(new URL("../assets/fonts/hanja.json", import.meta.url), "utf8")) as { characters: Record<string, string>; missing: string };
+  const known = new Set([...Object.values(hanja.characters).join(""), ...hanja.missing]);
+  /** The code points Noto Sans KR's slices (@fontsource-variable/noto-sans-kr) list in their unicode-range. */
+  const slices = readFileSync(new URL("../../node_modules/@fontsource-variable/noto-sans-kr/index.css", import.meta.url), "utf8");
+  const ranges = [...slices.matchAll(/unicode-range: ([^;]+);/g)].flatMap(([, list]) => list.split(",").map((part) => part.trim().slice(2).split("-").map((hex) => parseInt(hex, 16))));
+  const inSlices = (cp: number) => ranges.some(([lo, hi = lo]) => lo <= cp && cp <= hi);
+  /** The CJK blocks scripts/fonts/hanja.py covers. */
+  const CJK = /[⺀-⿿　-〿぀-ㄯ㆐-㏿㐀-䶿一-鿿豈-﫿︐-︟︰-﹏＀-￯\u{20000}-\u{3ffff}]/gu;
+
+  it("are all in Noto Sans KR or Chrono Hanja (else rerun scripts/fonts/hanja.py)", () => {
+    for (const { id } of CATALOG) {
+      const work = read(id);
+      const texts = [...work.books, ...work.sections.map(([, label]) => label), ...work.passages.map(([, , text]) => text)];
+      const used = new Set(texts.flatMap((text) => text.match(CJK) ?? []));
+      expect([...used].filter((ch) => !inSlices(ch.codePointAt(0)!) && !known.has(ch)).join(""), id).toBe("");
     }
   });
 });
@@ -626,7 +657,8 @@ describe("no cut-off sentences across the catalog", () => {
     // Korean Bible runs one sentence over many verses: 142 of its sentences are longer than a card,
     // which takes at least 152 cuts (1.05%); the build makes 170 (1.17%).
     const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : 0.005;
-    expect(cut.length / passages.length, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
+    const share = cut.length / passageBase(passages.map(([, , text]) => text), CATALOG.find((w) => w.id === id)!.language);
+    expect(share, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
   });
 
   it.each(CATALOG.map((w) => w.id))("%s: passages do not start mid-sentence", (id) => {
@@ -636,7 +668,8 @@ describe("no cut-off sentences across the catalog", () => {
     // The Model Spec's list items carry on their lead-in's sentence in lower case, and two lists are
     // longer than a card ("ask for direct confirmation when …"; 2 of 490 passages).
     const limit = id === "python-peps" || id === "openai-model-spec" ? 0.01 : 0.003;
-    expect(lower.length / passages.length, lower.slice(0, 3).map(([, , t]) => t.slice(0, 60)).join(" | ")).toBeLessThan(limit);
+    const share = lower.length / passageBase(passages.map(([, , text]) => text), CATALOG.find((w) => w.id === id)!.language);
+    expect(share, lower.slice(0, 3).map(([, , t]) => t.slice(0, 60)).join(" | ")).toBeLessThan(limit);
   });
 });
 

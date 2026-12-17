@@ -304,7 +304,7 @@ export default {
   category: "history-documents",
   yearLabel: "2026",
   format: "code",
-  description: "The 29 October 2026 release in full, from the chain of command to Be creative — every principle and commentary, example conversations removed.",
+  description: "The 29 October 2026 release, from the chain of command to Be creative — every principle with its commentary, the example conversations and the remarks on them removed.",
   books: [
     {
       title: "OpenAI Model Spec",

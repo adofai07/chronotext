@@ -6,6 +6,9 @@ import { describe, expect, it } from "vitest";
 import type { CompactWork } from "../types";
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/samguk-yusa.json", import.meta.url), "utf8")) as CompactWork;
+// The boundary review may merge neighbouring passages of a section, joined with nothing, up to 163
+// characters, dropping the marks a cut note was closed and reopened with; the checks hold before and after
+// it (checked against simulated merges from none to all).
 const texts = book.passages.map(([, , text]) => text);
 const all = texts.join("");
 const labelOf = (passage: CompactWork["passages"][number]) => book.sections[passage[0]][1];
@@ -81,7 +84,8 @@ describe("삼국유사: scope and order", () => {
     expect(firstIn("제2권 · 가락국기")).toMatch(/^駕洛國記（文庙朝大康年間，金官知州事文人所撰也，今略而載之。）\n開闢之後，/);
     // 五伽耶's title line holds a note too long for one passage, so it runs into the text, with no line break.
     expect(firstIn("제1권 · 오가야")).toMatch(/^五伽耶（按駕洛記賛云，“垂一紫纓/);
-    expect(passageWith("而本朝史畧並數金官")).toMatch(/^（而本朝史畧並數金官而濫記昌寕誤。）阿羅（一作耶）伽耶/);
+    // (Reopened in the next passage, or, where the review joins the two, running on with the marks dropped.)
+    expect(passageWith("而本朝史畧並數金官")).toMatch(/(?:^（|金官不入五數當矣。)而本朝史畧並數金官而濫記昌寕誤。）阿羅（一作耶）伽耶/);
     expect(count(all, /\n/g)).toBe(18);
   });
 });
@@ -107,7 +111,7 @@ describe("삼국유사: text", () => {
 
   it("keeps each 讚 whole: 28 characters after 讃曰 in the same passage", () => {
     const verses = texts.filter((text) => text.includes("讃曰"));
-    expect(verses.length).toBeGreaterThanOrEqual(44);
+    expect(count(all, /讃曰/g)).toBeGreaterThanOrEqual(44);
     for (const text of verses) {
       for (const at of [...text.matchAll(/讃曰/g)].map((m) => m.index!)) {
         expect(count(text.slice(at + 2), /[㐀-鿿〓]/gu), text.slice(at, at + 40)).toBeGreaterThanOrEqual(28);
@@ -125,9 +129,10 @@ describe("삼국유사: text", () => {
     ]) {
       expect(passageWith(verse.slice(0, 12)), verse).toContain(verse);
     }
-    expect(passageWith("其詞曰。大唐開洪業")).toMatch(/昭我唐家皇。$/);
-    expect(passageWith("乃作詞誡之曰")).toMatch(/時時合眼到清涼。$/);
-    expect(passageWith("紫茅黄精")).toMatch(/雲逰逝兮二庵墟，山鹿恣登人跡稀。$/);
+    // …to their last line, in the same passage (which the review may join to the next).
+    expect(passageWith("其詞曰。大唐開洪業")).toMatch(/其詞曰。大唐開洪業.*昭我唐家皇。/u);
+    expect(passageWith("乃作詞誡之曰")).toMatch(/乃作詞誡之曰.*時時合眼到清涼。/u);
+    expect(passageWith("紫茅黄精")).toMatch(/紫茅黄精.*雲逰逝兮二庵墟，山鹿恣登人跡稀。/u);
   });
 
   it("keeps an introduction with what it introduces", () => {
@@ -151,8 +156,8 @@ describe("삼국유사: text", () => {
 describe("삼국유사: passages", () => {
   it("are one to a few sentences of classical Chinese", () => {
     const lengths = texts.map((t) => t.length).sort((a, b) => a - b);
+    // The median is 45–70 characters before the review; its merges only raise it, up to the cap of 163.
     expect(lengths[Math.floor(lengths.length / 2)]).toBeGreaterThanOrEqual(45);
-    expect(lengths[Math.floor(lengths.length / 2)]).toBeLessThanOrEqual(70);
     expect(lengths.at(-1)).toBeLessThanOrEqual(163);
     expect(lengths[0]).toBeGreaterThanOrEqual(10);
   });
@@ -176,11 +181,13 @@ describe("삼국유사: passages", () => {
       return depth !== 0;
     });
     expect(unbalanced).toEqual([]);
-    expect(firstIn("제1권 · 오가야")).toMatch(/金官不入五數當矣。）$/);
+    // (Closed at the passage's end, or run on whole where the review joined the passage that reopens it.)
+    expect(firstIn("제1권 · 오가야")).toMatch(/金官不入五數當矣。(?:）$|而本朝史畧並數金官)/);
   });
 
   it("join the last few words of a long note to the passage before", () => {
-    expect(passageWith("孝明乃孝照一作昭之訛也")).toMatch(/^（王名㒷光，.*神文之訛也。孝明乃孝照一作昭之訛也。）$/u);
-    expect(passageWith("東岳神也云")).toMatch(/^故令安之（一云崩後，.*王從其言。故至今囯祀不絶，即東岳神也云）。$/u);
+    // (The review may join the passages around them, dropping a reopened note's added marks.)
+    expect(passageWith("孝明乃孝照一作昭之訛也")).toMatch(/王名㒷光，.*神文之訛也。孝明乃孝照一作昭之訛也。/u);
+    expect(passageWith("東岳神也云")).toMatch(/故令安之（一云崩後，.*王從其言。故至今囯祀不絶，即東岳神也云）。$/u);
   });
 });

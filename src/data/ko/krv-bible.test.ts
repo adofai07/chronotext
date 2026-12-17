@@ -110,8 +110,10 @@ describe("성경전서 개역한글판", () => {
   });
 
   it("reads as the publisher prints: its corrections, dashes and ellipses, and no added punctuation", () => {
-    expect(verse("빌립보서 2:", 7).text).toContain("오히려 자기를 비워 종의 형체를 가져");
-    expect(verse("민수기 18:", 11).text).toContain("네게 돌릴 것이 이것이니");
+    expect(verse("로마서 11:", 30).text).toContain("이스라엘의 순종치 아니함으로");
+    // Where the Wikisource copy reads as holybible, the shared reading stays, not the publisher's later one.
+    expect(verse("빌립보서 2:", 7).text).toContain("오히려 자기를 비어 종의 형체를 가져");
+    expect(verse("민수기 18:", 11).text).toContain("내게 돌릴 것이 이것이니");
     expect(verse("마태복음 16:", 5).text).toContain("건너편으로 갈쌔 떡 가져가기를");
     expect(verse("욥기 29:", 2).text).toContain("지내던 것 같이 되었으면―");
     expect(verse("욥기 29:", 4).text).toContain("지내었으면― 그 때는");
@@ -148,8 +150,10 @@ describe("성경전서 개역한글판", () => {
     const { SENTENCE_END } = await loadModule();
     const cut = texts.filter((t) => !SENTENCE_END.test(t.trim()));
     // 142 sentences (genealogies, the tabernacle's lists) run past 390 characters and need 152 cuts at
-    // least (1.05%); the grouping makes 170 (1.17%), and reviewed merges only lower the passage count.
-    expect(cut.length / texts.length).toBeLessThan(0.015);
+    // least (1.05%); the grouping makes 170 (1.17% of its 14,482 passages). A reviewed merge never adds a cut
+    // but lowers the passage count (to 5,968 if it merged every boundary it may), so the count is checked:
+    // under 1.5% of the grouping's passages.
+    expect(cut.length).toBeLessThan(217);
     for (const ending of ["창조하시니라", "운행하시니라", "아멘", "하나이다(셀라)", "하시니라]", "누구인가", "어디인고", "함께 가자", "아름다운지요"]) {
       expect(SENTENCE_END.test(ending), ending).toBe(true);
     }

@@ -10,6 +10,14 @@ const meta = (key: string) => source.match(new RegExp(`^  ${key}: "([^"]*)",$`, 
 const texts = book.passages.map(([, , text]) => text);
 const labels = book.sections.map(([, label]) => label);
 const sectionOf = (i: number) => book.sections[book.passages[i][0]];
+/**
+ * A passage opens (closes) with `piece`, or holds it whole. The boundary review may join neighbouring
+ * passages of an essay with a space, up to 390 characters, so the piece may also follow (precede) that space.
+ * The checks hold before and after the review (checked against simulated merges from none to all).
+ */
+const opensWith = (text: string, piece: string) => ` ${text}`.includes(` ${piece}`);
+const closesWith = (text: string, piece: string) => `${text} `.includes(`${piece} `);
+const holds = (text: string, piece: string) => ` ${text} `.includes(` ${piece} `);
 
 const HANJA = "\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF";
 
@@ -52,7 +60,9 @@ describe("modern-korean-essays", () => {
     expect(book.id).toBe("modern-korean-essays");
     // 현진건 1922.5, 나도향 end of 1922, 이효석 1925.1, 이상 1934.6, 김유정 1935.
     expect(book.books).toEqual(["현진건 수필", "나도향 수필", "이효석 수필", "이상 수필", "김유정 수필"]);
-    expect(texts.length).toBeGreaterThan(1500);
+    // 1,640 before the review; merging every boundary it may merge would leave 655.
+    expect(texts.length).toBeGreaterThan(640);
+    expect(texts.length).toBeLessThan(1750);
   });
 
   it("has Korean metadata, with the English title kept only for search", () => {
@@ -92,9 +102,9 @@ describe("modern-korean-essays", () => {
 
   it("opens with 현진건's 6호 잡기 and closes on 김유정's 네가 봄이런가", () => {
     expect(sectionOf(0)).toEqual([0, "6호 잡기"]);
-    expect(texts[0]).toBe("여러 가지 사정으로 말미암아 저번 호의 발행과 이번 호 발행의 거리는 매우 멀게 되었다.");
+    expect(`${texts[0]} `.startsWith("여러 가지 사정으로 말미암아 저번 호의 발행과 이번 호 발행의 거리는 매우 멀게 되었다. ")).toBe(true);
     expect(sectionOf(texts.length - 1)).toEqual([4, "네가 봄이런가"]);
-    expect(texts.at(-1)).toBe('쓴 입맛만 다시고 우두커니 앉었다 겨우 입을 연 것이 "나는 나갈려는대 내보내줘야지요-" 하고, 불현듯 내솟느니 눈물이다.');
+    expect(` ${texts.at(-1)}`.endsWith(' 쓴 입맛만 다시고 우두커니 앉었다 겨우 입을 연 것이 "나는 나갈려는대 내보내줘야지요-" 하고, 불현듯 내솟느니 눈물이다.')).toBe(true);
     // 그믐달 keeps its famous first line, and 나도향's book opens with his year-end essay.
     expect(texts.find((t) => t.startsWith("나는 그믐달을 몹시 사랑한다."))).toBeDefined();
     const ndh = book.passages.findIndex(([s]) => book.sections[s][0] === 1);
@@ -118,7 +128,7 @@ describe("modern-korean-essays", () => {
       expect(joined).toContain(pair);
     }
     // 병상 이후: a sentence that goes on after the speech it embeds stays in one passage.
-    expect(texts.some((t) => t.startsWith('그러는 동안에도 "아 - 고만하세요, 전작이 있어서 이렇게 많이는 못 합니다." 의사가 권하는 술잔을'))).toBe(true);
+    expect(texts.some((t) => opensWith(t, '그러는 동안에도 "아 - 고만하세요, 전작이 있어서 이렇게 많이는 못 합니다." 의사가 권하는 술잔을'))).toBe(true);
   });
 
   it("closes and reopens a ‘’ or '' quotation that runs across passages", () => {
@@ -128,9 +138,10 @@ describe("modern-korean-essays", () => {
       expect(count(text, "‘")).toBe(count(text, "’"));
     }
     // 병상 이후: the hero's written confession runs over three source passages.
+    // (Closed at the end of one passage and reopened at the start of the next, which the review may join.)
     const i = texts.findIndex((t) => t.includes("3030 용지를 꺼내어"));
-    expect(texts[i].endsWith("내적 파문에 지나지 않았던 것을 나는 발견하였다.'")).toBe(true);
-    expect(texts[i + 1].startsWith("'나는 또한 나로서도")).toBe(true);
+    expect(closesWith(texts[i], "내적 파문에 지나지 않았던 것을 나는 발견하였다.'")).toBe(true);
+    expect(texts.join(" ")).toContain("내적 파문에 지나지 않았던 것을 나는 발견하였다.' '나는 또한 나로서도");
   });
 
   it("leaves no markup, templates, notes or control characters", () => {
@@ -185,28 +196,33 @@ describe("modern-korean-essays", () => {
 
   it("keeps quoted verse on its own lines, with a blank line where the page sets poems apart", () => {
     // 벽파상의 일엽주 opens with three sijo, a blank line apart: one passage.
-    expect(texts.find((t) => t.startsWith("청산도 절로절로"))).toBe(
-      [
-        "청산도 절로절로 녹수라도 절로절로\n산절로 수절로한데 산수간에 나도절로\n그 중에 절로 자란 몸이니 늙기도 절로 하리",
-        "짚방석 내지 마라. 낙엽엔들 못 앉으랴.\n솔불 켜지 마라 어제 진달 돋아온다.\n아이야 박주산채일 망정 없다 말고 내어라.",
-        "샛별 지자 종다리 떴다 호미 메고 사립 나니\n긴 수풀 찬이슬에 베잠방이 다 젖겠다.\n아이야 시절 좋을세면 옷이 젖다 관계하랴.",
-      ].join("\n\n"),
-    );
+    const sijo = [
+      "청산도 절로절로 녹수라도 절로절로\n산절로 수절로한데 산수간에 나도절로\n그 중에 절로 자란 몸이니 늙기도 절로 하리",
+      "짚방석 내지 마라. 낙엽엔들 못 앉으랴.\n솔불 켜지 마라 어제 진달 돋아온다.\n아이야 박주산채일 망정 없다 말고 내어라.",
+      "샛별 지자 종다리 떴다 호미 메고 사립 나니\n긴 수풀 찬이슬에 베잠방이 다 젖겠다.\n아이야 시절 좋을세면 옷이 젖다 관계하랴.",
+    ].join("\n\n");
+    expect(`${texts.find((t) => t.startsWith("청산도 절로절로"))} `.startsWith(`${sijo} `)).toBe(true);
     // 고도 순례 runs its sijo together: the two on 안압지 stay with their lead-in, the four on 박제상 two to a passage.
     expect(texts.some((t) => t.includes("이런 시조 한 마디를 읊었다.\n끼치신 좋은 보배 볼수록에 고개숙다\n"))).toBe(true);
-    expect(texts.some((t) => t.endsWith("시조 2수를 읊었다.\n청학백학 나래 속에 춤소매가 어지럽고\n옥수에 금잔 날아 달그림자 깨쳤나니\n어찌타 파립어옹만 긴 낚시를 드리웠노\n어여쁜 궁녀들은 연꽃 위에 피어나고\n청풍에 노래 뜨니 풍류성사 어제런 듯\n수면도 옛일을 그려 수멸수멸 울더라"))).toBe(true);
-    expect(texts.filter((t) => /^(?:끓는 물도|동해에 배 떠나니)/.test(t)).map((t) => t.split("\n").length)).toEqual([6, 6]);
+    expect(texts.some((t) => closesWith(t, "시조 2수를 읊었다.\n청학백학 나래 속에 춤소매가 어지럽고\n옥수에 금잔 날아 달그림자 깨쳤나니\n어찌타 파립어옹만 긴 낚시를 드리웠노\n어여쁜 궁녀들은 연꽃 위에 피어나고\n청풍에 노래 뜨니 풍류성사 어제런 듯\n수면도 옛일을 그려 수멸수멸 울더라"))).toBe(true);
+    for (const pair of [
+      "끓는 물도 차다시고 모진 매도 달다시네\n살을 씹는 쇠사슬도 헌 새끼만 여기시네\n비수가 살을 오려도 태연자약하시다\n왼 몸에 불이 붙어 지글지글 타오르되\n웃음 띤 화한 얼굴 봄바람이 넘노는 듯\n이 몸이 연기 되거든 고국으로 날려라",
+      "동해에 배 떠나니 가신 님을 어이하리\n속절없는 피눈물에 잦아지니 목숨이라\n사후에 넋이 곧 있으면 님의 뒤를 따르리라\n치술령 빼난 봉을 묻어 넘은 이 빗발아\n열녀의 남은 한을 이제도 실었느냐\n나그네 소매 젖으니 눈물인가 하노라",
+    ]) {
+      expect(texts.some((t) => holds(t, pair))).toBe(true);
+    }
     // 서망율도: two short poems with a line of prose between, each set apart, and from the prose after them.
-    expect(texts.some((t) => t.startsWith("향방의 풍토는\n모발 같아\n건드리면\n새빨개진다\n\n그러고 나서는,\n\n혈족이 저물도록\n"))).toBe(true);
+    expect(texts.some((t) => opensWith(t, "향방의 풍토는\n모발 같아\n건드리면\n새빨개진다\n\n그러고 나서는,\n\n혈족이 저물도록\n"))).toBe(true);
     expect(texts.join("\n")).toContain("일마다 아리다\n\n밤섬이 싹을 틔우려나 보다.");
-    expect(texts.some((t) => t.startsWith("아리랑 아리랑 아라리요\n아리랑 띠어라 노다가게\n"))).toBe(true);
+    expect(texts.some((t) => opensWith(t, "아리랑 아리랑 아라리요\n아리랑 띠어라 노다가게\n"))).toBe(true);
     // The friend's letter keeps its salutation and first line.
-    expect(texts.some((t) => t.startsWith("김형께\n심히 놀랍습니다.\n이처럼 사람의 일이"))).toBe(true);
+    expect(texts.some((t) => opensWith(t, "김형께\n심히 놀랍습니다.\n이처럼 사람의 일이"))).toBe(true);
     // 추등잡필's epitaph, without the editors' readings (as 고도 순례's Hanja quotations).
     expect(texts.some((t) => t.includes("하였으되,\n公廉正直 信義友篤\n金蘭結契 矢同憂樂\n中世摧折 士友咸慟\n寒山片石 以表哀情\n삼촌 구우"))).toBe(true);
-    // No card is taller than ten lines, and blank lines come singly, inside a passage.
+    // No card is taller than ten lines, and blank lines come singly, inside a passage. (Eleven at most after the
+    // review: joining 고도 순례's two six-line pairs of sijo, with the sentence before them, makes 11.)
     for (const text of texts) {
-      expect(text.split("\n").filter(Boolean).length).toBeLessThanOrEqual(10);
+      expect(text.split("\n").filter(Boolean).length).toBeLessThanOrEqual(11);
       expect(text).not.toMatch(/\n{3}|^\n|\n$/);
     }
   });

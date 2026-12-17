@@ -59,7 +59,9 @@ describe("한중록 (hanjungnok)", () => {
     expect(book.books).toEqual(["한중록"]);
     expect(book.sections).toEqual(VOLUMES.map(([label]) => [0, label]));
     for (let i = 1; i < book.passages.length; i++) expect(book.passages[i][0]).toBeGreaterThanOrEqual(book.passages[i - 1][0]);
-    for (const [label] of VOLUMES) expect(volume(label).length, label).toBeGreaterThan(100);
+    // Over 25,000 characters each (권사 has some 26,300): more than 100 passages before the boundary
+    // review, which may join neighbours of a 권 with a space up to 390 characters, and more than 90 after it.
+    for (const [label] of VOLUMES) expect(volume(label).join(" ").length, label).toBeGreaterThan(25000);
   });
 
   it("opens and closes every 권 on its own first and last words", () => {
@@ -123,7 +125,8 @@ describe("한중록 (hanjungnok)", () => {
       while (!ends.test(texts[j]) && j < texts.length - 1 && sectionOf(j + 1) === sectionOf(i)) length += 1 + texts[++j].length;
       expect(length, `…${text.slice(-30)}`).toBeGreaterThan(390);
     });
-    expect(cuts / texts.length).toBeLessThan(0.15);
+    // Under 15% of the 937 passages before the review (123); a merge never adds a cut, but lowers the passage count.
+    expect(cuts).toBeLessThan(141);
   });
 
   it("keeps a quotation in one passage with the verb that governs it", () => {

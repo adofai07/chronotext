@@ -7,7 +7,13 @@ type Work = { id: string; title: string; englishTitle: string; language: string;
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/colonial-era-poems.json", import.meta.url), "utf8")) as Book;
 const texts = book.passages.map(([, , text]) => text);
+// The boundary review may merge neighbouring passages of a piece, joining them with a line break (the
+// work's joiner) up to 390 characters, so `all` reads the same however many it merges. The checks hold
+// before and after the review (checked against simulated merges from none to all).
 const all = texts.join("\n");
+/** `text` is `piece`, or opens with it and the passages joined after it (closes: likewise, before it). */
+const opens = (text: string, piece: string) => `${text}\n`.startsWith(`${piece}\n`);
+const closes = (text: string, piece: string) => `\n${text}`.endsWith(`\n${piece}`);
 const bookOf = (passage: Book["passages"][number]) => book.books[book.sections[passage[0]][0]];
 const labelOf = (passage: Book["passages"][number]) => book.sections[passage[0]][1];
 const passagesOf = (title: string) => book.passages.filter((p) => bookOf(p) === title).map(([, , text]) => text);
@@ -59,7 +65,9 @@ describe("colonial-era-poems", () => {
   it("has the three books in order", () => {
     expect(book.id).toBe("colonial-era-poems");
     expect(book.books).toEqual(["그날이 오면", "박용철 시집", "하늘과 바람과 별과 시"]);
-    expect(book.passages.length).toBeGreaterThan(450);
+    // 521 before the review; merging every boundary the review may merge would leave 314.
+    expect(book.passages.length).toBeGreaterThanOrEqual(300);
+    expect(book.passages.length).toBeLessThan(550);
     expect(book.sections).toHaveLength(229);
   });
 
@@ -98,44 +106,53 @@ describe("colonial-era-poems", () => {
   });
 
   it("runs from 심훈's preface to the last lines of 윤동주's 「겨울」, in reading order", () => {
-    expect(texts[0]).toBe(
-      "나는 쓰기를 위해서 詩를 써 본 적이 없읍니다. 더구나 詩人이 되려는 생각도 해 보지 아니하였읍니다. " +
-        "다만 닫다가 미칠 듯이 波濤치는 情熱에 마음이 부다끼면 罪囚가 손톱 끝으로 監房의 벽을 긁어 落書하듯한 것이 " +
-        "그럭저럭 近百首나 되기에 한곳에 묶어보다가 이 보잘것없는 詩歌集이 이루어진 것입니다.",
-    );
+    expect(
+      opens(
+        texts[0],
+        "나는 쓰기를 위해서 詩를 써 본 적이 없읍니다. 더구나 詩人이 되려는 생각도 해 보지 아니하였읍니다. " +
+          "다만 닫다가 미칠 듯이 波濤치는 情熱에 마음이 부다끼면 罪囚가 손톱 끝으로 監房의 벽을 긁어 落書하듯한 것이 " +
+          "그럭저럭 近百首나 되기에 한곳에 묶어보다가 이 보잘것없는 詩歌集이 이루어진 것입니다.",
+      ),
+    ).toBe(true);
     expect(labelOf(book.passages[0])).toBe("머리말씀");
-    expect(texts.at(-1)).toBe("처마 밑에\n시래기 다래미\n바삭바삭\n추어요.\n\n길바닥에\n말똥 동그램이\n달랑달랑\n얼어요.");
+    expect(closes(texts.at(-1)!, "처마 밑에\n시래기 다래미\n바삭바삭\n추어요.\n\n길바닥에\n말똥 동그램이\n달랑달랑\n얼어요.")).toBe(true);
     expect(labelOf(book.passages.at(-1)!)).toBe("겨울");
     const percents = book.passages.map(([, percent]) => percent);
     expect(percents.every((p, i) => i === 0 || p >= percents[i - 1])).toBe(true);
   });
 
   it("keeps the poems' lines and stanzas, and the books' best-known poems whole", () => {
-    expect(passagesOf("하늘과 바람과 별과 시")[0]).toBe(
-      "죽는 날까지 하늘을 우러러\n한점 부끄럼이 없기를,\n잎새에 이는 바람에도\n나는 괴로워했다.\n" +
-        "별을 노래하는 마음으로\n모든 죽어가는것을 사랑해야지\n그리고 나한테 주어진 길을\n걸어가야겠다.\n\n" +
-        "오늘밤에도 별이 바람에 스치운다.",
-    );
-    // 自畵像's fourth stanza runs across a page of the scan.
-    expect(passagesIn("自畵像")[1]).toBe(
-      "돌아가다 생각하니 그 사나이가 가엽서집니다.\n도로가 들여다 보니 사나이는 그대로 있읍니다.\n\n" +
-        "다시 그 사나이가 미워져 돌아갑니다.\n돌아가다 생각하니 그 사나이가 그리워집니다.\n\n" +
-        "우물속에는 달이 밝고 구름이 흐르고 하늘이\n펼치고 파아란 바람이 불고 가을이 있고\n追憶처럼 사나이가 있읍니다.",
-    );
-    // 그날이 오면 as printed in 1949 ([49–50]), one stanza a passage.
-    expect(texts.some((t) => t.startsWith("그날이 오면 그날이 오며는\n") && t.endsWith("\n기뻐서 죽사오매 오히려 무슨 한이 남으오리까"))).toBe(true);
-    expect(texts.some((t) => t.startsWith("그날이 와서 오오 그날이 와서\n육조앞 넓은 길을"))).toBe(true);
+    expect(
+      opens(
+        passagesOf("하늘과 바람과 별과 시")[0],
+        "죽는 날까지 하늘을 우러러\n한점 부끄럼이 없기를,\n잎새에 이는 바람에도\n나는 괴로워했다.\n" +
+          "별을 노래하는 마음으로\n모든 죽어가는것을 사랑해야지\n그리고 나한테 주어진 길을\n걸어가야겠다.\n\n" +
+          "오늘밤에도 별이 바람에 스치운다.",
+      ),
+    ).toBe(true);
+    // 自畵像's fourth stanza runs across a page of the scan (its second passage, which the review may join to the first).
+    expect(
+      closes(
+        passagesIn("自畵像").at(-1)!,
+        "돌아가다 생각하니 그 사나이가 가엽서집니다.\n도로가 들여다 보니 사나이는 그대로 있읍니다.\n\n" +
+          "다시 그 사나이가 미워져 돌아갑니다.\n돌아가다 생각하니 그 사나이가 그리워집니다.\n\n" +
+          "우물속에는 달이 밝고 구름이 흐르고 하늘이\n펼치고 파아란 바람이 불고 가을이 있고\n追憶처럼 사나이가 있읍니다.",
+      ),
+    ).toBe(true);
+    // 그날이 오면 as printed in 1949 ([49–50]), one stanza a passage (or a block of one, after the review).
+    expect(texts.some((t) => /(?:^|\n)그날이 오면 그날이 오며는\n[^]*\n기뻐서 죽사오매 오히려 무슨 한이 남으오리까(?:\n|$)/.test(t))).toBe(true);
+    expect(all).toContain("\n그날이 와서 오오 그날이 와서\n육조앞 넓은 길을");
     expect(all).toContain("우렁찬 그 소리를 한번이라도 듣기만 하면\n그 자리에 꺼꾸러져도 눈을 감겠소이다.");
     expect(passagesOf("박용철 시집")[0]).toMatch(/^나 두 야 간다\n나의 이 젊은 나이를\n눈물로야 보낼거냐\n나 두 야 가련다\n\n안윽한 이 항구-ㄴ들/);
     expect(all).toContain("내 이름자 묻힌 언덕우에도\n자랑처럼 풀이 무성할게외다.");
-    // 삼부곡's speeches each open a passage under the speaker's name.
+    // 삼부곡's speeches each open a passage (or, joined by the review, a line) under the speaker's name.
     for (const speaker of ["第一人物\n우리는 영웅이로세", "第三人物 (女性)\n오라 동모야", "第三人物\n자리를 걷치고"]) {
-      expect(texts.some((t) => t.startsWith(speaker)), speaker).toBe(true);
+      expect(texts.some((t) => `\n${t}`.includes(`\n${speaker}`)), speaker).toBe(true);
     }
     // Quoted verse in an essay keeps its lines too.
     expect(all).toContain("「불꺼진 화로를 헤집어\n담배 꼬토리를 찾아 내듯이\n식어버린 정열을\n더듬어 보는 봄 저녁」");
-    // A stanza gap is one empty line inside a poem; prose has none.
-    expect(texts.filter((t) => t.includes("\n\n")).length).toBeGreaterThan(200);
+    // A stanza gap is one empty line inside a poem; prose has none. (430 gaps; the review's joins add none.)
+    expect((all.match(/\n\n/g) ?? []).length).toBeGreaterThan(400);
     for (const [section, , text] of book.passages) {
       expect(text).not.toMatch(/\n\n\n|\s\n\n|\n\n\s/);
       if (PROSE.has(book.sections[section][1])) expect(text, text).not.toContain("\n\n");
@@ -161,14 +178,14 @@ describe("colonial-era-poems", () => {
     expect(all).toContain("낙지발 같은 흡반으로");
     // Errata checked against the 1949 print, and the transcriber's 【】 and the author's draft note gone.
     // The one gloss the print itself gives ([5], the author's pointer to 三十而立) is kept.
-    expect(texts[2].startsWith("三十이면 선(立)다는데 나는 아직 배밀이도 하지 못합니다.")).toBe(true);
+    expect(passagesIn("머리말씀").some((t) => `\n${t}`.includes("\n三十이면 선(立)다는데 나는 아직 배밀이도 하지 못합니다."))).toBe(true);
     for (const fixed of ["이따위 변변ㅎ지 못한", "미어질 듯하거든", "뾰죽한 소리를 한 아꾸다가와의 말이"]) {
       expect(all, fixed).toContain(fixed);
     }
     expect(all).not.toMatch(/변변ㅎ자|거던든|오면은|[【】]|더길게나갈것/);
     // Punctuation the transcription dropped and the print has, at the ends of poems and stanzas.
     for (const end of ["눈을 감겠소이다.", "물이 들듯하외다.", "그 비가 너무나 차구나!", "겹겹이 덮어준다.", "철벅철벅 무학재를 넘는다.", "말없이 무학재를 넘는다."]) {
-      expect(texts.some((t) => t.endsWith(end)), end).toBe(true);
+      expect(`${all}\n`, end).toContain(`${end}\n`);
     }
     // 만가 [124] and 봄은 어느 곳에 [185–186], collated with the print.
     for (const printed of ["동지의 관을 메고 나간다.\n", "엊그제 떼메어", "가등은 귀화 같이", "오늘 아츰침에 체부가", "『어제 오늘 서울은 완연한 봄이외다』라고", "웅승거리고 앉은 까치", "아직도 추위를", "보리 밭으로", "『토막생각』이란 제목아래에 이런 구절이 튀어 나왔다."]) {
@@ -194,37 +211,39 @@ describe("colonial-era-poems", () => {
   });
 
   it("cuts where the text allows: fragments, speeches and sentences stay whole", () => {
-    // 「곻은 날개」 편's first fragment stands alone; the second ends on its question.
+    // 「곻은 날개」 편's first fragment stands alone; the second ends on its question. (Here and below, a cut
+    // the review may undo is checked as the end of a block: the passage's, or a line's where it joined the next.)
     const wings = passagesIn("「곻은 날개」 편");
-    expect(wings[0]).toBe("곻은 날개를 너는 헡되이 나래질 치나니\n푸른 하날은 다흘길없어라\n꿈속의ㅅ길은 히미하여라\n곻은 날개를 너는 힘없이 나래질치나니");
-    expect(wings[1]).toMatch(/^이길은 어드메로[\s\S]*너는 참으로 무엇을 기다리느뇨$/);
+    expect(opens(wings[0], "곻은 날개를 너는 헡되이 나래질 치나니\n푸른 하날은 다흘길없어라\n꿈속의ㅅ길은 히미하여라\n곻은 날개를 너는 힘없이 나래질치나니")).toBe(true);
+    expect(wings.some((t) => /(?:^|\n)이길은 어드메로[\s\S]*너는 참으로 무엇을 기다리느뇨(?:\n|$)/.test(t))).toBe(true);
     // 삼부곡: the last speech is cut where '나는' opens a sentence, not inside one.
-    expect(texts.some((t) => t.startsWith("나는\n다듬지 못한 몸맵시"))).toBe(true);
+    expect(all).toContain("\n나는\n다듬지 못한 몸맵시");
     expect(texts.some((t) => t.endsWith("참아 잡지못하야"))).toBe(false);
     // The prison letter, part 8: the reason stays with the sentence it explains.
     expect(all).toContain("그러나 우리는 마침내 그의 연설을 듣지 못했읍니다. 「여러분!」하고는 뒤미처 목에 가래가 끓어오르기 때문에……");
-    expect(passagesIn("어머님께 8")[0].endsWith("가래가 끓어오르기 때문에……")).toBe(true);
+    expect(`${passagesIn("어머님께 8")[0]}\n`).toContain("가래가 끓어오르기 때문에……\n");
     // A quotation ends one paragraph of 적권세심기 and its quotative verb opens the next: one sentence.
     expect(all).toContain("「예에라 요눔의 자식!」 하고 우는 놈의 귀퉁이를 쥐어 박았다.");
     expect(all).toContain("「가만 있어 사주께」 하면서도 아비는");
     // A line that leads into the next stays with it: a -나니 clause and its main clause, a speaker and
     // the words, the thermometer's unquoted speech and '…하였읍니다'.
-    expect(passagesIn("Be nobler!")[0].endsWith("내맘의 맑은샘에 네얼굴 잠기나니……\n별같이 차신님을 그려봄만 자랑이리")).toBe(true);
-    expect(passagesIn("무장야에서").some((t) => t.endsWith("그는 조심스러이 입을 열었다.\n내가 좀더 자라거든요\n인제 세상을 알게 되거든요"))).toBe(true);
+    expect(`${passagesIn("Be nobler!")[0]}\n`).toContain("내맘의 맑은샘에 네얼굴 잠기나니……\n별같이 차신님을 그려봄만 자랑이리\n");
+    expect(passagesIn("무장야에서").some((t) => `${t}\n`.includes("그는 조심스러이 입을 열었다.\n내가 좀더 자라거든요\n인제 세상을 알게 되거든요\n"))).toBe(true);
     expect(all).toContain("나는 또 한줄의 懺悔錄을 써야한다.\n――그때 그 젊은 나이에\n웨 그런 부끄런 告白을 했든가");
     expect(all).toContain("어제는 막 소낙비가 퍼붓더니 오늘은 좋은 날세올시다.\n동저고리 바람에 언덕으로, 숲으로 하시구려――\n이렇게 가만 가만 혼자서 귓속이야기를 하였읍니다.");
     // The essay's lead-ins stay with the quotations they introduce, and '그렇다.' with what it answers.
     expect(all).toContain("이런 구절이 튀어 나왔다. 『오관으로 스며 드는 봄 가을 바람인듯 몸서리 쳐진다. 조선팔도 어느 구석에 봄이 왔느냐』 그렇다. 삼천리 어느 구석에 봄이 왔는지 모른다.");
     expect(all).toContain("그것은 졸시에 이러한 끝 구절이 있기 때문이다.\n「몇 백년이나 묵어서\n");
-    // 애사 3's six sijo make two passages of three, each ending where a sijo ends.
+    // 애사 3's six sijo make two passages of three, each ending where a sijo ends (one, if the review joins them).
     const elegy = passagesIn("애사 3");
-    expect(elegy).toHaveLength(2);
-    expect(elegy[0]).toMatch(/\n한우름 어울어지니 걸려어이 가신가$/);
+    expect(elegy.length).toBeLessThanOrEqual(2);
+    expect(`${elegy[0]}\n`).toMatch(/\n한우름 어울어지니 걸려어이 가신가\n/);
     // No prose card is a stray remainder: the letter's and the essays' passages are 50 characters or more.
     for (const [section, , text] of book.passages) {
       if (PROSE.has(book.sections[section][1])) expect(text.length, text).toBeGreaterThanOrEqual(50);
     }
-    for (const text of texts) expect(text.length, text).toBeLessThanOrEqual(320);
+    // 320 a card, and up to 390 where the review joined two.
+    for (const text of texts) expect(text.length, text).toBeLessThanOrEqual(390);
   });
 
   it("gives the prison letter as the 1949 book prints it, not the later textbook text", () => {
@@ -254,10 +273,13 @@ describe("colonial-era-poems", () => {
     }
     expect(body).not.toMatch(/[았었였있없]습니|겠습니까|무리는 마침내|거의 머리|진물을 살살|어느새 부러|먼 천의|쎴을|밑애세|함하는|누에가이|一九一九|사식\(/);
     expect(body).not.toMatch(/[0-9]/);
-    expect(texts[4]).toBe(
-      "어머님! 오늘 아침에 고의 적삼 차입해 주신 것을 받고서야 제가 이곳에 와있는 것을 집에서도 아신줄 알았읍니다. " +
-        "잠시도 엄마의 곁을 떠나지 않던 막내둥이의 생사를 한 달 동안이나 아득히 아실 길 없으셨으니 그 동안에 오죽이나 애를 태우셨겠읍니까?",
-    );
+    expect(
+      opens(
+        passagesIn("어머님께 1")[0],
+        "어머님! 오늘 아침에 고의 적삼 차입해 주신 것을 받고서야 제가 이곳에 와있는 것을 집에서도 아신줄 알았읍니다. " +
+          "잠시도 엄마의 곁을 떠나지 않던 막내둥이의 생사를 한 달 동안이나 아득히 아실 길 없으셨으니 그 동안에 오죽이나 애를 태우셨겠읍니까?",
+      ),
+    ).toBe(true);
   });
 
   it("leaves out markup, glosses and placeholders", () => {

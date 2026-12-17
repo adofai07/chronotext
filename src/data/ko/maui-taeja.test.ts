@@ -10,6 +10,9 @@ const book = JSON.parse(readFileSync(new URL("../../../public/books/maui-taeja.j
 const source = readFileSync(new URL("../../../scripts/works/ko/maui-taeja.mjs", import.meta.url), "utf8");
 const meta = (key: string) => source.match(new RegExp(`^  ${key}: "([^"]*)",$`, "m"))?.[1];
 const texts = book.passages.map(([, , text]) => text);
+// The boundary review may merge neighbouring passages of a chapter, joining them with a space (so `all`
+// reads the same), up to 390 characters; the checks hold before and after it (checked against simulated
+// merges from none to all).
 const all = texts.join(" ");
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 
@@ -39,7 +42,9 @@ describe("마의태자 (maui-taeja)", () => {
   it("is one book, 마의태자", () => {
     expect(book.id).toBe("maui-taeja");
     expect(book.books).toEqual(["마의태자"]);
-    expect(book.passages.length).toBeGreaterThan(2600);
+    // 2,754 before the review; merging every boundary it may merge would leave 1,180.
+    expect(book.passages.length).toBeGreaterThan(1150);
+    expect(book.passages.length).toBeLessThan(2850);
   });
 
   it("has Korean metadata, with the English title kept only for search", () => {
@@ -58,8 +63,9 @@ describe("마의태자 (maui-taeja)", () => {
   it("keeps each quotative with the speech it finishes", () => {
     // Each speech is its own line in the source and the next line finishes the sentence ('하고 …').
     const continuation = /^(?:하(?:고|였|시|는|여|며|면|던|니|지|다가|게)[가-힣]*(?![가-힣])|한(?:다|즉)?[ .,]|할 |함이었다|이라는|라고|고 |[을를는] )/;
+    // Under 0.2% of the 2,754 cards before the review, which only takes openings away: 3, none a quotative of a speech.
     const opening = texts.filter((text) => continuation.test(text));
-    expect(opening.length / texts.length).toBeLessThan(0.002);
+    expect(opening.length).toBeLessThanOrEqual(3);
     for (const joined of [
       "국사는 들어오는 길로 연해 합장하여, 『나무아미타불.』을 불렀다.",
       "『나는 여기서 왕건을 만나서 할 말이 있다.』는 궁예왕의 말은",
@@ -85,11 +91,10 @@ describe("마의태자 (maui-taeja)", () => {
     // (which the next card would open with, as if the first faction said it) go too.
     expect(all.includes("이렇게 주장하였다")).toBe(false);
     expect(all.includes("이이제이의 묘책이 아닌가")).toBe(false); // 김충's later speech has '이이제이의 묘책인 것도'
-    const at = (start: string) => texts.findIndex((text) => text.startsWith(start));
-    expect(texts[at("두 편이 서로 논쟁하는 동안에") - 1].endsWith("또 위응이 평소부터 진헌의 편이었던 까닭이다.")).toBe(true);
+    expect(all.includes("또 위응이 평소부터 진헌의 편이었던 까닭이다. 두 편이 서로 논쟁하는 동안에")).toBe(true);
     // ch10: the king's speech with lost words ('———평할 …잇은 물러간다') is left out between its neighbours.
     expect(all.includes("평할 때에 국록을")).toBe(false);
-    expect(texts[at("모든 신하들은 갑자기 무슨 벼락이") - 1].endsWith("그 말이 옳은 말이로고.』")).toBe(true);
+    expect(all.includes("그 말이 옳은 말이로고.』 모든 신하들은 갑자기 무슨 벼락이")).toBe(true);
   });
 
   it("puts a lead-in with its speech and leaves no fragment cards", () => {
@@ -107,17 +112,19 @@ describe("마의태자 (maui-taeja)", () => {
   });
 
   it("ends a card with its paragraph instead of opening the next card with the paragraph's last words", () => {
-    const at = (start: string) => texts.findIndex((text) => text.startsWith(start));
+    // `end` is whole on one card, and `next` follows it (on the next card, or after the space where the review
+    // joined the two).
+    const endsBefore = (end: string, next: string) => texts.some((text) => text.includes(end)) && all.includes(`${end} ${next}`);
     // '…흙 속으로 깊이 흘러 들어 갔다. 뜻없이 깊이깊이.' / '만세문이 열린 모양이다.' (a new paragraph)
-    expect(texts[at("만세문이 열린 모양이다.") - 1].endsWith("흙 속으로 깊이 흘러 들어 갔다. 뜻없이 깊이깊이.")).toBe(true);
+    expect(endsBefore("흙 속으로 깊이 흘러 들어 갔다. 뜻없이 깊이깊이.", "만세문이 열린 모양이다.")).toBe(true);
     // A long speech's last words stay with it rather than reopening on the next card.
-    expect(texts[at("궁녀들은 네 구석에 있는 초에 불을 켰다.") - 1].endsWith("누구나 살기를 원하는 자는 가라! 나를 홀로 이곳에 있게 하라.』 하였다.")).toBe(true);
-    expect(texts[at("공주는 노염을 발하는 듯이") - 1].endsWith("만나지 말라. 해를 받을까 두려워하라.』 하였다.")).toBe(true);
-    expect(texts[at("태자가 옥좌 앞에 나서는 무서운 양을") - 1].endsWith("못하리이다. 못하리이다.』 하고 피눈물을 뿌렸다.")).toBe(true);
+    expect(endsBefore("누구나 살기를 원하는 자는 가라! 나를 홀로 이곳에 있게 하라.』 하였다.", "궁녀들은 네 구석에 있는 초에 불을 켰다.")).toBe(true);
+    expect(endsBefore("만나지 말라. 해를 받을까 두려워하라.』 하였다.", "공주는 노염을 발하는 듯이")).toBe(true);
+    expect(endsBefore("못하리이다. 못하리이다.』 하고 피눈물을 뿌렸다.", "태자가 옥좌 앞에 나서는 무서운 양을")).toBe(true);
     // Not onto a card that is left out: '그는 마치 천하사에 …' follows a paragraph with a lost syllable.
-    expect(texts.some((text) => text.startsWith("그는 마치 천하사에 대하여서는 야심이 없는 것 같았다. 이것을 보고"))).toBe(true);
+    expect(texts.some((text) => ` ${text}`.includes(" 그는 마치 천하사에 대하여서는 야심이 없는 것 같았다. 이것을 보고"))).toBe(true);
     // The chunker splits after an inner speech's closing mark when no quotative follows.
-    expect(texts[at("생각하면 왕이 된 뒤에 궁예는 낙을 본 것이 없었다.") - 1].endsWith("〈왕! 왕은 다 무엇인고?〉")).toBe(true);
+    expect(endsBefore("〈왕! 왕은 다 무엇인고?〉", "생각하면 왕이 된 뒤에 궁예는 낙을 본 것이 없었다.")).toBe(true);
   });
 
   it("has the 17 chapters in their two parts, in order", () => {
@@ -132,12 +139,16 @@ describe("마의태자 (maui-taeja)", () => {
   });
 
   it("opens with the old men at 황룡사 and closes at the crown prince's tomb", () => {
-    expect(texts[0]).toBe(
-      "『허, 오늘도 비가 아니 올 모양인걸.』 신라 서울 황룡사 절 담 모퉁이 홰나무 그늘에는 노인 사오인이 모여 앉았다. 그중에 한 노인이 까만 안개 속으로 보이는 빨간 해를 보며 이렇게 한탄한 것이다.",
-    );
-    expect(texts.at(-1)).toBe(
-      "삼성동에는 지금도 태자의 무덤이 있어 해마다 산 뫼 타는 사람들이 정성으로 벌초를 하고 「벙어리 처사」있던 곳을 웃대궐 터 아랫대궐 터라 하여 지금도 지나가는 사람들의 눈물을 자아낸다.",
-    );
+    expect(
+      texts[0].startsWith(
+        "『허, 오늘도 비가 아니 올 모양인걸.』 신라 서울 황룡사 절 담 모퉁이 홰나무 그늘에는 노인 사오인이 모여 앉았다. 그중에 한 노인이 까만 안개 속으로 보이는 빨간 해를 보며 이렇게 한탄한 것이다.",
+      ),
+    ).toBe(true);
+    expect(
+      texts.at(-1)!.endsWith(
+        "삼성동에는 지금도 태자의 무덤이 있어 해마다 산 뫼 타는 사람들이 정성으로 벌초를 하고 「벙어리 처사」있던 곳을 웃대궐 터 아랫대궐 터라 하여 지금도 지나가는 사람들의 눈물을 자아낸다.",
+      ),
+    ).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     expect(all).not.toMatch(/東亞日報|所載|一九二六/); // the colophon

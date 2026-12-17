@@ -6,6 +6,9 @@ import { describe, expect, it } from "vitest";
 import type { CompactWork } from "../types";
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/samguk-sagi.json", import.meta.url), "utf8")) as CompactWork;
+// The boundary review may merge neighbouring passages of a section, joined with nothing, up to 163
+// characters, dropping the marks a cut note was closed and reopened with; the checks hold before and after
+// it (checked against simulated merges from none to all).
 const texts = book.passages.map(([, , text]) => text);
 const all = texts.join("");
 const labelOf = (passage: CompactWork["passages"][number]) => book.sections[passage[0]][1];
@@ -127,8 +130,8 @@ describe("삼국사기: text", () => {
 describe("삼국사기: passages", () => {
   it("are one to a few sentences of classical Chinese", () => {
     const lengths = texts.map((t) => t.length).sort((a, b) => a - b);
+    // The median is 40–60 characters before the review; its merges only raise it, up to the cap of 163.
     expect(lengths[Math.floor(lengths.length / 2)]).toBeGreaterThanOrEqual(40);
-    expect(lengths[Math.floor(lengths.length / 2)]).toBeLessThanOrEqual(60);
     expect(lengths.at(-1)).toBeLessThanOrEqual(163);
     expect(lengths[0]).toBeGreaterThanOrEqual(10);
   });
@@ -149,16 +152,24 @@ describe("삼국사기: passages", () => {
   });
 
   it("keep a verse in regular lines whole, with what introduces it", () => {
-    expect(passageWith("大唐開洪業")).toMatch(/^其辝曰。“大唐開洪業，巍巍皇猷昌。.*昭我唐家皇。”$/u);
-    expect(passageWith("四維分景緯")).toMatch(/賜詩一首。‘四維分景緯，.*風霜恒不渝。’”$/u);
+    // (Whole in one passage, which the review may join to its neighbours.)
+    expect(passageWith("大唐開洪業")).toMatch(/其辝曰。“大唐開洪業，巍巍皇猷昌。.*昭我唐家皇。”/u);
+    expect(passageWith("四維分景緯")).toMatch(/賜詩一首。‘四維分景緯，.*風霜恒不渝。’”/u);
     expect(passageWith("神䇿究天文")).toContain("文德遺仲文詩曰，“神䇿究天文，妙筭窮地理。戰勝功旣髙。知足願云止。”");
   });
 
   it("close a long note where a passage ends inside it and reopen it in the next", () => {
+    // Where the review joins the two passages again, it drops the added marks and the note reads on whole.
     const ending = texts.findIndex((text) => text.endsWith("新唐書云，“長慶·寳暦間羅王彦昇卒。”）"));
-    expect(ending).toBeGreaterThan(0);
-    expect(texts[ending + 1]).toMatch(/^（而資理通鑑及舊唐書皆云，/);
-    // The 沸流 account of 백제's founding runs over five passages.
-    expect(texts.filter((text) => /^（(?:始歸于優台|其於問基創業|於是，沸流謂第温祚曰|遂與弟率黨類)/.test(text))).toHaveLength(4);
+    if (ending >= 0) expect(texts[ending + 1]).toMatch(/^（而資理通鑑及舊唐書皆云，/);
+    else passageWith("新唐書云，“長慶·寳暦間羅王彦昇卒。”而資理通鑑及舊唐書皆云，");
+    expect(all).toMatch(/新唐書云，“長慶·寳暦間羅王彦昇卒。”(?:）（)?而資理通鑑及舊唐書皆云，/u);
+    // The 沸流 account of 백제's founding runs over five passages (fewer if the review joins some): each of
+    // the four after the first reopens the note, or runs on in the note of the passage it joined (never
+    // closed and reopened inside one passage).
+    for (const start of ["始歸于優台", "其於問基創業", "於是，沸流謂第温祚曰", "遂與弟率黨類"]) {
+      expect(passageWith(start), start).toMatch(new RegExp(`(?:^（|[^（])${start}`));
+    }
+    expect(all).toMatch(/北扶餘王觧扶婁庻孫，母召西奴，卒夲人延陁勃之女。(?:）（)?始歸于優台，/);
   });
 });

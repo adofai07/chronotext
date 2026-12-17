@@ -9,6 +9,14 @@ const book = JSON.parse(readFileSync(new URL("../../../public/books/sangnoksu.js
 const texts = book.passages.map(([, , text]) => text);
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/**
+ * Where a block or a letter meets the text around it: a line break or a passage's edge, or the space where
+ * the boundary review joined two passages (the work's joiner; it may merge neighbours of a chapter up
+ * to 390 characters). The checks hold before and after the review (checked against simulated merges from
+ * none to all).
+ */
+const BEFORE = "(?:^|\\n| )";
+const AFTER = "(?:\\n| |$)";
 /** The one passage containing `needle` (fails if there is not exactly one). */
 const passageWith = (needle: string) => {
   const found = texts.filter((text) => text.includes(needle));
@@ -86,7 +94,9 @@ describe("상록수 (sangnoksu)", () => {
   it("is one book, 상록수", () => {
     expect(book.id).toBe("sangnoksu");
     expect(book.books).toEqual(["상록수"]);
-    expect(book.passages.length).toBeGreaterThan(1500);
+    // 1,736 before the review; merging every boundary it may merge would leave 799.
+    expect(book.passages.length).toBeGreaterThan(780);
+    expect(book.passages.length).toBeLessThan(1850);
   });
 
   it("has Korean metadata", () => {
@@ -116,13 +126,17 @@ describe("상록수 (sangnoksu)", () => {
   });
 
   it("opens with the students' reception and closes with Dong-hyeok walking to the evergreens", () => {
-    expect(texts[0]).toBe(
-      "가을 학기가 되자, ○○일보사에서 주최하는 학생계몽운동에 참가하였던 대원들이 돌아왔다. 오늘 저녁은 각처에서 모여든 대원들을 위로하는 다과회가 그 신문사 누상에서 열린 것이다.",
-    );
-    expect(texts.at(-1)).toBe(
-      "앞으로 가지가지 새로이 활동할 생각을 하며 걷자니, 그는 제풀에 어깻바람이 났다. " +
-        "회관 근처까지 다가온 동혁은 누가 등뒤에서, '엇, 둘! 엇, 둘!' 하고 구령을 불러 주는 것처럼 다리를 쭉쭉 내뻗었다. 상록수 그늘을 향하여 뚜벅뚜벅 걸었다.",
-    );
+    expect(
+      texts[0].startsWith(
+        "가을 학기가 되자, ○○일보사에서 주최하는 학생계몽운동에 참가하였던 대원들이 돌아왔다. 오늘 저녁은 각처에서 모여든 대원들을 위로하는 다과회가 그 신문사 누상에서 열린 것이다.",
+      ),
+    ).toBe(true);
+    expect(
+      texts.at(-1)!.endsWith(
+        "앞으로 가지가지 새로이 활동할 생각을 하며 걷자니, 그는 제풀에 어깻바람이 났다. " +
+          "회관 근처까지 다가온 동혁은 누가 등뒤에서, '엇, 둘! 엇, 둘!' 하고 구령을 불러 주는 것처럼 다리를 쭉쭉 내뻗었다. 상록수 그늘을 향하여 뚜벅뚜벅 걸었다.",
+      ),
+    ).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
   });
@@ -158,18 +172,18 @@ describe("상록수 (sangnoksu)", () => {
 
   it("sets songs, verse and sign-offs on lines of their own, and sets letters off from the narration", () => {
     for (const block of BLOCKS) {
-      const at = texts.filter((text) => new RegExp(`(?:^|\\n)${escape(block)}(?:\\n|$)`).test(text));
+      const at = texts.filter((text) => new RegExp(`${BEFORE}${escape(block)}${AFTER}`).test(text));
       expect(at, block).toHaveLength(1);
     }
     // A letter starts a passage or a line, and ends one.
     for (const [first, last] of LETTERS) {
-      expect(passageWith(first), first).toMatch(new RegExp(`(?:^|\\n)${escape(first)}`));
-      if (last) expect(passageWith(last), last).toMatch(new RegExp(`${escape(last)}(?:\\n|$)`));
+      expect(passageWith(first), first).toMatch(new RegExp(`${BEFORE}${escape(first)}`));
+      if (last) expect(passageWith(last), last).toMatch(new RegExp(`${escape(last)}${AFTER}`));
     }
     for (const text of texts) {
       // Every line break is inside a block, between a block and the text around it, or where a
       // letter meets the narration.
-      let rest = BLOCKS.reduce((t, block) => t.replace(new RegExp(`(?<=^|\\n)${escape(block)}(?=\\n|$)`), "§"), text);
+      let rest = BLOCKS.reduce((t, block) => t.replace(new RegExp(`(?<=${BEFORE})${escape(block)}(?=${AFTER})`), "§"), text);
       for (const [first, last] of LETTERS) {
         rest = rest.replace(new RegExp(`\\n(?=${escape(first)})`), "");
         if (last) rest = rest.replace(new RegExp(`(?<=${escape(last)})\\n`), "");
@@ -186,7 +200,7 @@ describe("상록수 (sangnoksu)", () => {
     passageWith("저만 두구 보께요.\n글자도 몇 자 틀리지 않고");
     // Dong-hwa's short letter is kept whole, with the sentence that introduces it.
     passageWith("아우의 급한 편지를 받고 한곡리로 돌아왔다.\n사업이 첫째구,");
-    expect(passageWith("사업이 첫째구,").endsWith("이 일을 어떻게 허면 좋을까요?")).toBe(true);
+    expect(passageWith("사업이 첫째구,")).toMatch(new RegExp(`이 일을 어떻게 허면 좋을까요\\?${AFTER}`));
     // A song stays with the lead-in it completes and the quotative line after it.
     passageWith("원재는 눈을 감고 생각하다가,\n날빛보다 더 밝은 천당\n믿는 것으로 멀리 뵈네.\n있을 곳 예비하신 구주\n우리들을 기다리시네.\n를 고요히 고요히 뜯기 시작하는데,");
     passageWith("그러면 윗반에서는『농민독본』을 펴놓고,\n잠자는 자 잠을 깨고\n눈먼 자 눈을 떠라.\n부지런히 일을 하야\n살 길을 닦아 보세.\n하며 목청이 찢어져라고");
@@ -194,9 +208,9 @@ describe("상록수 (sangnoksu)", () => {
     passageWith("대천 바다 조수 밀듯\n하고 이 댁에 돈과 곡식이 쏟아지고 밀려들라고 덕담을 늘어놓으면, 기생들은 대청 위에서,\n얼씨구 좋다 절씨구\n지화자 좋다 저리시구\n하고 팔을 벌리고");
     passageWith("현관 앞에 세워 놓은,\n우리의 天使 蔡永信之柩\n라고 흰 글씨로 쓴 붉은 명정 앞까지 와서 모자를 벗었다.");
     passageWith("정이 치나 자랐네.\n이런 때 이런 경우에 동혁이가 시를 좋아하는 사람이었다면");
-    // A letter's sign-off ends its passage.
+    // A letter's sign-off ends its passage (or comes before the review's space).
     for (const signOff of ["따로이 쓰겠습니다.\n××월 ××일\n당신께도 하나뿐인 채영신 올림", "답장은 청석골로――\n××월 ××일 당신의 영신", "그것만이 부탁이외다.\n당신의 영원한 보호 병정", "실컷 하십시다.\n×월 ××일 당신의 박동혁"]) {
-      expect(passageWith(signOff).endsWith(signOff), signOff).toBe(true);
+      expect(passageWith(signOff), signOff).toMatch(new RegExp(`${escape(signOff)}(?: |$)`));
     }
   });
 
@@ -266,7 +280,7 @@ describe("상록수 (sangnoksu)", () => {
       expect(count(text.slice(0, text.indexOf(inside)), /"/g) % 2, inside).toBe(1);
     }
     // A ' citation inside a speech is closed and reopened inside the speech's marks.
-    expect(passageWith("내버려두지도 않는다.").endsWith("않는다.'\"")).toBe(true);
-    expect(passageWith("항상 굳은 자신과 성산을").startsWith("\"'항상")).toBe(true);
+    expect(passageWith("내버려두지도 않는다.")).toMatch(/않는다\.'"(?: |$)/);
+    expect(passageWith("항상 굳은 자신과 성산을")).toMatch(/(?:^| )"'항상/);
   });
 });

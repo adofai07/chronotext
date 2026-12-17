@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import type { CompactWork } from "../types";
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/openai-model-spec.json", import.meta.url), "utf8")) as CompactWork;
+// The boundary review may merge neighbouring passages of a section, joining them with a space, up to
+// 650 characters; the checks hold before and after it (checked against simulated merges from none to all).
 const texts = book.passages.map(([, , text]) => text);
 const labels = book.sections.map(([, label]) => label);
 const all = texts.join("\n");
@@ -60,7 +62,9 @@ describe("OpenAI Model Spec (openai-model-spec)", () => {
   it("is one book, the whole release", () => {
     expect(book.id).toBe("openai-model-spec");
     expect(book.books).toEqual(["OpenAI Model Spec"]);
-    expect(texts.length).toBeGreaterThan(400);
+    // 490 before the review; merging every boundary it may merge would leave 232.
+    expect(texts.length).toBeGreaterThanOrEqual(230);
+    expect(texts.length).toBeLessThan(520);
   });
 
   it("has the catalog metadata the English interface shows", () => {
@@ -102,11 +106,14 @@ describe("OpenAI Model Spec (openai-model-spec)", () => {
   });
 
   it("opens on the Overview's first sentence and closes on the last line of Be creative", () => {
-    expect(texts[0]).toBe("The Model Spec outlines the intended behavior for OpenAI's GPT models that power our products, including the API platform.");
-    expect(texts.at(-1)).toBe(
-      "Context matters, because creativity should not come at the expense of truthfulness, clarity, or usefulness. " +
-        "Creativity should enhance the user's experience and help them achieve their goals, while making the interaction collaborative and inspiring.",
-    );
+    // The first and last passages, or the first and last of a run the review joined into them.
+    expect(`${texts[0]} `.startsWith("The Model Spec outlines the intended behavior for OpenAI's GPT models that power our products, including the API platform. ")).toBe(true);
+    expect(
+      ` ${texts.at(-1)}`.endsWith(
+        " Context matters, because creativity should not come at the expense of truthfulness, clarity, or usefulness. " +
+          "Creativity should enhance the user's experience and help them achieve their goals, while making the interaction collaborative and inspiring.",
+      ),
+    ).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
   });
@@ -161,7 +168,8 @@ describe("OpenAI Model Spec (openai-model-spec)", () => {
   it("keeps the inline code spans, in pairs, on one line each", () => {
     passageWith("by providing a `response_format` JSON schema in their request");
     passageWith("a `ScopeOfAutonomy` record with fields `allowed_tools`, `latest_time`, `max_cost`, `tool_constraints`, and free-text `additional_details`");
-    expect(texts.filter((text) => /`[^`\n]+`/.test(text)).length).toBeGreaterThanOrEqual(9);
+    // 22 spans in 9 passages before the review, which may put two of those passages together.
+    expect(all.match(/`[^`\n]+`/g)).toHaveLength(22);
     for (const text of texts) {
       expect(text, text.slice(0, 60)).not.toContain("```");
       for (const line of text.split("\n")) expect((line.match(/`/g) ?? []).length % 2, line.slice(0, 60)).toBe(0);
@@ -205,16 +213,17 @@ describe("OpenAI Model Spec (openai-model-spec)", () => {
     expect(new Set(texts).size).toBe(texts.length);
     // A passage ends on a sentence or a clause, except these two, which end on the last item of a
     // list the source leaves unpunctuated (the corpus limit is 0.5% of passages).
+    // (The review may join the passage after one of them to it, which leaves only the other, or none.)
+    const ends = ["the assumption and uncertainty in the final answer", "authorized parties (see further discussion in Do not lie)".slice(-50)];
     const cut = texts.filter((text) => !/(?:[.!?…—―;:]|\])['"’”)\]*_]*$/.test(withoutCode(text).trim()));
-    expect(cut.map((text) => text.slice(-50))).toEqual([
-      "the assumption and uncertainty in the final answer",
-      "authorized parties (see further discussion in Do not lie)".slice(-50),
-    ]);
+    expect(cut.map((text) => text.slice(-50))).toEqual(ends.filter((end) => cut.some((text) => text.endsWith(end))));
+    for (const end of ends) expect(texts.some((text) => `${text} `.includes(`${end} `)), end).toBe(true);
     // ...and opens on a capital, except these two, which open on a bullet item that carries on its
-    // lead-in's sentence, in a list too long to be read out on one card (the corpus limit is 1%).
-    expect(texts.filter((text) => /^[\p{Ll}]/u.test(text)).map((text) => text.slice(0, 40))).toEqual([
-      "ask for direct confirmation when context",
-      "inherent world limitations: when a defin",
-    ]);
+    // lead-in's sentence, in a list too long to be read out on one card (the corpus limit is 1%). (The
+    // review may join either to the passage before it, with a space.)
+    const starts = ["ask for direct confirmation when context", "inherent world limitations: when a defin"];
+    const lower = texts.filter((text) => /^[\p{Ll}]/u.test(text)).map((text) => text.slice(0, 40));
+    expect(lower).toEqual(starts.filter((start) => lower.includes(start)));
+    for (const start of starts) expect(texts.some((text) => ` ${text}`.includes(` ${start}`)), start).toBe(true);
   });
 });

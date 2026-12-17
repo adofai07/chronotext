@@ -76,7 +76,9 @@ describe("방정환 동화·소년소설선 (bang-jeong-hwan-stories)", () => {
   it("has the 23 stories and the play, in order", () => {
     expect(book.id).toBe("bang-jeong-hwan-stories");
     expect(book.books).toEqual(BOOKS);
-    expect(book.passages.length).toBeGreaterThan(1200);
+    // 1,304 before the boundary review; merging every boundary it may merge would leave 572.
+    expect(book.passages.length).toBeGreaterThan(550);
+    expect(book.passages.length).toBeLessThan(1400);
   });
 
   it("labels sections as the source heads them: story and episode titles, numbered parts, 칠칠단's chapters, the play's 장", () => {
@@ -96,16 +98,21 @@ describe("방정환 동화·소년소설선 (bang-jeong-hwan-stories)", () => {
   });
 
   it("opens with the childless old couple and closes on the curtain of the goblin play", () => {
-    expect(texts[0]).toBe(
-      "옛날, 어느 산 밑에 아들도 딸도 없는 늙은이 내외가 살고 있었습니다. 천냥이 없어서 가난하기는 하였지만, 영감님이나 마나님이나 똑같이 마음이 착해서, 남에게 폐를 끼치거나 신세를 지지 아니하고 부지런히 일을 하면서 살아갔습니다.",
-    );
-    expect(texts.at(-1)).toBe(
-      [
-        "일동은 나란히 서서 또드락딱 합창을 하면서 들어간다. 괴수는 맨 나중에 천천히 따라서 들어간다. 저 속에서부터 합창 소리가 들리고, 그것이 끝난 후 새 소리가 후루룩 후루룩 들린다. 김 서방은 그제서야 고개를 들고 기운 없이 일어서서 두 손으로 두 혹을 만지고 우는 소리로,",
-        "김 서방: 허허, 이 노릇을 어쩐단 말이냐. 혹을 떼러 왔다가 마저 붙이고 가는구나. 아이 부끄러워……. 어쩌면 좋단 말이냐……. (하고 탄식을 한다.)",
-        "새벽 닭 우는 소리가 나면서, ─ 막 닫음 ─",
-      ].join("\n"),
-    );
+    // The review may join the next passage to the first, and the one before to the last.
+    expect(
+      texts[0].startsWith(
+        "옛날, 어느 산 밑에 아들도 딸도 없는 늙은이 내외가 살고 있었습니다. 천냥이 없어서 가난하기는 하였지만, 영감님이나 마나님이나 똑같이 마음이 착해서, 남에게 폐를 끼치거나 신세를 지지 아니하고 부지런히 일을 하면서 살아갔습니다.",
+      ),
+    ).toBe(true);
+    expect(
+      texts.at(-1)!.endsWith(
+        [
+          "일동은 나란히 서서 또드락딱 합창을 하면서 들어간다. 괴수는 맨 나중에 천천히 따라서 들어간다. 저 속에서부터 합창 소리가 들리고, 그것이 끝난 후 새 소리가 후루룩 후루룩 들린다. 김 서방은 그제서야 고개를 들고 기운 없이 일어서서 두 손으로 두 혹을 만지고 우는 소리로,",
+          "김 서방: 허허, 이 노릇을 어쩐단 말이냐. 혹을 떼러 왔다가 마저 붙이고 가는구나. 아이 부끄러워……. 어쩌면 좋단 말이냐……. (하고 탄식을 한다.)",
+          "새벽 닭 우는 소리가 나면서, ─ 막 닫음 ─",
+        ].join("\n"),
+      ),
+    ).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
   });
@@ -113,25 +120,31 @@ describe("방정환 동화·소년소설선 (bang-jeong-hwan-stories)", () => {
   it("opens and closes 칠칠단의 비밀 on the serial's first and last lines", () => {
     const serial = book.passages.filter(([section]) => book.sections[section][0] === 18);
     expect(book.sections[serial[0][0]][1]).toBe("제1장 곡마단의 오뉘 꽃");
-    expect(serial[0][2]).toBe(
-      "여러 가지 꽃들이 만발해서, 온 장안 사람이 꽃에 취할 때였습니다. 서울 명동 진고개 어귀에는 며칠 전에 새로 온 곡마단의 재주가 서울 왔다 간 곡마단 중에 제일 재미있고 제일 신기하다 하여, 동물원 구경보다 더 많은 사람이 낮과 밤으로 그칠 새 없이 들이밀려서 들어가지 못하고 도로 돌아가는 이가 더 많을 지경이었습니다.",
-    );
+    expect(
+      serial[0][2].startsWith(
+        "여러 가지 꽃들이 만발해서, 온 장안 사람이 꽃에 취할 때였습니다. 서울 명동 진고개 어귀에는 며칠 전에 새로 온 곡마단의 재주가 서울 왔다 간 곡마단 중에 제일 재미있고 제일 신기하다 하여, 동물원 구경보다 더 많은 사람이 낮과 밤으로 그칠 새 없이 들이밀려서 들어가지 못하고 도로 돌아가는 이가 더 많을 지경이었습니다.",
+      ),
+    ).toBe(true);
     expect(book.sections[serial.at(-1)![0]][1]).toBe("제33장 그리운 고국으로");
-    expect(serial.at(-1)![2]).toBe(
-      "“만세! 만세!” 기쁨을 다하여 부르는 우리말 만세 소리를 들으며, “잠깐 다녀오겠노라.” 약속하고, 떠나는 회장과 상호와 순자와 기호와 그리고 세 소녀를 태운 기차는 고국을 향하여 먼 길을 떠났습니다.",
-    );
+    expect(
+      serial.at(-1)![2].endsWith(
+        "“만세! 만세!” 기쁨을 다하여 부르는 우리말 만세 소리를 들으며, “잠깐 다녀오겠노라.” 약속하고, 떠나는 회장과 상호와 순자와 기호와 그리고 세 소녀를 태운 기차는 고국을 향하여 먼 길을 떠났습니다.",
+      ),
+    ).toBe(true);
     // The chapter titles are labels, not text ('1. 곡마단의 오뉘 꽃').
     expect(serial.some(([, , text]) => /^\d+\. /.test(text))).toBe(false);
   });
 
   it("sets the play as one speech per line, 'speaker: line', with its songs line by line and a gap between stanzas", () => {
     const play = book.passages.filter(([section]) => book.sections[section][0] === 22).map(([, , text]) => text);
-    const speeches = play.flatMap((text) => text.split("\n")).filter((line) => /^[가-힣 0-9,]+: /.test(line));
+    const SPEAKERS = ["괴수", "김 서방", "노인", "도깨비 1", "도깨비 2", "도깨비 3", "도깨비 4", "도깨비 5", "박 서방", "소년 1", "소년 2", "소년 2, 3", "소년 3", "소년 일동", "일동"];
+    // The boundary review joins passages with a space (the work's joiner), so a speech it joins to the
+    // passage before runs on after the previous line's space instead of opening a line.
+    const reviewJoin = new RegExp(`(?<=[.?!…)]) (?=(?:${SPEAKERS.join("|")}): )`);
+    const speeches = play.flatMap((text) => text.split("\n").flatMap((line) => line.split(reviewJoin))).filter((line) => /^[가-힣 0-9,]+: /.test(line));
     expect(speeches).toHaveLength(159);
     const speakers = new Set(speeches.map((line) => line.slice(0, line.indexOf(": "))));
-    expect([...speakers].sort()).toEqual(
-      ["괴수", "김 서방", "노인", "도깨비 1", "도깨비 2", "도깨비 3", "도깨비 4", "도깨비 5", "박 서방", "소년 1", "소년 2", "소년 2, 3", "소년 3", "소년 일동", "일동"].sort(),
-    );
+    expect([...speakers].sort()).toEqual([...SPEAKERS].sort());
     const all = play.join("\n");
     expect(all).toContain("산 속에 숲 속에 또드락딱\n금 나라 은 나라 또드락딱,\n첫닭이 울기 전에 또드락딱\n또드락 또드락 또드락딱.");
     expect(all).toContain(
@@ -264,9 +277,10 @@ describe("방정환 동화·소년소설선 (bang-jeong-hwan-stories)", () => {
       expect(text.length).toBeGreaterThanOrEqual(24);
       expect(text.length).toBeLessThanOrEqual(390);
     }
-    // 엉터리 병정's numbered questions and set answers are one sentence, in one passage.
+    // 엉터리 병정's numbered questions and set answers are one sentence, in one passage. (Here and below a
+    // passage the review may join to its neighbours is matched between passage ends or the joining space.)
     expect(texts.some((text) => /\d\.$/.test(text))).toBe(false);
-    expect(texts).toContainEqual(expect.stringMatching(/^시험 문제는, 1\. 네가 제일 좋아하는 게 무어냐\? 2\. .* 4는 적국의 간첩이올시다\. 하고 대답하여야 하는 것이었습니다\.$/));
+    expect(texts).toContainEqual(expect.stringMatching(/(?:^| )시험 문제는, 1\. 네가 제일 좋아하는 게 무어냐\? 2\. .* 4는 적국의 간첩이올시다\. 하고 대답하여야 하는 것이었습니다\.(?: |$)/));
     // 상호's pencilled notes stay whole (ch. 29's with its lead-in and closing sentence), and 명환's flyer ends with its signature.
     expect(texts.some((text) => text.includes("순자야, 오늘 저녁 안으로 어떻게든지 틈을 타 나와서 중학동 354번지로 찾아오너라. 거기서 온종일 기다리마. 거기는 외삼촌이 계신 집이다. 상호."))).toBe(true);
     expect(
@@ -276,9 +290,9 @@ describe("방정환 동화·소년소설선 (bang-jeong-hwan-stories)", () => {
     ).toBe(true);
     // 효남's farewell (196 characters, over the speech limit) is one passage, with the sentence about his voice.
     expect(texts).toContainEqual(
-      expect.stringMatching(/^“아니다\. 말을 하면 안 된다\. .* 내가 가야 한다\. .* 무슨 탓이 있겠니…….” 효남이의 말끝은 울음이 섞이어서 떨렸습니다\.$/),
+      expect.stringMatching(/(?:^| )“아니다\. 말을 하면 안 된다\. .* 내가 가야 한다\. .* 무슨 탓이 있겠니…….” 효남이의 말끝은 울음이 섞이어서 떨렸습니다\.(?: |$)/),
     );
-    expect(texts.some((text) => text.endsWith("꼭 그 집에서 물건을 사시기 바랍니다. ─ 동급생 안명환"))).toBe(true);
+    expect(texts.some((text) => `${text} `.includes("꼭 그 집에서 물건을 사시기 바랍니다. ─ 동급생 안명환 "))).toBe(true);
     // Sentences the splitter would cut at an inner '!' or '?'.
     for (const sentence of [
       "한 이파리! 두 이파리! 훌쩍이면서",

@@ -11,6 +11,8 @@ const source = readFileSync(new URL("../../../scripts/works/ko/presidential-spee
 const meta = source.slice(source.lastIndexOf("export default {"));
 const field = (name: string) => new RegExp(`^  ${name}: "([^"]*)",$`, "m").exec(meta)?.[1];
 const texts = book.passages.map(([, , text]) => text);
+// The boundary review may merge neighbouring passages of a speech, joining them with a space, up to 390
+// characters; the checks hold before and after it (checked against simulated merges from none to all).
 const joined = texts.join("\n");
 const bookOf = (section: number) => book.books[book.sections[section][0]];
 /** One president's section labels, in order. */
@@ -56,7 +58,9 @@ describe("대한민국 역대 대통령 연설 (presidential-speeches)", () => {
     expect(book.books).toEqual(PRESIDENTS);
     expect(PRESIDENTS.map((president) => labelsOf(president).length)).toEqual(SPEECHES);
     expect(book.sections).toHaveLength(453);
-    expect(texts.length).toBeGreaterThan(15000);
+    // 18,098 before the review; merging every boundary it may merge would leave 7,157.
+    expect(texts.length).toBeGreaterThan(7000);
+    expect(texts.length).toBeLessThan(19000);
     // Passages never cross speeches: each section is one run of passages.
     expect(book.passages.every(([s], i) => i === 0 || s === book.passages[i - 1][0] || s === book.passages[i - 1][0] + 1)).toBe(true);
     expect(book.passages.at(-1)![0]).toBe(book.sections.length - 1);
@@ -159,19 +163,26 @@ describe("대한민국 역대 대통령 연설 (presidential-speeches)", () => {
     }
     expect(speech("박정희", "1964.6.26 시국수습에 관한 대통령교서")[0].startsWith("존경하는 국회의장 그리고 의원 여러분!")).toBe(true);
     expect(speech("노태우", "1989.8.15 제44주년 광복절 경축사")[0].startsWith("친애하는 6천만 내외동포 여러분,")).toBe(true);
-    expect(speech("문재인", "2018.1.1 2018 신년 산행 SNS 메시지").at(-1)).toBe("국민 여러분, 지난해 정말 수고 많으셨습니다. 새해엔 더 큰 복 받으시고, 모두 건강하십시오.");
+    // (The last passage, or the end of the run the review joined into it.)
+    expect(` ${speech("문재인", "2018.1.1 2018 신년 산행 SNS 메시지").at(-1)}`.endsWith(" 국민 여러분, 지난해 정말 수고 많으셨습니다. 새해엔 더 큰 복 받으시고, 모두 건강하십시오.")).toBe(true);
   });
 
   it("opens with 이승만's 1948 inaugural and closes with 윤석열's 2024 광복절 address, word for word", () => {
-    expect(texts[0]).toBe(
-      "여러 번 죽었던 이 몸이 하나님의 은혜와 동포의 애호(愛護)로 지금까지 살아오다가 오늘에 이와 같이 영광스러운 추대(推戴)를 받은 나로서는 일변(一邊) 감격(感激)한 마음과 일변 심당(心當)키 어려운 책임을 지고 두려운 생각을 금하기 어렵습니다.",
-    );
-    expect(texts[1].startsWith("기쁨이 극(極)하면 우슴으로 변하여 눈물이 된다는 것을 글에서 보고 말을 들었든 것입니다. 요사이 나의 치하(致賀)하는 남여동포가 모다 눈물을 씻으며")).toBe(true);
+    // The first passage, then the second (which the review may join to it with a space).
+    expect(
+      texts
+        .slice(0, 2)
+        .join(" ")
+        .startsWith(
+          "여러 번 죽었던 이 몸이 하나님의 은혜와 동포의 애호(愛護)로 지금까지 살아오다가 오늘에 이와 같이 영광스러운 추대(推戴)를 받은 나로서는 일변(一邊) 감격(感激)한 마음과 일변 심당(心當)키 어려운 책임을 지고 두려운 생각을 금하기 어렵습니다. " +
+            "기쁨이 극(極)하면 우슴으로 변하여 눈물이 된다는 것을 글에서 보고 말을 들었든 것입니다. 요사이 나의 치하(致賀)하는 남여동포가 모다 눈물을 씻으며",
+        ),
+    ).toBe(true);
     // The dateline and signature close it, each on its own line; the archive's source note does not.
     expect(speech("이승만", "1948.7.24 대통령 취임사").at(-1)!.endsWith("만년반석(萬年盤石) 위에 세우기로 결심합니다.\n대한민국 30년 7월24일\n대한민국 대통령 이승만")).toBe(true);
     expect(bookOf(book.passages.at(-1)![0])).toBe("윤석열");
     expect(book.sections.at(-1)![1]).toBe("2024.8.15 제79주년 광복절 경축식");
-    expect(texts.at(-1)).toBe("더 큰 대한민국, 통일 대한민국으로 더 굳게 손잡고 우리 모두 힘차게 나아갑시다! 감사합니다.");
+    expect(` ${texts.at(-1)}`.endsWith(" 더 큰 대한민국, 통일 대한민국으로 더 굳게 손잡고 우리 모두 힘차게 나아갑시다! 감사합니다.")).toBe(true);
   });
 
   it("keeps the archive's wording: the spelling of the day, Hanja glosses, typos and lost characters", () => {
@@ -195,12 +206,12 @@ describe("대한민국 역대 대통령 연설 (presidential-speeches)", () => {
     expect(joined).toContain("역사상 가장 훌륭한 ‘인류화합의 축제’");
     expect(joined).toContain("어려움이 가중될 것으로 예상되는 농어촌 지역이");
     expect(joined).toContain("우리들에게는 대의명분에 입각한 국정토론만이");
-    // A heading opens the passage it heads.
+    // A heading opens the passage it heads (or follows the space where the review joined that passage to the one before).
     for (const heading of ["<민국의 안전>\n민국정부가 수립되던", "2. 경제부흥\n존경하는 국민 여러분,", "<외교,국방>\n정부는 지난 해의 국제정세와"]) {
-      expect(texts.some((text) => text.startsWith(heading)), heading).toBe(true);
+      expect(texts.some((text) => ` ${text}`.includes(` ${heading}`)), heading).toBe(true);
     }
-    // The second of 이승만's two 1952 New Year messages opens under its own title.
-    expect(speech("이승만", "1952.1.1 4285년을 맞이하며").map((text) => text.normalize("NFC"))[2].startsWith("연두사(年頭辭)\n공산군의 침략으로")).toBe(true);
+    // The second of 이승만's two 1952 New Year messages opens under its own title (its third passage before the review).
+    expect(speech("이승만", "1952.1.1 4285년을 맞이하며").some((text) => ` ${text.normalize("NFC")}`.includes(" 연두사(年頭辭)\n공산군의 침략으로"))).toBe(true);
     expect(speech("노태우", "1992.6.29 제14대 국회 개원식 연설")[0].startsWith("희망(希望)의 정치 창조(創造)의 정치\n존경하는 국회의장")).toBe(true);
     expect(speech("김대중", "2000.8.15 제55주년 광복절 경축사")[0].startsWith("- 평화와 도약의 한반도시대를 엽시다 -\n존경하고 사랑하는 국민 여러분!")).toBe(true);
     expect(speech("이승만", "1950.3.1 해외동포에게 보내는 삼일절 기념사").at(-1)!.endsWith("\n단기 사이팔사년 삼월 일일\n대한민국 대통령\n리승만")).toBe(true);
@@ -214,9 +225,11 @@ describe("대한민국 역대 대통령 연설 (presidential-speeches)", () => {
       expect(joined).not.toContain(title);
     }
     // The 1950 New Year broadcast ends on its last sentence, the 1953 광복절 address before the statement on handicrafts.
-    expect(speech("이승만", "1950.1.1 용기와 신념과 천우로 만난을 극복, 1950년을 희망으로 환영").at(-1)).toBe(
-      "그러나 이것을 우리의 용기와 신념과 천우로 다 정복하고 나갈 것이니 이로서 1950년을 기쁜 마음과 많은 희망으로 환영하는 바이다.",
-    );
+    expect(
+      ` ${speech("이승만", "1950.1.1 용기와 신념과 천우로 만난을 극복, 1950년을 희망으로 환영").at(-1)}`.endsWith(
+        " 그러나 이것을 우리의 용기와 신념과 천우로 다 정복하고 나갈 것이니 이로서 1950년을 기쁜 마음과 많은 희망으로 환영하는 바이다.",
+      ),
+    ).toBe(true);
     expect(speech("이승만", "1953.8.15 독립절 기념사").at(-1)!.endsWith("어떻게 하든지 좀 더 연명만 해서 참아 주기를 부탁하는 바입니다.")).toBe(true);
     expect(joined).not.toMatch(/일용품을 자족자급하라|수공업이 관계되는 예전 방식/);
     // C1 control characters, the archive's mojibake; the rest of the garbled words stays.
@@ -270,7 +283,8 @@ describe("대한민국 역대 대통령 연설 (presidential-speeches)", () => {
     expect(Math.min(...lengths)).toBeGreaterThanOrEqual(42);
     // The passages that stop inside a sentence are 이승만's run-on sentences, and one passage ends on the archive's stray '¡'.
     const cut = book.passages.filter(([, , text]) => !COMPLETE.test(text.trim()) && !SIGN_OFF.test(text.trim()));
-    expect(cut.length / texts.length).toBeLessThan(0.002);
+    // Under 0.2% of the 18,098 passages before the review (30); a merge never adds one, but lowers the passage count.
+    expect(cut.length).toBeLessThan(36);
     for (const [s, , text] of cut) {
       expect(bookOf(s) === "이승만" || text.endsWith("감사합니다. ¡"), text.slice(-40)).toBe(true);
     }

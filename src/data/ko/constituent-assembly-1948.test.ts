@@ -8,6 +8,9 @@ import type { CompactWork, WorkCredit } from "../types";
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/constituent-assembly-1948.json", import.meta.url), "utf8")) as CompactWork;
 const texts = book.passages.map(([, , text]) => text);
+// The boundary review may merge neighbouring passages of a sitting, joining them with a line break (the
+// work's joiner) up to 390 characters, so `all` reads the same however many it merges. The checks hold
+// before and after the review (checked against simulated merges from none to all).
 const all = texts.join("\n");
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 /** The one passage containing `needle` (fails if there is not exactly one). */
@@ -64,7 +67,9 @@ describe("제헌국회 헌법 제정 회의록 (constituent-assembly-1948)", () 
     expect(book.id).toBe("constituent-assembly-1948");
     expect(book.books).toEqual(BOOKS);
     expect(book.sections).toEqual(SECTIONS);
-    expect(book.passages.length).toBeGreaterThan(4500);
+    // 5,114 before the review; merging every boundary it may merge would leave 2,295.
+    expect(book.passages.length).toBeGreaterThan(2200);
+    expect(book.passages.length).toBeLessThan(5400);
     const order = book.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section === order[i - 1] || section === order[i - 1] + 1)).toBe(true);
     expect(order.at(-1)).toBe(SECTIONS.length - 1);
@@ -114,16 +119,19 @@ describe("제헌국회 헌법 제정 회의록 (constituent-assembly-1948)", () 
       expect(passages[0].split("\n")[0], SECTIONS[i][1]).toBe(TIMES[i][0]);
       expect(passages.at(-1)!.split("\n").at(-1), SECTIONS[i][1]).toBe(TIMES[i][1]);
     });
-    expect(texts[0]).toBe(
-      "(상오 10시20분 개의)\n○국회선거위원회사무총장 전규홍 지금부터 국회 제1차 회의를 시작합니다.\n(애국가 봉창)\n(국기에 향하야 경례)\n(순국선열을 위하야 묵념)\n○국회선거위원회사무총장 전규홍 잠간 보고해 드리겠습니다.",
-    );
+    // The first passage, or the first of a run the review joined.
+    expect(
+      `${texts[0]}\n`.startsWith(
+        "(상오 10시20분 개의)\n○국회선거위원회사무총장 전규홍 지금부터 국회 제1차 회의를 시작합니다.\n(애국가 봉창)\n(국기에 향하야 경례)\n(순국선열을 위하야 묵념)\n○국회선거위원회사무총장 전규홍 잠간 보고해 드리겠습니다.\n",
+      ),
+    ).toBe(true);
     expect(texts.at(-1)!.endsWith("이것을 선포해 드리니까 그리 아시고 이로서 폐회합니다.\n(상오 11시15분 산회)")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
   });
 
   it("cuts 제27차 where the third reading opens", () => {
-    expect(sectionTexts(11).at(-1)).toBe("○의장 이승만 또 무슨 얘기하시겠어요……. 말씀하세요.");
+    expect(`\n${sectionTexts(11).at(-1)}`.endsWith("\n○의장 이승만 또 무슨 얘기하시겠어요……. 말씀하세요.")).toBe(true);
     expect(sectionTexts(12)[0]).toMatch(/^○이윤영 의원 우리가 헌법 초안이 상정된 후 2주일에 걸쳐서 열의있는 토의를 하고 오전까지에 제2 독회를 종료한/);
     expect(all).not.toMatch(/헌법안\(제[123]독회\)|§/);
   });
@@ -137,7 +145,7 @@ describe("제헌국회 헌법 제정 회의록 (constituent-assembly-1948)", () 
     expect(count(all, /○/g)).toBe(turns.length);
     expect(all).not.toContain("◯");
     for (const text of texts) expect(text, text.slice(0, 40)).not.toMatch(/^\n|\n$|\n\n| \n|\n | {2}/);
-    expect(passageWith("○부의장 김동원 제17차 회의 개회하겠읍니다.")).toMatch(/(?:^|\n)○부의장 김동원 제17차 회의 개회하겠읍니다\.$/);
+    expect(passageWith("○부의장 김동원 제17차 회의 개회하겠읍니다.")).toMatch(/(?:^|\n)○부의장 김동원 제17차 회의 개회하겠읍니다\.(?:\n|$)/);
     passageWith("○김 식 의원 제2장 8조의 「모든 국민은 법률 앞에 평등하며");
     passageWith("○의장 이승만 이의없으면 이 조문을 접수합니다.");
     passageWith("○국회선거위원회사무총장 전규홍 지금부터 국회 제1차 회의를 시작합니다.");
@@ -160,6 +168,11 @@ describe("제헌국회 헌법 제정 회의록 (constituent-assembly-1948)", () 
     passageWith("대한민국 30년7월24일\n대한민국 부통령 이시영\n(일동 박수)");
     // A list read out keeps its items on lines, the period of an item number no sentence end.
     passageWith("二. 집회한 의원은 당선증서를 사무처에 제시하고 의원등록부에 서명 등록할 것\n三. 집회한 의원이");
+    // An item's number stays with its item, at a line's start or inside a line.
+    passageWith("-. 성명 류성갑\n-. 입후보시 소속 정당 단민당");
+    passageWith("참고 1. 도별, 2. 추첨」\n○배헌 의원");
+    // The edition's one line break inside a sentence is joined (ERRATA).
+    passageWith("권리까지 제한하자는 이 때에 우리로서는");
   });
 
   it("leaves out the unspoken manuscripts, the inauguration song, the edition's notes and headings", () => {
@@ -219,12 +232,17 @@ describe("제헌국회 헌법 제정 회의록 (constituent-assembly-1948)", () 
     const open = texts.filter((text) => !COMPLETE.test(text) && !SIGN_OFF.test(text)).map((text) => text.split("\n").at(-1)!);
     const closings = TIMES.map(([, closing]) => closing);
     expect(open.filter((line) => closings.includes(line))).toHaveLength(15);
-    // The rules for the opening sitting, read out in 제1차, run on for over 500 characters unpunctuated.
-    expect(open.filter((line) => !closings.includes(line))).toEqual(["각 위원회에는 전문지식을 가진 직원(차를 전문위원이라 칭함)과 녹사(서기)를 둘 것"]);
-    // Sentences too long for a passage are cut after a clause's comma.
-    expect(texts.filter((text) => /,$/.test(text))).toHaveLength(8);
-    expect(passageWith("민족의 단결을 공고히 하며,").endsWith("민족의 단결을 공고히 하며,")).toBe(true);
-    expect(passageWith("민족의 단결을 공고히 하며,")).toMatch(/^○조헌영 의원 \(낭독\)\n목차\n전문\n제1장 총강/);
+    // The rules for the opening sitting, read out in 제1차, run on for over 500 characters unpunctuated (the
+    // review may join the passage after it, which leaves none).
+    const rules = "각 위원회에는 전문지식을 가진 직원(차를 전문위원이라 칭함)과 녹사(서기)를 둘 것";
+    expect(open.filter((line) => !closings.includes(line))).toEqual(open.includes(rules) ? [rules] : []);
+    expect(`${all}\n`).toContain(`\n${rules}\n`);
+    // Sentences too long for a passage are cut after a clause's comma: 8 passages before the review, which
+    // may join the next to one; their lines and the 13 other lines that end on a comma stay.
+    expect(texts.filter((text) => /,$/.test(text)).length).toBeLessThanOrEqual(8);
+    expect(count(`${all}\n`, /,\n/g)).toBe(21);
+    expect(`${passageWith("민족의 단결을 공고히 하며,")}\n`).toContain("민족의 단결을 공고히 하며,\n");
+    expect(passageWith("민족의 단결을 공고히 하며,")).toMatch(/(?:^|\n)○조헌영 의원 \(낭독\)\n목차\n전문\n제1장 총강/);
   });
 
   it("is sized for cards, only lists read out running past 390 characters", () => {

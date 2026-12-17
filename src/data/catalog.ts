@@ -139,13 +139,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "2026",
     "description": "All seven parts, from Anthropic's mission to 'A final word' — helpfulness, honesty, hard constraints, safety and Claude's nature.",
-    "passageCount": 774,
+    "passageCount": 694,
     "bookCount": 1,
     "books": [
       "Claude's Constitution"
     ],
     "file": "books/claude-constitution.json",
-    "bytes": 191775
+    "bytes": 190857
   },
   {
     "id": "crime-and-punishment",
@@ -354,7 +354,7 @@ export const CATALOG: WorkMeta[] = [
     "isSeries": false,
     "format": "code",
     "yearLabel": "2026",
-    "description": "The 29 October 2026 release in full, from the chain of command to Be creative — every principle and commentary, example conversations removed.",
+    "description": "The 29 October 2026 release, from the chain of command to Be creative — every principle with its commentary, the example conversations and the remarks on them removed.",
     "passageCount": 490,
     "bookCount": 1,
     "books": [
@@ -1739,7 +1739,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1931–1937",
     "description": "장편 『인간문제』와 「소금」, 「지하촌」을 비롯해 황해도 농촌에서 간도까지 굶주림과 계급, 여성의 삶을 그린 소설 열아홉 편.",
-    "passageCount": 4677,
+    "passageCount": 4130,
     "bookCount": 19,
     "books": [
       "파금",
@@ -1763,7 +1763,7 @@ export const CATALOG: WorkMeta[] = [
       "마약"
     ],
     "file": "books/kang-kyeong-ae-fiction.json",
-    "bytes": 1318165
+    "bytes": 1311978
   },
   {
     "id": "modern-korean-essays",
@@ -1776,7 +1776,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1922–1940",
     "description": "현진건의 「고도 순례 ― 경주」와 나도향의 「그믐달」에서 이효석의 「낙엽을 태우면서」와 이상의 「권태」까지, 일제강점기 작가 다섯 사람의 수필 예순두 편.",
-    "passageCount": 1640,
+    "passageCount": 1422,
     "bookCount": 5,
     "books": [
       "현진건 수필",
@@ -1786,7 +1786,7 @@ export const CATALOG: WorkMeta[] = [
       "김유정 수필"
     ],
     "file": "books/modern-korean-essays.json",
-    "bytes": 516419
+    "bytes": 513897
   },
   {
     "id": "kim-dong-in-stories",
@@ -1799,7 +1799,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1919–1930",
     "description": "『창조』의 「약한 자의 슬픔」부터 「신앙으로」까지, 「배따라기」·「감자」·「광염 소나타」를 비롯한 김동인의 단편 서른세 편.",
-    "passageCount": 4862,
+    "passageCount": 3912,
     "bookCount": 33,
     "books": [
       "약한 자의 슬픔",
@@ -1837,7 +1837,7 @@ export const CATALOG: WorkMeta[] = [
       "신앙으로"
     ],
     "file": "books/kim-dong-in-stories.json",
-    "bytes": 1328223
+    "bytes": 1316732
   },
   {
     "id": "kim-yu-jeong-stories",
@@ -1850,7 +1850,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1933–1937",
     "description": "「봄·봄」과 「동백꽃」을 비롯해 강원도 산골과 서울 뒷골목의 가난한 사람들을 해학으로 그린 단편 스물네 편.",
-    "passageCount": 2029,
+    "passageCount": 1760,
     "bookCount": 24,
     "books": [
       "산골 나그네",
@@ -1879,7 +1879,7 @@ export const CATALOG: WorkMeta[] = [
       "연기"
     ],
     "file": "books/kim-yu-jeong-stories.json",
-    "bytes": 634490
+    "bytes": 631418
   },
   {
     "id": "presidential-speeches",
@@ -1927,13 +1927,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1926–1927",
     "description": "버림받은 왕자 궁예의 흥망에서 고려에 항복하기를 거부하고 베옷 차림으로 금강산에 든 마지막 태자까지, 신라의 몰락을 그린 역사 소설.",
-    "passageCount": 2754,
+    "passageCount": 2570,
     "bookCount": 1,
     "books": [
       "마의태자"
     ],
     "file": "books/maui-taeja.json",
-    "bytes": 931793
+    "bytes": 929718
   },
   {
     "id": "bang-jeong-hwan-stories",
@@ -1946,7 +1946,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1923–1930",
     "description": "젊어지는 샘물부터 칠칠단에게서 누이를 구해 내는 곡마단 소년, 혹을 노래 주머니로 알고 떼어 간 도깨비들까지, 《어린이》를 펴낸 방정환의 동화와 소년소설과 동화극.",
-    "passageCount": 1304,
+    "passageCount": 1140,
     "bookCount": 23,
     "books": [
       "이상한 샘물",
@@ -1974,7 +1974,7 @@ export const CATALOG: WorkMeta[] = [
       "노래 주머니"
     ],
     "file": "books/bang-jeong-hwan-stories.json",
-    "bytes": 432414
+    "bytes": 430511
   },
   {
     "id": "samguk-sagi",
@@ -2043,13 +2043,13 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1935–1936",
     "description": "한곡리와 청석골에서 농촌 계몽에 젊음을 바친 박동혁과 채영신의 이야기.",
-    "passageCount": 1736,
+    "passageCount": 1593,
     "bookCount": 1,
     "books": [
       "상록수"
     ],
     "file": "books/sangnoksu.json",
-    "bytes": 617755
+    "bytes": 616201
   },
   {
     "id": "krv-bible",
@@ -2062,7 +2062,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "1961",
     "description": "창세기에서 요한계시록까지, 1961년 개역한글판의 옛 맞춤법 그대로 담은 신구약 66권 전체.",
-    "passageCount": 14482,
+    "passageCount": 13711,
     "bookCount": 66,
     "books": [
       "창세기",
@@ -2133,7 +2133,7 @@ export const CATALOG: WorkMeta[] = [
       "요한계시록"
     ],
     "file": "books/krv-bible.json",
-    "bytes": 4751747
+    "bytes": 4737640
   },
   {
     "id": "yi-sang-fiction",
@@ -2146,7 +2146,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1930–1939",
     "description": "유일한 장편 『12월 12일』에서 「지주회시」와 「날개」를 거쳐 「실화」와 「김유정」까지, 이상의 소설 열세 편.",
-    "passageCount": 1788,
+    "passageCount": 1513,
     "bookCount": 13,
     "books": [
       "12월 12일",
@@ -2164,7 +2164,7 @@ export const CATALOG: WorkMeta[] = [
       "김유정"
     ],
     "file": "books/yi-sang-fiction.json",
-    "bytes": 567543
+    "bytes": 564470
   },
   {
     "id": "yi-hyo-seok-stories",
@@ -2177,7 +2177,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1926–1943",
     "description": "동반자 작가 시절의 「도시와 유령」과 「노령근해」에서 「메밀꽃 필 무렵」을 거쳐 「하얼빈」과 「풀잎」까지, 발표순으로 엮은 이효석의 단편 쉰여섯 편.",
-    "passageCount": 5221,
+    "passageCount": 4511,
     "bookCount": 56,
     "books": [
       "가로의 요술사",
@@ -2238,7 +2238,7 @@ export const CATALOG: WorkMeta[] = [
       "사냥"
     ],
     "file": "books/yi-hyo-seok-stories.json",
-    "bytes": 1641705
+    "bytes": 1633387
   },
   {
     "id": "colonial-era-poems",
@@ -2251,7 +2251,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1939–1955",
     "description": "심훈의 『그날이 오면』, 『박용철 전집』의 시집, 윤동주의 『하늘과 바람과 별과 시』 — 일제강점기를 살다 간 세 시인의 유고 시집.",
-    "passageCount": 521,
+    "passageCount": 493,
     "bookCount": 3,
     "books": [
       "그날이 오면",
@@ -2259,7 +2259,7 @@ export const CATALOG: WorkMeta[] = [
       "하늘과 바람과 별과 시"
     ],
     "file": "books/colonial-era-poems.json",
-    "bytes": 184905
+    "bytes": 184603
   },
   {
     "id": "constituent-assembly-1948",
@@ -2276,7 +2276,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "국회회의록(국회사무처), 공공누리 제1유형",
       "url": "https://record.assembly.go.kr"
     },
-    "passageCount": 5118,
+    "passageCount": 4092,
     "bookCount": 5,
     "books": [
       "개원",
@@ -2286,7 +2286,7 @@ export const CATALOG: WorkMeta[] = [
       "정부 수립"
     ],
     "file": "books/constituent-assembly-1948.json",
-    "bytes": 1825831
+    "bytes": 1815618
   },
   {
     "id": "hanjungnok",
@@ -2300,13 +2300,13 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1795–1805",
     "description": "사도세자의 비 혜경궁 홍씨가 임오화변과 친정의 몰락을 증언하며 궁중에서 보낸 육십 년을 돌아본 회고록.",
     "oldHangul": true,
-    "passageCount": 937,
+    "passageCount": 885,
     "bookCount": 1,
     "books": [
       "한중록"
     ],
     "file": "books/hanjungnok.json",
-    "bytes": 523199
+    "bytes": 522647
   },
   {
     "id": "hyeon-jin-geon-stories",
@@ -2319,7 +2319,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1920–1931",
     "description": "「희생화」와 「빈처」에서 「운수 좋은 날」·「B사감과 러브레터」·「고향」을 거쳐 「서투른 도적」까지, 식민지 조선의 가난과 지식인의 번민을 그린 현진건의 단편 열아홉 편.",
-    "passageCount": 1657,
+    "passageCount": 1410,
     "bookCount": 19,
     "books": [
       "희생화",
@@ -2343,6 +2343,6 @@ export const CATALOG: WorkMeta[] = [
       "서투른 도적"
     ],
     "file": "books/hyeon-jin-geon-stories.json",
-    "bytes": 500662
+    "bytes": 497788
   }
 ];

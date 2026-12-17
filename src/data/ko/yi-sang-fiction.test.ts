@@ -63,7 +63,9 @@ describe("이상 소설선", () => {
     for (const [, label] of work.sections) expect(label).toMatch(/^(?:[가-힣0-9 ]+|TEXT)$/);
     const order = work.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section >= order[i - 1])).toBe(true);
-    for (const [title] of BOOKS) expect(passagesOf(title).length, title).toBeGreaterThanOrEqual(25);
+    // More than 4,500 characters each (김유정 has 4,717): 25 passages or more before the boundary review,
+    // which may join neighbours of a section with a space up to 390 characters, and 12 or more after it.
+    for (const [title] of BOOKS) expect(passagesOf(title).join(" ").length, title).toBeGreaterThan(4500);
   });
 
   it("has Korean metadata", async () => {
@@ -83,12 +85,17 @@ describe("이상 소설선", () => {
   });
 
   it("opens with the first lines of 12월 12일 and closes with the last of 김유정", () => {
-    expect(texts[0]).toBe(
-      "이때나 저때나 박행에 우는 내가 십유여 년 전 그 해도 저무려는 어느 날 지향도 없이 고향을 등지고 떠나가려 할 때에 과거의 나의 파란 많은 생활에도 적지않은 인연을 가지고 있는 죽마의 구우 M군이 나를 보내려 먼 곳까지 쫓아나와 갈림을 아끼는 정으로 나의 손을 붙들고 「세상이라는 것은 우리가 생각하는 것과 같은 것은 아니라네」 하며 처창한 낯빛으로 나에게 말하던 그때의 그 말을 나는 오늘까지도 기억하여 새롭거니와 과연 그 후의 나는 M군의 그 말과 같이 내가 생각던 바 그러한 것과 같은 세상은 어느 한 모도 찾아내일 수는 없이 모두가 돌연적이었고 모두가 우연적이었고 모두가 숙명적일 뿐이었었다.",
-    );
-    expect(texts.at(-1)).toBe(
-      "유정은 폐가 거의 결단이 나다시피 못 쓰게 되었다. 그가 웃통 벗은 것을 보았는데 기구한 유신이 나와 비슷하다. 늘, “김형이 그저 두 달만 약주를 끊었으면 건강해질 텐데.” 해도 막무가내하더니, 지난 7월 달부터 마음을 돌려 정릉리 어느 절간에 숨어 정양중이라니, 추풍이 점기에 건강한 유정을 맞을 생각을 하면 나도 독자도 함께 기쁘다.",
-    );
+    // The first and last passages, or the first and last of a run the review joined with a space.
+    expect(
+      `${texts[0]} `.startsWith(
+        "이때나 저때나 박행에 우는 내가 십유여 년 전 그 해도 저무려는 어느 날 지향도 없이 고향을 등지고 떠나가려 할 때에 과거의 나의 파란 많은 생활에도 적지않은 인연을 가지고 있는 죽마의 구우 M군이 나를 보내려 먼 곳까지 쫓아나와 갈림을 아끼는 정으로 나의 손을 붙들고 「세상이라는 것은 우리가 생각하는 것과 같은 것은 아니라네」 하며 처창한 낯빛으로 나에게 말하던 그때의 그 말을 나는 오늘까지도 기억하여 새롭거니와 과연 그 후의 나는 M군의 그 말과 같이 내가 생각던 바 그러한 것과 같은 세상은 어느 한 모도 찾아내일 수는 없이 모두가 돌연적이었고 모두가 우연적이었고 모두가 숙명적일 뿐이었었다. ",
+      ),
+    ).toBe(true);
+    expect(
+      ` ${texts.at(-1)}`.endsWith(
+        " 유정은 폐가 거의 결단이 나다시피 못 쓰게 되었다. 그가 웃통 벗은 것을 보았는데 기구한 유신이 나와 비슷하다. 늘, “김형이 그저 두 달만 약주를 끊었으면 건강해질 텐데.” 해도 막무가내하더니, 지난 7월 달부터 마음을 돌려 정릉리 어느 절간에 숨어 정양중이라니, 추풍이 점기에 건강한 유정을 맞을 생각을 하면 나도 독자도 함께 기쁘다.",
+      ),
+    ).toBe(true);
   });
 
   it("starts and ends each book on its own first and last lines", () => {
@@ -122,7 +129,8 @@ describe("이상 소설선", () => {
     for (const n of ["第一", "二", "三", "四", "五", "六"]) {
       const heading = `M에게 보내는 편지(${n}信)`;
       const passage = texts.find((text) => text.includes(heading))!;
-      expect(passage.startsWith(`${heading}\n`) || passage.includes(`\n${heading}\n`), heading).toBe(true);
+      // A heading opens a passage or a line; the boundary review may join the passage before with a space.
+      expect(passage.startsWith(`${heading}\n`) || passage.includes(`\n${heading}\n`) || passage.includes(` ${heading}\n`), heading).toBe(true);
     }
     expect(all).toContain("머물렀다.\nDECEMBER12\n이 숫자는");
     // A sijo quoted in 휴업과 사정 keeps its three lines.
@@ -139,8 +147,8 @@ describe("이상 소설선", () => {
     expect(all).toContain("자네의 건강을 빌며.\nX로부터.");
     expect(all).toContain("은근히 바라며.\nX로부터\nM에게 보내는 편지(五信)\n자네의 장문의 편지");
     for (const text of texts) expect(text, text).not.toMatch(/^X로부터/);
-    // The C간호부 letter's address and name close its last passage (OKHC: 올림).
-    expect(texts.some((text) => /건강을 빌며\n\S+통 \S+정목 \S+ C변명 \S+올림」$/.test(text))).toBe(true);
+    // The C간호부 letter's address and name close its last passage (OKHC: 올림), or come before the review's space.
+    expect(texts.some((text) => /건강을 빌며\n\S+통 \S+정목 \S+ C변명 \S+올림」(?: |$)/.test(text))).toBe(true);
     // 종생기: the sign-off lines of 정희's letter and S's stay with their letters, on lines of their own.
     expect(all).toContain("못하리다.\n만 19세 2개월을 맞이하는\n정희 올림\n이상 선생님 께\n물론 이것은 죄다 거짓부렁이다.");
     expect(all).toContain("의논하여 봅시다.\n3월 3일 아침 S'\n내게 속달을 띄우고");
@@ -150,9 +158,9 @@ describe("이상 소설선", () => {
     expect(all).toContain("그때까지 평안히― X로부터……\n「나의 지난 날의 일은");
     expect(all).toContain("소녀에게서다.\n선생님! 어제 저녁 꿈에도");
     // Lines standing on their own in the source open the text after them: 김유정's subheading and
-    // 동해's display line 주마가편(走馬加鞭).
-    expect(texts.filter((text) => /(?:^|\n)김유정 편\n이 유정은 겨울이면/.test(text))).toHaveLength(1);
-    expect(texts.filter((text) => /(?:^|\n)주마가편\n이런 느낌이다\./.test(text))).toHaveLength(1);
+    // 동해's display line 주마가편(走馬加鞭). (Each opens a passage or a line, or follows the review's space.)
+    expect(texts.filter((text) => /(?:^|\n| )김유정 편\n이 유정은 겨울이면/.test(text))).toHaveLength(1);
+    expect(texts.filter((text) => /(?:^|\n| )주마가편\n이런 느낌이다\./.test(text))).toHaveLength(1);
     expect(all).not.toMatch(/김유정 편 이 유정은|주마가편 이런/);
   });
 

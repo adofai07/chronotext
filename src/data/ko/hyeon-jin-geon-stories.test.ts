@@ -65,14 +65,18 @@ describe("현진건 단편선", () => {
     for (const [book, label] of work.sections) expect(/^\d{1,2}$/.test(label) || label === work.books[book], label).toBe(true);
     const order = work.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section >= order[i - 1])).toBe(true);
-    for (const [title] of STORIES) expect(passagesOf(title).length, title).toBeGreaterThanOrEqual(15);
+    // More than 2,000 characters each (동정 has 2,124): 15 passages or more before the boundary review,
+    // which may join neighbours of a section with a space up to 390 characters, and 6 or more after it.
+    for (const [title] of STORIES) expect(passagesOf(title).join(" ").length, title).toBeGreaterThan(2000);
   });
 
   it("opens with 희생화's first lines and closes with 서투른 도적's last", () => {
-    expect(texts[0]).toBe("어머님은 우리 남매를 다리고 사직골 막바지에서 쓸쓸한 가정을 이루어 있었다. 우리 아버지는 내가 세 살 먹던 가을에 돌아가셨다 한다.");
+    // The first and last passages, or the first and last of a run the review joined with a space.
+    expect(`${texts[0]} `.startsWith("어머님은 우리 남매를 다리고 사직골 막바지에서 쓸쓸한 가정을 이루어 있었다. 우리 아버지는 내가 세 살 먹던 가을에 돌아가셨다 한다. ")).toBe(true);
     // The old woman's unspoken words stay with '맘속으로 외치며', which finishes their sentence.
-    expect(texts.at(-2)!.endsWith("이 동전 서 푼이나마 마저 받아라! 그리고 잘 살아라!” 맘속으로 외치며 이 동전을 던진 것이다.")).toBe(true);
-    expect(texts.at(-1)).toBe("우리의 얼굴을 향해서, 심장을 향해 이 동전 서 푼을 후려갈긴 것이다!…….");
+    expect(texts.slice(-2).join(" ")).toContain("이 동전 서 푼이나마 마저 받아라! 그리고 잘 살아라!” 맘속으로 외치며 이 동전을 던진 것이다. 우리의 얼굴을 향해서,");
+    expect(texts.some((text) => text.includes("마저 받아라! 그리고 잘 살아라!” 맘속으로 외치며"))).toBe(true);
+    expect(` ${texts.at(-1)}`.endsWith(" 우리의 얼굴을 향해서, 심장을 향해 이 동전 서 푼을 후려갈긴 것이다!…….")).toBe(true);
   });
 
   it("starts and ends each story on its own first and last lines", () => {

@@ -17,10 +17,11 @@
 // passages ([예수께서 안식후 첫날 … 증거하시니라]) and asides in parentheses stay as printed.
 //
 // Errata: the publisher's own reading where holybible differs from the same repository's crawl of
-// 대한성서공회's reader (krv_bskorea.jsonl), each matching exactly once in its verse: thirteen words,
+// 대한성서공회's reader (krv_bskorea.jsonl), each matching exactly once in its verse: seven words,
 // the three dashes and three ellipses holybible lacks or types as dots, and two stray periods. Spacing
 // differences are left alone, and so are two places where the publisher's copy is the one that
-// slipped (누가복음 4:40 '일일히' beside its own five 일일이; 역대상 9:24 '동 서, 남, 북').
+// slipped (누가복음 4:40 '일일히' beside its own five 일일이; 역대상 9:24 '동 서, 남, 북') and six words
+// where the Wikisource copy reads as holybible (see ERRATA).
 //
 // Grouping: groupVerses per chapter, as for the KJV, with one change: the text has almost no sentence
 // punctuation, so a verse ends a sentence by its verb ending (SENTENCE_END: -니라, -더라, -도다, -냐,
@@ -56,25 +57,21 @@ const INCLUDED_IN = /^\((\d+)절에 포함되어 있음\)$/;
  * The publisher's readings, keyed "<book> <chapter>:<verse>"; each [from, to] must occur exactly once
  * in that verse. Taken from krv_bskorea.jsonl at the same commit. The Wikisource copy, typed from
  * another source, reads as the publisher at 열왕기상 19:16, 역대상 14:11, 욥기 29:18, 사도행전 19:27 and
- * 로마서 11:30, but as holybible at 민수기 18:11, 신명기 9:12, 역대상 15:17, 이사야 48:13, 미가 4:13 and
- * 빌립보서 2:7, where the publisher's online text may carry a correction made after 1961; the publisher
- * is followed throughout.
+ * 로마서 11:30. Six more words where the publisher reads otherwise are left as holybible has them,
+ * because Wikisource reads so too: two independent copies agreeing on one reading make it the 1961
+ * text, and the publisher's online text most likely carries a correction made since (민수기 18:11
+ * '내게 돌릴 것이', 신명기 9:12 '인도하여 낸 내 백성이', 역대상 15:17 '베레야의 아들 아삽', 이사야 48:13
+ * '하늘에 폈나니', 미가 4:13 '깨뜨릴 것이라 내가 그들의', 빌립보서 2:7 '자기를 비어').
  */
 const ERRATA = {
   // Wording: where holybible reads otherwise than the publisher's text.
   "창세기 27:41": [["가까웠은즉", "가까왔은즉"]], // the text's own spelling (가까왔- 30 times)
-  "민수기 18:11": [["내게 돌릴 것이", "네게 돌릴 것이"]], // the priests' portion: 'this is thine'
-  "신명기 9:12": [["인도하여 낸 내 백성이", "인도하여 낸 네 백성이"]], // 'thy people which thou broughtest'
   "열왕기상 19:16": [["아벨므흘라", "아벨므홀라"]], // as in 사사기 7:22 and 열왕기상 4:12
   "역대상 14:11": [["바알브라심으로", "바알부라심으로"]], // the publisher prints both forms in this verse
-  "역대상 15:17": [["베레야의 아들 아삽", "베레갸의 아들 아삽"]], // Berechiah, 베레갸 everywhere else
   "욥기 29:18": [["모래 같이 많은 것이라", "모래 같이 많을 것이라"]],
-  "이사야 48:13": [["하늘에 폈나니", "하늘을 폈나니"]],
-  "미가 4:13": [["깨뜨릴 것이라 내가 그들의", "깨뜨릴 것이라 네가 그들의"]],
   "마태복음 16:5": [["갈째", "갈쌔"]], // -ㄹ쌔, as everywhere else in the text
   "사도행전 19:27": [["경홀이", "경홀히"]], // 경홀히 four times elsewhere
   "로마서 11:30": [["이스라엘에 순종치", "이스라엘의 순종치"]],
-  "빌립보서 2:7": [["자기를 비어", "자기를 비워"]],
   // Punctuation: the publisher's dashes and ellipses, and no period inside a verse.
   "신명기 32:29": [["생각하였으면", "생각하였으면 ―"]],
   "욥기 29:2": [["되었으면", "되었으면―"]],

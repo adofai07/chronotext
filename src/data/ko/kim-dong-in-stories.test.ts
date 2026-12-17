@@ -10,6 +10,14 @@ const bookOf = (passage: CompactWork["passages"][number]) => work.books[work.sec
 const passagesOf = (book: string) => work.passages.filter((p) => bookOf(p) === book).map(([, , text]) => text);
 const labelsOf = (book: string) => work.sections.filter(([b]) => work.books[b] === book).map(([, label]) => label);
 const range = (n: number, label: (i: number) => string) => Array.from({ length: n }, (_, i) => label(i + 1));
+/**
+ * A passage opens (closes) with `piece`, or holds it whole. The boundary review may join neighbouring
+ * passages of a section with a space, up to 390 characters, so the piece may also follow (precede) that space.
+ * The checks hold before and after the review (checked against simulated merges from none to all).
+ */
+const opensWith = (text: string, piece: string) => ` ${text}`.includes(` ${piece}`);
+const closesWith = (text: string, piece: string) => `${text} `.includes(`${piece} `);
+const holds = (text: string, piece: string) => ` ${text} `.includes(` ${piece} `);
 
 /** Each story (book) in order of first publication, 1919–1930. */
 const STORIES = [
@@ -90,7 +98,8 @@ describe("김동인 단편선", () => {
   it("cites the source's numbered parts, dates and fragments, and the other stories by their own titles", () => {
     for (const title of STORIES) {
       expect(labelsOf(title), title).toEqual(DIVIDED[title] ?? [title]);
-      expect(passagesOf(title).length, title).toBeGreaterThan(15);
+      // More than 1,500 characters (X씨 has 1,728): 16 passages or more before the review, and at least 5 after it.
+      expect(passagesOf(title).join(" ").length, title).toBeGreaterThan(1500);
     }
     // No English is left in a label, except in the two titles that have a Latin letter (X씨, K박사의 연구).
     expect(work.sections.map(([, label]) => label).filter((label) => /[A-Za-z]/.test(label) && !STORIES.includes(label))).toEqual([]);
@@ -132,12 +141,16 @@ describe("김동인 단편선", () => {
   });
 
   it("opens with 약한 자의 슬픔's first lines and closes with 신앙으로's last", () => {
-    expect(texts[0]).toBe(
-      "가정교사 강 엘리자베트는 가르침을 끝낸 다음에 자기 방으로 돌아왔다. 돌아오기는 하였지만 이제껏 쾌활한 아이들과 마주 유쾌히 지낸 그는 찜찜하고 갑갑한 자기 방에 돌아와서는 무한한 적막을 깨달았다.",
-    );
-    expect(texts.at(-1)).toBe(
-      "자식에게 대한 부모의 사랑은 가장 크다. 세상의 무엇보다도 큰 이 애정에서 생겨난 신앙에 잠긴 은희의 얼굴은 자식을 잃은 비통 가운데서도 장래에 대한 희망으로 적이 빛났다. 밤은 고요히 깊어 갔다.",
-    );
+    expect(
+      texts[0].startsWith(
+        "가정교사 강 엘리자베트는 가르침을 끝낸 다음에 자기 방으로 돌아왔다. 돌아오기는 하였지만 이제껏 쾌활한 아이들과 마주 유쾌히 지낸 그는 찜찜하고 갑갑한 자기 방에 돌아와서는 무한한 적막을 깨달았다.",
+      ),
+    ).toBe(true);
+    expect(
+      texts.at(-1)!.endsWith(
+        "자식에게 대한 부모의 사랑은 가장 크다. 세상의 무엇보다도 큰 이 애정에서 생겨난 신앙에 잠긴 은희의 얼굴은 자식을 잃은 비통 가운데서도 장래에 대한 희망으로 적이 빛났다. 밤은 고요히 깊어 갔다.",
+      ),
+    ).toBe(true);
   });
 
   it("starts and ends each story on its own first and last lines", () => {
@@ -160,12 +173,17 @@ describe("김동인 단편선", () => {
   it("keeps every sentence, including a chapter's short opening line", () => {
     expect(passagesOf("눈을 겨우 뜰 때").some((t) => t.startsWith("위아래, 동서남북, 모두 불이다. 강좌우편 언덕에"))).toBe(true);
     expect(all).toContain("사랑? 즐거움? 정신적? 육적? 욕정의 만족? 환락? Y? 맹목적?");
-    expect(texts).toContain(
-      "이튿날 그는 모교를 찾아가 보려 하였다. 자기보다 삼 년 아래급이던 자기를 극진히도 따르던 S며 K의 앞에 한 개 레이디인 자기를 발표하여 보겠다는 것도 정희의 조그만 자과심의 하나이지만, 그보다도 그는 자기가 사오 년 동안을 고생하던 기숙사며 교사며도 볼 겸 자기를 사랑 혹은 미워하던 선생들에게 한번 가서 머리를 숙이고 인사를 드려보겠다는 이상한 충동 때문이었다.",
-    );
+    expect(
+      texts.some((t) =>
+        holds(
+          t,
+          "이튿날 그는 모교를 찾아가 보려 하였다. 자기보다 삼 년 아래급이던 자기를 극진히도 따르던 S며 K의 앞에 한 개 레이디인 자기를 발표하여 보겠다는 것도 정희의 조그만 자과심의 하나이지만, 그보다도 그는 자기가 사오 년 동안을 고생하던 기숙사며 교사며도 볼 겸 자기를 사랑 혹은 미워하던 선생들에게 한번 가서 머리를 숙이고 인사를 드려보겠다는 이상한 충동 때문이었다.",
+        ),
+      ),
+    ).toBe(true);
     // A recovered fragment keeps its own quotation marks, and the next passage's are not doubled.
-    expect(texts.some((t) => t.startsWith('"어떻습니까?" "……" "네?" "……" "언어도단이에요? 선생의 눈으로는'))).toBe(true);
-    expect(texts.filter((t) => /" "언어도단/.test(t) && !t.startsWith('"어떻습니까?"'))).toEqual([]);
+    expect(texts.some((t) => opensWith(t, '"어떻습니까?" "……" "네?" "……" "언어도단이에요? 선생의 눈으로는'))).toBe(true);
+    expect(all.split('" "언어도단').length - 1).toBe(1);
     // The newspaper article in 벗기운 대금업자 is a single long sentence.
     expect(all).toContain("마침내 유랑의 길을 떠났다는데, 일부 사회에서는 그것을 몹시 통쾌히 여긴다더라.");
   });
@@ -225,11 +243,12 @@ describe("김동인 단편선", () => {
 
   it("marks every passage of a speech that runs over several paragraphs", () => {
     // 유서 ch. 30 and 죄와 벌: one opening and one closing mark in the source, several passages here.
-    const speech = (start: string) => texts.find((t) => t.startsWith(start));
+    // Each paragraph's part closes before anything else opens (the review may join the narration after it).
+    const speech = (start: string) => texts.find((t) => opensWith(t, start));
     for (const start of ["“사고무친이란 말이 말로는", "“A씨가 세상을 떠난 것이 사실이며", "“그 대신 ─ 봉선 씨가", "“그리고 다만 내가 재직 때에", "“그래서 공소는 그만 취하해버렸는데"]) {
       const passage = speech(start);
       expect(passage, start).toBeDefined();
-      expect(passage!.endsWith("”"), start).toBe(true);
+      expect(passage!.slice(passage!.indexOf(start)), start).toMatch(/^“[^“”]*”(?: |$)/);
     }
     expect(all).toContain("그러나 지금 생각과 현실과는 온전히 달라요.”");
     expect(all).not.toContain("그 대신 ─ 봉선 씨가 머리를 가로 저을 것 같으면, 나는 곧 ○ 군에게 온갖 증거를 다 제공해서 봉선 씨를 검사국에 고소하게 하겠습니다. “자, 두");
@@ -264,15 +283,26 @@ describe("김동인 단편선", () => {
   });
 
   it("keeps a short inner monologue in one passage", () => {
-    expect(texts[1]).toBe(
-      "'오늘은 왜 이리 갑갑한고? 마음이 왜 이리 두근거리는고? 마치 이 세상에 나 혼자 남아 있는 것 같군. 어찌할꼬. 어디 갈까. 말까, 아. 혜숙이한테나 가보자. 이즈음 며칠 가보지도 못하였는데.'",
-    );
-    expect(texts.some((t) => t.startsWith("'S의 웃음. 의미 있는 듯한 웃음.") && t.includes("결혼! 행복!'"))).toBe(true);
+    // The book's second passage (or part of its first, where the review joined them).
+    expect(
+      texts.slice(0, 2).some((t) =>
+        holds(
+          t,
+          "'오늘은 왜 이리 갑갑한고? 마음이 왜 이리 두근거리는고? 마치 이 세상에 나 혼자 남아 있는 것 같군. 어찌할꼬. 어디 갈까. 말까, 아. 혜숙이한테나 가보자. 이즈음 며칠 가보지도 못하였는데.'",
+        ),
+      ),
+    ).toBe(true);
+    expect(texts.some((t) => opensWith(t, "'S의 웃음. 의미 있는 듯한 웃음.") && t.includes("결혼! 행복!'"))).toBe(true);
     // A short thought or aside that the source breaks across two paragraphs.
-    expect(texts).toContain(
-      "나는 생각하였다. ‘죽음을 향하고 맹렬히 달아난다. 힘껏 뛰어라. 그러다가 악마를 만나거든? 때려라. 악마는 푸른빛이다, 네 붉은빛으로 그 푸른빛을 지워내려라. 그러면 자줏빛 된다. 자줏빛 불꽃이 된다.’",
-    );
-    expect(texts.some((t) => t.endsWith("(이 날은 서남풍이 사람의 젊은 마음을 충동하듯 솔솔 불었다. 하늘에서 구름이 분홍빛으로 엉기면서 날아다녔다. 나비가 뜰에 떠다녔다.)"))).toBe(
+    expect(
+      texts.some((t) =>
+        holds(
+          t,
+          "나는 생각하였다. ‘죽음을 향하고 맹렬히 달아난다. 힘껏 뛰어라. 그러다가 악마를 만나거든? 때려라. 악마는 푸른빛이다, 네 붉은빛으로 그 푸른빛을 지워내려라. 그러면 자줏빛 된다. 자줏빛 불꽃이 된다.’",
+        ),
+      ),
+    ).toBe(true);
+    expect(texts.some((t) => closesWith(t, "(이 날은 서남풍이 사람의 젊은 마음을 충동하듯 솔솔 불었다. 하늘에서 구름이 분홍빛으로 엉기면서 날아다녔다. 나비가 뜰에 떠다녔다.)"))).toBe(
       true,
     );
     // A doubled cry stays together, even inside a monologue too long to keep whole.
@@ -281,9 +311,14 @@ describe("김동인 단편선", () => {
     }
     // A monologue longer than about 200 characters is kept in even pieces, not cut every four of its
     // very short sentences.
-    expect(texts).toContain(
-      "S가 이환 씨의 누이이고. S가 혜숙의 동무이고. 또 내 동무이고. 이환 씨는 동무의 오빠이고. 사람이 다니고. 전차. 아이고 무엇이 무엇인지 모르게 되었다. 왜 웃는단 말인가? 왜? 우스우니깐 웃지. 무엇이 우스워. 참 무엇이 우스울까?'",
-    );
+    expect(
+      texts.some((t) =>
+        holds(
+          t,
+          "S가 이환 씨의 누이이고. S가 혜숙의 동무이고. 또 내 동무이고. 이환 씨는 동무의 오빠이고. 사람이 다니고. 전차. 아이고 무엇이 무엇인지 모르게 되었다. 왜 웃는단 말인가? 왜? 우스우니깐 웃지. 무엇이 우스워. 참 무엇이 우스울까?'",
+        ),
+      ),
+    ).toBe(true);
     const pieceOf = (sentence: string) => texts.find((t) => t.includes(sentence));
     for (const [first, last] of [
       ["'아! 잘못하였군.", "사탄아 물러가거라."],
@@ -304,9 +339,14 @@ describe("김동인 단편선", () => {
     expect(all).toContain("비나이다, 비나이다.\n산천후토 일월성신 하나님전 비나이다.\n실낱같은 우리목숨 살려달라 비나이다.\n에에야, 어그여지야.");
     expect(all).toContain("노세 젊어서 노세\n늙어지면은 못 노느니.");
     // Set one line to a paragraph in the source: Elisabeth's song, whole in one passage, and K's verse.
-    expect(texts).toContain(
-      "'아― 내 서울아, 내 사랑아\n나는 너를 바라본다\n붉은 눈으로 더운 사랑으로……\n아침 해와 저녁 놀, 잿빛 안개\n흩어진 더움 아래서, 나는 너를\n아― 나는 너를 바라본다.\n천 년을 살겠냐 만 년을 살겠냐.\n내 목숨 다하기까지, 내 삶 끝나기까지,\n나는 너를 그리리라.'",
-    );
+    expect(
+      texts.some((t) =>
+        holds(
+          t,
+          "'아― 내 서울아, 내 사랑아\n나는 너를 바라본다\n붉은 눈으로 더운 사랑으로……\n아침 해와 저녁 놀, 잿빛 안개\n흩어진 더움 아래서, 나는 너를\n아― 나는 너를 바라본다.\n천 년을 살겠냐 만 년을 살겠냐.\n내 목숨 다하기까지, 내 삶 끝나기까지,\n나는 너를 그리리라.'",
+        ),
+      ),
+    ).toBe(true);
     expect(all).toContain("반짝이고 있다.\n아! 하늘에 열린 일만의 별,\n바다에 반짝이는 일만의 물결\n바닷가에 속삭이는 일만의 모래\nK는 객주집으로 돌아섰다.");
   });
 
