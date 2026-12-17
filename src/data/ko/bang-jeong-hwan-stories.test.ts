@@ -138,10 +138,8 @@ describe("방정환 동화·소년소설선 (bang-jeong-hwan-stories)", () => {
   it("sets the play as one speech per line, 'speaker: line', with its songs line by line and a gap between stanzas", () => {
     const play = book.passages.filter(([section]) => book.sections[section][0] === 22).map(([, , text]) => text);
     const SPEAKERS = ["괴수", "김 서방", "노인", "도깨비 1", "도깨비 2", "도깨비 3", "도깨비 4", "도깨비 5", "박 서방", "소년 1", "소년 2", "소년 2, 3", "소년 3", "소년 일동", "일동"];
-    // The boundary review joins passages with a space (the work's joiner), so a speech it joins to the
-    // passage before runs on after the previous line's space instead of opening a line.
-    const reviewJoin = new RegExp(`(?<=[.?!…)]) (?=(?:${SPEAKERS.join("|")}): )`);
-    const speeches = play.flatMap((text) => text.split("\n").flatMap((line) => line.split(reviewJoin))).filter((line) => /^[가-힣 0-9,]+: /.test(line));
+    // A speech opens a line even where the boundary review joined its passage to the one before.
+    const speeches = play.flatMap((text) => text.split("\n")).filter((line) => /^[가-힣 0-9,]+: /.test(line));
     expect(speeches).toHaveLength(159);
     const speakers = new Set(speeches.map((line) => line.slice(0, line.indexOf(": "))));
     expect([...speakers].sort()).toEqual([...SPEAKERS].sort());

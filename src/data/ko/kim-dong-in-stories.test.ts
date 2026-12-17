@@ -11,13 +11,15 @@ const passagesOf = (book: string) => work.passages.filter((p) => bookOf(p) === b
 const labelsOf = (book: string) => work.sections.filter(([b]) => work.books[b] === book).map(([, label]) => label);
 const range = (n: number, label: (i: number) => string) => Array.from({ length: n }, (_, i) => label(i + 1));
 /**
- * A passage opens (closes) with `piece`, or holds it whole. The boundary review may join neighbouring
- * passages of a section with a space, up to 390 characters, so the piece may also follow (precede) that space.
+ * A passage opens (closes) with `piece`, or holds it whole. The boundary review may join neighbouring passages
+ * of a section up to 390 characters, with a space in prose, so the piece may also follow (precede) that space.
  * The checks hold before and after the review (checked against simulated merges from none to all).
  */
 const opensWith = (text: string, piece: string) => ` ${text}`.includes(` ${piece}`);
 const closesWith = (text: string, piece: string) => `${text} `.includes(`${piece} `);
 const holds = (text: string, piece: string) => ` ${text} `.includes(` ${piece} `);
+/** A passage holds a song whole; where the review joined a neighbour to it, a line break sets the song off. */
+const holdsLines = (text: string, song: string) => `\n${text}\n`.includes(`\n${song}\n`);
 
 /** Each story (book) in order of first publication, 1919–1930. */
 const STORIES = [
@@ -341,7 +343,7 @@ describe("김동인 단편선", () => {
     // Set one line to a paragraph in the source: Elisabeth's song, whole in one passage, and K's verse.
     expect(
       texts.some((t) =>
-        holds(
+        holdsLines(
           t,
           "'아― 내 서울아, 내 사랑아\n나는 너를 바라본다\n붉은 눈으로 더운 사랑으로……\n아침 해와 저녁 놀, 잿빛 안개\n흩어진 더움 아래서, 나는 너를\n아― 나는 너를 바라본다.\n천 년을 살겠냐 만 년을 살겠냐.\n내 목숨 다하기까지, 내 삶 끝나기까지,\n나는 너를 그리리라.'",
         ),

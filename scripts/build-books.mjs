@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteVersePassage, splitSentences } from "./lib/chunker.mjs";
+import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteVersePassage, renderUnits, splitSentences } from "./lib/chunker.mjs";
 import { OMITTED_VERSES } from "./lib/canon.mjs";
 import { mergeRepeats, repeatKey } from "./lib/repeats.mjs";
 import { joinerFor, scaled } from "./lib/languages.mjs";
@@ -30,6 +30,7 @@ const REVIEW_UNITS = resolve(ROOT, ".cache/review/units");
 const reviews = loadReviews(resolve(ROOT, ".cache/review/boundaries.jsonl"));
 const reviewStats = { merged: 0, missing: 0 };
 const CATALOG_FILE = resolve(ROOT, "src/data/catalog.ts");
+const MANIFEST_FILE = resolve(OUT_DIR, "manifest.json");
 
 const args = process.argv.slice(2);
 const refresh = args.includes("--refresh");
@@ -994,6 +995,8 @@ const isPublicDomainPep = (source) => /public domain|CC0/i.test(source.slice(Mat
  * Chunking helpers a work module's `units(raw, helpers)` gets, bound to the work's language:
  * `groupProse(paragraphs, options)` and `splitSentences(text, options)` take the same options as in
  * scripts/lib/chunker.mjs, with `lang` (and for groupProse a detected `quoteStyle`) already set.
+ * `renderUnits(passages, render)` renders grouped passages and gives each the separator its cut took
+ * out (`joinBefore`, see seamBetween there), with the language's sentence joiner.
  */
 const chunkHelpers = (lang) => ({
   lang,
@@ -1001,6 +1004,7 @@ const chunkHelpers = (lang) => ({
   splitSentences: (text, options = {}) => splitSentences(text, { lang, ...options }),
   groupVerses: (verses, options = {}) => groupVerses(verses, { lang, ...options }),
   groupPlayLines,
+  renderUnits: (passages, render) => renderUnits(passages, render, joinerFor(lang)),
   detectQuoteStyle,
   parseProse,
 });
@@ -1143,6 +1147,8 @@ const round1 = (n) => Math.round(n * 10) / 10;
 mkdirSync(OUT_DIR, { recursive: true });
 const manifest = [];
 const report = [];
+/** The last catalog's entries by id: a work that --only leaves alone keeps its unit count. */
+const previous = new Map(existsSync(MANIFEST_FILE) ? JSON.parse(readFileSync(MANIFEST_FILE, "utf8")).map((entry) => [entry.id, entry]) : []);
 
 for (const work of WORKS) {
   const existing = resolve(OUT_DIR, `${work.id}.json`);
@@ -1153,7 +1159,7 @@ for (const work of WORKS) {
       continue;
     }
     const kept = JSON.parse(readFileSync(existing, "utf8"));
-    manifest.push(manifestEntry(work, kept.books, kept.passages.length, statSync(existing).size));
+    manifest.push(manifestEntry(work, kept.books, kept.passages.length, previous.get(work.id)?.unitCount ?? kept.passages.length, statSync(existing).size));
     continue;
   }
 
@@ -1176,6 +1182,9 @@ for (const work of WORKS) {
   // running text joins like sentences of its language (no space in classical Chinese).
   const lang = work.language;
   const joiner = work.joiner ?? (["play", "playset", "transcript"].includes(work.books[0].kind) ? "\n" : joinerFor(lang));
+  // A unit's `joinBefore` keeps what separated it from the text before it where it was cut (a line
+  // break before a block of its own …), for the merges below; it is left out where it is the joiner.
+  for (const chunk of chunks) if (chunk.joinBefore === joiner) delete chunk.joinBefore;
   // PEPs share boilerplate sections ("Security Implications: None known."), so a repeat may join the
   // neighbouring section of its PEP.
   const peps = work.books[0].kind === "peps";
@@ -1218,7 +1227,7 @@ for (const work of WORKS) {
   const payload = { v: 1, id: work.id, books: bookTitles, sections, passages };
   const json = JSON.stringify(payload);
   writeFileSync(existing, json);
-  manifest.push(manifestEntry(work, bookTitles, passages.length, Buffer.byteLength(json)));
+  manifest.push(manifestEntry(work, bookTitles, passages.length, chunks.length, Buffer.byteLength(json)));
   report.push({
     id: work.id,
     passages: passages.length,
@@ -1234,7 +1243,8 @@ ${work.id}
   }
 }
 
-function manifestEntry(work, books, passageCount, bytes) {
+/** `unitCount`: the passages the work was cut into, before any were merged (verbatim repeats, the boundary review). */
+function manifestEntry(work, books, passageCount, unitCount, bytes) {
   return {
     id: work.id,
     title: work.title,
@@ -1253,6 +1263,7 @@ function manifestEntry(work, books, passageCount, bytes) {
     ...(work.credit ? { credit: work.credit } : {}),
     ...(work.oldHangul ? { oldHangul: true } : {}),
     passageCount,
+    unitCount,
     bookCount: books.length,
     books,
     file: `books/${work.id}.json`,
@@ -1270,7 +1281,7 @@ if (writeCatalog) {
       `import type { WorkMeta } from "./types";\n\n` +
       `export const CATALOG: WorkMeta[] = ${JSON.stringify(manifest, null, 2)};\n`,
   );
-  writeFileSync(resolve(OUT_DIR, "manifest.json"), JSON.stringify(manifest, null, 2));
+  writeFileSync(MANIFEST_FILE, JSON.stringify(manifest, null, 2));
 }
 
 console.table(report);

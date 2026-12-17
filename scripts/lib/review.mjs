@@ -25,15 +25,19 @@ export function loadReviews(file) {
   return reviews;
 }
 
-/** Two consecutive units the review looks at: same book and section, and short enough to join. */
+/**
+ * Two consecutive units the review looks at: same book and section, and short enough to join with what
+ * separated them (`b.joinBefore`, else the work's joiner; see joinUnits).
+ */
 export const reviewable = (a, b, joiner = " ", maxMerged = MERGED_MAX) =>
-  a.bookIndex === b.bookIndex && a.section === b.section && a.text.length + joiner.length + b.text.length <= maxMerged;
+  a.bookIndex === b.bookIndex && a.section === b.section && a.text.length + (b.joinBefore ?? joiner).length + b.text.length <= maxMerged;
 
 /**
  * Joins consecutive units wherever the cached review says "merge", as long as the growing block
- * still fits within MERGED_MAX. Keys use the original neighbouring texts, so the result does not
- * depend on the order merges are applied. Returns { units, merged, missing } — `missing` counts
- * reviewable boundaries with no cached answer (left unmerged).
+ * still fits within MERGED_MAX, each with the separator its cut took out (joinUnits). Keys use the
+ * original neighbouring texts, so the result does not depend on the order merges are applied.
+ * Returns { units, merged, missing } — `missing` counts reviewable boundaries with no cached answer
+ * (left unmerged).
  */
 export function applyReviews(units, title, reviews, { joiner = " ", maxMerged = MERGED_MAX } = {}) {
   const out = [];

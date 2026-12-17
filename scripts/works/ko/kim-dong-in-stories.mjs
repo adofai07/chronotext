@@ -693,12 +693,18 @@ function curlySingles(paragraph) {
   return paragraph.replace(/'/g, () => ((open = !open) ? "’" : "‘"));
 }
 
-/** Songs keep their lines: "\n" → LINE, and the song and the paragraph after it start on a new line. */
+/**
+ * Songs keep their lines: "\n" → LINE, and the song and the paragraph after it start on a new line
+ * (after a scene break too, which a passage never spans but a later merge may).
+ */
 function markSongs(paras) {
-  return paras.map((p, i) => {
+  let afterSong = false;
+  return paras.map((p) => {
     if (isBreak(p)) return p;
-    if (p.includes("\n")) return LINE + p.replace(/\n/g, LINE);
-    return i > 0 && paras[i - 1].includes("\n") && !isBreak(paras[i - 1]) ? LINE + p : p;
+    const song = p.includes("\n");
+    const marked = song ? LINE + p.replace(/\n/g, LINE) : afterSong ? LINE + p : p;
+    afterSong = song;
+    return marked;
   });
 }
 
@@ -982,7 +988,7 @@ function groupKeepingAll(groupProse, scene, options, dropped) {
   return out;
 }
 
-function storyUnits(story, raw, { groupProse, detectQuoteStyle }) {
+function storyUnits(story, raw, { groupProse, detectQuoteStyle, renderUnits }) {
   const sections = storySections(story, raw);
   const quoteStyle = detectQuoteStyle(sections.flatMap((s) => s.paras.filter((p) => !isBreak(p))).join(" "));
   const dropped = [];
@@ -993,10 +999,13 @@ function storyUnits(story, raw, { groupProse, detectQuoteStyle }) {
     console.warn(`kim-dong-in-stories: ${story.title}: dropped an over-long passage (${text.length} chars): ${text.slice(0, 60)}…`);
   };
   const options = { quoteStyle, onDrop, ...story.grouping };
+  // A passage cut where a song's line starts (or the line after it) keeps the line break as its
+  // joinBefore, so a later merge sets the song off again.
   const units = sections.flatMap((s) =>
-    splitScenes(s.paras.map(protectAsides))
-      .flatMap((scene) => groupKeepingAll(groupProse, scene, options, dropped))
-      .map((text) => ({ section: s.label, text: releaseAsides(restoreLines(text)) })),
+    renderUnits(
+      splitScenes(s.paras.map(protectAsides)).flatMap((scene) => groupKeepingAll(groupProse, scene, options, dropped)),
+      (text) => releaseAsides(restoreLines(text)),
+    ).map((unit) => ({ section: s.label, ...unit })),
   );
   return keepPlayable(units, {
     ...story.playable,

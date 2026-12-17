@@ -1098,6 +1098,22 @@ function verseChunks({ lines, split = Infinity }) {
 const verseBreak = (verse) => (verse.includes("\n\n") ? "\n\n" : "\n");
 
 /**
+ * A verse block's passages (verseChunks), each with what goes before it: the first is set off from
+ * the prose before it (verseBreak), the others follow the one before on a new line, or after a blank
+ * line where they part at a stanza break. Returns [passage, separator] pairs.
+ */
+function verseSeams(block) {
+  const full = block.lines.join("\n");
+  let end = 0;
+  return verseChunks(block).map((chunk, k) => {
+    const at = full.indexOf(chunk, end);
+    const seam = k === 0 ? verseBreak(chunk) : full.slice(end, at);
+    end = at + chunk.length;
+    return [chunk, seam];
+  });
+}
+
+/**
  * Verse quoted in an essay keeps its line breaks: each block's lines (consecutive paragraphs) become
  * one paragraph joined with "\n", which opens the next paragraph (or, at the end of a section, closes
  * the previous one), so the chunker keeps the lines together. A `standalone` block is returned as a
@@ -1246,8 +1262,10 @@ function joinContinuations(units, splitSentences, label, hardMax = 390) {
     const sentences = splitSentences(previous.text);
     const last = sentences.pop();
     if (!sentences.length || last.length + 1 + unit.text.length > hardMax) throw new Error(`${label}: cannot keep "${unit.text.slice(0, 20)}…" with its quotation`);
+    // The moved sentence is parted from the rest of its passage as it was before it (joinBefore).
+    const seam = /\s*$/.exec(previous.text.slice(0, previous.text.lastIndexOf(last)))[0] || " ";
     previous.text = sentences.join(" ");
-    out.push({ ...unit, text: `${last} ${unit.text}` });
+    out.push({ ...unit, text: `${last} ${unit.text}`, joinBefore: seam });
   }
   return { units: out, joined };
 }
@@ -1267,6 +1285,8 @@ function keepWithNext(units, starts, splitSentences, label, hardMax = 390) {
     const next = units[i + 1];
     const kept = unit.text.slice(0, unit.text.lastIndexOf(last)).trimEnd();
     if (next?.section !== unit.section || !kept || last.length + 1 + next.text.length > hardMax) throw new Error(`${label}: cannot move "${starts[k]}…" forward`);
+    // The next passage now opens on the moved sentence, parted from this one as it was (joinBefore).
+    next.joinBefore = unit.text.slice(kept.length, unit.text.lastIndexOf(last));
     unit.text = kept;
     next.text = `${last} ${next.text}`;
   });
@@ -1334,7 +1354,7 @@ function glossKeeper(keep, label) {
   };
 }
 
-function essayUnits(essay, page, { groupProse, splitSentences }, vocab, counts) {
+function essayUnits(essay, page, { groupProse, splitSentences, renderUnits }, vocab, counts) {
   const label = essay.page;
   let text = essayText(essay, page);
   if (essay.wrap === "repair") text = repairWraps(text, vocab, label);
@@ -1371,6 +1391,13 @@ function essayUnits(essay, page, { groupProse, splitSentences }, vocab, counts) 
   };
   const units = [];
   const placed = new Set();
+  // Across a subheading (a section of the same label), a passage follows the one before as a verse is
+  // set off from the prose it meets (verseBreak), or after a space.
+  const chunks = (essay.verse ?? []).flatMap(verseChunks);
+  const across = (a, b) => {
+    const verse = chunks.find((chunk) => a.endsWith(chunk)) ?? chunks.find((chunk) => b.startsWith(chunk));
+    return verse ? verseBreak(verse) : " ";
+  };
   sections.forEach((section, i) => {
     // The essay's title, and for an essay in parts the part's title or number: "권태 · 3", "실낙원 · 면경".
     const sectionLabel = essay.parts ? `${essay.title} · ${partTitles[i]}` : essay.title;
@@ -1380,20 +1407,34 @@ function essayUnits(essay, page, { groupProse, splitSentences }, vocab, counts) 
     if (verse.length) paras = applyVerse(paras, verse, label);
     // Standalone verse passages split the section into runs of prose.
     const verses = verse.filter((block) => !block.standalone).flatMap(verseChunks);
+    // Each passage keeps what parts it from the one before (joinBefore), for a later merge: inside a run
+    // as the chunker joined them (verse set off again by restoreVerseBreaks), around a verse passage
+    // as its block parts it (verseSeams).
+    const seams = new Map(verse.flatMap(verseSeams));
+    const first = units.length;
     let run = [];
+    let after = null; // the verse passage before the run
     const flush = () => {
-      const passages = run.length ? groupScenes(groupProse, run, { quoteStyle, onDrop }) : [];
-      units.push(...passages.map((t) => ({ section: sectionLabel, text: restoreVerseBreaks(t, verses) })));
+      if (!run.length) return;
+      const passages = renderUnits(groupScenes(groupProse, run, { quoteStyle, onDrop }), (t) => restoreVerseBreaks(t, verses));
+      const head = verses.find((v) => run[0].startsWith(v));
+      if (after !== null && passages.length) passages[0].joinBefore = head ? seams.get(head) : verseBreak(after);
+      units.push(...passages.map((unit) => ({ section: sectionLabel, ...unit })));
       run = [];
+      after = null;
     };
     for (const p of paras) {
       if (typeof p === "string") run.push(p);
       else {
         flush();
-        units.push({ section: sectionLabel, text: p.verse });
+        units.push({ section: sectionLabel, text: p.verse, joinBefore: seams.get(p.verse) });
+        after = p.verse;
       }
     }
     flush();
+    const opening = units[first];
+    if (opening && units[first - 1]?.section === sectionLabel) opening.joinBefore = across(units[first - 1].text, opening.text);
+    else if (opening) delete opening.joinBefore;
   });
   if (placed.size !== (essay.verse ?? []).length) throw new Error(`${label}: verse not placed`);
   const quoted = joinSplitQuotes(units);

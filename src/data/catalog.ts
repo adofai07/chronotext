@@ -13,6 +13,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1843",
     "description": "Five staves, from Marley's ghost to 'God bless Us, Every One!'",
     "passageCount": 553,
+    "unitCount": 694,
     "bookCount": 1,
     "books": [
       "A Christmas Carol"
@@ -31,6 +32,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1859",
     "description": "Recalled to Life, the Golden Thread and the Track of a Storm — London and Paris in revolution.",
     "passageCount": 2286,
+    "unitCount": 3231,
     "bookCount": 1,
     "books": [
       "A Tale of Two Cities"
@@ -49,6 +51,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1884",
     "description": "Huck and Jim down the Mississippi, from St. Petersburg to the Phelps farm.",
     "passageCount": 1691,
+    "unitCount": 2236,
     "bookCount": 1,
     "books": [
       "Adventures of Huckleberry Finn"
@@ -67,6 +70,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1865 / 1871",
     "description": "Alice's Adventures in Wonderland and Through the Looking-Glass, complete — rabbit-hole to Red Queen.",
     "passageCount": 1062,
+    "unitCount": 1372,
     "bookCount": 2,
     "books": [
       "Alice's Adventures in Wonderland",
@@ -86,6 +90,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1929",
     "description": "Paul Bäumer's war, from the rest camp behind the lines to the quiet October day in 1918.",
     "passageCount": 1211,
+    "unitCount": 1611,
     "bookCount": 1,
     "books": [
       "All Quiet on the Western Front"
@@ -104,6 +109,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1872",
     "description": "Phileas Fogg's wager, from the Reform Club to the eightieth evening.",
     "passageCount": 1281,
+    "unitCount": 1662,
     "bookCount": 1,
     "books": [
       "Around the World in Eighty Days"
@@ -122,6 +128,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1812",
     "description": "Grimms' 'Ashputtel': the hazel tree, the three nights of the festival and the golden slipper.",
     "passageCount": 65,
+    "unitCount": 78,
     "bookCount": 1,
     "books": [
       "Cinderella"
@@ -140,12 +147,13 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "2026",
     "description": "All seven parts, from Anthropic's mission to 'A final word' — helpfulness, honesty, hard constraints, safety and Claude's nature.",
     "passageCount": 694,
+    "unitCount": 774,
     "bookCount": 1,
     "books": [
       "Claude's Constitution"
     ],
     "file": "books/claude-constitution.json",
-    "bytes": 190857
+    "bytes": 190865
   },
   {
     "id": "crime-and-punishment",
@@ -158,6 +166,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1866",
     "description": "Six parts and the Epilogue — Raskolnikov's crime, his duel with Porfiry, and Siberia.",
     "passageCount": 3427,
+    "unitCount": 4591,
     "bookCount": 1,
     "books": [
       "Crime and Punishment"
@@ -176,6 +185,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1897",
     "description": "Journals, letters and telegrams, from Jonathan Harker's train to Bistritz to the race against sunset.",
     "passageCount": 2507,
+    "unitCount": 3311,
     "bookCount": 1,
     "books": [
       "Dracula"
@@ -194,6 +204,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1818 / 1831",
     "description": "The complete text, from Robert Walton's letters to the final pursuit across the Arctic ice.",
     "passageCount": 1335,
+    "unitCount": 1588,
     "bookCount": 1,
     "books": [
       "Frankenstein"
@@ -212,6 +223,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1726",
     "description": "All four voyages — Lilliput, Brobdingnag, Laputa and the land of the Houyhnhnms.",
     "passageCount": 1640,
+    "unitCount": 1968,
     "bookCount": 1,
     "books": [
       "Gulliver's Travels"
@@ -230,6 +242,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "c. 1600",
     "description": "The complete play, Act I, Scene I on the battlements to Fortinbras's volley in Act V.",
     "passageCount": 492,
+    "unitCount": 604,
     "bookCount": 1,
     "books": [
       "Hamlet"
@@ -248,6 +261,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1812",
     "description": "From Grimms' Fairy Tales: the wood-cutter's children, the bread-crumb trail and the witch's house.",
     "passageCount": 94,
+    "unitCount": 115,
     "bookCount": 1,
     "books": [
       "Hansel and Gretel"
@@ -266,6 +280,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1890",
     "description": "From English Fairy Tales: Milky-white, the magic beans and the giant's golden harp.",
     "passageCount": 68,
+    "unitCount": 93,
     "bookCount": 1,
     "books": [
       "Jack and the Beanstalk"
@@ -284,6 +299,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1847",
     "description": "From Gateshead and Lowood to Thornfield and 'Reader, I married him.'",
     "passageCount": 2965,
+    "unitCount": 4182,
     "bookCount": 1,
     "books": [
       "Jane Eyre"
@@ -302,6 +318,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1862",
     "description": "All five volumes, from the Bishop of Digne to Jean Valjean's unmarked grave.",
     "passageCount": 10265,
+    "unitCount": 13620,
     "bookCount": 1,
     "books": [
       "Les Misérables"
@@ -320,6 +337,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1851",
     "description": "All 135 chapters and the Epilogue, from 'Call me Ishmael' to the closing of the great shroud of the sea.",
     "passageCount": 3658,
+    "unitCount": 4562,
     "bookCount": 1,
     "books": [
       "Moby-Dick"
@@ -338,6 +356,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1969",
     "description": "Every word between Houston and the crew, launch to splashdown — readouts, the landing and the first steps.",
     "passageCount": 2753,
+    "unitCount": 3752,
     "bookCount": 1,
     "books": [
       "Apollo 11"
@@ -355,13 +374,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "code",
     "yearLabel": "2026",
     "description": "The 29 October 2026 release, from the chain of command to Be creative — every principle with its commentary, the example conversations and the remarks on them removed.",
-    "passageCount": 490,
+    "passageCount": 459,
+    "unitCount": 490,
     "bookCount": 1,
     "books": [
       "OpenAI Model Spec"
     ],
     "file": "books/openai-model-spec.json",
-    "bytes": 121509
+    "bytes": 121156
   },
   {
     "id": "peter-pan",
@@ -374,6 +394,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1911",
     "description": "Peter and Wendy, complete — the Darling nursery, the Neverland and Wendy grown up.",
     "passageCount": 948,
+    "unitCount": 1267,
     "bookCount": 1,
     "books": [
       "Peter Pan"
@@ -392,6 +413,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1813",
     "description": "The complete novel — manners, misjudgement and marriage, from Netherfield to Pemberley.",
     "passageCount": 2025,
+    "unitCount": 2657,
     "bookCount": 1,
     "books": [
       "Pride and Prejudice"
@@ -410,6 +432,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "2000–2025",
     "description": "Every accepted, active and final PEP in the public domain, from PEP 1 to the 8000s — prose only, code examples removed.",
     "passageCount": 21810,
+    "unitCount": 26280,
     "bookCount": 394,
     "books": [
       "PEP 1 — PEP Purpose and Guidelines",
@@ -821,6 +844,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1719",
     "description": "From a restless youth in York through twenty-eight years on the island.",
     "passageCount": 1548,
+    "unitCount": 1818,
     "bookCount": 1,
     "books": [
       "Robinson Crusoe"
@@ -839,6 +863,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1597",
     "description": "The complete play, from the Chorus's 'two households' to the Prince's closing woe.",
     "passageCount": 447,
+    "unitCount": 528,
     "bookCount": 1,
     "books": [
       "Romeo and Juliet"
@@ -857,6 +882,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1811",
     "description": "Elinor and Marianne Dashwood, from Norland Park to Delaford, in fifty chapters.",
     "passageCount": 1848,
+    "unitCount": 2420,
     "bookCount": 1,
     "books": [
       "Sense and Sensibility"
@@ -875,6 +901,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1887–1902",
     "description": "Four full books: A Study in Scarlet, The Sign of the Four, the twelve Adventures and The Hound of the Baskervilles.",
     "passageCount": 3991,
+    "unitCount": 5438,
     "bookCount": 4,
     "books": [
       "A Study in Scarlet",
@@ -896,6 +923,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1812",
     "description": "Grimms' 'Snowdrop': the mirror on the wall, the seven dwarfs and the poisoned apple.",
     "passageCount": 62,
+    "unitCount": 77,
     "bookCount": 1,
     "books": [
       "Snow White"
@@ -914,6 +942,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1886",
     "description": "From the story of the door to Henry Jekyll's full statement of the case.",
     "passageCount": 439,
+    "unitCount": 565,
     "bookCount": 1,
     "books": [
       "Strange Case of Dr. Jekyll and Mr. Hyde"
@@ -932,6 +961,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "2004",
     "description": "All thirteen chapters, from 'We Have Some Planes' to 'How to Do It? A Different Way of Organizing the Government.'",
     "passageCount": 4091,
+    "unitCount": 4929,
     "bookCount": 1,
     "books": [
       "The 9/11 Commission Report"
@@ -950,6 +980,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1883",
     "description": "Thirty-six chapters, from Mastro Cherry's talking log to a real boy.",
     "passageCount": 745,
+    "unitCount": 1033,
     "bookCount": 1,
     "books": [
       "The Adventures of Pinocchio"
@@ -968,6 +999,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "c. 5th c. BCE",
     "description": "Thirteen chapters of numbered maxims, Laying Plans to The Use of Spies — Giles's commentary removed.",
     "passageCount": 310,
+    "unitCount": 326,
     "bookCount": 1,
     "books": [
       "The Art of War"
@@ -986,6 +1018,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1791",
     "description": "From a Boston boyhood to the Pennsylvania Assembly — the printer's own account.",
     "passageCount": 1001,
+    "unitCount": 1297,
     "bookCount": 1,
     "books": [
       "The Autobiography of Benjamin Franklin"
@@ -1004,6 +1037,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1887",
     "description": "Recollections of the development of his mind and character, from Shrewsbury to Down.",
     "passageCount": 418,
+    "unitCount": 530,
     "bookCount": 1,
     "books": [
       "The Autobiography of Charles Darwin"
@@ -1022,6 +1056,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "2022",
     "description": "All 66 books in clear modern English, Genesis to Revelation. Public domain since 2023.",
     "passageCount": 19749,
+    "unitCount": 21636,
     "bookCount": 66,
     "books": [
       "Genesis",
@@ -1105,6 +1140,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1611",
     "description": "Every verse of all 66 books, Genesis to Revelation. A Genesis verse beside one from Acts is fair game.",
     "passageCount": 20236,
+    "unitCount": 21329,
     "bookCount": 66,
     "books": [
       "Genesis",
@@ -1188,6 +1224,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1830",
     "description": "All fifteen books, 1 Nephi to Moroni, verse by verse.",
     "passageCount": 5372,
+    "unitCount": 5988,
     "bookCount": 15,
     "books": [
       "1 Nephi",
@@ -1220,6 +1257,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1848",
     "description": "From 'A spectre is haunting Europe' through Sections I–IV.",
     "passageCount": 266,
+    "unitCount": 315,
     "bookCount": 1,
     "books": [
       "The Communist Manifesto"
@@ -1238,6 +1276,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1844",
     "description": "All 117 chapters, from the Pharaon's return to Marseilles to 'Wait and hope.'",
     "passageCount": 7932,
+    "unitCount": 11173,
     "bookCount": 1,
     "books": [
       "The Count of Monte Cristo"
@@ -1256,6 +1295,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1925",
     "description": "All nine chapters of West Egg, green light and the boats against the current.",
     "passageCount": 972,
+    "unitCount": 1322,
     "bookCount": 1,
     "books": [
       "The Great Gatsby"
@@ -1274,6 +1314,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1831",
     "description": "Eleven books of Paris in 1482 — Esmeralda, Quasimodo and the cathedral.",
     "passageCount": 3217,
+    "unitCount": 4235,
     "bookCount": 1,
     "books": [
       "The Hunchback of Notre-Dame"
@@ -1292,6 +1333,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1769–1781",
     "description": "Letter by letter from Salzburg, Italy, Mannheim and Paris — dates revealed only after you submit.",
     "passageCount": 1427,
+    "unitCount": 1822,
     "bookCount": 1,
     "books": [
       "The Letters of Mozart"
@@ -1310,6 +1352,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1858",
     "description": "Lincoln's speeches in all seven joint debates, Ottawa to Alton (Douglas's are not in this edition).",
     "passageCount": 995,
+    "unitCount": 1317,
     "bookCount": 1,
     "books": [
       "The Lincoln–Douglas Debates"
@@ -1328,6 +1371,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1912",
     "description": "A survivor's account, from Southampton to the Carpathia — and the lessons of the loss.",
     "passageCount": 792,
+    "unitCount": 1034,
     "bookCount": 1,
     "books": [
       "The Loss of the S. S. Titanic"
@@ -1346,6 +1390,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1915",
     "description": "Gregor Samsa's transformation, in three parts.",
     "passageCount": 385,
+    "unitCount": 452,
     "bookCount": 1,
     "books": [
       "The Metamorphosis"
@@ -1364,6 +1409,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1930",
     "description": "Miss Marple's first full-length case, told by the vicar of St. Mary Mead.",
     "passageCount": 1230,
+    "unitCount": 1959,
     "bookCount": 1,
     "books": [
       "The Murder at the Vicarage"
@@ -1382,6 +1428,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1945–1946",
     "description": "Indictment, the first twenty-nine days of proceedings, and the Judgment — dates hidden until you submit.",
     "passageCount": 13950,
+    "unitCount": 18128,
     "bookCount": 5,
     "books": [
       "Indictment",
@@ -1404,6 +1451,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "c. 8th c. BC / 1900",
     "description": "All twenty-four books in Butler's prose, from the invocation of the Muse to Minerva's peace on Ithaca.",
     "passageCount": 1763,
+    "unitCount": 2015,
     "bookCount": 1,
     "books": [
       "The Odyssey"
@@ -1422,6 +1470,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "c. 429–401 BCE",
     "description": "Oedipus the King, Oedipus at Colonus and Antigone, played as one continuous story.",
     "passageCount": 646,
+    "unitCount": 780,
     "bookCount": 3,
     "books": [
       "Oedipus the King",
@@ -1442,6 +1491,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1910",
     "description": "From the Prologue's proof that the Opera ghost existed to Erik's last secret.",
     "passageCount": 1521,
+    "unitCount": 2015,
     "bookCount": 1,
     "books": [
       "The Phantom of the Opera"
@@ -1460,6 +1510,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1890",
     "description": "Twenty chapters of a portrait that ages in the attic.",
     "passageCount": 1332,
+    "unitCount": 1773,
     "bookCount": 1,
     "books": [
       "The Picture of Dorian Gray"
@@ -1478,6 +1529,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1903",
     "description": "Part I, Chapters I–XXIII: Tuscumbia, Anne Sullivan, w-a-t-e-r and Radcliffe.",
     "passageCount": 718,
+    "unitCount": 858,
     "bookCount": 1,
     "books": [
       "The Story of My Life"
@@ -1496,6 +1548,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1926",
     "description": "Paris, the fiesta at Pamplona and the road to Madrid, in three books.",
     "passageCount": 1361,
+    "unitCount": 2150,
     "bookCount": 1,
     "books": [
       "The Sun Also Rises"
@@ -1514,6 +1567,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1902",
     "description": "Flopsy, Mopsy, Cotton-tail and Peter — and Mr. McGregor's garden.",
     "passageCount": 36,
+    "unitCount": 44,
     "bookCount": 1,
     "books": [
       "The Tale of Peter Rabbit"
@@ -1532,6 +1586,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1890",
     "description": "From English Fairy Tales: straw, sticks and bricks, and the wolf at the door.",
     "passageCount": 23,
+    "unitCount": 37,
     "bookCount": 1,
     "books": [
       "The Three Little Pigs"
@@ -1550,6 +1605,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "c. 1300 / 1903",
     "description": "The Prologue and all four books of the narrative — Yule's notes, essays and indices removed.",
     "passageCount": 1850,
+    "unitCount": 2376,
     "bookCount": 1,
     "books": [
       "The Travels of Marco Polo"
@@ -1568,6 +1624,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1900",
     "description": "From the Kansas cyclone down the yellow brick road to the Emerald City and home again.",
     "passageCount": 790,
+    "unitCount": 947,
     "bookCount": 1,
     "books": [
       "The Wonderful Wizard of Oz"
@@ -1586,6 +1643,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1883",
     "description": "Six parts, from the old sea-dog at the Admiral Benbow to Silver's last escape.",
     "passageCount": 1220,
+    "unitCount": 1548,
     "bookCount": 1,
     "books": [
       "Treasure Island"
@@ -1604,6 +1662,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1870",
     "description": "Aboard the Nautilus with Captain Nemo, from the shifting reef to the Maelstrom.",
     "passageCount": 2031,
+    "unitCount": 2576,
     "bookCount": 1,
     "books": [
       "Twenty Thousand Leagues Under the Seas"
@@ -1622,6 +1681,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1790–2008",
     "description": "All 222 addresses from Washington to George W. Bush, president by president — dates hidden until you submit.",
     "passageCount": 31017,
+    "unitCount": 40430,
     "bookCount": 41,
     "books": [
       "George Washington",
@@ -1680,6 +1740,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1803–2010",
     "description": "Twenty-four landmark cases from Marbury v. Madison to Citizens United, with their concurrences and dissents.",
     "passageCount": 6166,
+    "unitCount": 8119,
     "bookCount": 24,
     "books": [
       "Marbury v. Madison (1803)",
@@ -1721,6 +1782,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1869",
     "description": "All fifteen books and both epilogues, from Anna Pávlovna's soirée to the philosophy of history.",
     "passageCount": 10567,
+    "unitCount": 13829,
     "bookCount": 1,
     "books": [
       "War and Peace"
@@ -1740,6 +1802,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1931–1937",
     "description": "장편 『인간문제』와 「소금」, 「지하촌」을 비롯해 황해도 농촌에서 간도까지 굶주림과 계급, 여성의 삶을 그린 소설 열아홉 편.",
     "passageCount": 4130,
+    "unitCount": 4677,
     "bookCount": 19,
     "books": [
       "파금",
@@ -1763,7 +1826,7 @@ export const CATALOG: WorkMeta[] = [
       "마약"
     ],
     "file": "books/kang-kyeong-ae-fiction.json",
-    "bytes": 1311978
+    "bytes": 1311980
   },
   {
     "id": "modern-korean-essays",
@@ -1777,6 +1840,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1922–1940",
     "description": "현진건의 「고도 순례 ― 경주」와 나도향의 「그믐달」에서 이효석의 「낙엽을 태우면서」와 이상의 「권태」까지, 일제강점기 작가 다섯 사람의 수필 예순두 편.",
     "passageCount": 1422,
+    "unitCount": 1640,
     "bookCount": 5,
     "books": [
       "현진건 수필",
@@ -1786,7 +1850,7 @@ export const CATALOG: WorkMeta[] = [
       "김유정 수필"
     ],
     "file": "books/modern-korean-essays.json",
-    "bytes": 513897
+    "bytes": 513901
   },
   {
     "id": "kim-dong-in-stories",
@@ -1800,6 +1864,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1919–1930",
     "description": "『창조』의 「약한 자의 슬픔」부터 「신앙으로」까지, 「배따라기」·「감자」·「광염 소나타」를 비롯한 김동인의 단편 서른세 편.",
     "passageCount": 3912,
+    "unitCount": 4862,
     "bookCount": 33,
     "books": [
       "약한 자의 슬픔",
@@ -1837,7 +1902,7 @@ export const CATALOG: WorkMeta[] = [
       "신앙으로"
     ],
     "file": "books/kim-dong-in-stories.json",
-    "bytes": 1316732
+    "bytes": 1316734
   },
   {
     "id": "kim-yu-jeong-stories",
@@ -1851,6 +1916,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1933–1937",
     "description": "「봄·봄」과 「동백꽃」을 비롯해 강원도 산골과 서울 뒷골목의 가난한 사람들을 해학으로 그린 단편 스물네 편.",
     "passageCount": 1760,
+    "unitCount": 2029,
     "bookCount": 24,
     "books": [
       "산골 나그네",
@@ -1879,7 +1945,7 @@ export const CATALOG: WorkMeta[] = [
       "연기"
     ],
     "file": "books/kim-yu-jeong-stories.json",
-    "bytes": 631418
+    "bytes": 631420
   },
   {
     "id": "presidential-speeches",
@@ -1896,7 +1962,8 @@ export const CATALOG: WorkMeta[] = [
       "text": "대통령기록관 연설기록, 공공누리 제3유형(출처표시·변경금지)",
       "url": "https://www.pa.go.kr/research/contents/speech/index.jsp"
     },
-    "passageCount": 18098,
+    "passageCount": 17350,
+    "unitCount": 18100,
     "bookCount": 13,
     "books": [
       "이승만",
@@ -1914,7 +1981,7 @@ export const CATALOG: WorkMeta[] = [
       "윤석열"
     ],
     "file": "books/presidential-speeches.json",
-    "bytes": 5802659
+    "bytes": 5793338
   },
   {
     "id": "maui-taeja",
@@ -1928,6 +1995,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1926–1927",
     "description": "버림받은 왕자 궁예의 흥망에서 고려에 항복하기를 거부하고 베옷 차림으로 금강산에 든 마지막 태자까지, 신라의 몰락을 그린 역사 소설.",
     "passageCount": 2570,
+    "unitCount": 2754,
     "bookCount": 1,
     "books": [
       "마의태자"
@@ -1947,6 +2015,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1923–1930",
     "description": "젊어지는 샘물부터 칠칠단에게서 누이를 구해 내는 곡마단 소년, 혹을 노래 주머니로 알고 떼어 간 도깨비들까지, 《어린이》를 펴낸 방정환의 동화와 소년소설과 동화극.",
     "passageCount": 1140,
+    "unitCount": 1304,
     "bookCount": 23,
     "books": [
       "이상한 샘물",
@@ -1974,7 +2043,7 @@ export const CATALOG: WorkMeta[] = [
       "노래 주머니"
     ],
     "file": "books/bang-jeong-hwan-stories.json",
-    "bytes": 430511
+    "bytes": 430517
   },
   {
     "id": "samguk-sagi",
@@ -1991,7 +2060,8 @@ export const CATALOG: WorkMeta[] = [
       "text": "국사편찬위원회 한국사데이터베이스 원문, 공공누리 제1유형",
       "url": "https://www.data.go.kr/data/15053635/fileData.do"
     },
-    "passageCount": 3308,
+    "passageCount": 2915,
+    "unitCount": 3308,
     "bookCount": 4,
     "books": [
       "신라본기",
@@ -2000,7 +2070,7 @@ export const CATALOG: WorkMeta[] = [
       "열전"
     ],
     "file": "books/samguk-sagi.json",
-    "bytes": 580221
+    "bytes": 574900
   },
   {
     "id": "samguk-yusa",
@@ -2017,7 +2087,8 @@ export const CATALOG: WorkMeta[] = [
       "text": "국사편찬위원회 한국사데이터베이스 원문, 공공누리 제1유형",
       "url": "https://www.data.go.kr/data/15053634/fileData.do"
     },
-    "passageCount": 1514,
+    "passageCount": 1244,
+    "unitCount": 1514,
     "bookCount": 8,
     "books": [
       "기이",
@@ -2030,7 +2101,7 @@ export const CATALOG: WorkMeta[] = [
       "효선"
     ],
     "file": "books/samguk-yusa.json",
-    "bytes": 307615
+    "bytes": 304017
   },
   {
     "id": "sangnoksu",
@@ -2044,12 +2115,13 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1935–1936",
     "description": "한곡리와 청석골에서 농촌 계몽에 젊음을 바친 박동혁과 채영신의 이야기.",
     "passageCount": 1593,
+    "unitCount": 1736,
     "bookCount": 1,
     "books": [
       "상록수"
     ],
     "file": "books/sangnoksu.json",
-    "bytes": 616201
+    "bytes": 616207
   },
   {
     "id": "krv-bible",
@@ -2062,7 +2134,8 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "1961",
     "description": "창세기에서 요한계시록까지, 1961년 개역한글판의 옛 맞춤법 그대로 담은 신구약 66권 전체.",
-    "passageCount": 13711,
+    "passageCount": 13388,
+    "unitCount": 14504,
     "bookCount": 66,
     "books": [
       "창세기",
@@ -2133,7 +2206,7 @@ export const CATALOG: WorkMeta[] = [
       "요한계시록"
     ],
     "file": "books/krv-bible.json",
-    "bytes": 4737640
+    "bytes": 4731138
   },
   {
     "id": "yi-sang-fiction",
@@ -2147,6 +2220,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1930–1939",
     "description": "유일한 장편 『12월 12일』에서 「지주회시」와 「날개」를 거쳐 「실화」와 「김유정」까지, 이상의 소설 열세 편.",
     "passageCount": 1513,
+    "unitCount": 1788,
     "bookCount": 13,
     "books": [
       "12월 12일",
@@ -2178,6 +2252,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1926–1943",
     "description": "동반자 작가 시절의 「도시와 유령」과 「노령근해」에서 「메밀꽃 필 무렵」을 거쳐 「하얼빈」과 「풀잎」까지, 발표순으로 엮은 이효석의 단편 쉰여섯 편.",
     "passageCount": 4511,
+    "unitCount": 5221,
     "bookCount": 56,
     "books": [
       "가로의 요술사",
@@ -2238,7 +2313,7 @@ export const CATALOG: WorkMeta[] = [
       "사냥"
     ],
     "file": "books/yi-hyo-seok-stories.json",
-    "bytes": 1633387
+    "bytes": 1633390
   },
   {
     "id": "colonial-era-poems",
@@ -2252,6 +2327,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1939–1955",
     "description": "심훈의 『그날이 오면』, 『박용철 전집』의 시집, 윤동주의 『하늘과 바람과 별과 시』 — 일제강점기를 살다 간 세 시인의 유고 시집.",
     "passageCount": 493,
+    "unitCount": 521,
     "bookCount": 3,
     "books": [
       "그날이 오면",
@@ -2259,7 +2335,7 @@ export const CATALOG: WorkMeta[] = [
       "하늘과 바람과 별과 시"
     ],
     "file": "books/colonial-era-poems.json",
-    "bytes": 184603
+    "bytes": 184617
   },
   {
     "id": "constituent-assembly-1948",
@@ -2276,7 +2352,8 @@ export const CATALOG: WorkMeta[] = [
       "text": "국회회의록(국회사무처), 공공누리 제1유형",
       "url": "https://record.assembly.go.kr"
     },
-    "passageCount": 4092,
+    "passageCount": 4089,
+    "unitCount": 5114,
     "bookCount": 5,
     "books": [
       "개원",
@@ -2286,7 +2363,7 @@ export const CATALOG: WorkMeta[] = [
       "정부 수립"
     ],
     "file": "books/constituent-assembly-1948.json",
-    "bytes": 1815618
+    "bytes": 1815015
   },
   {
     "id": "hanjungnok",
@@ -2301,6 +2378,7 @@ export const CATALOG: WorkMeta[] = [
     "description": "사도세자의 비 혜경궁 홍씨가 임오화변과 친정의 몰락을 증언하며 궁중에서 보낸 육십 년을 돌아본 회고록.",
     "oldHangul": true,
     "passageCount": 885,
+    "unitCount": 937,
     "bookCount": 1,
     "books": [
       "한중록"
@@ -2320,6 +2398,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1920–1931",
     "description": "「희생화」와 「빈처」에서 「운수 좋은 날」·「B사감과 러브레터」·「고향」을 거쳐 「서투른 도적」까지, 식민지 조선의 가난과 지식인의 번민을 그린 현진건의 단편 열아홉 편.",
     "passageCount": 1410,
+    "unitCount": 1657,
     "bookCount": 19,
     "books": [
       "희생화",
@@ -2343,6 +2422,6 @@ export const CATALOG: WorkMeta[] = [
       "서투른 도적"
     ],
     "file": "books/hyeon-jin-geon-stories.json",
-    "bytes": 497788
+    "bytes": 497789
   }
 ];

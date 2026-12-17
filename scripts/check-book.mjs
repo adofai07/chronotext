@@ -50,7 +50,10 @@ const CODE_BLOCKS = /\n```\n[\s\S]*?\n```/g;
 const withoutCode = (text) => text.replace(CODE_BLOCKS, " [code]").replace(/`[^`\n]*`/g, "code");
 const prose = (text) => (format === "code" ? withoutCode(text) : text);
 const count = (text, re) => (text.match(re) ?? []).length;
-const fraction = (list) => list.length / texts.length;
+// As in the corpus tests, the size and shares are of the passages the build cut the work into before any
+// were merged (the manifest's unitCount); for a work the manifest does not list yet, of its passages.
+const units = listed?.unitCount ?? texts.length;
+const fraction = (list) => list.length / units;
 // An Old Hangul syllable is several code points (L V T jamo, a tone mark) but one character to a reader.
 const OLD_SYLLABLE = /[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*[〮〯]?|[가-힣][ᆨ-ᇿퟋ-ퟻ]+[〮〯]?/g;
 const length = (t) => (oldHangul ? t.replace(OLD_SYLLABLE, "가").length : t.length);
@@ -63,9 +66,9 @@ const complete = ends ? (t) => ends.test(t) : (t) => COMPLETE.test(t) || SIGN_OF
 const cut = texts.map((t) => withoutCode(t).trim()).filter((t) => !complete(t));
 const percents = work.passages.map(([, percent]) => percent);
 
-console.log(`${id}: ${texts.length} passages · lang ${lang} · format ${format}${ends ? ` · ends ${ends}` : ""}${oldHangul ? " · Old Hangul syllables count as one" : ""}`);
+console.log(`${id}: ${texts.length} passages (${units} as cut) · lang ${lang} · format ${format}${ends ? ` · ends ${ends}` : ""}${oldHangul ? " · Old Hangul syllables count as one" : ""}`);
 const rules = [
-  ["more than 250 passages", texts.length, texts.length > 250],
+  ["more than 250 passages as cut", units, units > 250],
   ["at least 3 sections", work.sections.length, work.sections.length >= 3],
   ["shortest passage ≥ " + chars(10), lengths[0], lengths[0] >= chars(10)],
   ["longest passage ≤ " + chars(900), lengths.at(-1), lengths.at(-1) <= chars(900)],

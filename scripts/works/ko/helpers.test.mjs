@@ -221,6 +221,11 @@ describe("unplayable", () => {
     expect(kept).toEqual([{ text: "좋은 문장." }]);
     expect(dropped).toEqual(["lost syllable (?)", "stray jamo"]);
   });
+  it("keepPlayable passes the widest seam of a gap on to the unit after it, in the same section", () => {
+    const unit = (text, joinBefore, section = "1") => ({ section, text, ...(joinBefore ? { joinBefore } : {}) });
+    const units = [unit("노래를 부른다."), unit("여?는 노래\n둘째 줄", "\n"), unit("그는 웃었다.", " "), unit("여?는 줄", " "), unit("다음 장.", " ", "2")];
+    expect(keepPlayable(units)).toEqual([unit("노래를 부른다."), unit("그는 웃었다.", "\n"), unit("다음 장.", " ", "2")]);
+  });
 });
 
 describe("scenes", () => {

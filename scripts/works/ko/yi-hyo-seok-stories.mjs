@@ -920,8 +920,8 @@ const VERSE_SPACE = "\u001D";
 /**
  * `verse`: [[first line, number of lines, occurrences = 1]]. Each block of one-line paragraphs
  * becomes one paragraph whose lines are joined by LINE; the block and the paragraph after it start
- * on a new line. Neither LINE nor VERSE_SPACE is whitespace, so no sentence (and no passage) ends
- * inside a block.
+ * on a new line (after a scene break too, which a passage never spans but a later merge may).
+ * Neither LINE nor VERSE_SPACE is whitespace, so no sentence (and no passage) ends inside a block.
  */
 function markVerse(input, specs, found) {
   const paras = [...input];
@@ -938,7 +938,8 @@ function markVerse(input, specs, found) {
     found.set(first, (found.get(first) ?? 0) + 1);
     out.push(LINE + lines.join(LINE).replace(/([.!?…]+["”’」』)]*) /g, `$1${VERSE_SPACE}`));
     i += n - 1;
-    if (i + 1 < paras.length && !isBreak(paras[i + 1])) paras[i + 1] = LINE + paras[i + 1];
+    const next = paras.findIndex((p, j) => j > i && !isBreak(p));
+    if (next >= 0) paras[next] = LINE + paras[next];
   }
   return out;
 }
@@ -1070,6 +1071,7 @@ function mendBoundaries(passages, signoffs = []) {
  * groupProse per scene. It leaves out (and reports) a fragment shorter than its minimum when no
  * passage precedes it, so a short opening line of a scene ('아세아 대륙의 동방 소비에트 연방의
  * 일단.') is put back in front of the scene's first passage. Anything else left out goes to `onDrop`.
+ * Returns the passages with their LINE marks, for restoreLines.
  */
 function groupStory(groupProse, paras, options, signoffs, onDrop) {
   return splitScenes(paras).flatMap((scene) => {
@@ -1080,19 +1082,21 @@ function groupStory(groupProse, paras, options, signoffs, onDrop) {
       passages[0] = `${left.shift()} ${passages[0]}`;
     }
     for (const text of left) onDrop(text);
-    return mendBoundaries(passages, signoffs).map(restoreLines);
+    return mendBoundaries(passages, signoffs);
   });
 }
 
-function units(story, text, groupProse) {
+function units(story, text, { groupProse, renderUnits }) {
   const sections = storySections(text, story);
   const quoteStyle = quoteStyleOf(sections.flatMap((s) => s.paragraphs).join(" "));
   const signoffs = (story.verse ?? []).filter(([, , , kind]) => kind === "signoff").map(([first]) => first);
   const out = [];
   for (const section of sections) {
     const passages = groupStory(groupProse, section.paragraphs, { quoteStyle }, signoffs, (t) => logDrop(story, t.length < MIN_KEEP ? "too short" : "too long", t));
-    const kept = keepPlayable(passages, { onDrop: (t, reason) => logDrop(story, reason, t) });
-    out.push(...kept.map((t) => ({ section: section.label, text: t })));
+    // A passage cut where a verse, a sign-off or the line after one starts keeps the line break as its
+    // joinBefore, so a later merge sets the block off again.
+    const rendered = renderUnits(passages, restoreLines).map((unit) => ({ section: section.label, ...unit }));
+    out.push(...keepPlayable(rendered, { onDrop: (unit, reason) => logDrop(story, reason, unit.text) }));
   }
   const drops = [...dropped].filter(([key]) => key.startsWith(`${story.title}: `));
   if (drops.length) console.log(`yi-hyo-seok-stories: ${story.title}: dropped ${drops.map(([key, n]) => `${n} (${key.slice(story.title.length + 2)})`).join(", ")}`);
@@ -1116,12 +1120,12 @@ export default {
       ? {
           title: story.title,
           load: (helpers) => loadSunan(helpers, story),
-          units: (raw, { groupProse }) => units(story, sunanText(raw, story), groupProse),
+          units: (raw, helpers) => units(story, sunanText(raw, story), helpers),
         }
       : {
           title: story.title,
           load: (helpers) => pageText(helpers, story.revid),
-          units: (raw, { groupProse }) => units(story, cleanPage(raw, story), groupProse),
+          units: (raw, helpers) => units(story, cleanPage(raw, story), helpers),
         },
   ),
 };

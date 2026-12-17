@@ -630,13 +630,16 @@ function lengthCost(length) {
  * quotation when avoidable, and crossing a part mark (×, ○ ○, I/II …) only to avoid ending on a
  * line without punctuation. Lines stay on their own lines ("\n") and stanzas apart ("\n\n"; a
  * stanza gap counts as one character in the budget). A HARD mark splits the poem into parts grouped
- * on their own (the speeches of 삼부곡).
+ * on their own (the speeches of 삼부곡). Returns units { text, joinBefore }: each passage after the
+ * first keeps what separated it from the one before (its first segment's glue; a stanza gap after a
+ * HARD mark), so a later merge of the two reads as the poem does.
  */
 export function groupPoem(blocks, splitSentences, { runOnSplits, sentenceEnds = [], noEnds = [] } = {}) {
   const hard = blocks.indexOf(HARD);
   if (hard >= 0) {
     const rest = { runOnSplits, sentenceEnds, noEnds };
-    return [...groupPoem(blocks.slice(0, hard), splitSentences, rest), ...groupPoem(blocks.slice(hard + 1), splitSentences, rest)];
+    const [first, ...after] = groupPoem(blocks.slice(hard + 1), splitSentences, rest);
+    return [...groupPoem(blocks.slice(0, hard), splitSentences, rest), ...(first ? [{ ...first, joinBefore: glue("break") }, ...after] : [])];
   }
   const segs = segmentsOf(blocks, splitSentences, runOnSplits);
   for (const s of segs) {
@@ -667,7 +670,10 @@ export function groupPoem(blocks, splitSentences, { runOnSplits, sentenceEnds = 
   }
   const cuts = [];
   for (let j = n; j > 0; j = from[j]) cuts.unshift([from[j], j]);
-  return cuts.map(([i, j]) => segs.slice(i, j).map((s, k) => (k === 0 ? s.text : glue(s.before) + s.text)).join(""));
+  return cuts.map(([i, j]) => ({
+    text: segs.slice(i, j).map((s, k) => (k === 0 ? s.text : glue(s.before) + s.text)).join(""),
+    ...(i > 0 ? { joinBefore: glue(segs[i].before) } : {}),
+  }));
 }
 
 // ── Pieces ───────────────────────────────────────────────────────────────────
@@ -893,11 +899,16 @@ function yunPieces(pages) {
   return pieces;
 }
 
-/** Pieces → units. Prose goes through groupProse scene by scene; poems through groupPoem. */
-function unitsOf(pieces, { groupProse, splitSentences }, stats) {
+/**
+ * Pieces → units. Prose goes through groupProse scene by scene; poems through groupPoem. Each unit
+ * after the first of its piece keeps what separated it from the one before (joinBefore): in a poem a
+ * line break or a stanza gap, in prose a space (also across a scene break), or a line break where
+ * quoted verse meets the prose.
+ */
+function unitsOf(pieces, { groupProse, splitSentences, renderUnits }, stats) {
   const units = [];
   for (const piece of pieces) {
-    let texts;
+    let passages;
     if (piece.kind === "poem") {
       const sentenceEnds = SENTENCE_ENDS[piece.sub] ?? [];
       const noEnds = NO_ENDS[piece.sub] ?? [];
@@ -905,7 +916,7 @@ function unitsOf(pieces, { groupProse, splitSentences }, stats) {
       const lines = piece.blocks.flatMap((b) => (Array.isArray(b) ? b.map((l) => l.trim()) : []));
       for (const end of sentenceEnds) if (!lines.some((l) => l.endsWith(end))) throw new Error(`colonial-era-poems: ${piece.sub}: sentence end "${end}" not found`);
       for (const line of noEnds) if (lines.filter((l) => l === line).length !== 1) throw new Error(`colonial-era-poems: ${piece.sub}: line "${line}" not found once`);
-      texts = groupPoem(piece.blocks, splitSentences, { runOnSplits: RUN_ON_SPLITS[piece.sub], sentenceEnds, noEnds });
+      passages = groupPoem(piece.blocks, splitSentences, { runOnSplits: RUN_ON_SPLITS[piece.sub], sentenceEnds, noEnds });
     } else {
       // Paragraphs are single lines, except quoted verse, which keeps its lines. Scene by scene (one
       // quote style per piece), so no passage spans a break; a short remainder joins its neighbour.
@@ -915,9 +926,9 @@ function unitsOf(pieces, { groupProse, splitSentences }, stats) {
       );
       const scenes = splitScenes(paras);
       const options = { ...piece.prose, quoteStyle: detectQuoteStyle(scenes.flat().join(" ")), onDrop: (t) => stats.long.push(t) };
-      texts = scenes.flatMap((scene) => joinShort(groupProse(scene, options))).map(unfence);
+      passages = renderUnits(scenes.flatMap((scene) => joinShort(groupProse(scene, options))), unfence);
     }
-    for (const text of texts) units.push({ section: piece.section, text });
+    for (const passage of passages) units.push({ section: piece.section, ...passage });
   }
   return keepPlayable(units, { allowJamo: ALLOW_JAMO, onDrop: (u, reason) => stats.unplayable.push([reason, u.section, u.text]) });
 }

@@ -19,15 +19,19 @@ export function joinSuffix(first, second) {
 const REOPEN = { "”": "“", "’": "‘", "）": "（" };
 
 /**
- * Joins two consecutive units into one. A work that cuts inside a quotation or note closes it at the
- * end of the first unit and reopens it at the start of the next, and lists the marks it added as
- * `closes` and `opens` (scripts/works/lzh/_hdb-xml.mjs); when the two mirror each other, the join
- * drops them, so the block reads as the source does. The block keeps the second unit's `closes`.
+ * Joins two consecutive units into one, with what separated them where they were cut: the second
+ * unit's `joinBefore` (a line break before a line or block of its own, a blank line before a stanza;
+ * see seamBetween in scripts/lib/chunker.mjs), else the work's `joiner`. A work that cuts inside a
+ * quotation or note closes it at the end of the first unit and reopens it at the start of the next,
+ * and lists the marks it added as `closes` and `opens` (scripts/works/lzh/_hdb-xml.mjs); when the two
+ * mirror each other, the join drops them, so the block reads as the source does. The block keeps the
+ * first unit's `joinBefore` and the second unit's `closes`.
  */
 export function joinUnits(a, b, joiner) {
+  const join = b.joinBefore ?? joiner;
   const seam =
     a.closes && b.opens === [...a.closes].reverse().map((mark) => REOPEN[mark]).join("") && a.text.endsWith(a.closes) && b.text.startsWith(b.opens);
-  const text = seam ? `${a.text.slice(0, -a.closes.length)}${joiner}${b.text.slice(b.opens.length)}` : `${a.text}${joiner}${b.text}`;
+  const text = seam ? `${a.text.slice(0, -a.closes.length)}${join}${b.text.slice(b.opens.length)}` : `${a.text}${join}${b.text}`;
   const { closes, ...rest } = a;
   return { ...rest, suffix: joinSuffix(a.suffix, b.suffix), text, ...(b.closes ? { closes: b.closes } : {}) };
 }
@@ -53,18 +57,29 @@ export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = I
 
     const sameSection = (a, b) => a && b && a.bookIndex === b.bookIndex && (scope === "book" || a.section === b.section);
     const join = (a, b) => joinUnits(a, b, joiner);
+    /** `unit` with `join` as its joinBefore, left out when it is the joiner. */
+    const joinedBy = ({ joinBefore, ...unit }, join) => (join === joiner ? unit : { ...unit, joinBefore: join });
     /**
      * Moves only the neighbour's nearest sentence into the block, when a whole merge is too long. Only
      * in running text, whose blocks join like sentences (" ", or "" in classical Chinese), never lines.
+     * The rest of the neighbour keeps its text as written, and what parted it from the sentence taken
+     * becomes the seam between the two.
      */
     const borrow = (side, neighbour, unit) => {
       if (unit.suffix || joiner.trim() !== "" || joiner.includes("\n") || neighbour.text.length + joiner.length + unit.text.length <= maxLength) return null;
       const sentences = splitSentences(neighbour.text, sentenceOptions);
       if (sentences.length < 2) return null;
       const taken = side === "previous" ? sentences.at(-1) : sentences[0];
-      const rest = (side === "previous" ? sentences.slice(0, -1) : sentences.slice(1)).join(joiner);
-      const block = { ...unit, text: side === "previous" ? `${taken}${joiner}${unit.text}` : `${unit.text}${joiner}${taken}` };
-      return { side, block, rest: { ...neighbour, text: rest } };
+      const at = side === "previous" ? neighbour.text.length - taken.length : 0;
+      const exact = neighbour.text.slice(at, at + taken.length) === taken;
+      if (side === "previous") {
+        const rest = exact ? neighbour.text.slice(0, at).trimEnd() : sentences.slice(0, -1).join(joiner);
+        const block = joinedBy({ ...unit, text: `${taken}${unit.joinBefore ?? joiner}${unit.text}` }, exact ? neighbour.text.slice(rest.length, at) : joiner);
+        return { side, block, rest: { ...neighbour, text: rest } };
+      }
+      const rest = exact ? neighbour.text.slice(taken.length).trimStart() : sentences.slice(1).join(joiner);
+      const block = { ...unit, text: `${unit.text}${neighbour.joinBefore ?? joiner}${taken}` };
+      return { side, block, rest: joinedBy({ ...neighbour, text: rest }, exact ? neighbour.text.slice(taken.length, neighbour.text.length - rest.length) : joiner) };
     };
     const next = [];
     let changed = false;

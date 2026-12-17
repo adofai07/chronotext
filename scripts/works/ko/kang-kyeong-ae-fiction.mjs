@@ -892,7 +892,7 @@ export function prepareParagraphs(paras, { style, noSplit = [], songs = [], song
 const books = STORIES.map((story) => ({
   title: story.title,
   load: (helpers) => pageOf(helpers, story.revid),
-  units: (raw, { groupProse, splitSentences, detectQuoteStyle }) => {
+  units: (raw, { groupProse, splitSentences, detectQuoteStyle, renderUnits }) => {
     const sections = storySections(story, raw);
     checkNoSplit(story, sections);
     const quoteStyle = detectQuoteStyle(sections.flatMap((s) => s.paras).join(" "));
@@ -911,14 +911,19 @@ const books = STORIES.map((story) => ({
     joinSpeech.forEach((opening, n) => {
       if (joinFound[n] !== 1) throw new Error(`kang-kyeong-ae-fiction ${story.title}: joinSpeech "${opening}" found ${joinFound[n]} time(s)`);
     });
+    // A passage cut where a song starts or ends keeps the line break that sets the song off as its
+    // joinBefore, so a later merge sets it off again.
     const units = prepared.flatMap(({ label, paras }) =>
-      groupScenes(groupProse, paras, {
-        quoteStyle,
-        onDrop: (text) => {
-          // Over the length cap, or a fragment under minKeep that could not merge into the passage before it.
-          console.warn(`kang-kyeong-ae-fiction ${story.title}: dropped a passage (${text.length} characters): ${text.slice(0, 60)}…`);
-        },
-      }).map((text) => ({ section: label, text: setOffSongs(unmark(text), songTexts) })),
+      renderUnits(
+        groupScenes(groupProse, paras, {
+          quoteStyle,
+          onDrop: (text) => {
+            // Over the length cap, or a fragment under minKeep that could not merge into the passage before it.
+            console.warn(`kang-kyeong-ae-fiction ${story.title}: dropped a passage (${text.length} characters): ${text.slice(0, 60)}…`);
+          },
+        }),
+        (text) => setOffSongs(unmark(text), songTexts),
+      ).map((unit) => ({ section: label, ...unit })),
     );
     return keepPlayable(units, {
       ...story.playable,

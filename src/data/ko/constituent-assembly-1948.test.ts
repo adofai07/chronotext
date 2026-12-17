@@ -8,9 +8,10 @@ import type { CompactWork, WorkCredit } from "../types";
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/constituent-assembly-1948.json", import.meta.url), "utf8")) as CompactWork;
 const texts = book.passages.map(([, , text]) => text);
-// The boundary review may merge neighbouring passages of a sitting, joining them with a line break (the
-// work's joiner) up to 390 characters, so `all` reads the same however many it merges. The checks hold
-// before and after the review (checked against simulated merges from none to all).
+// The boundary review may merge neighbouring passages of a sitting up to 390 characters, joining them as the
+// cut parted them: with a line break where a turn or a line starts, with a space inside a line. `all` joins
+// passages with a line break, so a check on it holds however many are merged unless it spans a cut inside a
+// line. The checks hold before and after the review (checked against simulated merges from none to all).
 const all = texts.join("\n");
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 /** The one passage containing `needle` (fails if there is not exactly one). */
@@ -145,7 +146,8 @@ describe("제헌국회 헌법 제정 회의록 (constituent-assembly-1948)", () 
     expect(count(all, /○/g)).toBe(turns.length);
     expect(all).not.toContain("◯");
     for (const text of texts) expect(text, text.slice(0, 40)).not.toMatch(/^\n|\n$|\n\n| \n|\n | {2}/);
-    expect(passageWith("○부의장 김동원 제17차 회의 개회하겠읍니다.")).toMatch(/(?:^|\n)○부의장 김동원 제17차 회의 개회하겠읍니다\.(?:\n|$)/);
+    // A turn opens a line; a passage cut after its first sentence goes on after a space where the review joins the next.
+    expect(passageWith("○부의장 김동원 제17차 회의 개회하겠읍니다.")).toMatch(/(?:^|\n)○부의장 김동원 제17차 회의 개회하겠읍니다\.(?: |$)/);
     passageWith("○김 식 의원 제2장 8조의 「모든 국민은 법률 앞에 평등하며");
     passageWith("○의장 이승만 이의없으면 이 조문을 접수합니다.");
     passageWith("○국회선거위원회사무총장 전규홍 지금부터 국회 제1차 회의를 시작합니다.");
@@ -238,10 +240,11 @@ describe("제헌국회 헌법 제정 회의록 (constituent-assembly-1948)", () 
     expect(open.filter((line) => !closings.includes(line))).toEqual(open.includes(rules) ? [rules] : []);
     expect(`${all}\n`).toContain(`\n${rules}\n`);
     // Sentences too long for a passage are cut after a clause's comma: 8 passages before the review, which
-    // may join the next to one; their lines and the 13 other lines that end on a comma stay.
-    expect(texts.filter((text) => /,$/.test(text)).length).toBeLessThanOrEqual(8);
-    expect(count(`${all}\n`, /,\n/g)).toBe(21);
-    expect(`${passageWith("민족의 단결을 공고히 하며,")}\n`).toContain("민족의 단결을 공고히 하며,\n");
+    // may join the next to one, with a space (the line goes on); the 13 lines that end on a comma stay.
+    const commaCuts = texts.filter((text) => /,$/.test(text)).length;
+    expect(commaCuts).toBeLessThanOrEqual(8);
+    expect(count(`${all}\n`, /,\n/g)).toBe(13 + commaCuts);
+    expect(passageWith("민족의 단결을 공고히 하며,")).toMatch(/민족의 단결을 공고히 하며,(?: |$)/);
     expect(passageWith("민족의 단결을 공고히 하며,")).toMatch(/(?:^|\n)○조헌영 의원 \(낭독\)\n목차\n전문\n제1장 총강/);
   });
 

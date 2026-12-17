@@ -22,7 +22,7 @@
 // (여성, 1936.4): a sketch of about 540 syllables whose only source, the 공유마당 record gongu:9000406,
 // is complete but garbled ('갑 하나카', '나각오는') with nothing to correct it against.
 
-import { QUOTE_MARKS, quoteDepthAfter } from "../../lib/chunker.mjs";
+import { QUOTE_MARKS, quoteDepthAfter, seamBetween } from "../../lib/chunker.mjs";
 import { fetchRange } from "./_http.mjs";
 import { OKHC_URL, okhcRecords, parseRecord } from "./_okhc.mjs";
 import { alignChars, buildVocab, foldChar, respaceFromTwin, wrapDecision } from "./_align.mjs";
@@ -181,8 +181,8 @@ export const STORIES = [
     // '이뿐이가 얼른 올라와야…') and are not listed: each is broken where a clause ending on a comma
     // meets the speech the page sets as its next paragraph ('…더 책하지 않고, / "어 망할 자식두…"
     // 하고'; the last erratum above keeps the first break there), so two passages end on a comma.
-    // Listed, they would make four passages over the usual cap (0.197% of 2029), within the check's
-    // 0.2% only until the boundary review merges passages and leaves fewer than 2000.
+    // Listed, they would make four passages over the usual cap: 0.197% of the 2029 the work is cut into,
+    // only just within the check's 0.2%.
     long: ["징역살이 맨 마지막 밤이 깊었을 제"],
   },
   {
@@ -815,6 +815,21 @@ export function groupStory(story, paras, { groupProse, splitSentences }, options
 /** A grouped passage → its text: quotatives rejoined, kept line breaks restored. */
 const finish = (text) => text.replaceAll(NOSPLIT, "").replaceAll(LINE_MARK, "\n");
 
+/**
+ * The units of a story, finished, each after the first of its section with what separates it from the
+ * one before (joinBefore): a passage holding kept lines (가을's bill of sale, and the passage that ends
+ * on the line added to it) stands apart from its neighbours on lines of its own; any other follows the
+ * one before as the two would read in one passage (seamBetween).
+ */
+function finishUnits(units) {
+  const lines = (unit) => unit.text.includes(LINE_MARK);
+  return units.map((unit, i) => {
+    const previous = units[i - 1];
+    if (previous?.section !== unit.section) return { ...unit, text: finish(unit.text) };
+    return { ...unit, text: finish(unit.text), joinBefore: lines(previous) || lines(unit) ? "\n" : seamBetween(previous.text, unit.text, finish) };
+  });
+}
+
 export default {
   id: "kim-yu-jeong-stories",
   title: "김유정 단편선",
@@ -842,7 +857,7 @@ export default {
           console.warn(`${story.title}: passage left out (too long, or a fragment too short): ${text.slice(0, 60)}…`);
         },
       };
-      const units = groupStory(story, paras, { groupProse, splitSentences }, options).map((unit) => ({ ...unit, text: finish(unit.text) }));
+      const units = finishUnits(groupStory(story, paras, { groupProse, splitSentences }, options));
       return keepPlayable(units, {
         onDrop: (unit, reason) => {
           console.warn(`${story.title}: ${reason}: ${unit.text.slice(0, 80)}`);

@@ -29,9 +29,8 @@
 // Lists: each item is a paragraph, its bold lead-in ("Truthful:") kept in the text. The one ordered
 // list, the four core values ("This numbered list above…"), keeps its numbers: "1. Broadly safe: …".
 // Inside a passage a list sits on lines of its own: a line break goes before each item and before the
-// paragraph after the list, where the page starts a new line too. These breaks are groupProse's only:
-// where the boundary review joins two passages it uses the work's joiner, a space, so items that a
-// merge brings together run on in one line.
+// paragraph after the list, where the page starts a new line too. A passage that opens on such a line
+// keeps the break as its joinBefore, so items that a later merge brings together keep their lines.
 //
 // Two slips of the web page are fixed. 'trivially "safe” from' opens with a straight quotation mark
 // (also in the GitHub markdown), which unbalances its passage; it becomes “safe”. And '…relationships
@@ -264,9 +263,9 @@ export default {
     {
       title: "Claude's Constitution",
       load: loadPage,
-      units: (raw, { groupProse }) =>
+      units: (raw, { groupProse, renderUnits }) =>
         parseConstitution(raw).flatMap((section) =>
-          groupProse(section.paragraphs).map((text) => ({ section: section.label, text: text.replaceAll(` ${LINE}`, "\n").replaceAll(LINE, "") })),
+          renderUnits(groupProse(section.paragraphs), (text) => text.replaceAll(` ${LINE}`, "\n").replaceAll(LINE, "")).map((unit) => ({ section: section.label, ...unit })),
         ),
     },
   ],

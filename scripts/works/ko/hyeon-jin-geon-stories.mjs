@@ -895,11 +895,16 @@ export default {
         const section = part ? String(part) : story.title;
         const scenes = splitScenes(paras);
         const quoteStyle = detectQuoteStyle(scenes.flat().join(" "));
-        const passages = scenes.flatMap((scene) => {
+        // Each passage after a section's first keeps what separates it from the one before (joinBefore):
+        // a space, as groupProse joins sentences, also across a scene break; a line break where the song
+        // (its lines joined by "\n", a scene of its own) meets the prose, so a later merge sets it off.
+        const passages = scenes.flatMap((scene, k) => {
           const grouped = groupProse(scene, { quoteStyle, onDrop: (text) => dropped.push(`too long or a fragment (${text.length}): ${text.slice(0, 30)}`) });
-          return joinShortPassages(joinOpenThoughts(grouped.map((text) => text.replaceAll(NOSPLIT, ""))));
+          const texts = joinShortPassages(joinOpenThoughts(grouped.map((text) => text.replaceAll(NOSPLIT, ""))));
+          const first = k === 0 ? undefined : scene[0].includes("\n") || scenes[k - 1].at(-1).includes("\n") ? "\n" : " ";
+          return texts.map((text, i) => ({ section, text, ...(i > 0 ? { joinBefore: " " } : first ? { joinBefore: first } : {}) }));
         });
-        return keepPlayable(passages, { onDrop: (_, reason) => dropped.push(reason) }).map((text) => ({ section, text }));
+        return keepPlayable(passages, { onDrop: (_, reason) => dropped.push(reason) });
       });
       if (dropped.length) console.warn(`hyeon-jin-geon-stories: ${story.title}: ${dropped.length} passage(s) left out: ${dropped.join(", ")}`);
       return units;

@@ -754,7 +754,10 @@ function bookUnits(book, raw, { groupProse, splitSentences }) {
         (text) => text.replaceAll(JOINER, "").replaceAll(SIGNED, ""),
       ),
     );
-  const units = sections.flatMap(({ section, paras }) => (book.play ? groupPlay(paras) : prose(paras)).map((text) => ({ section, text })));
+  // The play's speeches and directions each take a line, so a passage of it follows the one before on a new line.
+  const units = sections.flatMap(({ section, paras }) =>
+    (book.play ? groupPlay(paras) : prose(paras)).map((text, i) => ({ section, text, ...(book.play && i > 0 ? { joinBefore: "\n" } : {}) })),
+  );
   used.forEach((n, k) => {
     if (n !== 1) throw new Error(`${book.title}: KEEP "${keeps[k][0]}" matched ${n} time(s), expected 1`);
   });

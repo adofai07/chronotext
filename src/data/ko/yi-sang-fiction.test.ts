@@ -129,8 +129,8 @@ describe("이상 소설선", () => {
     for (const n of ["第一", "二", "三", "四", "五", "六"]) {
       const heading = `M에게 보내는 편지(${n}信)`;
       const passage = texts.find((text) => text.includes(heading))!;
-      // A heading opens a passage or a line; the boundary review may join the passage before with a space.
-      expect(passage.startsWith(`${heading}\n`) || passage.includes(`\n${heading}\n`) || passage.includes(` ${heading}\n`), heading).toBe(true);
+      // A heading opens a passage or a line, also where the boundary review joined the passage before to it.
+      expect(passage.startsWith(`${heading}\n`) || passage.includes(`\n${heading}\n`), heading).toBe(true);
     }
     expect(all).toContain("머물렀다.\nDECEMBER12\n이 숫자는");
     // A sijo quoted in 휴업과 사정 keeps its three lines.
@@ -147,8 +147,8 @@ describe("이상 소설선", () => {
     expect(all).toContain("자네의 건강을 빌며.\nX로부터.");
     expect(all).toContain("은근히 바라며.\nX로부터\nM에게 보내는 편지(五信)\n자네의 장문의 편지");
     for (const text of texts) expect(text, text).not.toMatch(/^X로부터/);
-    // The C간호부 letter's address and name close its last passage (OKHC: 올림), or come before the review's space.
-    expect(texts.some((text) => /건강을 빌며\n\S+통 \S+정목 \S+ C변명 \S+올림」(?: |$)/.test(text))).toBe(true);
+    // The C간호부 letter's address and name close its last passage (OKHC: 올림), or a line where the review joined the next.
+    expect(texts.some((text) => /건강을 빌며\n\S+통 \S+정목 \S+ C변명 \S+올림」(?:\n|$)/.test(text))).toBe(true);
     // 종생기: the sign-off lines of 정희's letter and S's stay with their letters, on lines of their own.
     expect(all).toContain("못하리다.\n만 19세 2개월을 맞이하는\n정희 올림\n이상 선생님 께\n물론 이것은 죄다 거짓부렁이다.");
     expect(all).toContain("의논하여 봅시다.\n3월 3일 아침 S'\n내게 속달을 띄우고");
@@ -158,9 +158,9 @@ describe("이상 소설선", () => {
     expect(all).toContain("그때까지 평안히― X로부터……\n「나의 지난 날의 일은");
     expect(all).toContain("소녀에게서다.\n선생님! 어제 저녁 꿈에도");
     // Lines standing on their own in the source open the text after them: 김유정's subheading and
-    // 동해's display line 주마가편(走馬加鞭). (Each opens a passage or a line, or follows the review's space.)
-    expect(texts.filter((text) => /(?:^|\n| )김유정 편\n이 유정은 겨울이면/.test(text))).toHaveLength(1);
-    expect(texts.filter((text) => /(?:^|\n| )주마가편\n이런 느낌이다\./.test(text))).toHaveLength(1);
+    // 동해's display line 주마가편(走馬加鞭). (Each opens a passage or a line, also where the review joined the passage before.)
+    expect(texts.filter((text) => /(?:^|\n)김유정 편\n이 유정은 겨울이면/.test(text))).toHaveLength(1);
+    expect(texts.filter((text) => /(?:^|\n)주마가편\n이런 느낌이다\./.test(text))).toHaveLength(1);
     expect(all).not.toMatch(/김유정 편 이 유정은|주마가편 이런/);
   });
 

@@ -11,8 +11,9 @@ const source = readFileSync(new URL("../../../scripts/works/ko/presidential-spee
 const meta = source.slice(source.lastIndexOf("export default {"));
 const field = (name: string) => new RegExp(`^  ${name}: "([^"]*)",$`, "m").exec(meta)?.[1];
 const texts = book.passages.map(([, , text]) => text);
-// The boundary review may merge neighbouring passages of a speech, joining them with a space, up to 390
-// characters; the checks hold before and after it (checked against simulated merges from none to all).
+// The boundary review may merge neighbouring passages of a speech up to 390 characters, joining them as the cut
+// parted them: with a space inside the text, with a line break where a heading or the closing lines meet it.
+// The checks hold before and after it (checked against simulated merges from none to all).
 const joined = texts.join("\n");
 const bookOf = (section: number) => book.books[book.sections[section][0]];
 /** One president's section labels, in order. */
@@ -206,12 +207,12 @@ describe("대한민국 역대 대통령 연설 (presidential-speeches)", () => {
     expect(joined).toContain("역사상 가장 훌륭한 ‘인류화합의 축제’");
     expect(joined).toContain("어려움이 가중될 것으로 예상되는 농어촌 지역이");
     expect(joined).toContain("우리들에게는 대의명분에 입각한 국정토론만이");
-    // A heading opens the passage it heads (or follows the space where the review joined that passage to the one before).
+    // A heading opens the passage it heads, or a line where the review joined that passage to the one before.
     for (const heading of ["<민국의 안전>\n민국정부가 수립되던", "2. 경제부흥\n존경하는 국민 여러분,", "<외교,국방>\n정부는 지난 해의 국제정세와"]) {
-      expect(texts.some((text) => ` ${text}`.includes(` ${heading}`)), heading).toBe(true);
+      expect(texts.some((text) => `\n${text}`.includes(`\n${heading}`)), heading).toBe(true);
     }
     // The second of 이승만's two 1952 New Year messages opens under its own title (its third passage before the review).
-    expect(speech("이승만", "1952.1.1 4285년을 맞이하며").some((text) => ` ${text.normalize("NFC")}`.includes(" 연두사(年頭辭)\n공산군의 침략으로"))).toBe(true);
+    expect(speech("이승만", "1952.1.1 4285년을 맞이하며").some((text) => `\n${text.normalize("NFC")}`.includes("\n연두사(年頭辭)\n공산군의 침략으로"))).toBe(true);
     expect(speech("노태우", "1992.6.29 제14대 국회 개원식 연설")[0].startsWith("희망(希望)의 정치 창조(創造)의 정치\n존경하는 국회의장")).toBe(true);
     expect(speech("김대중", "2000.8.15 제55주년 광복절 경축사")[0].startsWith("- 평화와 도약의 한반도시대를 엽시다 -\n존경하고 사랑하는 국민 여러분!")).toBe(true);
     expect(speech("이승만", "1950.3.1 해외동포에게 보내는 삼일절 기념사").at(-1)!.endsWith("\n단기 사이팔사년 삼월 일일\n대한민국 대통령\n리승만")).toBe(true);

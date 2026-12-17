@@ -21,7 +21,8 @@
 // ends the passage. Letters themselves are prose, one paragraph per source line, and are not in
 // quotation marks: a line break sets a letter off from the narration before and after it inside a
 // passage ('…연필 글씨로,\n청석골의 친절한 …'). They are the ':'-indented long lines of chapters 11–13
-// and the plain paragraphs listed in LETTERS.
+// and the plain paragraphs listed in LETTERS. A passage cut where such a line break falls keeps it as
+// its joinBefore (seamOf), so a later merge of the two passages sets the block or letter off again.
 //
 // Grouping: groupProse per scene, then the passage boundaries are moved (or two passages merged)
 // so that no passage opens on the quotative that finishes the previous one ('하고 …', '한 것이 …'),
@@ -662,9 +663,17 @@ function passageStarts(passages, text) {
 }
 
 /**
+ * What joins paragraph `a` to paragraph `b` inside a passage: a line break where a block meets the
+ * prose or a letter meets the narration, else a space. A passage cut between them keeps it as its
+ * joinBefore, so a later merge of the two reads the same.
+ */
+const seamOf = (a, b) => (a.hardEnd || b.hardStart || a.letter !== b.letter ? "\n" : " ");
+
+/**
  * One segment's passages: grouped by the chunker, boundaries repaired, tiny passages merged, line
  * breaks restored, and the quotation marks of a speech or thought that runs past a passage's edge
- * closed at its end and reopened at the start of the next.
+ * closed at its end and reopened at the start of the next. Returns units { text, joinBefore }; the
+ * first has no joinBefore.
  */
 function segmentPassages(paras, helpers, report) {
   const { groupProse, splitSentences } = helpers;
@@ -674,7 +683,10 @@ function segmentPassages(paras, helpers, report) {
   // A paragraph that leaves a quotation open which the next one does not continue (the end of the
   // prayer) ends the passage, where the quotation is closed.
   const open = starts.findIndex((s, j) => j + 1 < starts.length && model.endStack(s + paras[j].text.length).length !== model.startStack(starts[j + 1]).length);
-  if (open >= 0) return [...segmentPassages(paras.slice(0, open + 1), helpers, report), ...segmentPassages(paras.slice(open + 1), helpers, report)];
+  if (open >= 0) {
+    const [first, ...rest] = segmentPassages(paras.slice(open + 1), helpers, report);
+    return [...segmentPassages(paras.slice(0, open + 1), helpers, report), { ...first, joinBefore: seamOf(paras[open], paras[open + 1]) }, ...rest];
+  }
   const dropped = [];
   const grouped = groupProse(paras.map((p) => p.text), { quoteStyle: "straight", onDrop: (t) => dropped.push(t) });
   // None is dropped today; a passage too long to play, or a fragment too short to keep that could
@@ -689,8 +701,7 @@ function segmentPassages(paras, helpers, report) {
   mergeTiny(model, cuts);
   // The joining space between two paragraphs becomes a line break where a block meets the prose and
   // where a letter meets the narration.
-  const seam = (j) => paras[j].hardEnd || paras[j + 1].hardStart || paras[j].letter !== paras[j + 1].letter;
-  const lineBreaks = new Set(starts.slice(1).filter((s, j) => seam(j)).map((s) => s - 1));
+  const lineBreaks = new Set(starts.slice(1).filter((s, j) => seamOf(paras[j], paras[j + 1]) === "\n").map((s) => s - 1));
   return cuts.map((a, k) => {
     const z = k + 1 < cuts.length ? cuts[k + 1] - 1 : text.length;
     let body = "";
@@ -702,7 +713,8 @@ function segmentPassages(paras, helpers, report) {
     const passage = `${open}${body}${close}`;
     if (passage.length > HARD_MAX) throw new Error(`sangnoksu: passage over ${HARD_MAX} characters: "${passage.slice(0, 60)}"`);
     if (/[\uE000-\uF8FF]/.test(passage)) throw new Error(`sangnoksu: a placeholder leaked into "${passage.slice(0, 60)}"`);
-    return passage;
+    // Cut at the space before `a`, or at the line break it became.
+    return { text: passage, ...(k > 0 ? { joinBefore: lineBreaks.has(a - 1) ? "\n" : " " } : {}) };
   });
 }
 
@@ -715,13 +727,21 @@ export function buildUnits(pages, helpers, report = { left: [], marked: 0 }) {
     return start !== undefined;
   };
   const letters = letterTracker();
-  const units = chapters(pages).flatMap(({ label, paragraphs: paras }) =>
-    splitScenes(classify(paras, letters)).flatMap((scene) => {
+  const units = chapters(pages).flatMap(({ label, paragraphs: paras }) => {
+    // The chapter's paragraph before each segment: across a sign-off or a scene break, a segment's
+    // first passage is joined to the text before it as the two paragraphs would be (seamOf).
+    let last = null;
+    return splitScenes(classify(paras, letters)).flatMap((scene) => {
       const joined = joinParagraphs(scene, helpers.splitSentences);
       for (const p of joined) p.continuesSpeech = continues(p.text);
-      return segments(joined).flatMap((segment) => segmentPassages(segment, helpers, report)).map((text) => ({ section: label, text }));
-    }),
-  );
+      return segments(joined).flatMap((segment) => {
+        const [first, ...rest] = segmentPassages(segment, helpers, report);
+        const passages = [last ? { ...first, joinBefore: seamOf(last, segment[0]) } : first, ...rest];
+        last = segment.at(-1);
+        return passages.map((passage) => ({ section: label, ...passage }));
+      });
+    });
+  });
   for (const [start, count] of used) if (count !== 1) throw new Error(`sangnoksu: SPEECH_CONTINUES "${start}" starts ${count} paragraphs, expected 1`);
   letters.check();
   return units;

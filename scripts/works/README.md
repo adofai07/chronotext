@@ -35,18 +35,30 @@ Optional work fields:
 
 - `format`: `"prose"` (the default for custom books), or `"verse"` only when units carry verse numbers in `suffix` (the reader
   shows them in a gutter). Line breaks (`\n`) in a passage are kept on screen in every format, so poems stay `"prose"`.
-- `joiner`: what joins two blocks when they are merged. The default is the language's sentence joiner (`" "`, or `""` in
-  classical Chinese); use `"\n"` for poems so their lines stay apart.
+- `joiner`: what joins two blocks when they are merged, where the second records no `joinBefore` (below). The default is the
+  language's sentence joiner (`" "`, or `""` in classical Chinese); use `"\n"` for poems so their lines stay apart.
 - `credit`: `{ text, url? }`, the source to credit when the text's licence asks for it (KOGL: 공공누리). The reader, the round
   and its results show it as a small "출처 / Source" line, linked to `url` (https) in a new tab. `text` is in the
   interface language: `{ text: "대통령기록관 · 공공누리 제1유형", url: "https://www.pa.go.kr/…" }`. Without it nothing is shown.
 - `oldHangul: true`: the text is in Old Hangul (conjoining jamo). Every passage is then set in the Old Hangul font, so old
   and modern syllables in one word match (see "Old Hangul" below).
 
+A unit may also carry `joinBefore`: what separated it from the unit before it where the text was cut, the string the
+grouping would have put between the two in one passage (`" "`, `"\n"` before a line or block of its own, `"\n\n"` before a
+stanza). When two units are merged (the boundary review, or a verbatim repeat), `joinUnits` in scripts/lib/repeats.mjs puts it
+back, so merging all the units of a section reads exactly as the section would as one passage; a unit without it is joined
+with the work's `joiner`. `groupProse` and `groupVerses` join with one string everywhere and a play passage always opens a line
+with its speaker's name, so their passages need none. A module that turns marks into line breaks after grouping gets it from
+`renderUnits(passages, render)`, which renders each passage, and each pair as one passage, to see what goes between them; a
+module that cuts at block boundaries itself sets it where it cuts (`groupPoem` in colonial-era-poems.mjs, `groupSpeech` in
+presidential-speeches.mjs), and across a scene break a unit follows the one before as their paragraphs would (a space, or a
+line break where a block of lines meets the break). `keepPlayable` passes a dropped unit's seam on to the next when it is the
+wider break. The build leaves it out where it equals the joiner, and it never reaches the book file.
+
 A unit may also carry `opens` and `closes`: the marks the module added at its start and end where it cut inside a quotation
 or note, closing it in one passage and reopening it in the next (`closes: "）"`, then `opens: "（"`; scripts/works/lzh/_hdb-xml.mjs
-sets them). When the boundary review merges two such units, the mirrored marks are dropped again (`joinUnits` in
-scripts/lib/repeats.mjs), so the merged block reads as the source does.
+sets them). When the boundary review merges two such units, the mirrored marks are dropped again (`joinUnits`), so the merged
+block reads as the source does.
 
 Helpers in detail:
 
@@ -54,7 +66,8 @@ Helpers in detail:
   `headers`, such as a `Range` for one slice of a large file. Give each slice its own cache `name`.
 - `units` helpers: `groupProse(paragraphs, options)` takes the options in scripts/lib/chunker.mjs, including `onDrop(text)` to count
   passages left out for being too long. `splitSentences` and `groupVerses(verses, { joiner })` are already bound to the language,
-  so its budgets are scaled.
+  so its budgets are scaled. `renderUnits(passages, render)` turns one run's grouped passages into units `{ text, joinBefore }`
+  (see above), joining each pair with the language's sentence joiner.
 - `groupVerses(verses, { endsSentence })`: `endsSentence(text) → boolean` replaces the punctuation rule for where a verse ends a
   sentence (a passage keeps going to the end of one). For a text that rarely punctuates, such as the 개역한글판 Bible, the rule
   is its verb endings: `SENTENCE_END` in scripts/works/ko/krv-bible.mjs (-니라, -더라, -도다, questions, the hortative -자 …). Give

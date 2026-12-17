@@ -46,11 +46,12 @@ const withoutCode = (text: string) => text.replace(CODE_BLOCKS, " [code]").repla
 /** One Old Hangul syllable in conjoining jamo (or a modern syllable with an old final), with its tone mark. */
 const OLD_SYLLABLE = /[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*[〮〯]?|[가-힣][ᆨ-ᇿퟋ-ퟻ]+[〮〯]?/g;
 /**
- * How many passages a work's size and shares are taken of. The boundary review merges neighbouring
- * passages, which lowers the count but adds no long, cut-off or lower-case-opening passage; so a book counts
- * at least as its length in passages of 200 characters, about the chunker's average (scaled for the language).
+ * How many passages a work's size and shares are taken of: the passages the build cut it into, before any
+ * were merged (`unitCount`). Merging two passages never adds a cut-off ending, a lower-case opening or an
+ * unbalanced quotation, and the boundary review never joins past a card, so a share holds however many
+ * merges a work gets; for a work with none, it is the share of its passages.
  */
-const passageBase = (texts: string[], language: string) => Math.max(texts.length, texts.reduce((sum, text) => sum + text.length, 0) / scaled(200, language));
+const unitCountOf = (id: string) => CATALOG.find((w) => w.id === id)!.unitCount;
 
 describe("decodeWork", () => {
   const compact: CompactWork = {
@@ -162,12 +163,14 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
   it("matches its manifest entry", () => {
     expect(compact.id).toBe(id);
     expect(passages).toHaveLength(meta.passageCount);
+    // Merges only ever lower the count of the passages the build cut the work into.
+    expect(meta.unitCount).toBeGreaterThanOrEqual(meta.passageCount);
     expect(compact.books).toEqual(meta.books);
     expect(meta.isSeries).toBe(meta.books.length > 1);
   });
 
   it("has substantial full-text coverage", () => {
-    const size = passageBase(passages.map((p) => p.text), meta.language);
+    const size = meta.unitCount;
     if (SHORT_TALES.has(id)) {
       // Short tales use the tight 1–2 sentence profile and five stage sections.
       expect(size).toBeGreaterThanOrEqual(18);
@@ -205,7 +208,7 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
       .map((p) => prose(p.text))
       .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || count(t, /「/g) !== count(t, /」/g) || count(t, /『/g) !== count(t, /』/g));
     // The few that remain are faithful to the source (letters that reopen “ on every line, ditto marks).
-    const share = unbalanced.length / passageBase(passages.map((p) => p.text), meta.language);
+    const share = unbalanced.length / meta.unitCount;
     expect(share, unbalanced.slice(0, 3).map((t) => t.slice(0, 80)).join(" | ")).toBeLessThanOrEqual(0.005);
   });
 
@@ -218,7 +221,7 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
     expect(lengths.at(-1)).toBeLessThanOrEqual(chars(900));
     // The Book of Mormon has a dozen single verses over 650 characters, which cannot be split.
     const long = lengths.filter((n) => n > chars(650)).length;
-    expect(long / passageBase(passages.map((p) => p.text), meta.language)).toBeLessThanOrEqual(id === "book-of-mormon" ? 0.003 : 0.002);
+    expect(long / meta.unitCount).toBeLessThanOrEqual(id === "book-of-mormon" ? 0.003 : 0.002);
     const median = lengths[Math.floor(lengths.length / 2)];
     expect(median).toBeGreaterThanOrEqual(chars(SHORT_TALES.has(id) ? 60 : 100));
     // Review merges join context-poor neighbours, so typical blocks run a little longer. Unlike the
@@ -496,7 +499,7 @@ describe("third wave: memoirs, letters, documents and more", () => {
   it("KJV passages end on complete sentences (≥ 99%)", () => {
     const passages = read("kjv-bible").passages;
     const incomplete = passages.filter(([, , text]) => !/[.!?]['"’”)\]]*$/.test(text.trim()));
-    expect(incomplete.length / passages.length).toBeLessThan(0.01);
+    expect(incomplete.length / unitCountOf("kjv-bible")).toBeLessThan(0.01);
   });
 });
 
@@ -657,7 +660,7 @@ describe("no cut-off sentences across the catalog", () => {
     // Korean Bible runs one sentence over many verses: 142 of its sentences are longer than a card,
     // which takes at least 152 cuts (1.05%); the build makes 170 (1.17%).
     const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : 0.005;
-    const share = cut.length / passageBase(passages.map(([, , text]) => text), CATALOG.find((w) => w.id === id)!.language);
+    const share = cut.length / unitCountOf(id);
     expect(share, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
   });
 
@@ -668,7 +671,7 @@ describe("no cut-off sentences across the catalog", () => {
     // The Model Spec's list items carry on their lead-in's sentence in lower case, and two lists are
     // longer than a card ("ask for direct confirmation when …"; 2 of 490 passages).
     const limit = id === "python-peps" || id === "openai-model-spec" ? 0.01 : 0.003;
-    const share = lower.length / passageBase(passages.map(([, , text]) => text), CATALOG.find((w) => w.id === id)!.language);
+    const share = lower.length / unitCountOf(id);
     expect(share, lower.slice(0, 3).map(([, , t]) => t.slice(0, 60)).join(" | ")).toBeLessThan(limit);
   });
 });

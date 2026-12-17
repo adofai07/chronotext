@@ -10,13 +10,12 @@ const texts = book.passages.map(([, , text]) => text);
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /**
- * Where a block or a letter meets the text around it: a line break or a passage's edge, or the space where
- * the boundary review joined two passages (the work's joiner; it may merge neighbours of a chapter up
- * to 390 characters). The checks hold before and after the review (checked against simulated merges from
- * none to all).
+ * Where a block or a letter meets the text around it: a line break or a passage's edge. The boundary review
+ * may merge neighbours of a chapter up to 390 characters, and a merge puts back the line break the cut took
+ * out, so the checks hold before and after the review (checked against simulated merges from none to all).
  */
-const BEFORE = "(?:^|\\n| )";
-const AFTER = "(?:\\n| |$)";
+const BEFORE = "(?:^|\\n)";
+const AFTER = "(?:\\n|$)";
 /** The one passage containing `needle` (fails if there is not exactly one). */
 const passageWith = (needle: string) => {
   const found = texts.filter((text) => text.includes(needle));
@@ -208,9 +207,9 @@ describe("상록수 (sangnoksu)", () => {
     passageWith("대천 바다 조수 밀듯\n하고 이 댁에 돈과 곡식이 쏟아지고 밀려들라고 덕담을 늘어놓으면, 기생들은 대청 위에서,\n얼씨구 좋다 절씨구\n지화자 좋다 저리시구\n하고 팔을 벌리고");
     passageWith("현관 앞에 세워 놓은,\n우리의 天使 蔡永信之柩\n라고 흰 글씨로 쓴 붉은 명정 앞까지 와서 모자를 벗었다.");
     passageWith("정이 치나 자랐네.\n이런 때 이런 경우에 동혁이가 시를 좋아하는 사람이었다면");
-    // A letter's sign-off ends its passage (or comes before the review's space).
+    // A letter's sign-off ends its passage, or a line where the review joined the next to it.
     for (const signOff of ["따로이 쓰겠습니다.\n××월 ××일\n당신께도 하나뿐인 채영신 올림", "답장은 청석골로――\n××월 ××일 당신의 영신", "그것만이 부탁이외다.\n당신의 영원한 보호 병정", "실컷 하십시다.\n×월 ××일 당신의 박동혁"]) {
-      expect(passageWith(signOff), signOff).toMatch(new RegExp(`${escape(signOff)}(?: |$)`));
+      expect(passageWith(signOff), signOff).toMatch(new RegExp(`${escape(signOff)}${AFTER}`));
     }
   });
 

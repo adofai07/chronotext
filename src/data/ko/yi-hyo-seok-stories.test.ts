@@ -7,11 +7,13 @@ const work = JSON.parse(readFileSync(new URL("../../../public/books/yi-hyo-seok-
 const texts = work.passages.map(([, , text]) => text);
 const bookOf = (passage: CompactWork["passages"][number]) => work.books[work.sections[passage[0]][0]];
 /**
- * A passage opens (closes) with `piece`. The boundary review may join the passage before (after) to
- * it with a space, so the piece may also follow (precede) that space.
+ * A passage opens with `piece`. The boundary review may join the passage before to it with a space in prose,
+ * so the piece may also follow that space; where a verse or a signature meets the join, a line break
+ * (opensLine, and closesLine for a passage that a signature closes).
  */
 const opensWith = (text: string, piece: string) => ` ${text}`.includes(` ${piece}`);
-const closesWith = (text: string, piece: string) => `${text} `.includes(`${piece} `);
+const opensLine = (text: string, piece: string) => `\n${text}`.includes(`\n${piece}`);
+const closesLine = (text: string, piece: string) => `${text}\n`.includes(`${piece}\n`);
 
 /** The work module, for the metadata the book file does not hold (a variable path: it has no type declarations). */
 const MODULE = "../../../scripts/works/ko/yi-hyo-seok-stories.mjs";
@@ -264,13 +266,13 @@ describe("yi-hyo-seok-stories", () => {
     expect(texts.some((t) => t.includes("그 옛날 이곳에\n그대여 아는가\n꽃 피고 열매 맺던\n향기로운 능금밭 !\n언덕 위에서 시작되어 경사를 지으면서 개울가까지 뻗친 능금밭. 북국의 찬 눈이 녹아 개울가 버들가지에 물 오를 때 자주빛 능금나무 가지가지에 햇빛 흘러 동으로 십리 남으로 십리 펑퍼짐한 능금밭이 기름지게 아름아름 빛났다."))).toBe(true);
     expect(texts.some((t) => t.includes("Il pleure dans mon coeur\nComme il pleut sur la ville,\nQuelle est cette langueur\nQui penetre mon coeur?"))).toBe(true);
     expect(texts.some((t) => opensWith(t, "─ 여기에도 한 서곡이 있다\n“나 ─ 한 사람의 마르크시스트라고"))).toBe(true);
-    expect(texts.some((t) => closesWith(t, "반장님의 앞날이 길기를 축수하겠습니다.\n1941년 5월 1일\n이효석 배 × × 님에게"))).toBe(true);
+    expect(texts.some((t) => closesLine(t, "반장님의 앞날이 길기를 축수하겠습니다.\n1941년 5월 1일\n이효석 배 × × 님에게"))).toBe(true);
     // The second Heine poem in 약령기 is one passage (or a block of one), its lines whole.
-    expect(texts.some((t) => opensWith(t, "가느다란 갈대 끝으로 모래 위에 쓰기를,\n") && t.includes("\n깨어지기 쉬운 파도여. 너희들은 벌써 믿을 수 없구나.\n"))).toBe(true);
+    expect(texts.some((t) => opensLine(t, "가느다란 갈대 끝으로 모래 위에 쓰기를,\n") && t.includes("\n깨어지기 쉬운 파도여. 너희들은 벌써 믿을 수 없구나.\n"))).toBe(true);
     // A signature or a sender's address closes the passage of the text it signs.
-    expect(texts.some((t) => closesWith(t, "양해를 비는 바이올시다.\n오전 두시쯤, 가해자"))).toBe(true);
-    expect(texts.some((t) => closesWith(t, "또 편지함세.\n××역두에서 P\n노군에게"))).toBe(true);
-    expect(texts.some((t) => closesWith(t, "두어 자 적어 올리는 터입니다.\n××동 89 ─ 주남죽"))).toBe(true);
+    expect(texts.some((t) => closesLine(t, "양해를 비는 바이올시다.\n오전 두시쯤, 가해자"))).toBe(true);
+    expect(texts.some((t) => closesLine(t, "또 편지함세.\n××역두에서 P\n노군에게"))).toBe(true);
+    expect(texts.some((t) => closesLine(t, "두어 자 적어 올리는 터입니다.\n××동 89 ─ 주남죽"))).toBe(true);
     expect(texts.some((t) => t.includes("더 없는 기쁨이겠읍니다.\n계순\n쏟아지는 눈물을"))).toBe(true);
     expect(texts.filter((t) => /^(?:계순|××역두에서 P|오전 두시쯤, 가해자|××동 89 ─ 주남죽|1941년 5월 1일)\n/.test(t))).toEqual([]);
     // A paragraph break that is the only mark of a sentence end stays a line break.

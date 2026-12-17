@@ -575,7 +575,9 @@ export function cutSentence(sentence) {
  * while it can stretch to HARD_MAX), except that nothing is ever left out: a heading opens the passage
  * of the text it heads, on its own line; closing lines end the last passage, each on its own line; a
  * sentence longer than HARD_MAX is cut at its commas (cutSentence); and a passage shorter than
- * MIN_KEEP joins a neighbour. Throws if a character went missing.
+ * MIN_KEEP joins a neighbour. Throws if a character went missing. Returns units { text, joinBefore }:
+ * each passage after the first keeps what separated it from the one before (a line break where a
+ * heading or the closing lines meet it, else a space), so a later merge of the two reads the same.
  */
 export function groupSpeech(paragraphs, splitSentences) {
   const units = paragraphs.flatMap((p, para) => {
@@ -634,9 +636,9 @@ export function groupSpeech(paragraphs, splitSentences) {
     passages.splice(Math.min(i, j), 2, j < i ? [...passages[j], ...passages[i]] : [...passages[i], ...passages[j]]);
     i = Math.min(i, j) - 1;
   }
-  const out = passages.map(text);
-  const squeeze = (list) => list.join("").replace(/\s+/g, "");
-  if (squeeze(out) !== squeeze(paragraphs.map((p) => p.text))) throw new Error(`${ID}: grouping lost text near "${paragraphs[0]?.text.slice(0, 40)}"`);
+  const out = passages.map((list, i) => ({ text: text(list), ...(i > 0 ? { joinBefore: joinerOf(passages[i - 1].at(-1), list[0]) } : {}) }));
+  const squeeze = (list) => list.map((unit) => unit.text).join("").replace(/\s+/g, "");
+  if (squeeze(out) !== squeeze(paragraphs)) throw new Error(`${ID}: grouping lost text near "${paragraphs[0]?.text.slice(0, 40)}"`);
   return out;
 }
 
@@ -725,7 +727,7 @@ function speechUnits(president, records, { splitSentences }) {
     counts.controls = (counts.controls ?? 0) + (record.artcont.match(C1_CONTROLS) ?? []).length;
     const two = TWO_ITEMS[record.artid];
     const paragraphs = paragraphsOf(speechLines(record, counts), { slogan: Boolean(SLOGANS[record.artid]), headings: two?.keep ? [two.title] : [] });
-    return groupSpeech(paragraphs, splitSentences).map((text) => ({ section, text }));
+    return groupSpeech(paragraphs, splitSentences).map((unit) => ({ section, ...unit }));
   });
   const genres = Object.entries(Object.groupBy(speeches, ({ genre }) => genre)).map(([genre, list]) => `${list.length} ${genre}`).join(", ");
   console.log(

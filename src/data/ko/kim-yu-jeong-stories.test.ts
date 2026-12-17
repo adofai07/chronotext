@@ -8,13 +8,16 @@ const texts = work.passages.map(([, , text]) => text);
 const bookOf = (passage: CompactWork["passages"][number]) => work.books[work.sections[passage[0]][0]];
 const passagesOf = (book: string) => work.passages.filter((p) => bookOf(p) === book).map(([, , text]) => text);
 /**
- * A passage opens (closes) with `piece`, or holds it whole. The boundary review may join neighbouring
- * passages of a section with a space, up to 390 characters, so the piece may also follow (precede) that space.
- * The checks hold before and after the review (checked against simulated merges from none to all).
+ * A passage opens (closes) with `piece`. The boundary review may join neighbouring passages of a section up
+ * to 390 characters, with a space in prose, so the piece may also follow (precede) that space; 가을's bill of
+ * sale and the line added to it stand on lines of their own, so a join beside them is a line break
+ * (closesLine, and holdsLines for a passage that holds the bill whole). The checks hold before and after the
+ * review (checked against simulated merges from none to all).
  */
 const opensWith = (text: string, piece: string) => ` ${text}`.includes(` ${piece}`);
 const closesWith = (text: string, piece: string) => `${text} `.includes(`${piece} `);
-const holds = (text: string, piece: string) => ` ${text} `.includes(` ${piece} `);
+const closesLine = (text: string, piece: string) => `${text}\n`.includes(`${piece}\n`);
+const holdsLines = (text: string, piece: string) => `\n${text}\n`.includes(`\n${piece}\n`);
 
 /** Each story (book), in order of first publication. */
 const STORIES = [
@@ -286,21 +289,24 @@ describe("김유정 단편선", () => {
       ["가을", "내 안해는 물러달라지 않기로 맹세합니다"],
     ];
     const open = work.passages.filter(([, , text]) => !complete.test(text.trim()));
-    // The review may join the passage after one of them to it, so fewer may be left, but no other.
-    for (const [book, end] of expected) expect(passagesOf(book).some((t) => closesWith(t, end)), end).toBe(true);
+    // The review may join the passage after one of them to it (after a space, or after the line break that
+    // ends the bill's lines), so fewer may be left, but no other.
+    for (const [book, end] of expected) expect(passagesOf(book).some((t) => (book === "가을" ? closesLine(t, end) : closesWith(t, end))), end).toBe(true);
     const left = expected.filter(([book, end]) => open.some((p) => bookOf(p) === book && p[2].endsWith(end)));
     expect(open.map((p, i) => [bookOf(p), p[2].slice(-(left[i]?.[1].length ?? 24))])).toEqual(left);
   });
 
   it("sets 가을's bill of sale on its own lines, as a passage of its own, and the line added to it", () => {
-    // (A passage of its own before the review, which may join it to the sentences around it.)
-    expect(texts.some((t) => holds(t, "매매게약서\n일금 오십원야라\n우금은 내 안해의 대금으로써 정히 영수합니다\n갑술년 시월 이십일\n조복만\n황거풍 전"))).toBe(true);
+    // (A passage of its own before the review, which may join it to the sentences around it, on lines of its own.)
+    const bill = "매매게약서\n일금 오십원야라\n우금은 내 안해의 대금으로써 정히 영수합니다\n갑술년 시월 이십일\n조복만\n황거풍 전";
+    expect(texts.some((t) => holdsLines(t, bill))).toBe(true);
     const added = texts.find((t) => t.includes("써주라 하니까\n"));
-    expect(closesWith(added!, "옆에서 복만이가 그대루 써주라 하니까\n어떠한 일이 있드라도 내 안해는 물러달라지 않기로 맹세합니다")).toBe(true);
-    expect(passagesOf("가을").join(" ")).toContain("물러달라지 않기로 맹세합니다 그제서야 조끼 단추구녁에");
-    // Its six line breaks are the only ones in the work.
-    expect(passagesOf("가을").join(" ").split("\n")).toHaveLength(7);
-    expect(texts.join(" ").split("\n")).toHaveLength(7);
+    expect(closesLine(added!, "옆에서 복만이가 그대루 써주라 하니까\n어떠한 일이 있드라도 내 안해는 물러달라지 않기로 맹세합니다")).toBe(true);
+    expect(passagesOf("가을").join("\n")).toContain("물러달라지 않기로 맹세합니다\n그제서야 조끼 단추구녁에");
+    // Its six line breaks, and those that set it off where the review joined a passage to it, are the only ones in the work.
+    const rest = texts.map((t) => t.replace(bill, "§").replace("써주라 하니까\n어떠한", "써주라 하니까 어떠한").replace(/\n(?=§)|(?<=§|맹세합니다)\n/g, ""));
+    expect(rest.filter((t) => t.includes("\n"))).toEqual([]);
+    expect(passagesOf("가을").join(" ").split("\n").length - 1).toBeGreaterThanOrEqual(6);
   });
 
   it("keeps the 공유마당 record's own spacing in 봄·봄 and 솥", () => {

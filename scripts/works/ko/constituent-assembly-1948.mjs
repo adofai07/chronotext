@@ -384,14 +384,17 @@ export function splitLong(text, splitSentences) {
 /**
  * Passages of one part of a sitting, from its blocks. groupProse may make a passage as long as a card
  * allows (hardMax 900 × 0.6): only lists run past its usual 390, as splitLong cut every long sentence.
+ * Returns units { text, joinBefore }: a passage cut where a line starts follows the one before on a new
+ * line when the two are merged, one cut inside a line follows it after a space.
  */
 function groupTurns(blocks, { groupProse, splitSentences }, { onDrop }) {
   const turn = (block) => block.lines.map((line) => LINE + line.replace(ITEM, `$1${GLUE}`)).join(" ");
   const paragraphs = blocks.flatMap((block) => splitLong(turn(block), splitSentences));
   // A passage opens on a line, or on a quotation groupProse reopens ('「' + line).
-  return groupProse(paragraphs, { quoteStyle: "corner", hardMax: 900, onDrop }).map((text) =>
-    text.replace(/ ?\u0001/g, "\n").replace(/^(「?)\n/, "$1").split(GLUE).join(" ").split(CUT).join(""),
-  );
+  return groupProse(paragraphs, { quoteStyle: "corner", hardMax: 900, onDrop }).map((text, i) => ({
+    text: text.replace(/ ?\u0001/g, "\n").replace(/^(「?)\n/, "$1").split(GLUE).join(" ").split(CUT).join(""),
+    ...(i > 0 ? { joinBefore: /^「?\u0001/.test(text) ? "\n" : " " } : {}),
+  }));
 }
 
 /**
@@ -427,9 +430,9 @@ export default {
         const onDrop = (text) => left.push(`${label(s)}: too long (${text.length}): ${text.slice(0, 50)}`);
         const passages = groupTurns(parseTurns(partLines(sittingLines(s, bytes), part)), helpers, { onDrop });
         // □ marks a character the record could not read (ILLEGIBLE) and stays; anything else unplayable goes.
-        const checked = passages.map((text) => ({ text: text.replace(/□/g, ""), passage: text }));
+        const checked = passages.map(({ text, joinBefore }) => ({ section: label(s), text: text.replace(/□/g, ""), passage: text, joinBefore }));
         const kept = keepPlayable(checked, { onDrop: (unit, reason) => left.push(`${label(s)}: ${reason}: ${unit.passage.slice(0, 50)}`) });
-        return kept.map(({ passage }) => ({ section: label(s), text: passage }));
+        return kept.map(({ section, passage, joinBefore }) => ({ section, text: passage, ...(joinBefore ? { joinBefore } : {}) }));
       });
       for (const line of left) console.warn(`${ID}: ${book.title}: left out ${line}`);
       return units;

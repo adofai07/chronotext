@@ -23,6 +23,7 @@ const work: WorkMeta = {
   yearLabel: "1900",
   description: "",
   passageCount: passages.length,
+  unitCount: passages.length,
   bookCount: 1,
   books: ["Demo"],
   file: "books/demo-work.json",

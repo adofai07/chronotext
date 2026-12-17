@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceQuotes, continuesQuotation, detectQuoteStyle, endsSentence, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteDepthAfter, quoteVersePassage, splitSentences } from "./chunker.mjs";
+import { balanceQuotes, continuesQuotation, detectQuoteStyle, endsSentence, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteDepthAfter, quoteVersePassage, renderUnits, seamBetween, splitSentences } from "./chunker.mjs";
 import { joinerFor, scaled } from "./languages.mjs";
 import { cleanInline, containsBoilerplate, extractSubStory, stripBracketBlocks, stripGutenbergBoilerplate, toParagraphs } from "./gutenberg.mjs";
 import { isJunkParagraph, parseBible, parseBibleJson, parsePlay, parseProse, romanToInt, titleCase } from "./parsers.mjs";
@@ -367,6 +367,91 @@ describe("verbatim repeats", () => {
     expect(joinSuffix("4", "5–6")).toBe("4–6");
     expect(joinSuffix("§3", "§4")).toBe("§3–4");
     expect(joinSuffix(undefined, undefined)).toBeUndefined();
+  });
+});
+
+describe("seams: what a cut took out, put back by a merge", () => {
+  const unit = (text, joinBefore, section = "Chapter 1") => ({ bookIndex: 0, section, text, ...(joinBefore === undefined ? {} : { joinBefore }) });
+  /** One block of a section's units, each joined to the one before with its seam (or the joiner). */
+  const mergeAll = (texts, joiner, seams = []) => texts.map((text, i) => unit(text, seams[i])).reduce((block, next) => joinUnits(block, next, joiner));
+  /** Unlimited budgets: the grouper's whole input as one passage. */
+  const ONE = { min: 1e9, target: 1e9, max: 1e9, maxSentences: 1e9, hardMax: 1e9, quoteMax: 1e9, minKeep: 0 };
+  const MARKS = /[“”"「」]/g;
+  const paragraphs = [
+    "“Where is he?” asked the judge. “He was here a moment ago.”",
+    "Nobody answered. The clerk looked up from his papers, and the ushers looked at each other; it was a long, uncomfortable pause.",
+    "“Mr. Fogg!” the judge called at last, “this court will not wait for any man, however punctual he may be in his own affairs, and however much he may have wagered on it.”",
+    "Passepartout stood. He said nothing for a while.",
+    "Then he spoke.",
+  ];
+
+  it("lets merging all of groupProse's passages read as one passage of the same paragraphs", () => {
+    for (const [lang, paras] of [
+      ["en", paragraphs],
+      ["ko", ["“어디 있느냐?” 재판장이 물었다. “방금 여기 있었습니다.”", "아무도 대답하지 않았다. 서기는 서류에서 고개를 들었고, 정리들은 서로 쳐다보았다.", "그때 그가 말했다."]],
+      ["lzh", ["王曰。“善。”遂行。", "冬十月，地震。夏旱。民飢。", "秋七月，隕霜殺穀。"]],
+    ]) {
+      const passages = groupProse(paras, { lang, min: 20, target: 30, max: 60, maxSentences: 2, minKeep: 5 });
+      expect(passages.length, lang).toBeGreaterThan(2);
+      expect(mergeAll(passages, joinerFor(lang)).text.replace(MARKS, ""), lang).toBe(groupProse(paras, { lang, ...ONE })[0].replace(MARKS, ""));
+    }
+  });
+
+  it("lets merging all of groupVerses' passages read as one, with the verses' own joiner", () => {
+    const verses = ["Line one of the song,", "line two of it.", "Line three.", "Line four;", "and five.", "Six."].map((text, i) => ({ verse: i + 1, text }));
+    const groups = groupVerses(verses, { joiner: "\n", min: 10, max: 30, maxVerses: 2 });
+    expect(groups.length).toBeGreaterThan(2);
+    expect(mergeAll(groups.map((g) => g.text), "\n").text).toBe(groupVerses(verses, { joiner: "\n", min: 1e9, max: 1e9, maxVerses: 1e9 })[0].text);
+  });
+
+  it("needs none for plays: every passage opens a line with its speaker's name", () => {
+    const speeches = [
+      { speaker: "HAMLET", lines: ["To be, or not to be.", "That is the question.", "Whether ’tis nobler in the mind to suffer", "the slings and arrows of outrageous fortune."] },
+      { speaker: "OPHELIA", lines: ["Good my lord, how does your honour for this many a day?"] },
+    ];
+    const passages = groupPlayLines(speeches, { min: 20, max: 50, maxLines: 2, minKeep: 10, sentenceMax: 50, sentenceMaxLines: 2 });
+    // Even a prose line that runs on in lower case opens its passage with the name, so a merge puts it on a line of its own.
+    expect(passages.slice(1, 3)).toEqual(["HAMLET. Whether ’tis nobler in the mind to suffer", "HAMLET. the slings and arrows of outrageous fortune."]);
+    for (const passage of passages) expect(passage).toMatch(/^(?:HAMLET|OPHELIA)\. /);
+  });
+
+  it("takes a rendered passage's seam from rendering the two as one (seamBetween, renderUnits)", () => {
+    const LINE = "⁣";
+    const render = (text) => text.replaceAll(` ${LINE}`, "\n").replaceAll(LINE, "");
+    expect(renderUnits(["We will:", `${LINE}Work with Claude.`, `${LINE}Explain our reasoning. And listen.`, "Then decide."], render)).toEqual([
+      { text: "We will:" },
+      { text: "Work with Claude.", joinBefore: "\n" },
+      { text: "Explain our reasoning. And listen.", joinBefore: "\n" },
+      { text: "Then decide.", joinBefore: " " },
+    ]);
+    // An author's missing space stays missing; classical Chinese joins with none.
+    expect(seamBetween("하였다.", "⁣K는 갔다.", (text) => text.replace(/ ?⁣/g, ""))).toBe("");
+    expect(seamBetween("王曰。", "善。", undefined, "")).toBe("");
+    expect(() => seamBetween("a", "b", (text) => text.toUpperCase().replace("A B", "A-B"))).toThrow(/do not render the same/);
+  });
+
+  it("joins with the second unit's joinBefore, else the joiner, and keeps the first's", () => {
+    expect(joinUnits(unit("Verse one", "\n\n"), unit("Verse two", "\n"), "\n")).toEqual(unit("Verse one\nVerse two", "\n\n"));
+    expect(joinUnits(unit("Prose."), unit("More prose."), "\n").text).toBe("Prose.\nMore prose.");
+    expect(mergeAll(["A stanza ends.", "A new stanza", "goes on.", "A sentence runs", "on."], "\n", [undefined, "\n\n", undefined, "\n\n", " "]).text).toBe("A stanza ends.\n\nA new stanza\ngoes on.\n\nA sentence runs on.");
+  });
+
+  it("applies the review's merges with each seam, which counts toward the card size", () => {
+    const units = [unit("“Broadly safe behaviors include:"), unit("Acting within sanctioned limits.”", "\n"), unit("x".repeat(320)), unit("y".repeat(329), "\n\n")];
+    const reviews = new Map([[0, 1], [2, 3]].map(([a, b]) => [reviewKey("T", units[a].text, units[b].text), { decision: "merge", reason: "" }]));
+    const { units: out, merged, missing } = applyReviews(units, "T", reviews, { joiner: " " });
+    expect(out.map((u) => u.text)).toEqual(["“Broadly safe behaviors include:\nActing within sanctioned limits.”", "x".repeat(320), "y".repeat(329)]);
+    // 320 + 1 + 329 = 650 would fit with a space, but not with the blank line: that boundary is not even reviewable.
+    expect([merged, missing]).toEqual([1, 1]);
+  });
+
+  it("puts a repeat merge's seam back, and keeps a borrowing neighbour's line breaks", () => {
+    const { units } = mergeRepeats([unit("Song begins."), unit("La la la,\nla la.", "\n"), unit("La la la,\nla la.", "\n", "Chapter 2"), unit("Song ends.", "\n", "Chapter 2")], { maxLength: 300 });
+    expect(units.map((u) => u.text)).toEqual(["Song begins.\nLa la la,\nla la.", "La la la,\nla la.\nSong ends."]);
+    const rest = `O the long night.\nO the long day. ${"The tribunal heard the evidence. ".repeat(10).trim()}`;
+    const { units: borrowed } = mergeRepeats([unit(`${rest}\nThe court rose.`, undefined, "Day 2"), unit("The charter applies to all.", "\n", "Day 2"), unit("The charter applies to all.", undefined, "Day 9")], { maxLength: 300 });
+    expect(borrowed[0].text).toBe(rest);
+    expect(borrowed[1]).toEqual(unit("The court rose.\nThe charter applies to all.", "\n", "Day 2"));
   });
 });
 

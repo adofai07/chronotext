@@ -65,6 +65,8 @@ export interface WorkMeta extends Omit<BookWork, "passages"> {
   /** How passages are laid out: running prose, numbered verses, dramatic speeches, or prose with code. */
   format: TextFormat;
   passageCount: number;
+  /** The passages the build cut the work into, before any were merged (verbatim repeats, the boundary review). */
+  unitCount: number;
   bookCount: number;
   /** Constituent book titles, in order. */
   books: string[];

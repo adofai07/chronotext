@@ -1,8 +1,9 @@
 // Claude's Constitution (Anthropic, 2026): checks the built book file directly
 // (public/books/claude-constitution.json), so it runs before the work is in the catalog. Rebuild with
 //   node scripts/build-books.mjs --only=claude-constitution --no-catalog
-// The checks hold before and after the boundary review, which joins neighbouring passages of a
-// section with a space, up to 650 characters (MERGED_MAX).
+// The checks hold before and after the boundary review, which joins neighbouring passages of a section up to
+// 650 characters (MERGED_MAX) as the cut parted them: with a line break before a list item and before the
+// paragraph after a list, else with a space.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { CompactWork } from "../types";
@@ -169,8 +170,23 @@ describe("Claude's Constitution (claude-constitution)", () => {
     expect(all).toMatch(/:\n1\. Broadly safe: [^\n]+\s2\. Broadly ethical: [^\n]+\s3\. Compliant with Anthropic’s guidelines: [^\n]+\s4\. Genuinely helpful: /);
     expect(count(all, /(?:^|\s)\d+\. /g)).toBe(4);
     passageWith("This numbered list above doesn’t reflect the order");
+    // A list item starts a line even where the review joined its passage to the one before (these were cut
+    // before an item).
+    const joined = texts.join("\n");
+    for (const item of [
+      "Gives an unhelpful, wishy-washy response",
+      "Considering multiple interpretations when the request is ambiguous.",
+      "Providing helpful frameworks for handling ambiguous cybersecurity requests.",
+      "The counterfactual impact of Claude’s actions",
+      "Creativity and assistance with creative projects.",
+      "Welfare of animals and of all sentient beings.",
+      "Planning to seize or retain power",
+      "Inserting hidden loyalties or backdoors",
+    ]) {
+      expect(joined, item).toContain(`\n${item}`);
+      expect(joined, item).not.toContain(` ${item}`);
+    }
     // Only list items and the paragraphs after lists start a line; nothing else of the page's layout is left.
-    // (A review merge joins with a space, so it can only take line breaks away from line starts.)
     const lines = texts.flatMap((text) => text.split("\n"));
     expect(count(all, /\n/g)).toBeGreaterThan(55);
     expect(texts.filter((text) => /\n\n| \n|\n |^\s|\s$| {2}/.test(text))).toEqual([]);

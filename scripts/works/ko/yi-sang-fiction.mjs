@@ -471,10 +471,8 @@ const GLOSSES = {
 // - 지도의 암실: a 626-character and a 496-character run, at sentence ends the author left unpunctuated
 //   (as all of them)
 // With these, the work has 7 mid-sentence endings (these five, '△△올림」' and 이상(以上)) and 3 passages
-// over 390 (`long`), of about 1790: they need at least 1400 and 1500 passages. If the boundary
-// review merges the work below 1500, remove the 지팽이 역사 title-event entries and its `long` "두 미인은
-// 또 일시에" (5 endings and 2 over 390, enough down to 1000), and update the test's title-event and
-// over-390 cases.
+// over 390 (`long`) among the about 1790 it is cut into, within the 0.5% and 0.2% the checks allow of
+// those (at least 1400 and 1500), however many of them the boundary review merges.
 const SPLITS = {
   "지팽이 역사": [
     ["맨처음에 보고 ―", "그래서 무슨 기생이"],
@@ -622,11 +620,15 @@ function keepVerseLines(text, { first, lines, attach = false, newLine = false },
   return text.replace(block, opening + rest.map((l) => l.trim()).join(VERSE_LINE) + VERSE_END);
 }
 
-/** The paragraph after a verse starts on a new line. */
+/** The paragraph after a verse starts on a new line (after a scene break too, which a later merge may span). */
 function afterVerses(paras) {
-  return paras.map((p, i) => {
+  let afterVerse = false;
+  return paras.map((p) => {
+    if (isBreak(p)) return p;
     const text = p.split(VERSE_END).join("");
-    return i > 0 && paras[i - 1].endsWith(VERSE_END) && !isBreak(p) ? NEW_LINE + text : text;
+    const marked = afterVerse ? NEW_LINE + text : text;
+    afterVerse = p.endsWith(VERSE_END);
+    return marked;
   });
 }
 
@@ -647,7 +649,8 @@ const endsWithPunctuation = (text) => /[.!?…][\s'"’”」』)\]]*$/.test(pla
 
 /**
  * A signature or sign-off line closes the paragraph before it, on its own line. The paragraph after an
- * unpunctuated sign-off ('정희 올림' / '이상 선생님 께') continues the passage, so it starts a new line.
+ * unpunctuated sign-off ('정희 올림' / '이상 선생님 께') continues the passage, so it starts a new line
+ * (after a scene break too, which a later merge may span).
  */
 function attachLines(paras, patterns) {
   const out = [];
@@ -659,7 +662,7 @@ function attachLines(paras, patterns) {
       continue;
     }
     out.push(newLine && !isBreak(p) && !p.startsWith(NEW_LINE) ? NEW_LINE + p : p);
-    newLine = false;
+    if (!isBreak(p)) newLine = false;
   }
   return out;
 }
@@ -904,30 +907,31 @@ function groupScene(scene, groupProse, options, long, used) {
 /** How many letters and digits a text holds (grouping may add quotation marks, never words). */
 const content = (text) => (unmark(text).match(/[\p{L}\p{N}]/gu) ?? []).length;
 
-function unitsForBook(book, raw, { groupProse, detectQuoteStyle }) {
+function unitsForBook(book, raw, { groupProse, detectQuoteStyle, renderUnits }) {
   const dropped = { long: [], fragments: [], unplayable: [], silent: [] };
   const long = book.long ?? [];
   const used = new Set();
   const units = bookSections(book, raw).flatMap(({ label, paragraphs: paras }) => {
     // As groupScenes: one quotation style per section, and no passage crosses a scene break.
     const quoteStyle = book.quoteStyle ?? detectQuoteStyle(paras.filter((p) => !isBreak(p)).join(" "));
-    return splitScenes(paras)
-      .flatMap((scene) => {
-        // groupProse reports both what is too long for a passage and a fragment too short to stand
-        // alone that cannot join the passage before it.
-        const reported = [];
-        const onDrop = (text) => {
-          reported.push(text);
-          (unmark(text).length > PASSAGE_MAX ? dropped.long : dropped.fragments).push(text);
-        };
-        const passages = groupScene(scene, groupProse, { quoteStyle, onDrop }, long, used);
-        // A safety net: letters that went missing without a report.
-        const sum = (texts) => texts.reduce((n, text) => n + content(text), 0);
-        const lost = sum(scene) - sum(passages) - sum(reported);
-        if (lost > 0) dropped.silent.push(`${lost} letters in the scene opening "${plain(scene[0]).slice(0, 30)}"`);
-        return passages;
-      })
-      .map((text) => ({ section: label, text: unmark(text) }));
+    // A passage cut where a verse, a letter's heading or the line after a verse starts keeps the line
+    // break as its joinBefore (and one cut where the author left no space, none), for a later merge.
+    const passages = splitScenes(paras).flatMap((scene) => {
+      // groupProse reports both what is too long for a passage and a fragment too short to stand
+      // alone that cannot join the passage before it.
+      const reported = [];
+      const onDrop = (text) => {
+        reported.push(text);
+        (unmark(text).length > PASSAGE_MAX ? dropped.long : dropped.fragments).push(text);
+      };
+      const grouped = groupScene(scene, groupProse, { quoteStyle, onDrop }, long, used);
+      // A safety net: letters that went missing without a report.
+      const sum = (texts) => texts.reduce((n, text) => n + content(text), 0);
+      const lost = sum(scene) - sum(grouped) - sum(reported);
+      if (lost > 0) dropped.silent.push(`${lost} letters in the scene opening "${plain(scene[0]).slice(0, 30)}"`);
+      return grouped;
+    });
+    return renderUnits(passages, unmark).map((unit) => ({ section: label, ...unit }));
   });
   if (used.size !== long.length) throw new Error(`${book.title}: a "long" paragraph was not found`);
   const kept = keepPlayable(units, { ...book.playable, onDrop: (unit, reason) => dropped.unplayable.push(`${reason}: ${unit.text.slice(0, 60)}`) });

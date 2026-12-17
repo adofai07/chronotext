@@ -281,6 +281,34 @@ export function groupProse(paragraphs, options = {}) {
   return passages.map((p) => `${p.startsOpen ? open : ""}${p.text}${p.endsOpen ? close : ""}`);
 }
 
+// ── Seams ─────────────────────────────────────────────────────────────────────
+// Where a grouper cuts, the text loses what separated the two pieces: the string it would have put
+// between them in one passage (" " between sentences, "\n" before a line or block of its own, "\n\n"
+// before a stanza). A unit records it as `joinBefore` where it differs from the work's joiner, so a
+// later merge of the two (joinUnits in scripts/lib/repeats.mjs) puts it back. groupProse joins every
+// sentence with the language's joiner and groupVerses every verse with its `joiner`, and a play passage
+// always opens a line with its speaker's name, so their passages need none; a module that renders
+// grouped text (marks turned into line breaks …) takes it from seamBetween.
+
+/**
+ * What separates two consecutive grouped passages `a` and `b` of one run of text once `render` has
+ * turned each into the text a card shows: what render puts between them when they are one passage,
+ * joined by `space` as the grouper joins sentences. Throws when render changes more than whitespace
+ * where they meet.
+ */
+export function seamBetween(a, b, render = (text) => text, space = " ") {
+  const [first, second, both] = [render(a), render(b), render(`${a}${space}${b}`)];
+  const seam = both.slice(first.length, both.length - second.length);
+  if (!both.startsWith(first) || !both.endsWith(second) || both.length < first.length + second.length || /\S/.test(seam)) {
+    throw new Error(`seamBetween: "…${a.slice(-30)}" and "${b.slice(0, 30)}…" do not render the same as one passage`);
+  }
+  return seam;
+}
+
+/** Grouped passages of one run of text → rendered units { text, joinBefore } (the first has no joinBefore; see seamBetween). */
+export const renderUnits = (passages, render = (text) => text, space = " ") =>
+  passages.map((passage, i) => ({ text: render(passage), ...(i > 0 ? { joinBefore: seamBetween(passages[i - 1], passage, render, space) } : {}) }));
+
 export const VERSE_DEFAULTS = { min: 100, max: 280, maxVerses: 3, sentenceMax: 650, sentenceMaxVerses: 8 };
 
 /**

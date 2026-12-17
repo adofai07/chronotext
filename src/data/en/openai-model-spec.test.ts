@@ -6,8 +6,9 @@ import { describe, expect, it } from "vitest";
 import type { CompactWork } from "../types";
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/openai-model-spec.json", import.meta.url), "utf8")) as CompactWork;
-// The boundary review may merge neighbouring passages of a section, joining them with a space, up to
-// 650 characters; the checks hold before and after it (checked against simulated merges from none to all).
+// The boundary review may merge neighbouring passages of a section up to 650 characters, joining them with a
+// space, or with a line break where a list's line ends at the cut; the checks hold before and after it (checked
+// against simulated merges from none to all).
 const texts = book.passages.map(([, , text]) => text);
 const labels = book.sections.map(([, label]) => label);
 const all = texts.join("\n");
@@ -213,17 +214,17 @@ describe("OpenAI Model Spec (openai-model-spec)", () => {
     expect(new Set(texts).size).toBe(texts.length);
     // A passage ends on a sentence or a clause, except these two, which end on the last item of a
     // list the source leaves unpunctuated (the corpus limit is 0.5% of passages).
-    // (The review may join the passage after one of them to it, which leaves only the other, or none.)
+    // (The review may join the passage after one of them to it, on a new line, which leaves only the other, or none.)
     const ends = ["the assumption and uncertainty in the final answer", "authorized parties (see further discussion in Do not lie)".slice(-50)];
     const cut = texts.filter((text) => !/(?:[.!?…—―;:]|\])['"’”)\]*_]*$/.test(withoutCode(text).trim()));
     expect(cut.map((text) => text.slice(-50))).toEqual(ends.filter((end) => cut.some((text) => text.endsWith(end))));
-    for (const end of ends) expect(texts.some((text) => `${text} `.includes(`${end} `)), end).toBe(true);
+    for (const end of ends) expect(texts.some((text) => `${text}\n`.includes(`${end}\n`)), end).toBe(true);
     // ...and opens on a capital, except these two, which open on a bullet item that carries on its
     // lead-in's sentence, in a list too long to be read out on one card (the corpus limit is 1%). (The
-    // review may join either to the passage before it, with a space.)
+    // review may join either to the passage before it, which leaves it on a line of its own.)
     const starts = ["ask for direct confirmation when context", "inherent world limitations: when a defin"];
     const lower = texts.filter((text) => /^[\p{Ll}]/u.test(text)).map((text) => text.slice(0, 40));
     expect(lower).toEqual(starts.filter((start) => lower.includes(start)));
-    for (const start of starts) expect(texts.some((text) => ` ${text}`.includes(` ${start}`)), start).toBe(true);
+    for (const start of starts) expect(texts.some((text) => `\n${text}`.includes(`\n${start}`)), start).toBe(true);
   });
 });

@@ -309,17 +309,18 @@ export default {
     {
       title: "OpenAI Model Spec",
       load: ({ fetchWeb }) => fetchWeb(`https://raw.githubusercontent.com/openai/model_spec/${COMMIT}/model_spec.md`, "en/openai-model-spec-2026-10-29.md"),
-      units: (raw, { groupProse, detectQuoteStyle }) => {
+      units: (raw, { groupProse, detectQuoteStyle, renderUnits }) => {
         const sections = parseSpec(verified(raw));
         // One style for the whole document (its quotation marks are mostly straight), so a section
         // with few quotations is balanced by the same rule as the rest.
         const quoteStyle = detectQuoteStyle(sections.flatMap((s) => s.paragraphs).join(" "));
         const dropped = [];
+        // A passage cut where a list line ends starts on a line of its own again when merged (joinBefore).
         const units = sections.flatMap((section) =>
-          groupProse(section.paragraphs, { quoteStyle, code: true, onDrop: (text) => dropped.push(`${section.label}: ${text.length} characters: ${text.slice(0, 60)}…`) }).map((text) => ({
-            section: section.label,
-            text: linesOf(text),
-          })),
+          renderUnits(
+            groupProse(section.paragraphs, { quoteStyle, code: true, onDrop: (text) => dropped.push(`${section.label}: ${text.length} characters: ${text.slice(0, 60)}…`) }),
+            linesOf,
+          ).map((unit) => ({ section: section.label, ...unit })),
         );
         for (const drop of dropped) console.warn(`openai-model-spec: dropped a passage (${drop})`);
         return units;

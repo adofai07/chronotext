@@ -11,13 +11,17 @@ const texts = book.passages.map(([, , text]) => text);
 const labels = book.sections.map(([, label]) => label);
 const sectionOf = (i: number) => book.sections[book.passages[i][0]];
 /**
- * A passage opens (closes) with `piece`, or holds it whole. The boundary review may join neighbouring
- * passages of an essay with a space, up to 390 characters, so the piece may also follow (precede) that space.
- * The checks hold before and after the review (checked against simulated merges from none to all).
+ * A passage opens (closes) with `piece`. The boundary review may join neighbouring passages of an essay up to
+ * 390 characters, with a space in prose, so the piece may also follow (precede) that space; quoted verse is set
+ * off from what the review joins to it by a line break, or a blank line around verse in stanzas (opensLine,
+ * closesLine, holdsLines for a passage that holds the verse whole). The checks hold before and after the review
+ * (checked against simulated merges from none to all).
  */
 const opensWith = (text: string, piece: string) => ` ${text}`.includes(` ${piece}`);
 const closesWith = (text: string, piece: string) => `${text} `.includes(`${piece} `);
-const holds = (text: string, piece: string) => ` ${text} `.includes(` ${piece} `);
+const opensLine = (text: string, piece: string) => `\n${text}`.includes(`\n${piece}`);
+const closesLine = (text: string, piece: string) => `${text}\n`.includes(`${piece}\n`);
+const holdsLines = (text: string, piece: string) => `\n${text}\n`.includes(`\n${piece}\n`);
 
 const HANJA = "\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF";
 
@@ -201,28 +205,31 @@ describe("modern-korean-essays", () => {
       "짚방석 내지 마라. 낙엽엔들 못 앉으랴.\n솔불 켜지 마라 어제 진달 돋아온다.\n아이야 박주산채일 망정 없다 말고 내어라.",
       "샛별 지자 종다리 떴다 호미 메고 사립 나니\n긴 수풀 찬이슬에 베잠방이 다 젖겠다.\n아이야 시절 좋을세면 옷이 젖다 관계하랴.",
     ].join("\n\n");
-    expect(`${texts.find((t) => t.startsWith("청산도 절로절로"))} `.startsWith(`${sijo} `)).toBe(true);
+    expect(`${texts.find((t) => t.startsWith("청산도 절로절로"))}\n`.startsWith(`${sijo}\n`)).toBe(true);
     // 고도 순례 runs its sijo together: the two on 안압지 stay with their lead-in, the four on 박제상 two to a passage.
     expect(texts.some((t) => t.includes("이런 시조 한 마디를 읊었다.\n끼치신 좋은 보배 볼수록에 고개숙다\n"))).toBe(true);
-    expect(texts.some((t) => closesWith(t, "시조 2수를 읊었다.\n청학백학 나래 속에 춤소매가 어지럽고\n옥수에 금잔 날아 달그림자 깨쳤나니\n어찌타 파립어옹만 긴 낚시를 드리웠노\n어여쁜 궁녀들은 연꽃 위에 피어나고\n청풍에 노래 뜨니 풍류성사 어제런 듯\n수면도 옛일을 그려 수멸수멸 울더라"))).toBe(true);
+    expect(texts.some((t) => closesLine(t, "시조 2수를 읊었다.\n청학백학 나래 속에 춤소매가 어지럽고\n옥수에 금잔 날아 달그림자 깨쳤나니\n어찌타 파립어옹만 긴 낚시를 드리웠노\n어여쁜 궁녀들은 연꽃 위에 피어나고\n청풍에 노래 뜨니 풍류성사 어제런 듯\n수면도 옛일을 그려 수멸수멸 울더라"))).toBe(true);
     for (const pair of [
       "끓는 물도 차다시고 모진 매도 달다시네\n살을 씹는 쇠사슬도 헌 새끼만 여기시네\n비수가 살을 오려도 태연자약하시다\n왼 몸에 불이 붙어 지글지글 타오르되\n웃음 띤 화한 얼굴 봄바람이 넘노는 듯\n이 몸이 연기 되거든 고국으로 날려라",
       "동해에 배 떠나니 가신 님을 어이하리\n속절없는 피눈물에 잦아지니 목숨이라\n사후에 넋이 곧 있으면 님의 뒤를 따르리라\n치술령 빼난 봉을 묻어 넘은 이 빗발아\n열녀의 남은 한을 이제도 실었느냐\n나그네 소매 젖으니 눈물인가 하노라",
     ]) {
-      expect(texts.some((t) => holds(t, pair))).toBe(true);
+      expect(texts.some((t) => holdsLines(t, pair))).toBe(true);
     }
     // 서망율도: two short poems with a line of prose between, each set apart, and from the prose after them.
-    expect(texts.some((t) => opensWith(t, "향방의 풍토는\n모발 같아\n건드리면\n새빨개진다\n\n그러고 나서는,\n\n혈족이 저물도록\n"))).toBe(true);
+    expect(texts.some((t) => opensLine(t, "향방의 풍토는\n모발 같아\n건드리면\n새빨개진다\n\n그러고 나서는,\n\n혈족이 저물도록\n"))).toBe(true);
     expect(texts.join("\n")).toContain("일마다 아리다\n\n밤섬이 싹을 틔우려나 보다.");
-    expect(texts.some((t) => opensWith(t, "아리랑 아리랑 아라리요\n아리랑 띠어라 노다가게\n"))).toBe(true);
+    expect(texts.some((t) => opensLine(t, "아리랑 아리랑 아라리요\n아리랑 띠어라 노다가게\n"))).toBe(true);
     // The friend's letter keeps its salutation and first line.
-    expect(texts.some((t) => opensWith(t, "김형께\n심히 놀랍습니다.\n이처럼 사람의 일이"))).toBe(true);
+    expect(texts.some((t) => opensLine(t, "김형께\n심히 놀랍습니다.\n이처럼 사람의 일이"))).toBe(true);
     // 추등잡필's epitaph, without the editors' readings (as 고도 순례's Hanja quotations).
     expect(texts.some((t) => t.includes("하였으되,\n公廉正直 信義友篤\n金蘭結契 矢同憂樂\n中世摧折 士友咸慟\n寒山片石 以表哀情\n삼촌 구우"))).toBe(true);
-    // No card is taller than ten lines, and blank lines come singly, inside a passage. (Eleven at most after the
-    // review: joining 고도 순례's two six-line pairs of sijo, with the sentence before them, makes 11.)
+    // No passage is cut taller than ten lines, and blank lines come singly, inside a passage. A review merge keeps
+    // the lines of what it joins, 고도 순례's two six-line pairs of sijo a line apart, so a merged card is taller:
+    // 13 lines at most, a passage of prose with both pairs (11 for 서망율도's poem with the prose around it).
+    expect(texts.filter((text) => text.includes("고국으로 날려라 동해에 배 떠나니"))).toEqual([]);
     for (const text of texts) {
-      expect(text.split("\n").filter(Boolean).length).toBeLessThanOrEqual(11);
+      const lines = text.split("\n").filter(Boolean).length;
+      expect(lines).toBeLessThanOrEqual(text.includes("고국으로 날려라\n동해에 배 떠나니") ? 13 : text.includes("일마다 아리다\n\n밤섬이") ? 11 : 10);
       expect(text).not.toMatch(/\n{3}|^\n|\n$/);
     }
   });

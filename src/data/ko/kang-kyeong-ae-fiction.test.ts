@@ -9,8 +9,9 @@ const texts = book.passages.map(([, , text]) => text);
 const bookOf = (passage: Book["passages"][number]) => book.books[book.sections[passage[0]][0]];
 const passagesOf = (title: string) => book.passages.filter((p) => bookOf(p) === title).map(([, , text]) => text);
 const labelsOf = (title: string) => book.sections.filter(([b]) => book.books[b] === title).map(([, label]) => label);
-// The boundary review may merge neighbouring passages of a section, joining them with a space, up to
-// 390 characters; the checks hold before and after it (checked against simulated merges from none to all).
+// The boundary review may merge neighbouring passages of a section up to 390 characters, joining them with a
+// space, or with a line break where a song meets the cut; the checks hold before and after it (checked against
+// simulated merges from none to all).
 
 const HANJA = "\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF";
 
@@ -197,8 +198,10 @@ describe("kang-kyeong-ae-fiction", () => {
   });
 
   it("keeps 파금's songs in one passage each, line by line, and R's account in 번뇌 quoted throughout", () => {
-    // Each is a passage of its own, or (where the review joined a neighbour) set off from it by a space.
-    const whole = (passages: string[], lines: string[]) => passages.some((t) => ` ${t} `.includes(` ${lines.join("\n")} `));
+    // Each is a passage of its own, or (where the review joined a neighbour) set off from it: a song by a line
+    // break, a song framed by the sentences around it by a space, as prose.
+    const whole = (passages: string[], lines: string[]) => passages.some((t) => `\n${t}\n`.includes(`\n${lines.join("\n")}\n`));
+    const framed = (passages: string[], lines: string[]) => passages.some((t) => ` ${t} `.includes(` ${lines.join("\n")} `));
     const song = passagesOf("파금").filter((t) => t.includes("오빠여! 어머니는 울으시어요."));
     expect(song).toHaveLength(1);
     expect(
@@ -209,14 +212,14 @@ describe("kang-kyeong-ae-fiction", () => {
     ).toBe(true);
     // The weeders' song, with the sentence that announces it and the one that names it.
     expect(
-      whole(passagesOf("파금"), [
+      framed(passagesOf("파금"), [
         "그때에 온 데 없는 농부의 김매기 소리가 처량하게 들린다.", "왜 생겨, 왜 생겼나, 왜 생겨, 고다지도 알뜰히 왜 생겼노.",
         "억배기 신짝을 발에다 칠칠 끌며 정든 님을 따라갈까 보다.", "하루 종일 피땀을 흘리고 집으로 돌아오는 평화의 노래이다.",
       ]),
     ).toBe(true);
     // 채전's two numbered conditions, one per line as the source sets them, with their frame.
     expect(
-      whole(passagesOf("채전"), [
+      framed(passagesOf("채전"), [
         "다음날 아침 맹서방은 수방의 아버지인 왕서방과 마주 앉고 이러한 조건을 제출하였다.", "1. 어떠한 일이 있더라도 우리들을 겨울까지 내보내지 말 일.",
         "2. 우리들의 옷을 한 번씩 해줄 일.", "이 두 조건을 듣지 않으면 그들은 오늘로 나가겠다는 것이다.",
       ]),
@@ -237,11 +240,17 @@ describe("kang-kyeong-ae-fiction", () => {
         "와꾸 와꾸 잘 돌아라\n핑핑 잘 돌아라\n네가 잘 돌면 상금\n네가 못 돌면 벌금\n겨우 이렇게 입 속으로 부른 선비는",
     ]) expect(human, block).toContain(block);
     // Line breaks come only with these songs and 채전's list (2 passages of 파금, 1 of 채전 and 8 of 인간문제
-    // before the review): never doubled, never beside a space.
+    // before the review, with 10, 3 and 39): never doubled, never beside a space. A merge adds one where it
+    // joins a passage to a song it was cut from (2 such cuts in 파금, 4 in 인간문제).
     const lineBreaks = Object.fromEntries(
       book.books.map((title) => [title, passagesOf(title).join(" ").split("\n").length - 1]).filter(([, breaks]) => breaks),
     );
-    expect(lineBreaks).toEqual({ 파금: 10, 채전: 3, 인간문제: 39 });
+    expect(Object.keys(lineBreaks)).toEqual(["파금", "채전", "인간문제"]);
+    expect(lineBreaks.파금).toBeGreaterThanOrEqual(10);
+    expect(lineBreaks.파금).toBeLessThanOrEqual(12);
+    expect(lineBreaks.채전).toBe(3);
+    expect(lineBreaks.인간문제).toBeGreaterThanOrEqual(39);
+    expect(lineBreaks.인간문제).toBeLessThanOrEqual(43);
     for (const text of texts) expect(text).not.toMatch(/\n\n| \n|\n /);
     // R speaks from '아주머니 지루한 대로 들어주세요' to '오늘밤만을 제발 용서해주셔요' (some 3,100 characters), with
     // 계순's '"세수허세요."' inside; every passage of it opens and closes as speech.

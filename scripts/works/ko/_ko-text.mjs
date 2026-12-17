@@ -179,14 +179,26 @@ export function unplayable(passage, { allowJamo, saiSiot = true, questionMarks =
 
 /**
  * Keeps the playable units (strings or { text } objects); `onDrop(unit, reason)` hears about each
- * one left out, so a work can log how many it lost and why. Other options go to unplayable.
+ * one left out, so a work can log how many it lost and why. Other options go to unplayable. Where
+ * units left out leave a gap in a section, the unit after it takes the widest `joinBefore` of the gap
+ * (the most line breaks), so a later merge across it still sets apart what a block set apart.
  */
 export function keepPlayable(units, { onDrop, ...options } = {}) {
-  return units.filter((unit) => {
+  const breaks = (join) => (join ?? "").split("\n").length;
+  const kept = [];
+  let gap = null; // { section, book, joinBefore } of the units just left out
+  for (const unit of units) {
     const reason = unplayable(unit, options);
-    if (reason) onDrop?.(unit, reason);
-    return !reason;
-  });
+    const inGap = gap !== null && typeof unit === "object" && unit.section === gap.section && unit.book === gap.book;
+    if (reason) {
+      onDrop?.(unit, reason);
+      if (typeof unit === "object") gap = { section: unit.section, book: unit.book, joinBefore: inGap && breaks(gap.joinBefore) > breaks(unit.joinBefore) ? gap.joinBefore : unit.joinBefore };
+      continue;
+    }
+    kept.push(inGap && breaks(gap.joinBefore) > breaks(unit.joinBefore) ? { ...unit, joinBefore: gap.joinBefore } : unit);
+    gap = null;
+  }
+  return kept;
 }
 
 /** Splits paragraphs at BREAK into scenes (arrays of paragraphs); empty scenes are dropped. */

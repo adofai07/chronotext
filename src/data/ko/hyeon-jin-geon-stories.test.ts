@@ -101,7 +101,8 @@ describe("현진건 단편선", () => {
       expect(story[0].startsWith(first), title).toBe(true);
       expect(story.at(-1)!.endsWith(last), title).toBe(true);
     }
-    expect(passagesOf("고향").at(-1)!.split("\n")).toHaveLength(8);
+    // The song's eight lines are its last passage, or follow the line break where the review joined the passage before.
+    expect(passagesOf("고향").at(-1)!).toMatch(/(?:^|\n)볏섬이나 나는 전토는(?:\n[^\n]+){7}$/);
   });
 
   it("leaves out titles, source credits, date stamps, editors' notes and wiki markup", () => {
