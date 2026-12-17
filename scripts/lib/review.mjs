@@ -1,17 +1,17 @@
-// Boundary review, shared by the review tool (which collects the answers) and the book build
-// (applies the cached answers). The review only ever decides "merge" or "keep" at a boundary.
+// The boundary review: for each boundary between two neighbouring passages it decides "merge" or
+// "keep", never editing the text. Its answers are cached in .cache/review/boundaries.jsonl, and the
+// book build applies them.
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { joinUnits } from "./repeats.mjs";
 
 /** Bump when the review question changes, so cached answers to the old question are not reused. */
-export const REVIEW_VERSION = 1;
+export const REVIEW_VERSION = 2;
 /** A merge must still fit on a card (in English; other languages scale it, see LANGUAGE_SCALE). */
 export const MERGED_MAX = 650;
 
-export const reviewKey = (title, a, b) =>
-  createHash("sha1").update(`${REVIEW_VERSION}\n${title}\n${a}\n${b}`).digest("hex");
+export const reviewKey = (title, a, b) => createHash("sha1").update(`${REVIEW_VERSION}\n${title}\n${a}\n${b}`).digest("hex");
 
 /** Reads the review cache (JSON lines of { key, decision, reason, … }) into a Map by key. */
 export function loadReviews(file) {

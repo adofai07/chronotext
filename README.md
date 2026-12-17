@@ -53,4 +53,4 @@ Add an entry to `WORKS` in `scripts/build-books.mjs` with its Gutenberg id(s) an
 - Several `books` make a series; `isSeries` and book numbers follow automatically.
 - Works in other languages are modules in `scripts/works/<language>/` (see `scripts/works/README.md`). Their metadata and citations are in that language, since they appear only in its interface.
 
-Then run `npm run build:books` and `npm test`. The audit fails if boilerplate leaks, ordering breaks or coverage is thin. A boundary review then decides which neighbouring passages to merge; its answers are cached and applied by the next `npm run build:books`.
+Then run `npm run build:books` and `npm test`. The audit fails if boilerplate leaks, ordering breaks or coverage is thin. The boundary review then decides, at each new boundary between passages, whether the two neighbours become one block; its answers are cached in `.cache/review` and applied by the next `npm run build:books`.

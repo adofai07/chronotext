@@ -1198,8 +1198,8 @@ for (const work of WORKS) {
   if (deduped.unresolved.length) console.warn(`${work.id}: ${deduped.unresolved.length} repeated passage(s) could not be merged, e.g. "${deduped.unresolved[0].slice(0, 80)}"`);
   if (verbose && deduped.merged) console.log(`${work.id}: merged ${deduped.merged} repeated passage(s)`);
 
-  // Boundary review: the review tool reads these units (never the merged output,
-  // so reviews do not cascade) and caches its answers, which are applied here.
+  // Boundary review: the review reads these units (never the merged output, so reviews do not
+  // cascade) and caches its answers, which are applied here.
   mkdirSync(REVIEW_UNITS, { recursive: true });
   const maxMerged = scaled(MERGED_MAX, lang);
   writeFileSync(resolve(REVIEW_UNITS, `${work.id}.json`), JSON.stringify({ id: work.id, title: work.title, language: lang, joiner, maxMerged, units: deduped.units }));

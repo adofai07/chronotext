@@ -273,7 +273,7 @@ describe("modern Bible JSON", () => {
   });
 });
 
-describe("Boundary review (applying cached answers)", () => {
+describe("boundary review (applying cached answers)", () => {
   const unit = (text, section = "Chapter 1", suffix) => ({ bookIndex: 0, section, suffix, text });
   const answers = (title, pairs) => new Map(pairs.map(([a, b, decision]) => [reviewKey(title, a, b), { decision, reason: "" }]));
 
@@ -298,7 +298,7 @@ describe("Boundary review (applying cached answers)", () => {
     expect([merged, missing]).toEqual([0, 1]);
   });
 
-  it("combines verse ranges and ignores answers given to a different book or review version", () => {
+  it("combines verse ranges and ignores answers given to a different book", () => {
     const units = [unit("And God said, Let there be light.", "Genesis 1:", "3"), unit("And God saw the light.", "Genesis 1:", "4")];
     const { units: out } = applyReviews(units, "KJV", answers("KJV", [[units[0].text, units[1].text, "merge"]]));
     expect(out).toEqual([{ ...units[0], suffix: "3–4", text: "And God said, Let there be light. And God saw the light." }]);

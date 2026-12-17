@@ -25,7 +25,7 @@
 // 때, 거칠은 터, X씨, 배회; the KCC copies of some of them are themselves taken from Wikisource), a
 // split word or a detached particle ('만 족이', '여름 이 되어서', '가정 이라는') counts as a plain slip:
 // the transcription follows modern spacing everywhere else. They were found by reading 배회 and 거칠은
-// 터 end to end and by sweeping the other seven against a spacing model of the whole KCC corpus.
+// 터 end to end and by sweeping the other seven against the word spacing of the whole KCC corpus.
 // Character slips are fixed only where the sentence itself decides the word: 흑은 for 혹은 ('or';
 // 흑은 is not a word, and the stories print 혹은 over a hundred times), 횐 for 흰 ('white': '검은 것과
 // 횐 것', '눈같이 횐'; 횐 is not a word either, and the same stories print 흰 elsewhere), '「A, 정 우나?

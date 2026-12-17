@@ -3,4 +3,4 @@ dist
 *.local
 .cache
 .tmp
-
+scripts/local/

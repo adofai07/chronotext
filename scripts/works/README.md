@@ -97,8 +97,8 @@ Build one work without touching the catalog (safe while other works are being bu
 node scripts/build-books.mjs --only=mujeong --no-catalog --verbose
 ```
 
-Then `npm run build:books` writes every book and the catalog, and the boundary review
-checks each boundary between passages.
+Then `npm run build:books` writes every book and the catalog, and the boundary review decides, at
+each boundary between passages, whether the two neighbours become one block.
 
 Check a built work against the corpus rules before it is in the catalog:
 

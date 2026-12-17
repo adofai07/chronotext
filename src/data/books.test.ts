@@ -224,7 +224,7 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
     expect(long / meta.unitCount).toBeLessThanOrEqual(id === "book-of-mormon" ? 0.003 : 0.002);
     const median = lengths[Math.floor(lengths.length / 2)];
     expect(median).toBeGreaterThanOrEqual(chars(SHORT_TALES.has(id) ? 60 : 100));
-    // Review merges join context-poor neighbours, so typical blocks run a little longer. Unlike the
+    // Reviewed merges join context-poor neighbours, so typical blocks run a little longer. Unlike the
     // shares above, this is meant to fail if the review merges most of a work (about 60% of its boundaries).
     expect(median).toBeLessThanOrEqual(chars(360));
   });
