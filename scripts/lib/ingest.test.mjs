@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { balanceQuotes, continuesQuotation, detectQuoteStyle, endsSentence, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteDepthAfter, quoteVersePassage, renderUnits, seamBetween, splitSentences } from "./chunker.mjs";
-import { joinerFor, scaled } from "./languages.mjs";
+import { joinerFor, readerLength, scaled, withLanguage } from "./languages.mjs";
 import { cleanInline, containsBoilerplate, extractSubStory, stripBracketBlocks, stripGutenbergBoilerplate, toParagraphs } from "./gutenberg.mjs";
 import { isJunkParagraph, parseBible, parseBibleJson, parsePlay, parseProse, romanToInt, titleCase } from "./parsers.mjs";
 import { BIBLE_CANON } from "./canon.mjs";
 import { joinSuffix, joinUnits, mergeRepeats } from "./repeats.mjs";
-import { applyReviews, reviewKey } from "./review.mjs";
+import { applyReviews, mergedMax, reviewKey, reviewable } from "./review.mjs";
 import { joinLineQuotes, parsePep, parseSpacelog, pepHeader } from "./sources.mjs";
 
 const wrap = (body, title = "A TEST BOOK") =>
@@ -459,6 +459,61 @@ describe("seams: what a cut took out, put back by a merge", () => {
     const { units: borrowed } = mergeRepeats([unit(`${rest}\nThe court rose.`, undefined, "Day 2"), unit("The charter applies to all.", "\n", "Day 2"), unit("The charter applies to all.", undefined, "Day 9")], { maxLength: 300 });
     expect(borrowed[0].text).toBe(rest);
     expect(borrowed[1]).toEqual(unit("The court rose.\nThe charter applies to all.", "\n", "Day 2"));
+  });
+});
+
+describe("a book in another language than its work", () => {
+  // The 漢文 해례본 (lzh) in a Korean work: its units carry its language and joiner (withLanguage).
+  const han = (text, section = "解例") => ({ bookIndex: 1, section, text });
+  const ko = (text, section = "언해") => ({ bookIndex: 0, section, text });
+  const work = { joiner: " ", maxMerged: scaled(650, "ko") };
+
+  it("marks a book's units with its language and joiner, and leaves a book in the work's language alone", () => {
+    const units = [{ section: "制字解", text: "天地之道。" }, { section: "制字解", text: "訣曰。", joinBefore: "\n" }];
+    expect(withLanguage(units, "ko", "ko")).toBe(units);
+    expect(withLanguage(units, "lzh", "ko")).toEqual([
+      { section: "制字解", text: "天地之道。", lang: "lzh", joinBefore: "" },
+      { section: "制字解", text: "訣曰。", lang: "lzh", joinBefore: "\n" },
+    ]);
+  });
+
+  it("is merged by the boundary review with its own joiner and card size", () => {
+    const [a, b, c] = withLanguage([han(`${"甲".repeat(80)}。`), han(`${"乙".repeat(70)}。`), han(`${"丙".repeat(90)}。`)], "lzh", "ko");
+    const units = [a, b, c, ko("가".repeat(200)), ko("나".repeat(150))];
+    const reviews = new Map(units.slice(1).map((unit, i) => [reviewKey("훈민정음", units[i].text, unit.text), { decision: "merge", reason: "" }]));
+    // 漢文 cards hold 163 characters (MERGED_MAX scaled by 0.25), not the Korean 390.
+    expect(mergedMax(a, work.maxMerged)).toBe(163);
+    expect(mergedMax(units[3], work.maxMerged)).toBe(390);
+    expect(reviewable(b, c, work.joiner, work.maxMerged)).toBe(true); // 71 + 91
+    expect(reviewable(a, { ...c, text: c.text.repeat(2) }, work.joiner, work.maxMerged)).toBe(false); // 81 + 182 > 163
+    const { units: out, merged } = applyReviews(units, "훈민정음", reviews, work);
+    // a and b join with no space (152 characters); c would make 243, too long for a 漢文 card though not for a Korean one.
+    expect(out.map((unit) => unit.text)).toEqual([a.text + b.text, c.text, `${"가".repeat(200)} ${"나".repeat(150)}`]);
+    expect(merged).toBe(2);
+  });
+
+  it("borrows a sentence for a verbatim repeat as its language does", () => {
+    const long = `${"王幸南郊。".repeat(20)}大赦。`;
+    const units = withLanguage([han(long, "卷一"), han("冬十月，地震。", "卷一"), han("冬十月，地震。", "卷二"), han("夏旱。", "卷二")], "lzh", "ko");
+    const languages = { lzh: { joiner: "", maxLength: 60, hardMax: 225, sentences: { lang: "lzh" } } };
+    const { units: out } = mergeRepeats(units, { joiner: " ", maxLength: 390, sentences: { lang: "ko" }, languages });
+    expect(out.map((unit) => unit.text)).toEqual(["王幸南郊。".repeat(20), "大赦。冬十月，地震。", "冬十月，地震。夏旱。"]);
+    // By the work's Korean budgets, the whole neighbour would have fitted.
+    expect(mergeRepeats(units, { joiner: " ", maxLength: 390, sentences: { lang: "ko" } }).units[0].text).toBe(`${long}冬十月，地震。`);
+  });
+});
+
+describe("reader length (corpus tests, check-book)", () => {
+  it("counts an Old Hangul syllable as one character and its tone mark as none", () => {
+    expect(readerLength("ᄒᆞᆫ〮 나라", true)).toBe(4);
+    expect(readerLength("이〮 나〯라", true)).toBe(4); // modern syllables with tone marks
+    expect(readerLength("가〯 나ᇫ", true)).toBe(3); // and with an old final
+    expect(readerLength("ᅟᅵᆫᄃᆞᆯ〮", true)).toBe(2); // the choseong filler opens a syllable
+    expect(readerLength("海東 六龍이〮 四祖ㅣ", true)).toBe(10); // Hanja and compatibility jamo are one each
+    expect(readerLength("ᄒᆞᆫ〮 나라")).toBe(7); // outside an Old Hangul work, code units
+    // As before for Old Hangul with no tone marks on modern syllables (한중록).
+    const before = (text) => text.replace(/[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*[〮〯]?|[가-힣][ᆨ-ᇿퟋ-ퟻ]+[〮〯]?/g, "가").length;
+    for (const text of ["ᄂᆡ 유시의 궐ᄂᆡ의 드러와 셔찰 왕복이", "「션희궁겨오셔 날ᄃᆞ려 ᄒᆞ시ᄃᆡ」", "나ᇫ과 ᄒᆞᆫ〮 나라"]) expect(readerLength(text, true), text).toBe(before(text));
   });
 });
 

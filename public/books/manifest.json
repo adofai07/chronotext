@@ -28,14 +28,14 @@
     "format": "prose",
     "yearLabel": "1929",
     "description": "The Italian front, the retreat from Caporetto and the escape to Switzerland, in five books.",
-    "passageCount": 2748,
+    "passageCount": 2216,
     "unitCount": 2748,
     "bookCount": 1,
     "books": [
       "A Farewell to Arms"
     ],
     "file": "books/a-farewell-to-arms.json",
-    "bytes": 516589
+    "bytes": 510445
   },
   {
     "id": "a-little-princess",
@@ -47,14 +47,14 @@
     "format": "prose",
     "yearLabel": "1905",
     "description": "Sara Crewe at Miss Minchin's Seminary: show pupil, then attic drudge, and the magic of the Indian gentleman.",
-    "passageCount": 1644,
+    "passageCount": 1380,
     "unitCount": 1644,
     "bookCount": 1,
     "books": [
       "A Little Princess"
     ],
     "file": "books/a-little-princess.json",
-    "bytes": 382720
+    "bytes": 379774
   },
   {
     "id": "a-tale-of-two-cities",
@@ -104,14 +104,14 @@
     "format": "prose",
     "yearLabel": "c. 6th c. BC / 1867",
     "description": "All 313 fables of Townsend's translation, from The Lion and the Mouse to The Brazier and His Dog, morals and all.",
-    "passageCount": 753,
+    "passageCount": 658,
     "unitCount": 753,
     "bookCount": 1,
     "books": [
       "Aesop's Fables"
     ],
     "file": "books/aesops-fables.json",
-    "bytes": 201900
+    "bytes": 200744
   },
   {
     "id": "alice",
@@ -162,14 +162,14 @@
     "format": "prose",
     "yearLabel": "1878",
     "description": "All eight parts, from the Oblonskys' unhappy household to Levin's faith under the summer stars.",
-    "passageCount": 8571,
+    "passageCount": 7360,
     "unitCount": 8571,
     "bookCount": 1,
     "books": [
       "Anna Karenina"
     ],
     "file": "books/anna-karenina.json",
-    "bytes": 2110746
+    "bytes": 2095514
   },
   {
     "id": "anne-of-green-gables",
@@ -181,14 +181,14 @@
     "format": "prose",
     "yearLabel": "1908",
     "description": "The orphan sent to Green Gables by mistake, from the White Way of Delight to the bend in the road.",
-    "passageCount": 2150,
+    "passageCount": 1881,
     "unitCount": 2150,
     "bookCount": 1,
     "books": [
       "Anne of Green Gables"
     ],
     "file": "books/anne-of-green-gables.json",
-    "bytes": 598300
+    "bytes": 595228
   },
   {
     "id": "around-the-world-in-eighty-days",
@@ -219,14 +219,14 @@
     "format": "prose",
     "yearLabel": "1923",
     "description": "A roe deer's life in the forest, from the thicket where he is born to the old stag's last lesson.",
-    "passageCount": 1137,
+    "passageCount": 996,
     "unitCount": 1137,
     "bookCount": 1,
     "books": [
       "Bambi"
     ],
     "file": "books/bambi.json",
-    "bytes": 244550
+    "bytes": 242978
   },
   {
     "id": "bluebeard",
@@ -238,14 +238,14 @@
     "format": "prose",
     "yearLabel": "1697",
     "description": "From The Tales of Mother Goose: the little key to the forbidden closet, sister Anne on the tower and the brothers at the gate.",
-    "passageCount": 75,
+    "passageCount": 54,
     "unitCount": 75,
     "bookCount": 1,
     "books": [
       "Bluebeard"
     ],
     "file": "books/bluebeard.json",
-    "bytes": 10781
+    "bytes": 10559
   },
   {
     "id": "cinderella",
@@ -314,14 +314,14 @@
     "format": "prose",
     "yearLabel": "1912",
     "description": "An orphan's letters to the unknown Trustee who sends her to college, from Blue Wednesday to her first love-letter.",
-    "passageCount": 941,
+    "passageCount": 758,
     "unitCount": 941,
     "bookCount": 1,
     "books": [
       "Daddy-Long-Legs"
     ],
     "file": "books/daddy-long-legs.json",
-    "bytes": 214415
+    "bytes": 212296
   },
   {
     "id": "don-quixote",
@@ -333,14 +333,14 @@
     "format": "prose",
     "yearLabel": "1605 / 1615",
     "description": "Both parts, from the gentleman of La Mancha who lost his wits over books of chivalry to his deathbed.",
-    "passageCount": 6839,
+    "passageCount": 6204,
     "unitCount": 6839,
     "bookCount": 1,
     "books": [
       "Don Quixote"
     ],
     "file": "books/don-quixote.json",
-    "bytes": 2248963
+    "bytes": 2240652
   },
   {
     "id": "dracula",
@@ -390,14 +390,14 @@
     "format": "prose",
     "yearLabel": "1861",
     "description": "Pip's three stages, from the convict in the churchyard to the evening mists over the ruins of Satis House.",
-    "passageCount": 4269,
+    "passageCount": 3582,
     "unitCount": 4269,
     "bookCount": 1,
     "books": [
       "Great Expectations"
     ],
     "file": "books/great-expectations.json",
-    "bytes": 1057476
+    "bytes": 1049501
   },
   {
     "id": "gullivers-travels",
@@ -428,14 +428,14 @@
     "format": "play",
     "yearLabel": "c. 1600",
     "description": "The complete play, Act I, Scene I on the battlements to Fortinbras's volley in Act V.",
-    "passageCount": 601,
+    "passageCount": 546,
     "unitCount": 669,
     "bookCount": 1,
     "books": [
       "Hamlet"
     ],
     "file": "books/hamlet.json",
-    "bytes": 181502
+    "bytes": 180943
   },
   {
     "id": "hansel-and-gretel",
@@ -504,14 +504,14 @@
     "format": "play",
     "yearLabel": "c. 1606",
     "description": "The complete play, from the division of the kingdom among Lear's daughters through the storm on the heath to the dead march.",
-    "passageCount": 600,
+    "passageCount": 520,
     "unitCount": 600,
     "bookCount": 1,
     "books": [
       "King Lear"
     ],
     "file": "books/king-lear.json",
-    "bytes": 156944
+    "bytes": 156136
   },
   {
     "id": "les-miserables",
@@ -542,14 +542,14 @@
     "format": "prose",
     "yearLabel": "1812",
     "description": "Grimms' 'Little Red-Cap': the path through the wood, the wolf in grandmother's bed and the huntsman's scissors.",
-    "passageCount": 50,
+    "passageCount": 43,
     "unitCount": 50,
     "bookCount": 1,
     "books": [
       "Little Red Riding Hood"
     ],
     "file": "books/little-red-riding-hood.json",
-    "bytes": 8220
+    "bytes": 8152
   },
   {
     "id": "little-women",
@@ -561,14 +561,14 @@
     "format": "prose",
     "yearLabel": "1868 / 1869",
     "description": "Meg, Jo, Beth and Amy March, both parts — from the Christmas without presents to the harvest at Plumfield.",
-    "passageCount": 4284,
+    "passageCount": 3517,
     "unitCount": 4284,
     "bookCount": 1,
     "books": [
       "Little Women"
     ],
     "file": "books/little-women.json",
-    "bytes": 1066731
+    "bytes": 1057973
   },
   {
     "id": "macbeth",
@@ -580,14 +580,14 @@
     "format": "play",
     "yearLabel": "c. 1606",
     "description": "The complete play, from the three Witches in thunder and lightning to Malcolm hailed King of Scotland.",
-    "passageCount": 385,
+    "passageCount": 337,
     "unitCount": 385,
     "bookCount": 1,
     "books": [
       "Macbeth"
     ],
     "file": "books/macbeth.json",
-    "bytes": 104994
+    "bytes": 104490
   },
   {
     "id": "moby-dick",
@@ -618,14 +618,14 @@
     "format": "play",
     "yearLabel": "1969",
     "description": "Every word between Houston and the crew, launch to splashdown — readouts, the landing and the first steps.",
-    "passageCount": 2760,
+    "passageCount": 2755,
     "unitCount": 3752,
     "bookCount": 1,
     "books": [
       "Apollo 11"
     ],
     "file": "books/apollo-11.json",
-    "bytes": 774204
+    "bytes": 774150
   },
   {
     "id": "oliver-twist",
@@ -637,14 +637,14 @@
     "format": "prose",
     "yearLabel": "1838",
     "description": "From the workhouse and 'Please, sir, I want some more' to Fagin's last night alive.",
-    "passageCount": 3743,
+    "passageCount": 3198,
     "unitCount": 3743,
     "bookCount": 1,
     "books": [
       "Oliver Twist"
     ],
     "file": "books/oliver-twist.json",
-    "bytes": 937196
+    "bytes": 930893
   },
   {
     "id": "origin-of-species",
@@ -656,14 +656,14 @@
     "format": "prose",
     "yearLabel": "1859",
     "description": "The 1859 first edition, all fourteen chapters — from pigeon fanciers and the struggle for existence to the entangled bank.",
-    "passageCount": 3230,
+    "passageCount": 2943,
     "unitCount": 3230,
     "bookCount": 1,
     "books": [
       "On the Origin of Species"
     ],
     "file": "books/origin-of-species.json",
-    "bytes": 911103
+    "bytes": 907928
   },
   {
     "id": "openai-model-spec",
@@ -694,14 +694,14 @@
     "format": "play",
     "yearLabel": "c. 1604",
     "description": "The complete play, from Iago's night alarm in a Venice street to the tragic loading of the bed in Cyprus.",
-    "passageCount": 621,
+    "passageCount": 547,
     "unitCount": 621,
     "bookCount": 1,
     "books": [
       "Othello"
     ],
     "file": "books/othello.json",
-    "bytes": 159184
+    "bytes": 158420
   },
   {
     "id": "peter-pan",
@@ -751,14 +751,14 @@
     "format": "prose",
     "yearLabel": "1697",
     "description": "From The Tales of Mother Goose: the miller's youngest son, the Marquis of Carabas and the ogre who turned himself into a mouse.",
-    "passageCount": 61,
+    "passageCount": 49,
     "unitCount": 61,
     "bookCount": 1,
     "books": [
       "Puss in Boots"
     ],
     "file": "books/puss-in-boots.json",
-    "bytes": 9768
+    "bytes": 9642
   },
   {
     "id": "python-peps",
@@ -1182,14 +1182,14 @@
     "format": "prose",
     "yearLabel": "1812",
     "description": "From Grimms' Fairy Tales: the stolen rampion, the tower with no door and the golden hair let down from its window.",
-    "passageCount": 47,
+    "passageCount": 40,
     "unitCount": 47,
     "bookCount": 1,
     "books": [
       "Rapunzel"
     ],
     "file": "books/rapunzel.json",
-    "bytes": 7979
+    "bytes": 7908
   },
   {
     "id": "robinson-crusoe",
@@ -1220,14 +1220,14 @@
     "format": "play",
     "yearLabel": "1597",
     "description": "The complete play, from the Chorus's 'two households' to the Prince's closing woe.",
-    "passageCount": 497,
+    "passageCount": 474,
     "unitCount": 566,
     "bookCount": 1,
     "books": [
       "Romeo and Juliet"
     ],
     "file": "books/romeo-and-juliet.json",
-    "bytes": 145924
+    "bytes": 145679
   },
   {
     "id": "rumpelstiltskin",
@@ -1239,14 +1239,14 @@
     "format": "prose",
     "yearLabel": "1812",
     "description": "From Grimms' Fairy Tales: the miller's boast, straw spun into gold and the little man's name guessed on the third day.",
-    "passageCount": 35,
+    "passageCount": 31,
     "unitCount": 35,
     "bookCount": 1,
     "books": [
       "Rumpelstiltskin"
     ],
     "file": "books/rumpelstiltskin.json",
-    "bytes": 6452
+    "bytes": 6412
   },
   {
     "id": "sense-and-sensibility",
@@ -1299,14 +1299,14 @@
     "format": "prose",
     "yearLabel": "1812",
     "description": "Grimms' 'Briar Rose': the thirteenth fairy, the spindle in the old tower and the hundred years' sleep behind the thorns.",
-    "passageCount": 40,
+    "passageCount": 35,
     "unitCount": 40,
     "bookCount": 1,
     "books": [
       "Sleeping Beauty"
     ],
     "file": "books/sleeping-beauty.json",
-    "bytes": 8422
+    "bytes": 8369
   },
   {
     "id": "snow-white",
@@ -1394,14 +1394,14 @@
     "format": "prose",
     "yearLabel": "1876",
     "description": "Whitewashing the fence, the murder in the graveyard, Jackson's Island and the treasure in McDougal's cave.",
-    "passageCount": 1747,
+    "passageCount": 1427,
     "unitCount": 1747,
     "bookCount": 1,
     "books": [
       "The Adventures of Tom Sawyer"
     ],
     "file": "books/tom-sawyer.json",
-    "bytes": 416141
+    "bytes": 412529
   },
   {
     "id": "arabian-nights",
@@ -1413,7 +1413,7 @@
     "format": "prose",
     "yearLabel": "1704–1717 / 1898",
     "description": "Lang's Arabian Nights Entertainments — Scheherazade, Sindbad's seven voyages, Aladdin, the Enchanted Horse — and Ali Baba's Forty Thieves from his Blue Fairy Book.",
-    "passageCount": 2523,
+    "passageCount": 2215,
     "unitCount": 2523,
     "bookCount": 2,
     "books": [
@@ -1421,7 +1421,7 @@
       "The Blue Fairy Book"
     ],
     "file": "books/arabian-nights.json",
-    "bytes": 639627
+    "bytes": 636080
   },
   {
     "id": "art-of-war",
@@ -1691,14 +1691,14 @@
     "format": "prose",
     "yearLabel": "1819",
     "description": "Grimms' 'The Travelling Musicians': the ass, the dog, the cat and the cock, their concert at the window and the robbers' house.",
-    "passageCount": 40,
+    "passageCount": 35,
     "unitCount": 40,
     "bookCount": 1,
     "books": [
       "The Bremen Town Musicians"
     ],
     "file": "books/bremen-town-musicians.json",
-    "bytes": 7636
+    "bytes": 7584
   },
   {
     "id": "brothers-karamazov",
@@ -1710,14 +1710,14 @@
     "format": "prose",
     "yearLabel": "1880",
     "description": "Four parts and the Epilogue — a father's murder, the Grand Inquisitor, Mitya's trial and the speech at the stone.",
-    "passageCount": 7645,
+    "passageCount": 6531,
     "unitCount": 7645,
     "bookCount": 1,
     "books": [
       "The Brothers Karamazov"
     ],
     "file": "books/brothers-karamazov.json",
-    "bytes": 2069000
+    "bytes": 2054931
   },
   {
     "id": "communist-manifesto",
@@ -1748,14 +1748,14 @@
     "format": "prose",
     "yearLabel": "1844",
     "description": "All 117 chapters, from the Pharaon's return to Marseilles to 'Wait and hope.'",
-    "passageCount": 7934,
+    "passageCount": 7933,
     "unitCount": 11175,
     "bookCount": 1,
     "books": [
       "The Count of Monte Cristo"
     ],
     "file": "books/count-of-monte-cristo.json",
-    "bytes": 2751862
+    "bytes": 2751850
   },
   {
     "id": "divine-comedy",
@@ -1767,7 +1767,7 @@
     "format": "verse",
     "yearLabel": "c. 1308–1321 / 1867",
     "description": "All one hundred cantos in Longfellow's line-for-line verse, from the forest dark to 'the Love which moves the sun and the other stars.'",
-    "passageCount": 2186,
+    "passageCount": 1800,
     "unitCount": 2186,
     "bookCount": 3,
     "books": [
@@ -1776,7 +1776,7 @@
       "Paradiso"
     ],
     "file": "books/divine-comedy.json",
-    "bytes": 681931
+    "bytes": 673358
   },
   {
     "id": "emperors-new-clothes",
@@ -1788,14 +1788,14 @@
     "format": "prose",
     "yearLabel": "1837",
     "description": "From Hans Andersen's Fairy Tales: two swindlers at empty looms, a court that admires the cloth and the child who says the emperor has nothing on.",
-    "passageCount": 75,
+    "passageCount": 65,
     "unitCount": 75,
     "bookCount": 1,
     "books": [
       "The Emperor's New Clothes"
     ],
     "file": "books/emperors-new-clothes.json",
-    "bytes": 10165
+    "bytes": 10062
   },
   {
     "id": "us-founding-documents",
@@ -1807,7 +1807,7 @@
     "format": "prose",
     "yearLabel": "1776–1992",
     "description": "All eighty-five Federalist Papers, with the Declaration, the Articles of Confederation, the Constitution and its twenty-seven amendments, in the order they were written.",
-    "passageCount": 4464,
+    "passageCount": 3891,
     "unitCount": 4470,
     "bookCount": 5,
     "books": [
@@ -1818,7 +1818,7 @@
       "The Amendments"
     ],
     "file": "books/us-founding-documents.json",
-    "bytes": 1231562
+    "bytes": 1224606
   },
   {
     "id": "frog-prince",
@@ -1830,14 +1830,14 @@
     "format": "prose",
     "yearLabel": "1812",
     "description": "Grimms' 'The Frog-Prince': the golden ball in the spring, the frog's knock at the door and three nights on the princess's pillow.",
-    "passageCount": 35,
+    "passageCount": 32,
     "unitCount": 35,
     "bookCount": 1,
     "books": [
       "The Frog Prince"
     ],
     "file": "books/frog-prince.json",
-    "bytes": 6626
+    "bytes": 6595
   },
   {
     "id": "great-gatsby",
@@ -1887,14 +1887,14 @@
     "format": "prose",
     "yearLabel": "c. 8th c. BC / 1898",
     "description": "All twenty-four books in Butler's prose, from the anger of Achilles to the funeral of Hector tamer of horses.",
-    "passageCount": 2882,
+    "passageCount": 2456,
     "unitCount": 2882,
     "bookCount": 1,
     "books": [
       "The Iliad"
     ],
     "file": "books/iliad.json",
-    "bytes": 845892
+    "bytes": 840505
   },
   {
     "id": "jungle-book",
@@ -1906,14 +1906,14 @@
     "format": "prose",
     "yearLabel": "1894",
     "description": "Mowgli among the Seeonee wolves, the White Seal, Rikki-tikki-tavi, Toomai of the Elephants and Her Majesty's Servants — every story and every song.",
-    "passageCount": 1171,
+    "passageCount": 1062,
     "unitCount": 1171,
     "bookCount": 1,
     "books": [
       "The Jungle Book"
     ],
     "file": "books/jungle-book.json",
-    "bytes": 289337
+    "bytes": 288158
   },
   {
     "id": "mozart-letters",
@@ -1963,14 +1963,14 @@
     "format": "prose",
     "yearLabel": "1845",
     "description": "From A Christmas Greeting: bare feet in the snow on the last evening of the year, a vision in every match and the grandmother who comes for her.",
-    "passageCount": 37,
+    "passageCount": 33,
     "unitCount": 37,
     "bookCount": 1,
     "books": [
       "The Little Match Girl"
     ],
     "file": "books/little-match-girl.json",
-    "bytes": 6039
+    "bytes": 5996
   },
   {
     "id": "little-mermaid",
@@ -1982,14 +1982,14 @@
     "format": "prose",
     "yearLabel": "1837",
     "description": "From Hans Andersen's Fairy Tales: the Sea King's youngest daughter, the sea witch's bargain and the daughters of the air.",
-    "passageCount": 336,
+    "passageCount": 284,
     "unitCount": 336,
     "bookCount": 1,
     "books": [
       "The Little Mermaid"
     ],
     "file": "books/little-mermaid.json",
-    "bytes": 52104
+    "bytes": 51542
   },
   {
     "id": "titanic",
@@ -2058,7 +2058,7 @@
     "format": "prose",
     "yearLabel": "1945–1946",
     "description": "Indictment, the first twenty-nine days of proceedings, and the Judgment — dates hidden until you submit.",
-    "passageCount": 13950,
+    "passageCount": 13949,
     "unitCount": 18128,
     "bookCount": 5,
     "books": [
@@ -2069,7 +2069,7 @@
       "Judgment & Sentences"
     ],
     "file": "books/nuremberg-trial.json",
-    "bytes": 4795244
+    "bytes": 4795232
   },
   {
     "id": "odyssey",
@@ -2159,14 +2159,14 @@
     "format": "prose",
     "yearLabel": "1532",
     "description": "The dedication to Lorenzo de' Medici and all twenty-six chapters, from hereditary principalities to the exhortation to free Italy.",
-    "passageCount": 599,
+    "passageCount": 534,
     "unitCount": 599,
     "bookCount": 1,
     "books": [
       "The Prince"
     ],
     "file": "books/the-prince.json",
-    "bytes": 176338
+    "bytes": 175607
   },
   {
     "id": "the-secret-garden",
@@ -2178,14 +2178,14 @@
     "format": "prose",
     "yearLabel": "1911",
     "description": "Mary Lennox, the locked garden at Misselthwaite Manor, Dickon and his creatures, and Colin on his feet.",
-    "passageCount": 1946,
+    "passageCount": 1596,
     "unitCount": 1946,
     "bookCount": 1,
     "books": [
       "The Secret Garden"
     ],
     "file": "books/the-secret-garden.json",
-    "bytes": 464892
+    "bytes": 460902
   },
   {
     "id": "helen-keller-story",
@@ -2273,14 +2273,14 @@
     "format": "prose",
     "yearLabel": "1895",
     "description": "The Time Traveller's own account of the Eloi, the Morlocks and the dying sun, told after dinner in Richmond.",
-    "passageCount": 756,
+    "passageCount": 673,
     "unitCount": 756,
     "bookCount": 1,
     "books": [
       "The Time Machine"
     ],
     "file": "books/the-time-machine.json",
-    "bytes": 191840
+    "bytes": 190932
   },
   {
     "id": "marco-polo",
@@ -2311,14 +2311,14 @@
     "format": "prose",
     "yearLabel": "1843",
     "description": "From Hans Andersen's Fairy Tales: the last egg to hatch, a hard winter alone and the swans on the lake in spring.",
-    "passageCount": 146,
+    "passageCount": 113,
     "unitCount": 146,
     "bookCount": 1,
     "books": [
       "The Ugly Duckling"
     ],
     "file": "books/ugly-duckling.json",
-    "bytes": 22444
+    "bytes": 22090
   },
   {
     "id": "the-war-of-the-worlds",
@@ -2330,14 +2330,14 @@
     "format": "prose",
     "yearLabel": "1898",
     "description": "From the falling star on Horsell Common to the silenced Martians on Primrose Hill, in two books.",
-    "passageCount": 1456,
+    "passageCount": 1304,
     "unitCount": 1456,
     "bookCount": 1,
     "books": [
       "The War of the Worlds"
     ],
     "file": "books/the-war-of-the-worlds.json",
-    "bytes": 355264
+    "bytes": 353518
   },
   {
     "id": "wizard-of-oz",
@@ -2368,14 +2368,14 @@
     "format": "prose",
     "yearLabel": "1835",
     "description": "Mary Howitt's 'Tommelise': the walnut-shell cradle, the frog's son, the mole's winter burrow and the swallow's flight to the warm countries.",
-    "passageCount": 136,
+    "passageCount": 118,
     "unitCount": 136,
     "bookCount": 1,
     "books": [
       "Thumbelina"
     ],
     "file": "books/thumbelina.json",
-    "bytes": 24883
+    "bytes": 24698
   },
   {
     "id": "treasure-island",
@@ -2545,7 +2545,7 @@
     "format": "prose",
     "yearLabel": "1926 / 1928",
     "description": "Winnie-the-Pooh and The House at Pooh Corner, complete — from Edward Bear bumping downstairs to the enchanted place at the top of the Forest.",
-    "passageCount": 1340,
+    "passageCount": 1025,
     "unitCount": 1340,
     "bookCount": 2,
     "books": [
@@ -2553,7 +2553,7 @@
       "The House at Pooh Corner"
     ],
     "file": "books/winnie-the-pooh.json",
-    "bytes": 283821
+    "bytes": 280295
   },
   {
     "id": "wuthering-heights",
@@ -2565,14 +2565,14 @@
     "format": "prose",
     "yearLabel": "1847",
     "description": "Nelly Dean's story of Heathcliff and Catherine, from Lockwood's snowbound night to the three headstones on the moor.",
-    "passageCount": 2610,
+    "passageCount": 2254,
     "unitCount": 2610,
     "bookCount": 1,
     "books": [
       "Wuthering Heights"
     ],
     "file": "books/wuthering-heights.json",
-    "bytes": 690153
+    "bytes": 686094
   },
   {
     "id": "kang-kyeong-ae-fiction",
@@ -2993,6 +2993,53 @@
     "bytes": 4731138
   },
   {
+    "id": "yongbieocheonga",
+    "title": "용비어천가",
+    "englishTitle": "Songs of the Dragons Flying to Heaven",
+    "language": "ko",
+    "author": "권제, 정인지, 안지",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1445–1447",
+    "description": "목조에서 태종에 이르는 여섯 용의 사적을 중국 제왕의 옛일과 짝지어 노래하며 조선 건국을 기린 백스물다섯 장의 악장과 그 한시.",
+    "credit": {
+      "text": "국사편찬위원회 조선왕조실록 원문(세종실록 악보), 공공누리 제1유형",
+      "url": "https://www.data.go.kr/data/15053647/fileData.do"
+    },
+    "oldHangul": true,
+    "passageCount": 125,
+    "unitCount": 125,
+    "bookCount": 1,
+    "books": [
+      "용비어천가"
+    ],
+    "file": "books/yongbieocheonga.json",
+    "bytes": 54009
+  },
+  {
+    "id": "worincheongangjigok",
+    "title": "월인천강지곡",
+    "englishTitle": "Songs of the Moon's Reflection on a Thousand Rivers",
+    "language": "ko",
+    "author": "세종",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1447–1449",
+    "description": "세종이 석가모니의 일생과 공덕을 기려 지은 찬불가, 한글을 크게 쓰고 한자를 작게 곁들인 상권의 194곡.",
+    "oldHangul": true,
+    "smallHan": true,
+    "passageCount": 194,
+    "unitCount": 194,
+    "bookCount": 1,
+    "books": [
+      "월인천강지곡 상권"
+    ],
+    "file": "books/worincheongangjigok.json",
+    "bytes": 69729
+  },
+  {
     "id": "yi-sang-fiction",
     "title": "이상 소설선",
     "englishTitle": "Wings and Other Fiction",
@@ -3207,5 +3254,31 @@
     ],
     "file": "books/hyeon-jin-geon-stories.json",
     "bytes": 497789
+  },
+  {
+    "id": "hunminjeongeum",
+    "title": "훈민정음",
+    "englishTitle": "Hunminjeongeum",
+    "language": "ko",
+    "author": "세종, 정인지 등",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1446–1459",
+    "description": "세종이 만든 스물여덟 글자의 원리와 쓰임을 집현전 학사들이 풀이한 해례본과, 어제 서문과 예의를 당대 우리말로 옮긴 언해본.",
+    "oldHangul": true,
+    "passageCount": 128,
+    "unitCount": 128,
+    "bookCount": 2,
+    "books": [
+      "해례본",
+      "언해본"
+    ],
+    "bookLanguages": [
+      "lzh",
+      "ko"
+    ],
+    "file": "books/hunminjeongeum.json",
+    "bytes": 38410
   }
 ]

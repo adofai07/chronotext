@@ -12,6 +12,7 @@ import { GAP, alignChars, buildVocab, coreToken, foldChar, rejoinWraps, respaceF
 import { USER_AGENT, cachePath, createPacedFetcher, fetchRange, retryAfterMs, shortHash } from "./_http.mjs";
 import {
   BREAK,
+  afterHanja,
   angleQuotes,
   applyErrata,
   dropLines,
@@ -181,6 +182,22 @@ describe("unplayable", () => {
     expect(unplayable("뒤ㅅ문", { saiSiot: false })).toBe("stray jamo");
     expect(unplayable("술을먹었는가?그는", { questionMarks: false })).toBe(false);
     expect(unplayable({ text: "여?는" })).toBe("lost syllable (?)");
+    expect(unplayable("&#x2263D;는")).toBe("markup"); // a hexadecimal entity too
+  });
+  it("allows compatibility jamo right after a Hanja, as the 15th-century texts write particles (afterHanja)", () => {
+    const old = (text, allowJamo) => unplayable(text, { oldHangul: true, allowJamo });
+    const particles = afterHanja("ㄱㄷㄹㅅㅣㆆㅿ");
+    for (const text of ["四祖ㅣ 便安히", "先考ㆆ ᄠᅳᆮ", "狄人ㅅ 서리예", "英主ㅿ 알시니"]) {
+      expect(old(text), text).toBe("stray jamo");
+      expect(old(text, particles), text).toBe(false);
+    }
+    // The same jamo after a Hangul syllable, or jamo not listed, are still stray.
+    expect(old("한ㅣ 나라", particles)).toBe("stray jamo");
+    expect(old("四祖ㅏ", particles)).toBe("stray jamo");
+    expect(old("四祖ㅣ ㆍ", particles)).toBe("stray jamo");
+    // allowJamo may combine rules.
+    expect(old("四祖ㅣ ㆍ", [particles, "ㆍ"])).toBe(false);
+    expect(() => afterHanja("a")).toThrow(/not compatibility jamo/);
   });
   it("accepts whole Old Hangul syllables only when the work opts in", () => {
     const old = (text) => unplayable(text, { oldHangul: true });
@@ -191,6 +208,8 @@ describe("unplayable", () => {
       "가〯 나ᇫ".normalize("NFC"), // a modern syllable with a tone mark, and with an old final (NFC keeps 나 + ᇫ)
       "ꥸᅡ ᄀힰ 가ퟋ", // Jamo Extended-A and -B
       "ᄀ가", // L+ V+ as Unicode allows
+      "외〮外또ᇢ〯道ᅟᅵᆫᄃᆞᆯ〮", // the choseong filler opening a syllable with no initial (월인천강지곡 其99)
+      "ᅟᅮᆫ ᅟᅥᆸ ᅟᅡ", // with or without a final
     ];
     for (const text of fine) {
       expect(old(text), text).toBe(false);
@@ -201,7 +220,10 @@ describe("unplayable", () => {
       ["ᆞᆫ 나라", "malformed Old Hangul"], // a vowel with no lead
       ["가ᄀ", "malformed Old Hangul"], // a lead left after a syllable
       ["ᆫ다", "malformed Old Hangul"], // a stray final
-      ["ᅟᅡ 소리", "malformed Old Hangul"], // fillers are not syllables
+      ["ᅟ 소리", "malformed Old Hangul"], // a choseong filler that opens no syllable
+      ["ᄀᅠ", "malformed Old Hangul"], // the jungseong filler is not a vowel
+      ["ᅟᅠᆫ", "malformed Old Hangul"], // nor after the choseong filler
+      ["ᅵᆫᄃᆞᆯ", "malformed Old Hangul"], // a syllable with no initial needs the filler
       ["〮 나라", "malformed Old Hangul"], // a tone mark with no syllable
       ["ᄒᆞᆫ〮〮", "malformed Old Hangul"], // two tone marks
       ["꥽ᅡ", "malformed Old Hangul"], // an unassigned code point in the jamo blocks

@@ -29,6 +29,8 @@ export interface CardFaceProps {
   lang?: string;
   /** The work is in Old Hangul: its text is set in the Old Hangul font. */
   oldHangul?: boolean;
+  /** The work prints each Hanja small after its Hangul reading: Han characters are set small and raised. */
+  smallHan?: boolean;
   controls?: ReactNode;
 }
 
@@ -39,6 +41,8 @@ const SPEAKER_RE = /^([A-Z][A-Z’' ]*[A-Z])\. /;
 // Code (PEPs): a fenced block "\n```\n…\n```" (odd parts after splitting) and `code spans`.
 const CODE_BLOCK_RE = /\n```\n([\s\S]*?)\n```[ \n]?/;
 const CODE_SPAN_RE = /`([^`\n]+)`/;
+// A run of Han characters: CJK Unified Ideographs and Extension A, the compatibility ideographs, the supplementary planes.
+const HAN_RE = /([\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u{20000}-\u{3FFFF}]+)/u;
 
 /** A line of text with its `code spans` set in Fira Code. */
 function withCodeSpans(line: string) {
@@ -54,23 +58,41 @@ function withCodeSpans(line: string) {
   );
 }
 
+/** Text with its runs of Han characters set small and raised (`.small-han`). */
+function withSmallHan(text: string) {
+  if (!HAN_RE.test(text)) return text;
+  return text.split(HAN_RE).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="small-han">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /**
  * Passage body: keeps verse line breaks, sets play speaker names as bold small labels and code in Fira
- * Code. An Old Hangul work's text is set in the Old Hangul font, so its old and modern syllables match.
+ * Code. An Old Hangul work's text is set in the Old Hangul font, so its old and modern syllables match,
+ * and a work that prints each Hanja small after its reading (`smallHan`) sets the Hanja small and raised.
  */
 export function PassageText({
   text,
   format,
   lang,
   oldHangul = false,
+  smallHan = false,
   className = "text-[0.98rem] font-medium leading-[1.5] sm:text-[1.05rem]",
 }: {
   text: string;
   format: TextFormat;
   lang?: string;
   oldHangul?: boolean;
+  smallHan?: boolean;
   className?: string;
 }) {
+  const inline = (part: string) => (smallHan ? withSmallHan(part) : part);
   return (
     <div lang={lang} className={oldHangul ? `old-hangul ${className}` : className}>
       {(format === "code" ? text.split(CODE_BLOCK_RE) : [text]).map((part, p) =>
@@ -88,10 +110,10 @@ export function PassageText({
                 {speaker ? (
                   <>
                     <span className="micro mr-1.5 font-extrabold">{speaker[1]}</span>
-                    {line.slice(speaker[0].length)}
+                    {inline(line.slice(speaker[0].length))}
                   </>
                 ) : (
-                  format === "code" ? withCodeSpans(line) : line
+                  format === "code" ? withCodeSpans(line) : inline(line)
                 )}
               </span>
             );
@@ -103,7 +125,7 @@ export function PassageText({
 }
 
 /** Presentational colored sentence block (used in the list, the drag overlay and the results). */
-export function CardFace({ passage, colorIndex, citation, locked, result, overlay, format, lang, oldHangul, controls }: CardFaceProps) {
+export function CardFace({ passage, colorIndex, citation, locked, result, overlay, format, lang, oldHangul, smallHan, controls }: CardFaceProps) {
   const { t } = useLocale();
   const exact = result && result.submittedIndex === result.trueIndex;
   const style: CSSProperties = {
@@ -144,7 +166,7 @@ export function CardFace({ passage, colorIndex, citation, locked, result, overla
             )}
           </div>
         )}
-        <PassageText text={passage.text} format={format ?? "prose"} lang={lang} oldHangul={oldHangul} />
+        <PassageText text={passage.text} format={format ?? "prose"} lang={lang} oldHangul={oldHangul} smallHan={smallHan} />
         {result && (
           <TimelineBar
             className="mt-auto pt-1"
@@ -191,6 +213,7 @@ interface SortableCardProps {
   format: TextFormat;
   lang?: string;
   oldHangul?: boolean;
+  smallHan?: boolean;
   getNewIndex: NewIndexGetter;
   style?: CSSProperties;
 }
@@ -206,6 +229,7 @@ export function SortableCard({
   format,
   lang,
   oldHangul,
+  smallHan,
   getNewIndex,
   style,
 }: SortableCardProps) {
@@ -235,6 +259,7 @@ export function SortableCard({
           format={format}
           lang={lang}
           oldHangul={oldHangul}
+          smallHan={smallHan}
           controls={<DragHandle />}
         />
       </div>

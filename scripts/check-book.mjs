@@ -2,13 +2,20 @@
 // Checks one built book file against the corpus rules in src/data/books.test.ts, before the work is
 // in the catalog (e.g. while a work module is being written):
 //
-//   node scripts/check-book.mjs <id> [--lang=ko|lzh] [--poems] [--tale] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
+//   node scripts/check-book.mjs <id> [--lang=ko|lzh] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
 //
 //   --lang    the work's language, which scales the character budgets (default en)
+//   --book-langs  each book's language, in order, for a work with a book in another language than its own
+//             (--book-langs=lzh,ko: the 漢文 해례본, then the 언해본): each book's passages are judged by its
+//             language's budgets, the length and median rules language by language; implied once the
+//             manifest lists the work with its `bookLanguages`
 //   --poems   lines may end unpunctuated
 //   --tale    a short tale, as the corpus tests' SHORT_TALES: at least 18 passages as cut, the five stage
 //             sections (Beginning, Early, Middle, Late, Finale), its first and last passages within 4% of the
 //             ends, and a median of at least 60 characters
+//   --short   a short work, as the corpus tests' SHORT_WORKS: at least 100 passages as cut (instead of more
+//             than 250), at least 3 sections, its first and last passages within 2% of the ends, and the length
+//             and median rules of its language
 //   --format  the work's format, when public/books/manifest.json does not list the work yet: "code"
 //             checks the prose outside code blocks and spans, as the corpus tests do
 //   --ends    where a passage may end, as a regex tested against its trimmed text, replacing the
@@ -16,15 +23,16 @@
 //             the corpus tests take the same rule from OWN_ENDINGS
 //   --cut-limit  the share of passages that may end mid-sentence (default 0.005), for a work the corpus
 //             tests give its own limit (krv-bible: 0.015)
-//   --old-hangul  count an Old Hangul syllable (conjoining jamo) as one character, as the corpus tests do
-//             for `oldHangul` works; implied once the manifest lists the work as one
+//   --old-hangul  count an Old Hangul syllable (conjoining jamo) as one character and its tone mark as none,
+//             as the corpus tests do for `oldHangul` works (readerLength); implied once the manifest lists
+//             the work as one
 //
 // Prints each rule with its measured value and exits with 1 if any fails.
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { scaled } from "./lib/languages.mjs";
+import { readerLength, scaled } from "./lib/languages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const id = process.argv[2];
@@ -32,12 +40,13 @@ const flag = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.sli
 const lang = flag("lang") ?? "en";
 const poems = process.argv.includes("--poems");
 const tale = process.argv.includes("--tale");
+const short = process.argv.includes("--short");
 /** The sections of a short tale, named by the stage of the story. */
 const STAGES = ["Beginning", "Early", "Middle", "Late", "Finale"];
 const ends = flag("ends") && new RegExp(flag("ends"), "u");
 const cutLimit = Number(flag("cut-limit") ?? 0.005);
 if (!id || id.startsWith("--")) {
-  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh] [--poems] [--tale] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]");
+  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]");
 }
 const manifest = resolve(ROOT, "public/books/manifest.json");
 const listed = existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")).find((w) => w.id === id) : undefined;
@@ -45,7 +54,11 @@ const format = flag("format") ?? listed?.format ?? "prose";
 const oldHangul = process.argv.includes("--old-hangul") || listed?.oldHangul === true;
 const work = JSON.parse(readFileSync(resolve(ROOT, `public/books/${id}.json`), "utf8"));
 const texts = work.passages.map(([, , text]) => text);
-const chars = (n) => scaled(n, lang);
+const chars = (n, language = lang) => scaled(n, language);
+/** Each book's language: --book-langs, else the manifest's `bookLanguages`, else the work's. */
+const bookLanguages = flag("book-langs")?.split(",") ?? listed?.bookLanguages ?? [];
+if (bookLanguages.length && bookLanguages.length !== work.books.length) throw new Error(`--book-langs lists ${bookLanguages.length} languages for ${work.books.length} books (${work.books.join(", ")})`);
+const languageOf = ([section]) => bookLanguages[work.sections[section][0]] ?? lang;
 
 const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
 const MARKUP = /\[Illustration|\[Footnote|_\w|\{|\}|<\/?[a-z][^>]*>|&(nbsp|amp|quot|lt|gt|#\d+);|\bNOTE \d+\.|\bNOTES?\.—/;
@@ -60,31 +73,50 @@ const count = (text, re) => (text.match(re) ?? []).length;
 // were merged (the manifest's unitCount); for a work the manifest does not list yet, of its passages.
 const units = listed?.unitCount ?? texts.length;
 const fraction = (list) => list.length / units;
-// An Old Hangul syllable is several code points (L V T jamo, a tone mark) but one character to a reader.
-const OLD_SYLLABLE = /[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*[〮〯]?|[가-힣][ᆨ-ᇿퟋ-ퟻ]+[〮〯]?/g;
-const length = (t) => (oldHangul ? t.replace(OLD_SYLLABLE, "가").length : t.length);
-const lengths = texts.map(length).sort((a, b) => a - b);
-const median = lengths[Math.floor(lengths.length / 2)];
+// An Old Hangul syllable is several code points (L V T jamo, a tone mark) but one character to a reader, and its
+// tone mark none. Each language's passages are judged by its budgets.
+const byLanguage = new Map();
+for (const passage of work.passages) {
+  if (!byLanguage.has(languageOf(passage))) byLanguage.set(languageOf(passage), []);
+  byLanguage.get(languageOf(passage)).push(readerLength(passage[2], oldHangul));
+}
+const languages = [...byLanguage.keys()];
+const long = languages.reduce((sum, language) => sum + byLanguage.get(language).filter((n) => n > chars(650, language)).length, 0);
 const unbalanced = texts
   .map(prose)
   .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || count(t, /「/g) !== count(t, /」/g) || count(t, /『/g) !== count(t, /』/g));
 const complete = ends ? (t) => ends.test(t) : (t) => COMPLETE.test(t) || SIGN_OFF.test(t);
 const cut = texts.map((t) => withoutCode(t).trim()).filter((t) => !complete(t));
 const percents = work.passages.map(([, percent]) => percent);
-// A passage sits at its midpoint, so a short tale starts and ends a little further from 0 and 100.
-const edge = tale ? 4 : 0.5;
+// A passage sits at its midpoint, so a short tale or work starts and ends a little further from 0 and 100.
+const edge = tale ? 4 : short ? 2 : 0.5;
 const labels = work.sections.map(([, label]) => label);
 
-console.log(`${id}: ${texts.length} passages (${units} as cut) · lang ${lang} · format ${format}${tale ? " · short tale" : ""}${ends ? ` · ends ${ends}` : ""}${oldHangul ? " · Old Hangul syllables count as one" : ""}`);
+const books = bookLanguages.length ? ` · books in ${bookLanguages.join(", ")}` : "";
+console.log(`${id}: ${texts.length} passages (${units} as cut) · lang ${lang}${books} · format ${format}${tale ? " · short tale" : ""}${short ? " · short work" : ""}${ends ? ` · ends ${ends}` : ""}${oldHangul ? " · Old Hangul syllables count as one" : ""}`);
+/** One language's passages, shortest first, and what names them in a rule when the work has several languages. */
+const of = (language) => {
+  const lengths = byLanguage.get(language).sort((a, b) => a - b);
+  return { lengths, median: lengths[Math.floor(lengths.length / 2)], name: languages.length > 1 ? ` (${language}: ${lengths.length} passages)` : "" };
+};
 const rules = [
-  tale ? ["at least 18 passages as cut", units, units >= 18] : ["more than 250 passages as cut", units, units > 250],
+  tale ? ["at least 18 passages as cut", units, units >= 18] : short ? ["at least 100 passages as cut", units, units >= 100] : ["more than 250 passages as cut", units, units > 250],
   tale
     ? ["sections Beginning, Early, Middle, Late, Finale", labels.join(", "), labels.join() === STAGES.join()]
     : ["at least 3 sections", work.sections.length, work.sections.length >= 3],
-  ["shortest passage ≥ " + chars(10), lengths[0], lengths[0] >= chars(10)],
-  ["longest passage ≤ " + chars(900), lengths.at(-1), lengths.at(-1) <= chars(900)],
-  [`≤ 0.2% over ${chars(650)} characters`, fraction(lengths.filter((n) => n > chars(650))), fraction(lengths.filter((n) => n > chars(650))) <= 0.002],
-  [`median between ${chars(tale ? 60 : 100)} and ${chars(360)}`, median, median >= chars(tale ? 60 : 100) && median <= chars(360)],
+  ...languages.flatMap((language) => {
+    const { lengths, name } = of(language);
+    return [
+      [`shortest passage ≥ ${chars(10, language)}${name}`, lengths[0], lengths[0] >= chars(10, language)],
+      [`longest passage ≤ ${chars(900, language)}${name}`, lengths.at(-1), lengths.at(-1) <= chars(900, language)],
+    ];
+  }),
+  [`≤ 0.2% over ${languages.map((language) => chars(650, language)).join(" / ")} characters`, long / units, long / units <= 0.002],
+  ...languages.map((language) => {
+    const { median, name } = of(language);
+    const [low, high] = [chars(tale ? 60 : 100, language), chars(360, language)];
+    return [`median between ${low} and ${high}${name}`, median, median >= low && median <= high];
+  }),
   ["≤ 0.5% unbalanced quotation marks", fraction(unbalanced), fraction(unbalanced) <= 0.005, unbalanced],
   [`≤ ${+(cutLimit * 100).toFixed(2)}% ending mid-sentence`, fraction(cut), poems || fraction(cut) <= cutLimit, cut.map((t) => `…${t.slice(-50)}`)],
   ["no boilerplate", texts.filter((t) => BOILERPLATE.test(t)).length, !texts.some((t) => BOILERPLATE.test(t)), texts.filter((t) => BOILERPLATE.test(t))],

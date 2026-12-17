@@ -43,10 +43,13 @@ export function joinUnits(a, b, joiner) {
  * the block longer than `maxLength`, only the neighbour's adjacent sentence is borrowed (prose
  * without verse numbers). With `scope: "book"` a neighbour may also be in the next or previous
  * section of the same book (a merged block keeps its first section); `sentences` are splitSentences
- * options for borrowing. Units: { bookIndex, section, suffix?, text }. Returns { units, merged,
- * unresolved } — `unresolved` lists texts still repeated.
+ * options for borrowing. `languages` gives the units of a book in another language (their `lang`, see
+ * withLanguage in scripts/lib/languages.mjs) that language's budgets, { [lang]: { joiner, maxLength,
+ * hardMax, sentences } }; such a unit is only ever joined to units of its own book. Units: { bookIndex,
+ * section, suffix?, text, lang? }. Returns { units, merged, unresolved } — `unresolved` lists texts
+ * still repeated.
  */
-export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = Infinity, scope = "section", sentences: sentenceOptions } = {}) {
+export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = Infinity, scope = "section", sentences: sentenceOptions, languages = {} } = {}) {
   let list = units.map((u) => ({ ...u }));
   let merged = 0;
   for (let pass = 0; pass < 8; pass++) {
@@ -56,8 +59,10 @@ export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = I
     if (!list.some(repeated)) return { units: list, merged, unresolved: [] };
 
     const sameSection = (a, b) => a && b && a.bookIndex === b.bookIndex && (scope === "book" || a.section === b.section);
+    /** A unit's budgets: the work's, or its language's when its book is in another (`lang`). */
+    const budget = (unit) => (unit.lang && languages[unit.lang]) || { joiner, maxLength, hardMax, sentences: sentenceOptions };
     const join = (a, b) => joinUnits(a, b, joiner);
-    /** `unit` with `join` as its joinBefore, left out when it is the joiner. */
+    /** `unit` with `join` as its joinBefore, left out when it is the work's joiner (what a unit without one joins with). */
     const joinedBy = ({ joinBefore, ...unit }, join) => (join === joiner ? unit : { ...unit, joinBefore: join });
     /**
      * Moves only the neighbour's nearest sentence into the block, when a whole merge is too long. Only
@@ -66,20 +71,21 @@ export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = I
      * becomes the seam between the two.
      */
     const borrow = (side, neighbour, unit) => {
-      if (unit.suffix || joiner.trim() !== "" || joiner.includes("\n") || neighbour.text.length + joiner.length + unit.text.length <= maxLength) return null;
-      const sentences = splitSentences(neighbour.text, sentenceOptions);
+      const { joiner: own, maxLength: max, sentences: splitOptions } = budget(unit);
+      if (unit.suffix || own.trim() !== "" || own.includes("\n") || neighbour.text.length + own.length + unit.text.length <= max) return null;
+      const sentences = splitSentences(neighbour.text, splitOptions);
       if (sentences.length < 2) return null;
       const taken = side === "previous" ? sentences.at(-1) : sentences[0];
       const at = side === "previous" ? neighbour.text.length - taken.length : 0;
       const exact = neighbour.text.slice(at, at + taken.length) === taken;
       if (side === "previous") {
-        const rest = exact ? neighbour.text.slice(0, at).trimEnd() : sentences.slice(0, -1).join(joiner);
-        const block = joinedBy({ ...unit, text: `${taken}${unit.joinBefore ?? joiner}${unit.text}` }, exact ? neighbour.text.slice(rest.length, at) : joiner);
+        const rest = exact ? neighbour.text.slice(0, at).trimEnd() : sentences.slice(0, -1).join(own);
+        const block = joinedBy({ ...unit, text: `${taken}${unit.joinBefore ?? joiner}${unit.text}` }, exact ? neighbour.text.slice(rest.length, at) : own);
         return { side, block, rest: { ...neighbour, text: rest } };
       }
-      const rest = exact ? neighbour.text.slice(taken.length).trimStart() : sentences.slice(1).join(joiner);
+      const rest = exact ? neighbour.text.slice(taken.length).trimStart() : sentences.slice(1).join(own);
       const block = { ...unit, text: `${unit.text}${neighbour.joinBefore ?? joiner}${taken}` };
-      return { side, block, rest: joinedBy({ ...neighbour, text: rest }, exact ? neighbour.text.slice(taken.length, neighbour.text.length - rest.length) : joiner) };
+      return { side, block, rest: joinedBy({ ...neighbour, text: rest }, exact ? neighbour.text.slice(taken.length, neighbour.text.length - rest.length) : own) };
     };
     const next = [];
     let changed = false;
@@ -96,7 +102,7 @@ export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = I
       if (sameSection(previous, unit)) options.push(borrow("previous", previous, unit) ?? { side: "previous", block: join(previous, unit) });
       if (sameSection(unit, following)) options.push(borrow("next", following, unit) ?? { side: "next", block: join(unit, following) });
       // A merge never produces a block longer than `hardMax`; such repeats stay unresolved.
-      options.splice(0, options.length, ...options.filter((o) => o.block.text.length <= hardMax));
+      options.splice(0, options.length, ...options.filter((o) => o.block.text.length <= budget(unit).hardMax));
       if (options.length === 0) {
         next.push(unit);
         continue;

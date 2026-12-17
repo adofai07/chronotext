@@ -183,6 +183,7 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
                   format={work.format}
                   lang={langTagOf(work)}
                   oldHangul={work.oldHangul}
+                  smallHan={work.smallHan}
                   className="text-[1.05rem] leading-[1.7] sm:text-[1.12rem]"
                 />
               </div>

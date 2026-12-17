@@ -22,3 +22,26 @@ export const scaled = (chars, lang = "en") => Math.round(chars * scaleFor(lang))
 export const SENTENCE_JOINER = { lzh: "" };
 
 export const joinerFor = (lang = "en") => SENTENCE_JOINER[lang] ?? " ";
+
+/**
+ * The units of a book in another language than its work's (a book's `language`, such as the 漢文 해례본 in a
+ * Korean work): each carries that language as `lang`, so the build judges its blocks by that language's budgets
+ * (verbatim repeats, the boundary review), and a `joinBefore` (its own, else the language's joiner), so a merge
+ * joins it as its own language does rather than with the work's `joiner`. A book in the work's language comes
+ * back as it is.
+ */
+export const withLanguage = (units, lang, workLang) =>
+  lang === workLang ? units : units.map((unit) => ({ ...unit, lang, joinBefore: unit.joinBefore ?? joinerFor(lang) }));
+
+/**
+ * One Old Hangul syllable as a reader counts it: conjoining jamo (L+ V+ T*, the choseong filler U+115F among the
+ * leads), or a modern syllable with any old finals after it, each with its tone mark (방점 〮 〯).
+ */
+export const OLD_SYLLABLE = /(?:[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+|[가-힣])[ᆨ-ᇿퟋ-ퟻ]*[〮〯]?/g;
+
+/**
+ * A passage's length in characters, as the corpus tests and check-book judge it: UTF-16 code units, except in an
+ * Old Hangul work (`oldHangul`), where a syllable is one character however many jamo spell it and a tone mark is
+ * none, as a reader counts them (in code units, 한중록's passages are 16% longer).
+ */
+export const readerLength = (text, oldHangul = false) => (oldHangul ? text.replace(OLD_SYLLABLE, "가").length : text.length);

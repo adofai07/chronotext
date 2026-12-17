@@ -245,6 +245,7 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                 format={work.format}
                 lang={lang}
                 oldHangul={work.oldHangul}
+                smallHan={work.smallHan}
               />
             </div>
           ))
@@ -270,6 +271,7 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                     format={work.format}
                     lang={lang}
                     oldHangul={work.oldHangul}
+                    smallHan={work.smallHan}
                     getNewIndex={getNewIndex}
                   />
                 </div>
@@ -286,6 +288,7 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                     format={work.format}
                     lang={lang}
                     oldHangul={work.oldHangul}
+                    smallHan={work.smallHan}
                     controls={<DragHandle />}
                   />
                 </div>

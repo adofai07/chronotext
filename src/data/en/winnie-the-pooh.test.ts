@@ -130,9 +130,10 @@ describe("Winnie-the-Pooh (winnie-the-pooh)", () => {
     expect(texts.filter((text) => text.length > 650)).toHaveLength(1);
     expect(texts.filter((text) => /^\p{Ll}/u.test(text)).length).toBeLessThanOrEqual(2);
     // Straight quotation marks, as typed. The first verse of "Lines Written by a Bear of Very Little Brain"
-    // reopens its speech on each line ("Now is it true, … / "That what is which …?"), as printed.
+    // reopens its speech on each line ("Now is it true, … / "That what is which …?"), as printed. The boundary
+    // review may join the next verse to it, after the stanza gap.
     expect(texts.filter((text) => count(text, /"/g) % 2 === 1)).toEqual([passageWith("LINES WRITTEN BY A BEAR OF VERY LITTLE BRAIN")]);
-    expect(passageWith("LINES WRITTEN BY A BEAR OF VERY LITTLE BRAIN")).toMatch(/\n"Now is it true, or is it not,\n"That what is which and which is what\?"(?: |$)/);
+    expect(passageWith("LINES WRITTEN BY A BEAR OF VERY LITTLE BRAIN")).toMatch(/\n"Now is it true, or is it not,\n"That what is which and which is what\?"(?: |\n\n|$)/);
     expect(new Set(texts).size).toBe(texts.length);
     // Every word of both books: about 48,200.
     const words = all.split(/\s+/).length;

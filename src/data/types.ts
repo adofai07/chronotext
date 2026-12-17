@@ -55,6 +55,11 @@ export interface BookWork {
   credit?: WorkCredit;
   /** Text in Old Hangul (conjoining jamo): every passage is set in the Old Hangul font. */
   oldHangul?: boolean;
+  /**
+   * The source prints each Hanja in small type after its Hangul reading (월인천강지곡's 주음 layout): every Han
+   * character of a passage is set small and raised. The passage text itself carries no markup.
+   */
+  smallHan?: boolean;
   passages: Passage[];
 }
 
@@ -70,6 +75,11 @@ export interface WorkMeta extends Omit<BookWork, "passages"> {
   bookCount: number;
   /** Constituent book titles, in order. */
   books: string[];
+  /**
+   * Each book's language, in the order of `books`, listed when a book's is not the work's (the 漢文 훈민정음 해례본
+   * in a Korean work): the corpus tests judge its passages' lengths by it. The text is rendered as the work's.
+   */
+  bookLanguages?: Language[];
   /** Path under the site root, e.g. "books/hamlet.json". */
   file: string;
   /** Size of the compact JSON file in bytes. */

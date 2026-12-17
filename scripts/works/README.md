@@ -42,6 +42,18 @@ Optional work fields:
   interface language: `{ text: "대통령기록관 · 공공누리 제1유형", url: "https://www.pa.go.kr/…" }`. Without it nothing is shown.
 - `oldHangul: true`: the text is in Old Hangul (conjoining jamo). Every passage is then set in the Old Hangul font, so old
   and modern syllables in one word match (see "Old Hangul" below).
+- `smallHan: true`: the source prints each Hanja in small type after its Hangul reading (월인천강지곡's 주음 layout,
+  'ᅌᅬ巍ᅌᅬ巍셕〮釋가迦'). The reader and the cards set every Han character of a passage small and raised (`.small-han` in
+  src/styles/theme.css). It is rendering only: the passage text stays plain, with no markup.
+
+A book may also have its own `language` when it is in another language than its work, such as the 漢文 훈민정음 해례본 in
+a Korean work: `{ title: "해례본", language: "lzh", load, units }`. Its `units` helpers are bound to that language
+(`groupProse`, `splitSentences`, `groupVerses` and `renderUnits` follow its budgets, sentence ends and joiner, `""` between
+sentences in classical Chinese), and its units carry it as `lang` (`withLanguage` in scripts/lib/languages.mjs), so a merge
+(a verbatim repeat, the boundary review) joins them with its joiner and keeps to its card size. The catalog lists each book's
+language in `bookLanguages` when one differs from the work's, and the corpus tests and check-book judge each book's passages
+by its language's length rules (`--book-langs=lzh,ko`, the 해례본 before the 언해본, until the catalog lists the work). The
+language must have budgets (`LANGUAGE_SCALE`). The text is still rendered with the work's language.
 
 A unit may also carry `joinBefore`: what separated it from the unit before it where the text was cut, the string the
 grouping would have put between the two in one passage (`" "`, `"\n"` before a line or block of its own, `"\n\n"` before a
@@ -92,8 +104,9 @@ Helpers in detail:
   documents are refused.
 - Vendored sources: when a site's robots.txt forbids automated fetching, or its download links change with every revision,
   the files may be downloaded once and kept unchanged under `scripts/sources/<id>/`, with the module checking each file's
-  SHA-256 on every build (constituent-assembly-1948's HWP files from record.assembly.go.kr; the 삼국사기/삼국유사 ZIPs from
-  data.go.kr). The licence must allow redistributing the files as they are (both are 공공누리 제1유형).
+  SHA-256 on every build (constituent-assembly-1948's HWP files from record.assembly.go.kr; the 삼국사기/삼국유사 ZIPs and
+  용비어천가's 세종실록 樂譜 XML from data.go.kr). The licence must allow redistributing the files as they are (all are
+  공공누리 제1유형).
 
 A work may also use the built-in kinds when its source is a Project Gutenberg text: `gutenberg` + `kind: "prose"` +
 `prose: {…}`; `kind: "tale"` + `tale: { start, end }` for one tale of a collection, in five stage sections; `kind: "play"` for a
@@ -112,15 +125,24 @@ each boundary between passages, whether the two neighbours become one block.
 Check a built work against the corpus rules before it is in the catalog:
 
 ```sh
-node scripts/check-book.mjs <id> [--lang=ko|lzh] [--poems] [--tale] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
+node scripts/check-book.mjs <id> [--lang=ko|lzh] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
 ```
 
-`--lang` scales the character budgets, `--poems` lets lines end unpunctuated, `--tale` checks a short tale by the corpus tests'
-`SHORT_TALES` rules (at least 18 passages as cut, the five stage sections, first and last passages within 4% of the ends, a
-median of at least 60 characters), `--format=code` checks prose outside code (needed
+`--lang` scales the character budgets, `--book-langs` gives each book's language in order for a work with a book in another
+language (implied once the catalog lists its `bookLanguages`), `--poems` lets lines end unpunctuated, `--tale` checks a short
+tale by the corpus tests' `SHORT_TALES` rules (at least 18 passages as cut, the five stage sections, first and last passages
+within 4% of the ends, a median of at least 60 characters), `--short` checks a short work by their `SHORT_WORKS` rules (below),
+`--format=code` checks prose outside code (needed
 until the catalog lists the work), `--ends` replaces the sentence-ending rule, `--cut-limit` replaces the 0.5% of passages
 allowed to end mid-sentence (for a work the corpus tests give its own limit: `--cut-limit=0.015` for krv-bible), and
-`--old-hangul` counts an Old Hangul syllable as one character (implied once the manifest lists the work as `oldHangul`).
+`--old-hangul` counts an Old Hangul syllable as one character and its tone mark as none (implied once the manifest lists the
+work as `oldHangul`).
+
+A work needs more than 250 passages as cut, except a short tale and a short work. A **short work** is a whole work whose
+natural passages come to fewer (용비어천가's 125 장, each song with its 漢詩; 월인천강지곡's 194 其; 훈민정음), listed in
+`SHORT_WORKS` in src/data/books.test.ts: at least 100 passages as cut, at least 3 sections, its first and last passages within
+2% of the ends, and the length and median rules of its language (or of each book's language), as for any other work. Check
+one with `--short`.
 
 Rules for every work:
 
@@ -192,24 +214,40 @@ A work whose text has Old Hangul (conjoining jamo, e.g. ᄒᆞᆫ, ᄆᆞᄋᆞ�
 
 - Normalise with `normalizeKo(text, { middleDot: false })` (NFC composes only modern syllables and keeps Old Hangul jamo;
   `middleDot: false` leaves a loose ㆍ, an arae-a typed as a letter, to be caught rather than turned into ·),
-  and keep passages with `keepPlayable(units, { oldHangul: true })`: whole syllables (L+ V+ T*, a tone mark 〮 〯 after one)
-  are fine, while malformed sequences, fillers, stray compatibility jamo (ㆍ included) and private-use code points are dropped.
-  `malformedOldHangul(text)` returns the first bad sequence, for logging.
+  and keep passages with `keepPlayable(units, { oldHangul: true })`: whole syllables (L+ V+ T*, a tone mark 〮 〯 after one;
+  a syllable with no initial may open with the choseong filler U+115F, as the 15th-century texts write the print's ㅣᆫ:
+  'ᅟᅵᆫ') are fine, while malformed sequences (a filler opening no syllable, the jungseong filler U+1160, a stray tone mark),
+  stray compatibility jamo (ㆍ included) and private-use code points are dropped. `malformedOldHangul(text)` returns the
+  first bad sequence, for logging.
+- Keep 방점 as the tone marks U+302E 〮 and U+302F 〯 after their syllable (a source's '·X' or ':X' becomes 'X〮' or 'X〯').
+  HarfBuzz draws each to the left of its syllable, as the print has it.
+- A 15th-century text writes some particles and 사잇소리 as compatibility jamo after a Hanja ('四祖ㅣ', '先考ㆆ', '狄人ㅅ').
+  Allow them with `allowJamo: afterHanja("ㄱㄷㄹㅅㅣㆆㅿ")` (scripts/works/ko/_ko-text.mjs), listing the jamo the work uses;
+  the same jamo anywhere else are still stray. `allowJamo` also takes a string of jamo allowed anywhere, a RegExp, or an
+  array of them (`[afterHanja("ㅣ"), "ㆍ"]`).
 - Its passages are set in "Chrono Old Hangul" (`.old-hangul` in src/styles/theme.css): Allo for Latin and digits, then a
   subset of NAVER's 나눔바른고딕 옛한글 (SIL OFL 1.1, src/assets/fonts/OFL.txt; renamed, as the licence reserves "Nanum"), then
-  Noto Sans KR. The font downloads only when such a work's text is on screen.
-- The subset (src/assets/fonts/old-hangul.woff2, about 56 KB) is cut to the works: it keeps the glyphs HarfBuzz shapes the
-  built Old Hangul works' passages to (precomposed and decomposed), and checks that every passage still shapes exactly as in
-  the full font. An old syllable no work uses would show as loose jamo, so after building or changing an Old Hangul work,
-  regenerate it (needs `pip install "fonttools[woff]" uharfbuzz`):
+  Noto Sans KR and Chrono Hanja, which draw the Hanja as in every other work: the subset holds no Han character. The font has
+  one weight, so the text is set at 400 everywhere, cards included, and the Hanja beside it match. The font downloads only when
+  such a work's text is on screen.
+- The subset (src/assets/fonts/old-hangul.woff2, about 94 KB for 한중록, 용비어천가, 월인천강지곡 and 훈민정음) is cut to the
+  works: it keeps the glyphs HarfBuzz shapes the built Old Hangul works' passages to (precomposed and decomposed, line by
+  line and run by run as a browser does: the Hangul runs between Hanja, with the script Hang), and checks that every run
+  still shapes exactly as in the full font. An old
+  syllable no work uses would show as loose jamo, so after building or changing an Old Hangul work, regenerate it (needs
+  `pip install "fonttools[woff]" uharfbuzz`), and Chrono Hanja too when the work has Hanja:
 
   ```sh
   python scripts/fonts/old-hangul.py
+  python scripts/fonts/hanja.py
   ```
 
   The corpus tests fail when a work uses a syllable the subset lacks.
-- The corpus tests and check-book count an Old Hangul syllable (its L V T jamo and tone mark, or a modern syllable with an old
-  final) as one character, as a reader does: counted in code points, 한중록's passages are 16% longer.
+- The corpus tests and check-book count an Old Hangul syllable (its L V T jamo, or a modern syllable and any old final) as one
+  character and its tone mark as none, as a reader does (`readerLength` in scripts/lib/languages.mjs): counted in code points,
+  한중록's passages are 16% longer.
+- Section labels, book titles and the work's title are set outside the Old Hangul font, so they are modern Hangul or Hanja
+  ('제1장', '12', '어제 서문'), never Old Hangul; the corpus tests check it.
 
 ## Unpunctuated prose
 
@@ -219,3 +257,7 @@ on one within the next three words ('…ᄌᆞ식을 알냐 물너가라 ᄒᆞ�
 sentences the way `groupProse` groups punctuated ones, and cuts a sentence only when it is longer than `hardMax`, at its
 connectives ('…ᄒᆞ시니', '…ᄒᆞ고'). Give the corpus tests its `PASSAGE_END` in `OWN_ENDINGS` and check with
 `node scripts/check-book.mjs <id> --lang=ko --ends="<PASSAGE_END.source>"`.
+
+Verse whose lines end unpunctuated (월인천강지곡's songs) is a poem: list it in `POEMS` in src/data/books.test.ts and check
+with `--poems`. A work whose passages end on units of its own rather than on sentences (훈민정음: an entry of the 예의, a
+line of a 訣, a segment of the 언해본) exports that rule as `PASSAGE_END` too, for `OWN_ENDINGS` and `--ends`.

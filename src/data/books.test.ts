@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { samplePassages } from "../utils/gameEngine";
 import { CATALOG } from "./catalog";
 import { decodeSections, decodeWork } from "./decode";
-import { scaled } from "../../scripts/lib/languages.mjs";
+import { readerLength, scaled } from "../../scripts/lib/languages.mjs";
 import { PASSAGE_END as HANJUNGNOK_PASSAGE_END } from "../../scripts/works/ko/_endings.mjs";
 import { LOCALE_LANGUAGES, LOCALES, localeOf } from "../i18n/strings";
 import { filterCatalog, filterLanguage, formatCitation, searchCatalog } from "./index";
@@ -16,6 +16,10 @@ const read = (id: string) => JSON.parse(readFileSync(new URL(`${id}.json`, BOOKS
 /** Where a 개역한글판 verse ends a sentence: the rule its work module groups verses by. */
 const { SENTENCE_END: KRV_SENTENCE_END } = (await import(/* @vite-ignore */ new URL("../../scripts/works/ko/krv-bible.mjs", import.meta.url).href)) as {
   SENTENCE_END: RegExp;
+};
+/** Where a 훈민정음 passage ends: a sentence, an entry, a couplet or a 언해본 segment, the rule its work module cuts by. */
+const { PASSAGE_END: HUNMINJEONGEUM_PASSAGE_END } = (await import(/* @vite-ignore */ new URL("../../scripts/works/ko/hunminjeongeum.mjs", import.meta.url).href)) as {
+  PASSAGE_END: RegExp;
 };
 const ORIGINAL_WORKS = ["alice", "bsb-bible", "dracula", "frankenstein", "great-gatsby", "hamlet", "kjv-bible", "moby-dick", "odyssey", "pride-and-prejudice", "sherlock-holmes"];
 const NEW_WORKS = [
@@ -55,6 +59,14 @@ const SHORT_TALES = new Set([
   "little-red-riding-hood", "sleeping-beauty", "rapunzel", "rumpelstiltskin", "frog-prince", "bremen-town-musicians",
   "ugly-duckling", "emperors-new-clothes", "little-match-girl", "thumbelina", "little-mermaid", "puss-in-boots", "bluebeard",
 ]);
+/**
+ * Short works: whole works shorter than the 250 passages a full text has, kept apart because their own units are
+ * the natural passages (one 장 of 용비어천가 with its 漢詩, one 其 of 월인천강지곡, an article of 훈민정음) and
+ * bundling them would make the order of their books a fixed rule. Each has at least 100 passages as cut and 3
+ * sections, its first and last passages within 2% of the ends (a passage is about 1% of such a work), and the
+ * length and median rules of its language (`node scripts/check-book.mjs <id> --short`).
+ */
+const SHORT_WORKS = new Set(["yongbieocheonga", "worincheongangjigok", "hunminjeongeum"]);
 const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
 /** HTML remnants, editorial NOTE blocks, page/footnote markup. */
 const MARKUP = /\[Illustration|\[Footnote|_\w|\{|\}|<\/?[a-z][^>]*>|&(nbsp|amp|quot|lt|gt|#\d+);|\bNOTE \d+\.|\bNOTES?\.—/;
@@ -63,8 +75,6 @@ const PEP_MARKUP = /\[Illustration|\[Footnote|&(nbsp|amp|quot|lt|gt|#\d+);|``|:[
 /** PEP passages carry code ("\n```\n…\n```" blocks and `spans`); prose checks look past it. */
 const CODE_BLOCKS = /\n```\n[\s\S]*?\n```/g;
 const withoutCode = (text: string) => text.replace(CODE_BLOCKS, " [code]").replace(/`[^`\n]*`/g, "code");
-/** One Old Hangul syllable in conjoining jamo (or a modern syllable with an old final), with its tone mark. */
-const OLD_SYLLABLE = /[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*[〮〯]?|[가-힣][ᆨ-ᇿퟋ-ퟻ]+[〮〯]?/g;
 /**
  * How many passages a work's size and shares are taken of: the passages the build cut it into, before any
  * were merged (`unitCount`). Merging two passages never adds a cut-off ending, a lower-case opening or an
@@ -186,8 +196,12 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
   const compact = read(id);
   const passages = decodeWork(compact, meta.isSeries);
   const prose = (text: string) => (meta.format === "code" ? withoutCode(text) : text);
-  /** Character budgets are for English; other languages scale them (scripts/lib/languages.mjs). */
-  const chars = (n: number) => scaled(n, meta.language);
+  /**
+   * Character budgets are for English; other languages scale them (scripts/lib/languages.mjs), each passage by its
+   * book's language (a work may hold a book in another, `bookLanguages`: the 漢文 해례본 in a Korean work).
+   */
+  const chars = (n: number, language: string = meta.language) => scaled(n, language);
+  const languageOf = (sectionIndex: number) => meta.bookLanguages?.[compact.sections[sectionIndex][0]] ?? meta.language;
 
   it("matches its manifest entry", () => {
     expect(compact.id).toBe(id);
@@ -204,6 +218,9 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
       // Short tales use the tight 1–2 sentence profile and five stage sections.
       expect(size).toBeGreaterThanOrEqual(18);
       expect(compact.sections.map(([, label]) => label)).toEqual(["Beginning", "Early", "Middle", "Late", "Finale"]);
+    } else if (SHORT_WORKS.has(id)) {
+      expect(size).toBeGreaterThanOrEqual(100);
+      expect(compact.sections.length).toBeGreaterThanOrEqual(3);
     } else {
       // Shortest full texts: The Art of War, The Communist Manifesto (~300 passages, 5–13 sections).
       expect(size).toBeGreaterThan(250);
@@ -224,8 +241,8 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
       expect(passages[i].orderIndex).toBe(passages[i - 1].orderIndex + 1);
       expect(passages[i].locationPercent).toBeGreaterThanOrEqual(passages[i - 1].locationPercent);
     }
-    // A passage sits at its midpoint, so short tales start/end a little further from 0/100.
-    const edge = SHORT_TALES.has(id) ? 4 : 0.5;
+    // A passage sits at its midpoint, so short tales and short works start/end a little further from 0/100.
+    const edge = SHORT_TALES.has(id) ? 4 : SHORT_WORKS.has(id) ? 2 : 0.5;
     expect(passages[0].locationPercent).toBeLessThanOrEqual(edge);
     expect(passages.at(-1)!.locationPercent).toBeGreaterThanOrEqual(100 - edge);
     expect(passages.at(-1)!.locationPercent).toBeLessThanOrEqual(100);
@@ -242,20 +259,28 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
   });
 
   it("keeps passages readable: playable length, no empty text", () => {
-    // An Old Hangul syllable is two to four code points (L V T jamo, a tone mark) but one character to a reader.
-    const length = (text: string) => (meta.oldHangul ? text.replace(OLD_SYLLABLE, "가").length : text.length);
-    const lengths = passages.map((p) => length(p.text)).sort((a, b) => a - b);
-    expect(lengths[0]).toBeGreaterThanOrEqual(chars(10));
-    // A verbatim repeat may borrow a neighbour's sentence to become unique (a handful of legal paragraphs).
-    expect(lengths.at(-1)).toBeLessThanOrEqual(chars(900));
+    // An Old Hangul syllable is two to four code points (L V T jamo, a tone mark) but one character to a reader, and
+    // its tone mark none (readerLength). The passages of each language are judged by its budgets.
+    const byLanguage = new Map<string, number[]>();
+    compact.passages.forEach(([s, , text]) => {
+      if (!byLanguage.has(languageOf(s))) byLanguage.set(languageOf(s), []);
+      byLanguage.get(languageOf(s))!.push(readerLength(text, meta.oldHangul));
+    });
+    let long = 0;
+    for (const [language, list] of byLanguage) {
+      const lengths = list.sort((a, b) => a - b);
+      expect(lengths[0], language).toBeGreaterThanOrEqual(chars(10, language));
+      // A verbatim repeat may borrow a neighbour's sentence to become unique (a handful of legal paragraphs).
+      expect(lengths.at(-1), language).toBeLessThanOrEqual(chars(900, language));
+      long += lengths.filter((n) => n > chars(650, language)).length;
+      const median = lengths[Math.floor(lengths.length / 2)];
+      expect(median, language).toBeGreaterThanOrEqual(chars(SHORT_TALES.has(id) ? 60 : 100, language));
+      // Reviewed merges join context-poor neighbours, so typical blocks run a little longer. Unlike the
+      // shares above, this is meant to fail if the review merges most of a work (about 60% of its boundaries).
+      expect(median, language).toBeLessThanOrEqual(chars(360, language));
+    }
     // The Book of Mormon has a dozen single verses over 650 characters, which cannot be split.
-    const long = lengths.filter((n) => n > chars(650)).length;
     expect(long / meta.unitCount).toBeLessThanOrEqual(id === "book-of-mormon" ? 0.003 : 0.002);
-    const median = lengths[Math.floor(lengths.length / 2)];
-    expect(median).toBeGreaterThanOrEqual(chars(SHORT_TALES.has(id) ? 60 : 100));
-    // Reviewed merges join context-poor neighbours, so typical blocks run a little longer. Unlike the
-    // shares above, this is meant to fail if the review merges most of a work (about 60% of its boundaries).
-    expect(median).toBeLessThanOrEqual(chars(360));
   });
 });
 
@@ -379,24 +404,31 @@ describe("Korean works", () => {
 
   it("lists the Korean and classical Chinese works, by category", () => {
     expect(KOREAN.map((w) => w.id).sort()).toEqual([
-      "bang-jeong-hwan-stories", "colonial-era-poems", "constituent-assembly-1948", "hanjungnok", "hyeon-jin-geon-stories",
-      "kang-kyeong-ae-fiction", "kim-dong-in-stories", "kim-yu-jeong-stories", "krv-bible", "maui-taeja", "modern-korean-essays",
-      "presidential-speeches", "sangnoksu", "yi-hyo-seok-stories", "yi-sang-fiction",
+      "bang-jeong-hwan-stories", "colonial-era-poems", "constituent-assembly-1948", "hanjungnok", "hunminjeongeum",
+      "hyeon-jin-geon-stories", "kang-kyeong-ae-fiction", "kim-dong-in-stories", "kim-yu-jeong-stories", "krv-bible", "maui-taeja",
+      "modern-korean-essays", "presidential-speeches", "sangnoksu", "worincheongangjigok", "yi-hyo-seok-stories", "yi-sang-fiction",
+      "yongbieocheonga",
     ]);
     expect(CATALOG.filter((w) => w.language === "lzh").map((w) => w.id).sort()).toEqual(["samguk-sagi", "samguk-yusa"]);
     expect(filterCatalog(KOREAN, "novels").map((w) => w.id).sort()).toEqual(["maui-taeja", "sangnoksu"]);
-    expect(filterCatalog(KOREAN, "plays-epics").map((w) => w.id)).toEqual(["colonial-era-poems"]);
+    expect(filterCatalog(KOREAN, "plays-epics").map((w) => w.id).sort()).toEqual(["colonial-era-poems", "worincheongangjigok", "yongbieocheonga"]);
     expect(filterCatalog(KOREAN, "series-canons").map((w) => w.id)).toContain("krv-bible");
     expect(filterCatalog(KOREAN, "memoirs-letters").map((w) => w.id).sort()).toEqual(["hanjungnok", "modern-korean-essays"]);
     expect(filterCatalog(KOREAN_INTERFACE, "history-documents").map((w) => w.id).sort()).toEqual([
-      "constituent-assembly-1948", "presidential-speeches", "samguk-sagi", "samguk-yusa",
+      "constituent-assembly-1948", "hunminjeongeum", "presidential-speeches", "samguk-sagi", "samguk-yusa",
     ]);
+    // The short works are all Korean, and the only work with a book in another language is 훈민정음 (its 漢文 해례본).
+    expect(CATALOG.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual([...SHORT_WORKS].sort());
+    expect(CATALOG.filter((w) => w.bookLanguages).map((w) => [w.id, w.bookLanguages])).toEqual([["hunminjeongeum", ["lzh", "ko"]]]);
   });
 
   it.each(KOREAN_INTERFACE.map((w) => [w.id, w] as const))("%s: metadata and citations are in Korean", (id, work) => {
     for (const field of [work.title, work.author, work.description, ...work.books]) expect(field, id).not.toMatch(ENGLISH_WORDS);
     for (const field of [work.title, work.author, work.description]) expect(field, id).toMatch(/[가-힣]/);
     for (const [, label] of read(id).sections) if (!AUTHORS_LATIN.has(label)) expect(label, id).not.toMatch(ENGLISH_WORDS);
+    // Titles and labels are set outside the Old Hangul font, in Noto Sans KR, which has no conjoining jamo: they are
+    // modern Hangul or Hanja, even in an Old Hangul work (월인천강지곡's first 其 is labelled '1', not 끠其ᅙᅵᇙ〮).
+    for (const field of [work.title, ...work.books, ...read(id).sections.map(([, label]) => label)]) expect(field, id).not.toMatch(/[ᄀ-ᇿꥠ-꥿ힰ-퟿〮〯]/);
   });
 });
 
@@ -406,11 +438,20 @@ describe("Old Hangul works", () => {
   const covered = new Set(font.characters);
   const HANGUL = /[ᄀ-ᇿꥠ-꥿ힰ-퟿가-힣〮〯]/;
 
+  it("are 한중록 and the three 15th-century works, of which 월인천강지곡 alone prints its Hanja small", () => {
+    expect(CATALOG.filter((w) => w.oldHangul).map((w) => w.id).sort()).toEqual(["hanjungnok", "hunminjeongeum", "worincheongangjigok", "yongbieocheonga"]);
+    expect(CATALOG.filter((w) => w.smallHan).map((w) => w.id)).toEqual(["worincheongangjigok"]);
+  });
+
   it("have every syllable and jamo they use in their font (else rerun scripts/fonts/old-hangul.py)", () => {
     for (const work of CATALOG.filter((w) => w.oldHangul)) {
       const used = new Set(read(work.id).passages.flatMap(([, , text]) => [...text.normalize("NFC"), ...text.normalize("NFD")]));
       expect([...used].filter((ch) => HANGUL.test(ch) && !covered.has(ch)).join(""), work.id).toBe("");
     }
+  });
+
+  it("leave their Hanja to Noto Sans KR and Chrono Hanja: the font holds no Han character", () => {
+    expect(font.characters.match(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u{20000}-\u{3ffff}]/gu) ?? []).toEqual([]);
   });
 });
 
@@ -429,7 +470,9 @@ describe("Han characters", () => {
     for (const { id } of CATALOG) {
       const work = read(id);
       const texts = [...work.books, ...work.sections.map(([, label]) => label), ...work.passages.map(([, , text]) => text)];
-      const used = new Set(texts.flatMap((text) => text.match(CJK) ?? []));
+      // Combining marks are drawn in their base letter's font, as hanja.py has it: the Hangul tone marks 〮 〯 in
+      // the Old Hangul font, which the Old Hangul works' test checks.
+      const used = new Set(texts.flatMap((text) => text.match(CJK) ?? []).filter((ch) => !/\p{M}/u.test(ch)));
       expect([...used].filter((ch) => !inSlices(ch.codePointAt(0)!) && !known.has(ch)).join(""), id).toBe("");
     }
   });
@@ -724,15 +767,19 @@ describe("no cut-off sentences across the catalog", () => {
   const COMPLETE = /(?:[.!?…—―;:。！？；：]|\])[\s'"’”」』〉》)）\]*_]*$/;
   const SIGN_OFF = /,[’”"]?$/;
   const PLAYS = new Set(["hamlet", "romeo-and-juliet", "macbeth", "othello", "king-lear", "oedipus-trilogy"]);
-  /** Poems end lines (and so passages) wherever the poet does, punctuated or not. */
-  const POEMS = new Set(["colonial-era-poems"]);
+  /**
+   * Poems end lines (and so passages) wherever the poet does, punctuated or not: 월인천강지곡's songs, one 其 to a
+   * passage, end unpunctuated as printed.
+   */
+  const POEMS = new Set(["colonial-era-poems", "worincheongangjigok"]);
   /**
    * Works that rarely punctuate end passages by their own rule instead: the regex their work module
    * groups by (the Bible's verb endings; 한중록's sentence and connective endings, a connective only
-   * where a sentence is too long for a card, which src/data/ko/hanjungnok.test.ts checks), and
-   * `node scripts/check-book.mjs <id> --ends=<regex>`.
+   * where a sentence is too long for a card, which src/data/ko/hanjungnok.test.ts checks; 훈민정음's
+   * entries of the 예의, lines of a 訣, 어제 서문, 용자례 and 정인지 서, and the 언해본's segments, none of
+   * which ends in 。), and `node scripts/check-book.mjs <id> --ends=<regex>`.
    */
-  const OWN_ENDINGS: Record<string, RegExp> = { "krv-bible": KRV_SENTENCE_END, hanjungnok: HANJUNGNOK_PASSAGE_END };
+  const OWN_ENDINGS: Record<string, RegExp> = { "krv-bible": KRV_SENTENCE_END, hanjungnok: HANJUNGNOK_PASSAGE_END, hunminjeongeum: HUNMINJEONGEUM_PASSAGE_END };
 
   it.each(CATALOG.map((w) => w.id))("%s: passages end on a sentence or clause boundary", (id) => {
     const passages = read(id).passages;

@@ -185,9 +185,19 @@ select {
     line-height: 1.15;
   }
 
-  /* Latin and digits stay in Allo; every Hangul syllable, old or modern, comes from the Old Hangul font. */
+  /* Latin and digits stay in Allo; every Hangul syllable, old or modern, comes from the Old Hangul font, and Hanja,
+     which it never holds, from Noto Sans KR and Chrono Hanja as everywhere else. Its weight is set below. */
   .old-hangul {
     font-family: "Allo", "Chrono Old Hangul", "Noto Sans KR Variable", "Chrono Hanja", system-ui, -apple-system, sans-serif;
+  }
+
+  /* A work printed with each Hanja in small type after its Hangul reading (smallHan in the catalog: 월인천강지곡's
+     주음 layout) sets every Han character small and raised, its top level with the syllables', without opening up
+     the line. */
+  .small-han {
+    font-size: 0.62em;
+    line-height: 0;
+    vertical-align: 0.5em;
   }
 
   .rule-t {
@@ -255,6 +265,13 @@ select {
     border: 2px dotted var(--ink);
     background: var(--canvas);
   }
+}
+
+/* The Old Hangul font has one face, Regular (400), which a card's medium text (font-medium, 500) would also get, while
+   the Hanja and Latin beside it in Noto Sans KR and Allo came out at 500. Its text is set at 400 throughout, so they
+   match it on the cards as in the reader. Outside the layers, so it comes after Tailwind's utilities. */
+.old-hangul {
+  font-weight: 400;
 }
 
 @media (prefers-reduced-motion: reduce) {

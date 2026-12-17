@@ -8,15 +8,21 @@ the source.
 
 The subset is cut to the works, not to Unicode blocks. Every passage of every built Old Hangul work
 (public/books/manifest.json lists them), plus any --text files (a source text, before its work is built), is shaped
-with HarfBuzz in the full font, precomposed (NFC, as the build normalises) and decomposed (NFD). The subset keeps the
-characters the texts use and exactly the glyphs that shaping passes through (the jamo variants ljmo/vjmo/tjmo pick,
-the syllables ccmp and liga compose them into), with the GSUB, GPOS and kern rules among them and no layout closure,
-and must then shape every text to the same glyphs and positions as the full font.
+with HarfBuzz in the full font, precomposed (NFC, as the build normalises) and decomposed (NFD), run by run as a
+browser shapes it: split where Han characters begin and end, each Hangul run with the script Hang (a passage that
+opens with Hanja, '海東 六龍이〮', must not be shaped as Han, which would leave 이〮 as loose jamo). The subset keeps
+the characters the texts use and exactly the glyphs that shaping passes through (the jamo variants ljmo/vjmo/tjmo
+pick, the syllables ccmp and liga compose them into), with the GSUB, GPOS and kern rules among them and no layout
+closure, and must then shape every run to the same glyphs and positions as the full font.
+
+Han characters are never in it: the Hanja beside the Old Hangul come from Noto Sans KR and Chrono Hanja
+(scripts/fonts/hanja.py), as in every other work, so they look the same everywhere, and a Hanja the full font lacks is
+no matter. Their runs are not shaped, and the subset's cmap leaves them out.
 
 The trade-off: an Old Hangul syllable no work uses would come out as loose jamo, and a modern syllable none uses
 falls back to Noto Sans KR. Only those works' passages are set in the font, so that is safe, and the font is about
-56 KB instead of the 320 KB that whole jamo blocks with full closure take. Rerun it after an Old Hangul work is
-(re)built:
+94 KB (한중록, 용비어천가, 월인천강지곡 and 훈민정음) instead of the 320 KB that whole jamo blocks with full closure take.
+Rerun it after an Old Hangul work is (re)built:
 
     python scripts/fonts/old-hangul.py [--all-syllables] [--text FILE ...] [--source FONT.otf]
 
@@ -62,6 +68,19 @@ RESERVED = ("nanum", "나눔")
 
 SYLLABLES = (0xAC00, 0xD7A3)
 FEATURES = ["ccmp", "liga", "ljmo", "vjmo", "tjmo", "kern"]
+# Han characters (CJK Unified Ideographs and Extension A, the compatibility ideographs, the supplementary planes):
+# never set in this font.
+HAN = [(0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF), (0x20000, 0x3FFFF)]
+# Hangul: the jamo blocks, the compatibility jamo, the tone marks 〮 〯 and the syllables.
+HANGUL = [(0x1100, 0x11FF), (0x302E, 0x302F), (0x3131, 0x318E), (0xA960, 0xA97F), (0xAC00, 0xD7A3), (0xD7B0, 0xD7FF)]
+
+
+def is_han(ch):
+    return any(lo <= ord(ch) <= hi for lo, hi in HAN)
+
+
+def is_hangul(ch):
+    return any(lo <= ord(ch) <= hi for lo, hi in HANGUL)
 
 
 def source_font(path):
@@ -101,8 +120,27 @@ def forms(texts):
 
 
 def codepoints(texts):
-    """The characters the texts use, less controls and private-use code points (text uses standard jamo)."""
-    return sorted({ord(ch) for text in texts for ch in text if ord(ch) >= 0x20 and not 0xE000 <= ord(ch) <= 0xF8FF})
+    """The characters the texts use, less controls, private-use code points (text uses standard jamo) and Han
+    characters (which Noto Sans KR and Chrono Hanja draw)."""
+    return sorted({ord(ch) for text in texts for ch in text if ord(ch) >= 0x20 and not 0xE000 <= ord(ch) <= 0xF8FF and not is_han(ch)})
+
+
+def hangul_runs(text):
+    """The runs of a text this font sets, as a browser lays the text out: line by line (a passage's lines are blocks
+    of their own), each line split by script where Han characters begin and end, with spaces, punctuation and other
+    characters of no such script going with the run before them (at the start, with the run after them). The Han runs
+    are left out: their characters come from the Hanja fonts."""
+    runs = []
+    for line in text.split("\n"):
+        line_runs = []
+        for ch in line:
+            script = "Hani" if is_han(ch) else "Hang" if is_hangul(ch) else None
+            if line_runs and (script is None or script == line_runs[-1][0] or line_runs[-1][0] is None):
+                line_runs[-1] = [line_runs[-1][0] or script, line_runs[-1][1] + ch]
+            else:
+                line_runs.append([script, ch])
+        runs += [run for script, run in line_runs if script != "Hani"]
+    return runs
 
 
 def shaper(data):
@@ -110,11 +148,14 @@ def shaper(data):
 
 
 def shape(font, text, reached=None):
-    """HarfBuzz's run for text, as (glyph, cluster, advance, offset) tuples. With `reached`, every glyph the buffer
-    holds from GSUB on is added to it: the jamo variants and partial ligatures between the characters and the result."""
+    """HarfBuzz's run for a Hangul run of text (hangul_runs), as (glyph, cluster, advance, offset) tuples. With
+    `reached`, every glyph the buffer holds from GSUB on is added to it: the jamo variants and partial ligatures
+    between the characters and the result."""
     buffer = hb.Buffer()
     buffer.add_str(text)
-    buffer.guess_segment_properties()
+    # A browser shapes a Hangul run left to right with the script Hang, whatever the passage starts with.
+    buffer.direction = "ltr"
+    buffer.script = "Hang"
     # As the passages are tagged.
     buffer.language = "ko"
     if reached is not None:
@@ -160,7 +201,8 @@ def rename(font):
 
 
 def verify(subset_data, kept, full_order, runs):
-    """Shapes every text with the subset: each must give the full font's glyphs (compared by name), clusters and positions."""
+    """Shapes every Hangul run with the subset: each must give the full font's glyphs (compared by name), clusters and
+    positions."""
     font = TTFont(io.BytesIO(subset_data))
     font.flavor = None
     plain = io.BytesIO()
@@ -170,7 +212,7 @@ def verify(subset_data, kept, full_order, runs):
         got = [(kept[glyph], *rest) for glyph, *rest in shape(small, text)]
         if got != [(full_order[glyph], *rest) for glyph, *rest in expected]:
             raise SystemExit(f"{text[:40]!r}: the subset shapes it differently from the full font")
-    print(f"HarfBuzz: all {len(runs):,} texts (precomposed and decomposed) shape to the same glyph runs as in the full font")
+    print(f"HarfBuzz: all {len(runs):,} Hangul runs of the texts (precomposed and decomposed) shape to the same glyph runs as in the full font")
 
 
 def main():
@@ -190,11 +232,12 @@ def main():
     data = source_font(args.source)
     full = shaper(data)
     reached = set()
-    runs = [(text, shape(full, text, reached)) for text in texts]
+    runs = [(run, shape(full, run, reached)) for text in texts for run in hangul_runs(text)]
     font = TTFont(io.BytesIO(data))
     full_order = font.getGlyphOrder()
-    if 0 in {glyph for _, run in runs for glyph, *_ in run}:
-        raise SystemExit("the full font has no glyph for a character the works use")
+    missing = next((text[cluster] for text, run in runs for glyph, cluster, *_ in run if glyph == 0), None)
+    if missing is not None:
+        raise SystemExit(f"the full font has no glyph for {missing!r} (U+{ord(missing):04X}), which the works use outside Han")
 
     unicodes = codepoints(texts)
     options = subset.Options()
@@ -203,7 +246,7 @@ def main():
     # HarfBuzz kerns Hangul with the legacy kern table (the GPOS kern feature is only for Latin).
     options.legacy_kern = True
     options.hinting = False
-    # Plain charstrings compress better in WOFF2 than subroutines do (56 KB instead of 61).
+    # Plain charstrings compress better in WOFF2 than subroutines do (for 한중록 alone, 56 KB instead of 61).
     options.desubroutinize = True
     options.glyph_names = False
     options.drop_tables += ["FFTM"]

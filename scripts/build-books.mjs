@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteVersePassage, renderUnits, splitSentences } from "./lib/chunker.mjs";
 import { OMITTED_VERSES } from "./lib/canon.mjs";
 import { mergeRepeats, repeatKey } from "./lib/repeats.mjs";
-import { joinerFor, scaled } from "./lib/languages.mjs";
+import { LANGUAGE_SCALE, joinerFor, scaled, withLanguage } from "./lib/languages.mjs";
 import { MERGED_MAX, applyReviews, loadReviews } from "./lib/review.mjs";
 import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
 import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
@@ -811,9 +811,9 @@ const BUILT_IN_WORKS = [
 /**
  * Work modules: each file in scripts/works/<language>/ (scripts/works/en for English) default-exports
  * one work (or an array of works) in the same shape as above, plus `language`, an optional
- * `englishTitle` and `langTag`, `credit` and `oldHangul` (see scripts/works/README.md). A book may
- * bring its own `load(helpers)` and `units(raw, helpers)` (see SOURCE_HELPERS and unitsForBook)
- * instead of a built-in kind.
+ * `englishTitle` and `langTag`, `credit`, `oldHangul` and `smallHan` (see scripts/works/README.md). A
+ * book may bring its own `load(helpers)` and `units(raw, helpers)` (see SOURCE_HELPERS and unitsForBook)
+ * instead of a built-in kind, and its own `language` when it is not in the work's.
  */
 async function loadWorkModules() {
   const dir = resolve(ROOT, "scripts/works");
@@ -838,6 +838,9 @@ async function loadWorkModules() {
         if (credit !== undefined && (typeof credit?.text !== "string" || !credit.text.trim() || (credit.url !== undefined && !/^https:\/\/\S+$/.test(credit.url)))) {
           throw new Error(`scripts/works/${language}/${file}: credit must be { text, url? } with an https url`);
         }
+        // A book in another language is cut and merged by that language's budgets, so they must exist.
+        const foreign = work.books.find((book) => book.language !== undefined && !Object.hasOwn(LANGUAGE_SCALE, book.language));
+        if (foreign) throw new Error(`scripts/works/${language}/${file}: book "${foreign.title}" has language "${foreign.language}", which has no budgets (LANGUAGE_SCALE)`);
         works.push(work);
       }
     }
@@ -1172,21 +1175,29 @@ for (const work of WORKS) {
       continue;
     }
     const kept = JSON.parse(readFileSync(existing, "utf8"));
-    manifest.push(manifestEntry(work, kept.books, kept.passages.length, previous.get(work.id)?.unitCount ?? kept.passages.length, statSync(existing).size));
+    // The books' languages, as the last catalog has them, else as the module's books name them.
+    const keptLanguages = previous.get(work.id)?.bookLanguages ?? kept.books.map((title) => work.books.find((book) => book.title === title)?.language ?? work.language);
+    manifest.push(manifestEntry(work, kept.books, kept.passages.length, previous.get(work.id)?.unitCount ?? kept.passages.length, statSync(existing).size, keptLanguages));
     continue;
   }
 
   const bookTitles = [];
+  /** Each book's language (by index), which a book of another language than its work's sets (`language`). */
+  const bookLanguages = [];
   const chunks = [];
   for (const book of work.books) {
     const raw = await loadSource(book);
     // Paragraphs a session merely re-reads from an earlier book of the work are left out.
     const reread = work.rereadSections && { sections: work.rereadSections, earlier: repeatKey(chunks.map((u) => u.text).join(" ")) };
-    const bookUnits = unitsForBook(book, raw, work.id, reread, work.language);
+    // A book in another language (a 漢文 book in a Korean work) is cut by that language's rules and budgets, and
+    // its units carry it (withLanguage), so it is merged by them too.
+    const bookLanguage = book.language ?? work.language;
+    const bookUnits = withLanguage(unitsForBook(book, raw, work.id, reread, bookLanguage), bookLanguage, work.language);
     for (const unit of bookUnits) {
       const title = unit.book ?? book.title;
       let bookIndex = bookTitles.indexOf(title);
       if (bookIndex < 0) bookIndex = bookTitles.push(title) - 1;
+      if ((bookLanguages[bookIndex] ??= bookLanguage) !== bookLanguage) throw new Error(`${work.id}: book "${title}" has units in ${bookLanguages[bookIndex]} and ${bookLanguage}`);
       chunks.push({ ...unit, bookIndex });
     }
   }
@@ -1201,12 +1212,15 @@ for (const work of WORKS) {
   // PEPs share boilerplate sections ("Security Implications: None known."), so a repeat may join the
   // neighbouring section of its PEP.
   const peps = work.books[0].kind === "peps";
+  const repeatBudgets = (lang) => ({ maxLength: scaled(650, lang), hardMax: scaled(900, lang), sentences: { lang } });
+  // A book in another language keeps its own joiner and budgets.
+  const otherLanguages = [...new Set(chunks.map((chunk) => chunk.lang).filter(Boolean))];
   const deduped = mergeRepeats(chunks, {
     joiner,
-    maxLength: scaled(650, lang),
-    hardMax: scaled(900, lang),
+    ...repeatBudgets(lang),
     scope: peps ? "book" : "section",
     sentences: { lang, ...(peps ? { codeSpans: true } : {}) },
+    languages: Object.fromEntries(otherLanguages.map((other) => [other, { joiner: joinerFor(other), ...repeatBudgets(other) }])),
   });
   if (deduped.unresolved.length) console.warn(`${work.id}: ${deduped.unresolved.length} repeated passage(s) could not be merged, e.g. "${deduped.unresolved[0].slice(0, 80)}"`);
   if (verbose && deduped.merged) console.log(`${work.id}: merged ${deduped.merged} repeated passage(s)`);
@@ -1240,7 +1254,7 @@ for (const work of WORKS) {
   const payload = { v: 1, id: work.id, books: bookTitles, sections, passages };
   const json = JSON.stringify(payload);
   writeFileSync(existing, json);
-  manifest.push(manifestEntry(work, bookTitles, passages.length, chunks.length, Buffer.byteLength(json)));
+  manifest.push(manifestEntry(work, bookTitles, passages.length, chunks.length, Buffer.byteLength(json), bookLanguages));
   report.push({
     id: work.id,
     passages: passages.length,
@@ -1256,8 +1270,12 @@ ${work.id}
   }
 }
 
-/** `unitCount`: the passages the work was cut into, before any were merged (verbatim repeats, the boundary review). */
-function manifestEntry(work, books, passageCount, unitCount, bytes) {
+/**
+ * `unitCount`: the passages the work was cut into, before any were merged (verbatim repeats, the boundary review).
+ * `bookLanguages`: each book's language, listed only when a book's is not the work's (the corpus tests judge its
+ * passages' lengths by it).
+ */
+function manifestEntry(work, books, passageCount, unitCount, bytes, bookLanguages = []) {
   return {
     id: work.id,
     title: work.title,
@@ -1275,10 +1293,12 @@ function manifestEntry(work, books, passageCount, unitCount, bytes) {
     description: work.description,
     ...(work.credit ? { credit: work.credit } : {}),
     ...(work.oldHangul ? { oldHangul: true } : {}),
+    ...(work.smallHan ? { smallHan: true } : {}),
     passageCount,
     unitCount,
     bookCount: books.length,
     books,
+    ...(bookLanguages.some((language) => language !== work.language) ? { bookLanguages } : {}),
     file: `books/${work.id}.json`,
     bytes,
   };

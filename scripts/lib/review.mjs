@@ -4,6 +4,7 @@
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
+import { scaled } from "./languages.mjs";
 import { joinUnits } from "./repeats.mjs";
 
 /** Bump when the review question changes, so cached answers to the old question are not reused. */
@@ -26,15 +27,23 @@ export function loadReviews(file) {
 }
 
 /**
+ * The longest block a unit may be merged into: the work's `maxMerged`, or, for a unit of a book in another
+ * language than its work's (its `lang`, see withLanguage in scripts/lib/languages.mjs), MERGED_MAX scaled for that
+ * language.
+ */
+export const mergedMax = (unit, maxMerged = MERGED_MAX) => (unit.lang ? scaled(MERGED_MAX, unit.lang) : maxMerged);
+
+/**
  * Two consecutive units the review looks at: same book and section, and short enough to join with what
  * separated them (`b.joinBefore`, else the work's joiner; see joinUnits).
  */
 export const reviewable = (a, b, joiner = " ", maxMerged = MERGED_MAX) =>
-  a.bookIndex === b.bookIndex && a.section === b.section && a.text.length + (b.joinBefore ?? joiner).length + b.text.length <= maxMerged;
+  a.bookIndex === b.bookIndex && a.section === b.section && a.text.length + (b.joinBefore ?? joiner).length + b.text.length <= mergedMax(a, maxMerged);
 
 /**
  * Joins consecutive units wherever the cached review says "merge", as long as the growing block
- * still fits within MERGED_MAX, each with the separator its cut took out (joinUnits). Keys use the
+ * still fits within MERGED_MAX (for its language: mergedMax), each with the separator its cut took
+ * out (joinUnits). Keys use the
  * original neighbouring texts, so the result does not depend on the order merges are applied.
  * Returns { units, merged, missing } — `missing` counts reviewable boundaries with no cached answer
  * (left unmerged).
@@ -52,7 +61,7 @@ export function applyReviews(units, title, reviews, { joiner = " ", maxMerged = 
       else if (answer.decision === "merge") {
         // Marks a work added where it cut a quotation or note go again (joinUnits).
         const joined = joinUnits(block, unit, joiner);
-        if (joined.text.length <= maxMerged) {
+        if (joined.text.length <= mergedMax(block, maxMerged)) {
           out[out.length - 1] = joined;
           merged++;
           return;
