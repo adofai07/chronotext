@@ -365,19 +365,39 @@ export function balanceQuotes(text) {
   return text;
 }
 
-export const PLAY_DEFAULTS = { min: 120, max: 280, maxLines: 6, minKeep: 30, sentenceMax: 520, sentenceMaxLines: 12 };
+export const PLAY_DEFAULTS = { min: 120, max: 280, maxLines: 6, minKeep: 30, sentenceMax: 520, sentenceMaxLines: 12, proseWidth: Infinity };
+
+/**
+ * A paragraph of prose as pieces of about `width` characters (a line of the source) that end at a
+ * sentence, else at a comma, colon or semicolon.
+ */
+function prosePieces(paragraph, width) {
+  if (paragraph.length <= width) return [paragraph];
+  return splitSentences(paragraph).flatMap((sentence) =>
+    sentence.split(/(?<=[,;:])\s+/).reduce((pieces, part) => {
+      if (pieces.length && pieces.at(-1).length + 1 + part.length <= width) pieces[pieces.length - 1] += ` ${part}`;
+      else pieces.push(part);
+      return pieces;
+    }, []),
+  );
+}
 
 /**
  * Groups dramatic lines: 2–6 consecutive lines of a speech, or a short exchange of several
  * speeches, targeting ~120–280 characters. Input: [{ speaker, lines: string[] }] for one scene.
  * Output text uses "\n" between verse lines and "SPEAKER. " at the start of each speech segment;
- * prose lines (starting lower-case) are joined to the previous line with a space. Like verses, a
+ * prose lines (starting lower-case) are joined to the previous line with a space. A line longer than
+ * `proseWidth` is a paragraph of prose (parsePlay joins a play's wrapped prose into one line): it is
+ * cut into pieces about that long at its sentences and clauses (prosePieces), grouped as lines are and
+ * joined with a space on the card, so a passage of prose ends where a sentence does. Like verses, a
  * passage keeps going to the end of the speaker's sentence, within `sentenceMax` characters and
- * `sentenceMaxLines` lines.
+ * `sentenceMaxLines` lines. A passage shorter than `minKeep` (a scene's last words, a short speech
+ * before one too long to share its card) joins the one before it, or the one after it when it comes
+ * first. When a passage carries on a quotation, the mark that balances it goes after the speaker's name.
  */
 export function groupPlayLines(speeches, options = {}) {
-  const { min, max, maxLines, minKeep, sentenceMax, sentenceMaxLines } = { ...PLAY_DEFAULTS, ...options };
-  const passages = [];
+  const { min, max, maxLines, minKeep, sentenceMax, sentenceMaxLines, proseWidth } = { ...PLAY_DEFAULTS, ...options };
+  const groups = [];
   let items = [];
   let length = 0;
 
@@ -389,17 +409,24 @@ export function groupPlayLines(speeches, options = {}) {
         text += `${text ? "\n" : ""}${item.speaker}. ${item.line}`;
         lastSpeech = item.speech;
       } else {
-        text += /^[a-z]/.test(item.line) ? ` ${item.line}` : `\n${item.line}`;
+        text += item.runsOn || /^[a-z]/.test(item.line) ? ` ${item.line}` : `\n${item.line}`;
       }
     }
     return text;
   };
+  /** A group of lines as its passage: rendered, with its quotation marks balanced after the first speaker's name. */
+  const shown = (lines) => {
+    const text = render(lines);
+    const balanced = balanceQuotes(text);
+    if (!balanced.startsWith("“") || text.startsWith("“")) return balanced;
+    const label = `${lines[0].speaker}. `;
+    return `${label}${balanced.slice(0, balanced.length - text.length)}${text.slice(label.length)}`;
+  };
   const flush = (count = items.length) => {
     if (items.length === 0) return;
-    const text = balanceQuotes(render(items.slice(0, count)));
+    groups.push(items.slice(0, count));
     items = items.slice(count);
     length = items.reduce((sum, item) => sum + item.line.length + 1, 0);
-    if (text.length >= minKeep) passages.push(text);
   };
   /** When a sentence outruns the caps, break after the last line ending a sentence, else a clause, else a phrase. */
   const lastPause = () => {
@@ -412,19 +439,26 @@ export function groupPlayLines(speeches, options = {}) {
 
   speeches.forEach((speech, s) => {
     if (length >= min) flush();
-    for (const line of speech.lines) {
+    const lines = speech.lines.flatMap((paragraph) => prosePieces(paragraph, proseWidth).map((line, i) => ({ line, runsOn: i > 0 })));
+    for (const { line, runsOn } of lines) {
       const next = length + line.length + 1;
       const last = items.at(-1);
       const canFinish = last?.speech === s && !endsSentence(last.line) && next <= sentenceMax && items.length < sentenceMaxLines;
       if (items.length > 0 && (items.length >= maxLines || next > max) && !canFinish) {
         flush(last.speech === s && !endsSentence(last.line) ? lastPause() : items.length);
       }
-      items.push({ speaker: speech.speaker, line, speech: s });
+      items.push({ speaker: speech.speaker, line, speech: s, runsOn });
       length += line.length + 1;
     }
   });
   flush();
-  return passages;
+  const kept = [];
+  for (const group of groups) {
+    const last = kept.at(-1);
+    if (last && (shown(group).length < minKeep || shown(last).length < minKeep)) last.push(...group);
+    else kept.push(group);
+  }
+  return kept.map(shown);
 }
 
 /**

@@ -4,6 +4,13 @@ const START_RE = /^\*{3}\s*START OF (?:THE|THIS) PROJECT GUTENBERG E(?:BOOK|TEXT
 const END_RE = /^\*{3}\s*END OF (?:THE|THIS) PROJECT GUTENBERG E(?:BOOK|TEXT)[^\n]*\*{3}\s*$/im;
 
 /**
+ * A transcriber's credit ("Produced by …", up to the next blank line), where Gutenberg puts it: first
+ * thing after the START marker. Case-sensitive, so a line of the story that starts "produced by the
+ * trumpets…" (Monte Cristo) or "produced by touching the tongue…" (Tom Sawyer) is never taken for one.
+ */
+const CREDIT_RE = /^\s*(?:Produced by|E-text prepared by|Transcribed from)[^\n]*(?:\n[^\n]+)*\n/;
+
+/**
  * Returns only the work itself: text between the Gutenberg START/END markers, with line endings
  * normalised, a leading BOM removed, and the "Produced by …" credit block dropped.
  */
@@ -16,9 +23,7 @@ export function stripGutenbergBoilerplate(raw) {
   // Older files: license text following "End of the Project Gutenberg EBook of …".
   const legacyEnd = /^\s*End of (?:the )?Project Gutenberg/im.exec(text);
   if (legacyEnd) text = text.slice(0, legacyEnd.index);
-  return text
-    .replace(/^\s*(?:Produced by|E-text prepared by|Transcribed from)[^\n]*(?:\n[^\n]+)*\n/im, "")
-    .trim();
+  return text.replace(CREDIT_RE, "").trim();
 }
 
 /** Removes bracketed blocks starting with `[Illustration`, `[Transcriber` etc., honouring nesting. */

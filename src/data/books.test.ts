@@ -34,7 +34,27 @@ const THIRD_WAVE = [
 const FOURTH_WAVE = ["book-of-mormon", "python-peps", "apollo-11", "state-of-the-union", "supreme-court"];
 /** CC0 texts that set out how an AI model should behave. */
 const FIFTH_WAVE = ["claude-constitution", "openai-model-spec"];
-const SHORT_TALES = new Set(["jack-and-the-beanstalk", "hansel-and-gretel", "cinderella", "snow-white", "peter-rabbit", "three-little-pigs"]);
+/**
+ * Famous works: Shakespeare, Grimm, Andersen and Perrault, fables and story collections, children's
+ * classics, Russian and Spanish novels in translation, epics, English novels, Darwin, Machiavelli and the
+ * founding documents.
+ */
+const SIXTH_WAVE = [
+  "macbeth", "othello", "king-lear",
+  "little-red-riding-hood", "sleeping-beauty", "rapunzel", "rumpelstiltskin", "frog-prince", "bremen-town-musicians",
+  "little-mermaid", "ugly-duckling", "emperors-new-clothes", "little-match-girl", "thumbelina", "puss-in-boots", "bluebeard",
+  "aesops-fables", "arabian-nights", "jungle-book",
+  "tom-sawyer", "winnie-the-pooh", "anne-of-green-gables", "little-women", "the-secret-garden", "a-little-princess", "daddy-long-legs", "bambi",
+  "don-quixote", "anna-karenina", "brothers-karamazov", "iliad", "divine-comedy",
+  "oliver-twist", "great-expectations", "wuthering-heights", "the-time-machine", "the-war-of-the-worlds", "a-farewell-to-arms",
+  "origin-of-species", "the-prince", "us-founding-documents",
+];
+/** The Little Mermaid is long enough for the rules of the rest too (336 passages), and keeps the stages of a tale. */
+const SHORT_TALES = new Set([
+  "jack-and-the-beanstalk", "hansel-and-gretel", "cinderella", "snow-white", "peter-rabbit", "three-little-pigs",
+  "little-red-riding-hood", "sleeping-beauty", "rapunzel", "rumpelstiltskin", "frog-prince", "bremen-town-musicians",
+  "ugly-duckling", "emperors-new-clothes", "little-match-girl", "thumbelina", "little-mermaid", "puss-in-boots", "bluebeard",
+]);
 const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
 /** HTML remnants, editorial NOTE blocks, page/footnote markup. */
 const MARKUP = /\[Illustration|\[Footnote|_\w|\{|\}|<\/?[a-z][^>]*>|&(nbsp|amp|quot|lt|gt|#\d+);|\bNOTE \d+\.|\bNOTES?\.—/;
@@ -92,14 +112,19 @@ describe("decodeWork", () => {
 
 describe("full-text catalog", () => {
   it("lists only full-text public-domain works in the four categories", () => {
-    expect(ENGLISH.map((w) => w.id).sort()).toEqual([...ORIGINAL_WORKS, ...NEW_WORKS, ...THIRD_WAVE, ...FOURTH_WAVE, ...FIFTH_WAVE].sort());
-    expect(ENGLISH).toHaveLength(62);
-    expect(filterCatalog(ENGLISH, "novels")).toHaveLength(27);
+    expect(ENGLISH.map((w) => w.id).sort()).toEqual([...ORIGINAL_WORKS, ...NEW_WORKS, ...THIRD_WAVE, ...FOURTH_WAVE, ...FIFTH_WAVE, ...SIXTH_WAVE].sort());
+    expect(ENGLISH).toHaveLength(103);
+    expect(filterCatalog(ENGLISH, "novels")).toHaveLength(39);
     expect(filterCatalog(ENGLISH, "series-canons")).toHaveLength(6);
-    expect(filterCatalog(ENGLISH, "plays-epics")).toHaveLength(4);
-    expect(filterCatalog(ENGLISH, "fairy-tales-kids")).toHaveLength(9);
+    expect(filterCatalog(ENGLISH, "plays-epics")).toHaveLength(9);
+    expect(filterCatalog(ENGLISH, "fairy-tales-kids")).toHaveLength(30);
     expect(filterCatalog(ENGLISH, "memoirs-letters")).toHaveLength(5);
-    expect(filterCatalog(ENGLISH, "history-documents")).toHaveLength(11);
+    expect(filterCatalog(ENGLISH, "history-documents")).toHaveLength(14);
+    // Children's novels sit with the other novels or with the children's books, as Huckleberry Finn and Peter Pan do.
+    expect(filterCatalog(ENGLISH, "novels").map((w) => w.id)).toEqual(expect.arrayContaining(["huckleberry-finn", "treasure-island", "tom-sawyer", "little-women", "anne-of-green-gables"]));
+    expect(filterCatalog(ENGLISH, "fairy-tales-kids").map((w) => w.id)).toEqual(
+      expect.arrayContaining(["peter-pan", "pinocchio", "wizard-of-oz", "winnie-the-pooh", "bambi", "the-secret-garden", "a-little-princess", "daddy-long-legs"]),
+    );
     expect(CATALOG.some((w) => /potter|dune|rings/i.test(w.title))).toBe(false);
   });
 
@@ -113,7 +138,11 @@ describe("full-text catalog", () => {
   it("search matches titles, authors, series books and ignores accents and case", () => {
     const ids = (q: string) => searchCatalog(ENGLISH, q).map((w) => w.id);
     expect(ids("miserables")).toEqual(["les-miserables"]);
-    expect(ids("GRIMM")).toEqual(expect.arrayContaining(["cinderella", "hansel-and-gretel", "snow-white"]));
+    expect(ids("GRIMM")).toEqual(
+      expect.arrayContaining(["cinderella", "hansel-and-gretel", "snow-white", "little-red-riding-hood", "sleeping-beauty", "rapunzel", "rumpelstiltskin", "frog-prince", "bremen-town-musicians"]),
+    );
+    expect(ids("andersen").sort()).toEqual(["emperors-new-clothes", "little-match-girl", "little-mermaid", "thumbelina", "ugly-duckling"]);
+    expect(ids("shakespeare")).toHaveLength(5);
     expect(ids("baskervilles")).toEqual(["sherlock-holmes"]);
     expect(ids("verne")).toHaveLength(2);
     expect(ids("jane austen")).toEqual(expect.arrayContaining(["pride-and-prejudice", "sense-and-sensibility"]));
@@ -503,6 +532,60 @@ describe("third wave: memoirs, letters, documents and more", () => {
   });
 });
 
+describe("sixth wave: famous works", () => {
+  it("opens on the narrative and closes on the true last line", () => {
+    const edges: Record<string, [RegExp, RegExp]> = {
+      macbeth: [/^FIRST WITCH\. When shall we three meet again\?/, /Whom we invite to see us crown’d at Scone\.$/],
+      othello: [/^RODERIGO\. Tush, never tell me/, /This heavy act with heavy heart relate\.$/],
+      "king-lear": [/^KENT\. I thought the King had more affected the Duke of Albany than Cornwall\./, /Shall never see so much, nor live so long\.$/],
+      "little-red-riding-hood": [/^Once upon a time there was a dear little girl/, /no one ever did anything to harm her again\.$/],
+      "sleeping-beauty": [/^A king and queen once upon a time reigned in a country a great way off/, /they lived happily together all their lives long\.$/],
+      rapunzel: [/^There were once a man and a woman who had long in vain wished for a child\./, /happy and contented\.$/],
+      rumpelstiltskin: [/^By the side of a wood, in a country a long way off/, /a merry feast, Mr RUMPLESTILTSKIN!’$/],
+      "frog-prince": [/^One fine evening a young princess put on her bonnet and clogs/, /there they lived happily a great many years\.$/],
+      "bremen-town-musicians": [/^An honest farmer had once an ass/, /at this very day\.$/],
+      "little-mermaid": [/^FAR out in the ocean, where the water is as blue as the prettiest cornflower/, /for every tear a day is added to our time of trial\."$/],
+      "ugly-duckling": [/^IT was so beautiful in the country\./, /while I was the despised ugly duckling\."$/],
+      "emperors-new-clothes": [/^MANY years ago there was an emperor who was so fond of new clothes/, /held up the train that was not there at all\.$/],
+      "little-match-girl": [/^Most terribly cold it was; it snowed/, /entered on the joys of a new year\.$/],
+      thumbelina: [/^Once upon a time, a beggar woman went to the house of a poor peasant/, /from the swallow, therefore, have we this history\.$/],
+      "puss-in-boots": [/^Once upon a time there was a miller who left no more riches to the three sons/, /never ran after mice any more except for his diversion\.$/],
+      bluebeard: [/^Once upon a time there was a man who had fine houses, both in town and country/, /the sorry time she had passed with Blue Beard\.$/],
+      "aesops-fables": [/^A LION was awakened from sleep by a Mouse running over his face\./, /none but those who work are entitled to eat\?”$/],
+      "arabian-nights": [/^In the chronicles of the ancient dynasty of the Sassanidae/, /were rich to the end of their lives\.$/],
+      "jungle-book": [/^Now Rann the Kite brings home the night\n/, /Pack and harness, pad and load!$/],
+      "tom-sawyer": [/^“Tom!” No answer\. “TOM!” No answer\./, /any of that part of their lives at present\.$/],
+      "winnie-the-pooh": [/^If you happen to have read another book about Christopher Robin/, /a little boy and his Bear will always be playing\.$/],
+      "anne-of-green-gables": [/^MRS\. Rachel Lynde lived just where the Avonlea main road dipped down/, /all’s right with the world,’” whispered Anne softly\.$/],
+      "little-women": [/^"Christmas won't be Christmas without any presents," grumbled Jo/, /I never can wish you a greater happiness than this!"$/],
+      "the-secret-garden": [/^When Mary Lennox was sent to Misselthwaite Manor/, /as any boy in Yorkshire—Master Colin!$/],
+      "a-little-princess": [/^Once on a dark winter's day, when the yellow fog hung so thick/, /got into the carriage and drove away\.$/],
+      "daddy-long-legs": [/^The first Wednesday in every month was a Perfectly Awful Day/, /Isn't it funny that I know how\?$/],
+      bambi: [/^He came into the world in the middle of the thicket/, /He went on, and vanished in the forest\.$/],
+      "don-quixote": [/^In a village of La Mancha, the name of which I have no desire to call to mind/, /doubtless doomed to fall for ever\. Farewell\.”$/],
+      "anna-karenina": [/^Happy families are all alike; every unhappy family is unhappy in its own way\./, /which I have the power to put into it\.”$/],
+      "brothers-karamazov": [/^Alexey Fyodorovitch Karamazov was the third son of Fyodor Pavlovitch Karamazov/, /“Hurrah for Karamazov!”$/],
+      iliad: [/^Sing, O goddess, the anger of Achilles son of Peleus/, /the funeral of Hector tamer of horses\.$/],
+      "divine-comedy": [/^Midway upon the journey of our life\nI found myself within a forest dark,/, /The Love which moves the sun and the other stars\.$/],
+      "oliver-twist": [/^Among other public buildings in a certain town/, /she was weak and erring\.$/],
+      "great-expectations": [/^My father’s family name being Pirrip, and my Christian name Philip/, /I saw no shadow of another parting from her\.$/],
+      "wuthering-heights": [/^1801—I have just returned from a visit to my landlord/, /unquiet slumbers for the sleepers in that quiet earth\.$/],
+      "the-time-machine": [/^The Time Traveller \(for so it will be convenient to speak of him\)/, /a mutual tenderness still lived on in the heart of man\.$/],
+      "the-war-of-the-worlds": [/^No one would have believed in the last years of the nineteenth century/, /that she has counted me, among the dead\.$/],
+      "a-farewell-to-arms": [/^In the late summer of that year we lived in a house in a village/, /walked back to the hotel in the rain\.$/],
+      "origin-of-species": [/^When on board H\.M\.S\. ‘Beagle,’ as naturalist/, /have been, and are being, evolved\.$/],
+      "the-prince": [/^Those who strive to obtain the good graces of a prince/, /Negli italici cuor non e ancor morto\.$/],
+      "us-founding-documents": [/^When in the Course of human events/, /until an election of Representatives shall have intervened\.$/],
+    };
+    expect(Object.keys(edges).sort()).toEqual([...SIXTH_WAVE].sort());
+    for (const [id, [first, last]] of Object.entries(edges)) {
+      const work = read(id);
+      expect(work.passages[0][2], `${id} first`).toMatch(first);
+      expect(work.passages.at(-1)![2], `${id} last`).toMatch(last);
+    }
+  });
+});
+
 describe("Bibles", () => {
   const cite = (work: CompactWork, p: CompactWork["passages"][number]) => `${work.sections[p[0]][1]}${p[3] ?? ""}`;
   const find = (work: CompactWork, chapter: string, verse: number) =>
@@ -640,7 +723,7 @@ describe("no cut-off sentences across the catalog", () => {
   // sign-offs ("Yours ever,”") are complete as written.
   const COMPLETE = /(?:[.!?…—―;:。！？；：]|\])[\s'"’”」』〉》)）\]*_]*$/;
   const SIGN_OFF = /,[’”"]?$/;
-  const PLAYS = new Set(["hamlet", "romeo-and-juliet", "oedipus-trilogy"]);
+  const PLAYS = new Set(["hamlet", "romeo-and-juliet", "macbeth", "othello", "king-lear", "oedipus-trilogy"]);
   /** Poems end lines (and so passages) wherever the poet does, punctuated or not. */
   const POEMS = new Set(["colonial-era-poems"]);
   /**
@@ -667,10 +750,23 @@ describe("no cut-off sentences across the catalog", () => {
   it.each(CATALOG.map((w) => w.id))("%s: passages do not start mid-sentence", (id) => {
     const passages = read(id).passages;
     const lower = passages.filter(([, , text]) => /^[\p{Ll}]/u.test(text) && !/^[’'](?:tis|twas|twill)/i.test(text));
-    // PEP sentences may open with a name in lower case ("zip() returns …", "reStructuredText uses …").
-    // The Model Spec's list items carry on their lead-in's sentence in lower case, and two lists are
-    // longer than a card ("ask for direct confirmation when …"; 2 of 490 passages).
-    const limit = id === "python-peps" || id === "openai-model-spec" ? 0.01 : 0.003;
+    const limits: Record<string, number> = {
+      // PEP sentences may open with a name in lower case ("zip() returns …", "reStructuredText uses …").
+      "python-peps": 0.01,
+      // The Model Spec's list items carry on their lead-in's sentence in lower case, and two lists are
+      // longer than a card ("ask for direct confirmation when …"; 2 of 490 passages).
+      "openai-model-spec": 0.01,
+      // 354 of Ormsby's sentences are longer than a card, about 13% of the text: cut at their clauses
+      // rather than left out, they open 114 of 6,839 passages in lower case (1.7%).
+      "don-quixote": 0.02,
+      // Works that cut a few sentences longer than a card at a clause rather than leave them out, as many
+      // as their size allows: the Origin 12 of 3,230 passages (0.37%), The Prince 2 of 599 (0.33%), the
+      // Federalist Papers and the founding documents' legal sentences 17 of 4,470 (0.38%).
+      "origin-of-species": 0.005,
+      "the-prince": 0.005,
+      "us-founding-documents": 0.005,
+    };
+    const limit = limits[id] ?? 0.003;
     const share = lower.length / unitCountOf(id);
     expect(share, lower.slice(0, 3).map(([, , t]) => t.slice(0, 60)).join(" | ")).toBeLessThan(limit);
   });

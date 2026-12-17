@@ -2,10 +2,13 @@
 // Checks one built book file against the corpus rules in src/data/books.test.ts, before the work is
 // in the catalog (e.g. while a work module is being written):
 //
-//   node scripts/check-book.mjs <id> [--lang=ko|lzh] [--poems] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
+//   node scripts/check-book.mjs <id> [--lang=ko|lzh] [--poems] [--tale] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
 //
 //   --lang    the work's language, which scales the character budgets (default en)
 //   --poems   lines may end unpunctuated
+//   --tale    a short tale, as the corpus tests' SHORT_TALES: at least 18 passages as cut, the five stage
+//             sections (Beginning, Early, Middle, Late, Finale), its first and last passages within 4% of the
+//             ends, and a median of at least 60 characters
 //   --format  the work's format, when public/books/manifest.json does not list the work yet: "code"
 //             checks the prose outside code blocks and spans, as the corpus tests do
 //   --ends    where a passage may end, as a regex tested against its trimmed text, replacing the
@@ -28,10 +31,13 @@ const id = process.argv[2];
 const flag = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const lang = flag("lang") ?? "en";
 const poems = process.argv.includes("--poems");
+const tale = process.argv.includes("--tale");
+/** The sections of a short tale, named by the stage of the story. */
+const STAGES = ["Beginning", "Early", "Middle", "Late", "Finale"];
 const ends = flag("ends") && new RegExp(flag("ends"), "u");
 const cutLimit = Number(flag("cut-limit") ?? 0.005);
 if (!id || id.startsWith("--")) {
-  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh] [--poems] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]");
+  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh] [--poems] [--tale] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]");
 }
 const manifest = resolve(ROOT, "public/books/manifest.json");
 const listed = existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")).find((w) => w.id === id) : undefined;
@@ -65,20 +71,25 @@ const unbalanced = texts
 const complete = ends ? (t) => ends.test(t) : (t) => COMPLETE.test(t) || SIGN_OFF.test(t);
 const cut = texts.map((t) => withoutCode(t).trim()).filter((t) => !complete(t));
 const percents = work.passages.map(([, percent]) => percent);
+// A passage sits at its midpoint, so a short tale starts and ends a little further from 0 and 100.
+const edge = tale ? 4 : 0.5;
+const labels = work.sections.map(([, label]) => label);
 
-console.log(`${id}: ${texts.length} passages (${units} as cut) · lang ${lang} · format ${format}${ends ? ` · ends ${ends}` : ""}${oldHangul ? " · Old Hangul syllables count as one" : ""}`);
+console.log(`${id}: ${texts.length} passages (${units} as cut) · lang ${lang} · format ${format}${tale ? " · short tale" : ""}${ends ? ` · ends ${ends}` : ""}${oldHangul ? " · Old Hangul syllables count as one" : ""}`);
 const rules = [
-  ["more than 250 passages as cut", units, units > 250],
-  ["at least 3 sections", work.sections.length, work.sections.length >= 3],
+  tale ? ["at least 18 passages as cut", units, units >= 18] : ["more than 250 passages as cut", units, units > 250],
+  tale
+    ? ["sections Beginning, Early, Middle, Late, Finale", labels.join(", "), labels.join() === STAGES.join()]
+    : ["at least 3 sections", work.sections.length, work.sections.length >= 3],
   ["shortest passage ≥ " + chars(10), lengths[0], lengths[0] >= chars(10)],
   ["longest passage ≤ " + chars(900), lengths.at(-1), lengths.at(-1) <= chars(900)],
   [`≤ 0.2% over ${chars(650)} characters`, fraction(lengths.filter((n) => n > chars(650))), fraction(lengths.filter((n) => n > chars(650))) <= 0.002],
-  [`median between ${chars(100)} and ${chars(360)}`, median, median >= chars(100) && median <= chars(360)],
+  [`median between ${chars(tale ? 60 : 100)} and ${chars(360)}`, median, median >= chars(tale ? 60 : 100) && median <= chars(360)],
   ["≤ 0.5% unbalanced quotation marks", fraction(unbalanced), fraction(unbalanced) <= 0.005, unbalanced],
   [`≤ ${+(cutLimit * 100).toFixed(2)}% ending mid-sentence`, fraction(cut), poems || fraction(cut) <= cutLimit, cut.map((t) => `…${t.slice(-50)}`)],
   ["no boilerplate", texts.filter((t) => BOILERPLATE.test(t)).length, !texts.some((t) => BOILERPLATE.test(t)), texts.filter((t) => BOILERPLATE.test(t))],
   ["no markup", texts.filter((t) => MARKUP.test(prose(t))).length, !texts.some((t) => MARKUP.test(prose(t))), texts.filter((t) => MARKUP.test(prose(t)))],
-  ["spans 0–0.5% to 99.5–100%", `${percents[0]}–${percents.at(-1)}`, percents[0] <= 0.5 && percents.at(-1) >= 99.5 && percents.every((p, i) => i === 0 || p >= percents[i - 1])],
+  [`spans 0–${edge}% to ${100 - edge}–100%`, `${percents[0]}–${percents.at(-1)}`, percents[0] <= edge && percents.at(-1) >= 100 - edge && percents.every((p, i) => i === 0 || p >= percents[i - 1])],
   ["no verbatim repeats", texts.length - new Set(texts).size, new Set(texts).size === texts.length],
 ];
 

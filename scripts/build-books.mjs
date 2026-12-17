@@ -19,7 +19,7 @@ import { joinerFor, scaled } from "./lib/languages.mjs";
 import { MERGED_MAX, applyReviews, loadReviews } from "./lib/review.mjs";
 import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
 import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
-import { parseBible, parseBibleJson, parseLetters, parsePlay, parseProse, romanToInt, titleCase } from "./lib/parsers.mjs";
+import { PLAY_LINE_MAX, parseBible, parseBibleJson, parseLetters, parsePlay, parseProse, parseSpeeches, romanToInt, titleCase } from "./lib/parsers.mjs";
 import { parseBookOfMormon, parseOpinions, parsePep, parseSpacelog, parseStateOfTheUnion, pepHeader } from "./lib/sources.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -320,7 +320,19 @@ const BUILT_IN_WORKS = [
     category: "plays-epics",
     yearLabel: "c. 1600",
     description: "The complete play, Act I, Scene I on the battlements to Fortinbras's volley in Act V.",
-    books: [{ title: "Hamlet", gutenberg: 1524, kind: "play" }],
+    books: [
+      {
+        title: "Hamlet",
+        gutenberg: 1524,
+        kind: "play",
+        play: {
+          // Four directions set flush left with no Enter or Exit: the play scene's march, the dumb show and the King's rising.
+          directions: /^(?:Danish march\. A flourish\.|Trumpets sound\. The dumb show enters\.|_Enter a King and a Queen very lovingly;|The King rises and advances\.)/,
+          // Groups of speakers set in mixed case ("Both. / Arm’d, my lord.").
+          speakers: /^(?:All|Both|Danes)\.$/,
+        },
+      },
+    ],
   },
   {
     id: "odyssey",
@@ -1083,11 +1095,12 @@ function unitsForBook(book, raw, id, reread, lang = "en") {
     );
   }
   if (book.kind === "play") {
-    return parsePlay(raw, book.play).flatMap((scene) => groupPlayLines(scene.speeches).map((text) => ({ section: scene.label, text })));
+    // parsePlay gives a speech in prose as one line; groupPlayLines cuts it again at its sentences.
+    return parsePlay(raw, { id, ...book.play }).flatMap((scene) => groupPlayLines(scene.speeches, { proseWidth: PLAY_LINE_MAX }).map((text) => ({ section: scene.label, text })));
   }
   if (book.kind === "playset") {
     // A Greek tragedy has no acts or scenes, so sections name the stage of the play.
-    const passages = parsePlay(extractSubStory(raw, book.play.start, book.play.end), { whole: true, footnoteNumbers: true }).flatMap((s) => groupPlayLines(s.speeches));
+    const passages = parseSpeeches(extractSubStory(raw, book.play.start, book.play.end), { footnoteNumbers: true }).flatMap((s) => groupPlayLines(s.speeches));
     return passages.map((text, i) => ({ section: stageOf(i, passages.length), text }));
   }
   if (book.kind === "tale") {

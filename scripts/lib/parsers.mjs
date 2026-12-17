@@ -1,4 +1,4 @@
-// Structure parsers: prose (chapters/letters/books), the KJV Bible, and Shakespearean plays.
+// Structure parsers: prose (chapters/letters/books), the KJV Bible, Shakespeare's plays and Sophocles' tragedies.
 import { BIBLE_CANON } from "./canon.mjs";
 import { cleanInline, stripBracketBlocks, stripGutenbergBoilerplate } from "./gutenberg.mjs";
 
@@ -241,72 +241,165 @@ export function parseBible(raw) {
   return books;
 }
 
+// ── Plays ─────────────────────────────────────────────────────────────────────
+// Shakespeare as the PG Shakespeare Team sets him on Project Gutenberg (Hamlet #1524, Romeo and Juliet
+// #1513, Othello #1531, King Lear #1532, Macbeth #1533): acts, scenes and speeches. These texts set the
+// parts of a scene apart clearly, so a speech runs on to the next speaker heading or scene:
+//
+// - a speaker heading is a line of its own in capitals, above the speech: "LADY MACBETH.", joint
+//   speakers ("MACBETH, LENNOX.", "DUKE and SENATORS."), once without its full stop (Othello's
+//   "SECOND SENATOR"); twice in Romeo and Juliet it opens the speech's first line ("ROMEO. Nurse,
+//   commend me…"), and a play may set a few in mixed case (`speakers`: Hamlet's "Both.", "All.");
+// - a stage direction is a block of its own: set in by one space (" Enter Macbeth.", " [_Exeunt._]",
+//   over two lines or more), only bracketed directions ("[_Exit._]", "[_Cry within_: “Help! help!”]"),
+//   opening with Enter, Re-enter, Exit or Exeunt, or one of the play's own descriptions set flush
+//   left (`directions`: Othello's "Desdemona in bed asleep; a light burning.");
+// - any other block carries on the speech before it, across the directions in between: Lady Macbeth
+//   reads the letter, then "Glamis thou art, and Cawdor"; Iago's songs, then "Some wine, boys!". Text
+//   before a scene's first speaker heading stops the build, so a direction no rule knows cannot open
+//   a scene as somebody's speech.
+//
+// Directions inside a speech go and the words stay ("[_Aside._] Two truths are told," → "Two truths
+// are told,"; "[_Reads._] ‘This policy…"). A cry from offstage that no speaker heading claims
+// ("[_Within._] A sail, a sail!", twice in Othello) is a sound cue like "[_Cry within_: “Help!
+// help!”]", and goes with the directions. The Contents and the Dramatis Personae come before the
+// first "SCENE I." heading (the Contents set theirs as "Scene I."), so the play starts there, in Act I,
+// or at `startAt` (Romeo and Juliet's "THE PROLOGUE"). An act's text before its first scene (Romeo and
+// Juliet's second Chorus) is the act's Prologue.
+//
+// Verse keeps its lines. Prose is wrapped at PLAY_LINE_MAX characters in the source, and a wrapped line
+// that opens in capitals ("It cannot be that / Desdemona should long continue her love") would start a
+// line on the card, so prose is joined back into paragraphs: a line carries on the one before when it
+// opens in lower case (as groupPlayLines reads prose too), when the one before fills the measure
+// (PROSE_WIDTH) beside another such join, or when the one before is longer than any line of verse
+// (VERSE_MAX) and stops on a word ("…to depute Cassio in / Othello’s place."). Songs set in from the
+// margin keep their lines. groupPlayLines cuts such a paragraph again at its sentences (`proseWidth`).
+
 const ACT_RE = /^ACT ([IVX]+)\.?\s*$/;
 const SCENE_RE = /^\s*SCENE ([IVX]+)\./;
-const SPEAKER_RE = /^([A-Z][A-Z’' ]*[A-Z])\.\s*(.*)$/;
+/** A speaker heading: names in capitals, joined by ", " or " and ", with or without a full stop. */
+const SPEAKER_RE = /^[A-Z][A-Z’']*(?:(?:, | and | )[A-Z][A-Z’']*)*\.?$/;
+/** A speaker heading that opens the speech's first line: "THIRD WATCH. Here is a Friar that trembles". */
+const INLINE_SPEAKER_RE = /^([A-Z][A-Z’']+(?:(?:, | and | )[A-Z][A-Z’']*)*)\. +(?=\S)/;
+/** A direction's opening word; "Enter, sir, the castle." is Siward's line in Macbeth, not a direction. */
+const ENTRANCE_RE = /^(?:Enter|Re-enter|Exit|Exeunt)\b(?!,)/;
+/** A bracketed direction, also over lines: "[_Exit._]", "[_Pointing to Lear_.]", "[_to Edgar and Kent_]". */
+const BRACKETED_RE = /\[_[^\]]*\]/g;
+/** An offstage cry with no speaker heading above it. */
+const OFFSTAGE_RE = /^\[_Within\._\]/;
+/** Prose fills the source's lines to 60–71 characters; verse lines are shorter but for a few. */
+const PROSE_WIDTH = 60;
+/** A line longer than this that stops on a word is wrapped prose (such lines of verse run to 61). */
+const VERSE_MAX = 63;
+/** The longest line of these texts: a longer one is a paragraph of prose joined from its lines. */
+export const PLAY_LINE_MAX = 71;
+
+/**
+ * Parses a Shakespeare play (see above) into scenes of speeches. `directions` matches the first line
+ * of the play's own stage directions set flush left that open with no direction's word, and
+ * `speakers` its speaker headings set in mixed case (named in capitals on the card, as the rest).
+ * Returns [{ label: "Act I, Scene II", speeches: [{ speaker, lines }] }]: lines of verse, and
+ * paragraphs of prose on one line each.
+ */
+export function parsePlay(raw, { id = "play", startAt, prologueLabel = "Prologue", directions, speakers } = {}) {
+  const lines = prepareBody(raw).split("\n");
+  const start = startAt ? lines.findIndex((line) => startAt.test(line.trim())) : lines.findIndex((line) => SCENE_RE.test(line));
+  if (start < 0) throw new Error(`${id}: could not find the start of the play`);
+  const scenes = [];
+  let act = "I";
+  let scene = startAt ? { label: prologueLabel, speeches: [] } : null;
+  if (scene) scenes.push(scene);
+  let speech = null;
+  let block = [];
+
+  const isDirection = (first, text) =>
+    /^ \S/.test(first) || OFFSTAGE_RE.test(first) || !/\p{L}/u.test(text.replace(BRACKETED_RE, "")) || ENTRANCE_RE.test(first) || (directions?.test(first) ?? false);
+  const addLines = (source) => {
+    // A direction's words go, and the lines around it keep their places.
+    const texts = source.join("\n").replace(BRACKETED_RE, (direction) => direction.replace(/[^\n]/g, "")).split("\n");
+    const kept = source
+      .map((line, i) => ({ text: cleanInline(texts[i]), width: line.length, flush: !/^\s/.test(line) }))
+      .filter((line) => /\p{L}/u.test(line.text));
+    const lower = (line) => Boolean(line?.flush && /^[a-z]/.test(line.text));
+    const wrapped = (before, line, next, joined) =>
+      lower(line) || (before.width >= PROSE_WIDTH && (joined || lower(next))) || (before.text.length > VERSE_MAX && /\p{L}$/u.test(before.text));
+    let joined = false;
+    kept.forEach((line, i) => {
+      const before = kept[i - 1];
+      joined = Boolean(before?.flush && line.flush && wrapped(before, line, kept[i + 1], joined));
+      if (joined) speech.lines[speech.lines.length - 1] += ` ${line.text}`;
+      else speech.lines.push(line.text);
+    });
+  };
+  const closeBlock = () => {
+    if (!block.length) return;
+    const [first, ...rest] = block;
+    const heading = rest.length && /^\S/.test(first) ? (SPEAKER_RE.test(first.trim()) ? first.trim() : speakers?.test(first.trim()) ? first.trim().toUpperCase() : null) : null;
+    const inline = /^\S/.test(first) ? INLINE_SPEAKER_RE.exec(first) : null;
+    if (heading) {
+      speech = { speaker: heading.replace(/\.$/, ""), lines: [] };
+      scene.speeches.push(speech);
+      addLines(rest);
+    } else if (inline) {
+      speech = { speaker: inline[1], lines: [] };
+      scene.speeches.push(speech);
+      addLines([first.slice(inline[0].length), ...rest]);
+    } else if (!isDirection(first, block.join("\n"))) {
+      if (!speech) throw new Error(`${id}: ${scene.label} has text before its first speaker: "${first.trim()}"`);
+      addLines(block);
+    }
+    block = [];
+  };
+
+  for (const line of lines.slice(startAt ? start + 1 : start)) {
+    const actMatch = ACT_RE.exec(line.trim());
+    const sceneMatch = SCENE_RE.exec(line);
+    if (actMatch || sceneMatch) {
+      closeBlock();
+      speech = null;
+      if (actMatch) act = actMatch[1];
+      scenes.push((scene = { label: actMatch ? `Act ${act}, Prologue` : `Act ${act}, Scene ${sceneMatch[1]}`, speeches: [] }));
+    } else if (line.trim() === "") closeBlock();
+    else block.push(line);
+  }
+  closeBlock();
+  return scenes.filter((s) => s.speeches.length > 0);
+}
+
+const SPEECH_RE = /^([A-Z][A-Z’' ]*[A-Z])\.\s*(.*)$/;
 const DIRECTION_RE = /^(?:Enter|Exit|Exeunt|Re-enter|Flourish|Dies|Sennet|Alarum|Trumpets|Danish march|A march)\b/;
 
 /**
- * Parses a Gutenberg Shakespeare play into scenes of speeches.
- * Returns [{ label: "Act I, Scene II", speeches: [{ speaker, lines }] }].
+ * Parses a play with no acts or scenes into one run of speeches, as F. Storr's Sophocles is set on
+ * Project Gutenberg (#31, the Oedipus trilogy): a speaker heading in capitals opens a speech, which
+ * ends at the next blank line; lines outside a speech, and directions opening with Enter or Exit, are
+ * skipped. Returns [{ label: "Play", speeches: [{ speaker, lines }] }].
  */
-export function parsePlay(raw, { startAt, prologueLabel = "Prologue", whole = false, footnoteNumbers = false } = {}) {
-  const lines = prepareBody(raw).split("\n");
-  // `whole`: a play without acts or scenes (Greek tragedy) is one continuous run of speeches.
-  const start = whole
-    ? 0
-    : startAt
-      ? lines.findIndex((l) => startAt.test(l.trim()))
-      : lines.findIndex((l) => ACT_RE.test(l.trim()) && l.trim().startsWith("ACT I") && !l.trim().startsWith("ACT II"));
-  if (start < 0) throw new Error("Play: could not find the start of the play");
-  const scenes = [];
-  let act = "I";
-  // A play may open with a Prologue before Act I; a Chorus may open an act before its Scene I.
-  let scene = whole ? { label: "Play", speeches: [] } : startAt ? { label: prologueLabel, speeches: [] } : null;
-  if (scene) scenes.push(scene);
+export function parseSpeeches(raw, { footnoteNumbers = false } = {}) {
+  const scene = { label: "Play", speeches: [] };
   let speech = null;
-
   const endSpeech = () => {
-    if (speech && speech.lines.length && scene) scene.speeches.push(speech);
+    if (speech && speech.lines.length) scene.speeches.push(speech);
     speech = null;
   };
-
-  for (let i = start; i < lines.length; i++) {
-    const raw = lines[i];
-    const line = raw.trim();
-    const actMatch = ACT_RE.exec(line);
-    if (actMatch) {
-      endSpeech();
-      act = actMatch[1];
-      scene = { label: `Act ${act}, Prologue`, speeches: [] };
-      scenes.push(scene);
-      continue;
-    }
-    const sceneMatch = SCENE_RE.exec(raw);
-    if (sceneMatch) {
-      endSpeech();
-      scene = { label: `Act ${act}, Scene ${sceneMatch[1]}`, speeches: [] };
-      scenes.push(scene);
-      continue;
-    }
+  for (const line of prepareBody(raw).split("\n").map((l) => l.trim())) {
     if (line === "") {
       endSpeech();
       continue;
     }
-    const speakerMatch = speech === null ? SPEAKER_RE.exec(line) : null;
+    const speakerMatch = speech === null ? SPEECH_RE.exec(line) : null;
     if (speakerMatch) {
       speech = { speaker: speakerMatch[1], lines: [] };
       const rest = cleanInline(speakerMatch[2], { footnoteNumbers });
       if (rest) speech.lines.push(rest);
       continue;
     }
-    if (!speech) continue; // stage directions and other unattributed blocks
-    if (DIRECTION_RE.test(line)) continue;
+    if (!speech || DIRECTION_RE.test(line)) continue;
     const text = cleanInline(line, { footnoteNumbers });
     if (text && /[A-Za-z]/.test(text)) speech.lines.push(text);
   }
   endSpeech();
-  return scenes.filter((s) => s.speeches.length > 0);
+  return scene.speeches.length ? [scene] : [];
 }
 
 /**

@@ -2,7 +2,7 @@
 
 Pick a complete public-domain book, series or canon, get 2–6 passages from anywhere in its full text, and sort them into the order they appear. React + Vite + TypeScript, no backend.
 
-60 works: novels, plays and epics, fairy tales, memoirs and letters, two Bibles (KJV and BSB), the Book of Mormon, and documents — the Apollo 11 air-to-ground transcript, every State of the Union address from 1790 to 2008, 24 landmark Supreme Court opinions, the Python Enhancement Proposals, the Nuremberg trial and the 9/11 Commission Report.
+120 works, 103 of them in English: novels, plays and epics, fairy tales and fables, memoirs and letters, two Bibles (KJV and BSB), the Book of Mormon, and documents — the Apollo 11 air-to-ground transcript, every State of the Union address from 1790 to 2008, 24 landmark Supreme Court opinions, the Python Enhancement Proposals, the Nuremberg trial and the 9/11 Commission Report.
 
 ![The library: full-text works across six categories, with search](docs/screenshots/library.jpg)
 
@@ -48,9 +48,11 @@ Every round shows a copyable code such as `CT2.pride-and-prejudice.X4KD-9QZ2-M7T
 Add an entry to `WORKS` in `scripts/build-books.mjs` with its Gutenberg id(s) and a parser:
 
 - `kind: "prose"` with `prose.headings` (`{ re, label(match, state) }`); optionally `startAt`, `endAt`, `prepare`, `subtitles`.
-- `kind: "play"` for Gutenberg Shakespeare layouts, `kind: "bible"` for the KJV verse format.
+- `kind: "play"` for Gutenberg Shakespeare layouts (`play.directions` for stage directions set flush left), `kind: "tale"` for one
+  tale of a collection, `kind: "bible"` for the KJV verse format.
 - Sources outside Gutenberg are cached in `.cache/web`: the 9/11 Report (`commission`), the Apollo 11 transcript from [Spacelog](https://github.com/Spacelog/Spacelog) (`transcript`), PEPs from [python/peps](https://github.com/python/peps) at a pinned commit, public-domain/CC0 ones only, with code examples short enough for a card kept and set in Fira Code (`peps`), and Supreme Court opinions from the [Caselaw Access Project](https://static.case.law) (`opinions`).
 - Several `books` make a series; `isSeries` and book numbers follow automatically.
-- Works in other languages are modules in `scripts/works/<language>/` (see `scripts/works/README.md`). Their metadata and citations are in that language, since they appear only in its interface.
+- Works in other languages are modules in `scripts/works/<language>/` (see `scripts/works/README.md`), and so are English works
+  that need their own parsing (`scripts/works/en/`). Their metadata and citations are in that language, since they appear only in its interface.
 
 Then run `npm run build:books` and `npm test`. The audit fails if boilerplate leaks, ordering breaks or coverage is thin. The boundary review then decides, at each new boundary between passages, whether the two neighbours become one block; its answers are cached in `.cache/review` and applied by the next `npm run build:books`.

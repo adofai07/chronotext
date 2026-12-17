@@ -19,6 +19,44 @@
     "bytes": 163730
   },
   {
+    "id": "a-farewell-to-arms",
+    "title": "A Farewell to Arms",
+    "language": "en",
+    "author": "Ernest Hemingway",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1929",
+    "description": "The Italian front, the retreat from Caporetto and the escape to Switzerland, in five books.",
+    "passageCount": 2748,
+    "unitCount": 2748,
+    "bookCount": 1,
+    "books": [
+      "A Farewell to Arms"
+    ],
+    "file": "books/a-farewell-to-arms.json",
+    "bytes": 516589
+  },
+  {
+    "id": "a-little-princess",
+    "title": "A Little Princess",
+    "language": "en",
+    "author": "Frances Hodgson Burnett",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1905",
+    "description": "Sara Crewe at Miss Minchin's Seminary: show pupil, then attic drudge, and the magic of the Indian gentleman.",
+    "passageCount": 1644,
+    "unitCount": 1644,
+    "bookCount": 1,
+    "books": [
+      "A Little Princess"
+    ],
+    "file": "books/a-little-princess.json",
+    "bytes": 382720
+  },
+  {
     "id": "a-tale-of-two-cities",
     "title": "A Tale of Two Cities",
     "language": "en",
@@ -55,6 +93,25 @@
     ],
     "file": "books/huckleberry-finn.json",
     "bytes": 580963
+  },
+  {
+    "id": "aesops-fables",
+    "title": "Aesop's Fables",
+    "language": "en",
+    "author": "Aesop · tr. George Fyler Townsend",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "c. 6th c. BC / 1867",
+    "description": "All 313 fables of Townsend's translation, from The Lion and the Mouse to The Brazier and His Dog, morals and all.",
+    "passageCount": 753,
+    "unitCount": 753,
+    "bookCount": 1,
+    "books": [
+      "Aesop's Fables"
+    ],
+    "file": "books/aesops-fables.json",
+    "bytes": 201900
   },
   {
     "id": "alice",
@@ -96,6 +153,44 @@
     "bytes": 350569
   },
   {
+    "id": "anna-karenina",
+    "title": "Anna Karenina",
+    "language": "en",
+    "author": "Leo Tolstoy · tr. Constance Garnett",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1878",
+    "description": "All eight parts, from the Oblonskys' unhappy household to Levin's faith under the summer stars.",
+    "passageCount": 8571,
+    "unitCount": 8571,
+    "bookCount": 1,
+    "books": [
+      "Anna Karenina"
+    ],
+    "file": "books/anna-karenina.json",
+    "bytes": 2110746
+  },
+  {
+    "id": "anne-of-green-gables",
+    "title": "Anne of Green Gables",
+    "language": "en",
+    "author": "L. M. Montgomery",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1908",
+    "description": "The orphan sent to Green Gables by mistake, from the White Way of Delight to the bend in the road.",
+    "passageCount": 2150,
+    "unitCount": 2150,
+    "bookCount": 1,
+    "books": [
+      "Anne of Green Gables"
+    ],
+    "file": "books/anne-of-green-gables.json",
+    "bytes": 598300
+  },
+  {
     "id": "around-the-world-in-eighty-days",
     "title": "Around the World in Eighty Days",
     "language": "en",
@@ -113,6 +208,44 @@
     ],
     "file": "books/around-the-world-in-eighty-days.json",
     "bytes": 381180
+  },
+  {
+    "id": "bambi",
+    "title": "Bambi",
+    "language": "en",
+    "author": "Felix Salten · tr. Whittaker Chambers",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1923",
+    "description": "A roe deer's life in the forest, from the thicket where he is born to the old stag's last lesson.",
+    "passageCount": 1137,
+    "unitCount": 1137,
+    "bookCount": 1,
+    "books": [
+      "Bambi"
+    ],
+    "file": "books/bambi.json",
+    "bytes": 244550
+  },
+  {
+    "id": "bluebeard",
+    "title": "Bluebeard",
+    "language": "en",
+    "author": "Charles Perrault · tr. Charles Welsh",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1697",
+    "description": "From The Tales of Mother Goose: the little key to the forbidden closet, sister Anne on the tower and the brothers at the gate.",
+    "passageCount": 75,
+    "unitCount": 75,
+    "bookCount": 1,
+    "books": [
+      "Bluebeard"
+    ],
+    "file": "books/bluebeard.json",
+    "bytes": 10781
   },
   {
     "id": "cinderella",
@@ -172,6 +305,44 @@
     "bytes": 1196479
   },
   {
+    "id": "daddy-long-legs",
+    "title": "Daddy-Long-Legs",
+    "language": "en",
+    "author": "Jean Webster",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1912",
+    "description": "An orphan's letters to the unknown Trustee who sends her to college, from Blue Wednesday to her first love-letter.",
+    "passageCount": 941,
+    "unitCount": 941,
+    "bookCount": 1,
+    "books": [
+      "Daddy-Long-Legs"
+    ],
+    "file": "books/daddy-long-legs.json",
+    "bytes": 214415
+  },
+  {
+    "id": "don-quixote",
+    "title": "Don Quixote",
+    "language": "en",
+    "author": "Miguel de Cervantes · tr. John Ormsby",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1605 / 1615",
+    "description": "Both parts, from the gentleman of La Mancha who lost his wits over books of chivalry to his deathbed.",
+    "passageCount": 6839,
+    "unitCount": 6839,
+    "bookCount": 1,
+    "books": [
+      "Don Quixote"
+    ],
+    "file": "books/don-quixote.json",
+    "bytes": 2248963
+  },
+  {
     "id": "dracula",
     "title": "Dracula",
     "language": "en",
@@ -210,6 +381,25 @@
     "bytes": 436344
   },
   {
+    "id": "great-expectations",
+    "title": "Great Expectations",
+    "language": "en",
+    "author": "Charles Dickens",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1861",
+    "description": "Pip's three stages, from the convict in the churchyard to the evening mists over the ruins of Satis House.",
+    "passageCount": 4269,
+    "unitCount": 4269,
+    "bookCount": 1,
+    "books": [
+      "Great Expectations"
+    ],
+    "file": "books/great-expectations.json",
+    "bytes": 1057476
+  },
+  {
     "id": "gullivers-travels",
     "title": "Gulliver's Travels",
     "language": "en",
@@ -238,14 +428,14 @@
     "format": "play",
     "yearLabel": "c. 1600",
     "description": "The complete play, Act I, Scene I on the battlements to Fortinbras's volley in Act V.",
-    "passageCount": 492,
-    "unitCount": 604,
+    "passageCount": 601,
+    "unitCount": 669,
     "bookCount": 1,
     "books": [
       "Hamlet"
     ],
     "file": "books/hamlet.json",
-    "bytes": 166783
+    "bytes": 181502
   },
   {
     "id": "hansel-and-gretel",
@@ -305,6 +495,25 @@
     "bytes": 1059243
   },
   {
+    "id": "king-lear",
+    "title": "King Lear",
+    "language": "en",
+    "author": "William Shakespeare",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "c. 1606",
+    "description": "The complete play, from the division of the kingdom among Lear's daughters through the storm on the heath to the dead march.",
+    "passageCount": 600,
+    "unitCount": 600,
+    "bookCount": 1,
+    "books": [
+      "King Lear"
+    ],
+    "file": "books/king-lear.json",
+    "bytes": 156944
+  },
+  {
     "id": "les-miserables",
     "title": "Les Misérables",
     "language": "en",
@@ -322,6 +531,63 @@
     ],
     "file": "books/les-miserables.json",
     "bytes": 3241311
+  },
+  {
+    "id": "little-red-riding-hood",
+    "title": "Little Red Riding Hood",
+    "language": "en",
+    "author": "Brothers Grimm · tr. Margaret Hunt",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1812",
+    "description": "Grimms' 'Little Red-Cap': the path through the wood, the wolf in grandmother's bed and the huntsman's scissors.",
+    "passageCount": 50,
+    "unitCount": 50,
+    "bookCount": 1,
+    "books": [
+      "Little Red Riding Hood"
+    ],
+    "file": "books/little-red-riding-hood.json",
+    "bytes": 8220
+  },
+  {
+    "id": "little-women",
+    "title": "Little Women",
+    "language": "en",
+    "author": "Louisa May Alcott",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1868 / 1869",
+    "description": "Meg, Jo, Beth and Amy March, both parts — from the Christmas without presents to the harvest at Plumfield.",
+    "passageCount": 4284,
+    "unitCount": 4284,
+    "bookCount": 1,
+    "books": [
+      "Little Women"
+    ],
+    "file": "books/little-women.json",
+    "bytes": 1066731
+  },
+  {
+    "id": "macbeth",
+    "title": "Macbeth",
+    "language": "en",
+    "author": "William Shakespeare",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "c. 1606",
+    "description": "The complete play, from the three Witches in thunder and lightning to Malcolm hailed King of Scotland.",
+    "passageCount": 385,
+    "unitCount": 385,
+    "bookCount": 1,
+    "books": [
+      "Macbeth"
+    ],
+    "file": "books/macbeth.json",
+    "bytes": 104994
   },
   {
     "id": "moby-dick",
@@ -352,14 +618,52 @@
     "format": "play",
     "yearLabel": "1969",
     "description": "Every word between Houston and the crew, launch to splashdown — readouts, the landing and the first steps.",
-    "passageCount": 2753,
+    "passageCount": 2760,
     "unitCount": 3752,
     "bookCount": 1,
     "books": [
       "Apollo 11"
     ],
     "file": "books/apollo-11.json",
-    "bytes": 773812
+    "bytes": 774204
+  },
+  {
+    "id": "oliver-twist",
+    "title": "Oliver Twist",
+    "language": "en",
+    "author": "Charles Dickens",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1838",
+    "description": "From the workhouse and 'Please, sir, I want some more' to Fagin's last night alive.",
+    "passageCount": 3743,
+    "unitCount": 3743,
+    "bookCount": 1,
+    "books": [
+      "Oliver Twist"
+    ],
+    "file": "books/oliver-twist.json",
+    "bytes": 937196
+  },
+  {
+    "id": "origin-of-species",
+    "title": "On the Origin of Species",
+    "language": "en",
+    "author": "Charles Darwin",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1859",
+    "description": "The 1859 first edition, all fourteen chapters — from pigeon fanciers and the struggle for existence to the entangled bank.",
+    "passageCount": 3230,
+    "unitCount": 3230,
+    "bookCount": 1,
+    "books": [
+      "On the Origin of Species"
+    ],
+    "file": "books/origin-of-species.json",
+    "bytes": 911103
   },
   {
     "id": "openai-model-spec",
@@ -379,6 +683,25 @@
     ],
     "file": "books/openai-model-spec.json",
     "bytes": 121156
+  },
+  {
+    "id": "othello",
+    "title": "Othello",
+    "language": "en",
+    "author": "William Shakespeare",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "c. 1604",
+    "description": "The complete play, from Iago's night alarm in a Venice street to the tragic loading of the bed in Cyprus.",
+    "passageCount": 621,
+    "unitCount": 621,
+    "bookCount": 1,
+    "books": [
+      "Othello"
+    ],
+    "file": "books/othello.json",
+    "bytes": 159184
   },
   {
     "id": "peter-pan",
@@ -417,6 +740,25 @@
     ],
     "file": "books/pride-and-prejudice.json",
     "bytes": 713612
+  },
+  {
+    "id": "puss-in-boots",
+    "title": "Puss in Boots",
+    "language": "en",
+    "author": "Charles Perrault · tr. Charles Welsh",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1697",
+    "description": "From The Tales of Mother Goose: the miller's youngest son, the Marquis of Carabas and the ogre who turned himself into a mouse.",
+    "passageCount": 61,
+    "unitCount": 61,
+    "bookCount": 1,
+    "books": [
+      "Puss in Boots"
+    ],
+    "file": "books/puss-in-boots.json",
+    "bytes": 9768
   },
   {
     "id": "python-peps",
@@ -831,6 +1173,25 @@
     "bytes": 6187936
   },
   {
+    "id": "rapunzel",
+    "title": "Rapunzel",
+    "language": "en",
+    "author": "Brothers Grimm · tr. Margaret Hunt",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1812",
+    "description": "From Grimms' Fairy Tales: the stolen rampion, the tower with no door and the golden hair let down from its window.",
+    "passageCount": 47,
+    "unitCount": 47,
+    "bookCount": 1,
+    "books": [
+      "Rapunzel"
+    ],
+    "file": "books/rapunzel.json",
+    "bytes": 7979
+  },
+  {
     "id": "robinson-crusoe",
     "title": "Robinson Crusoe",
     "language": "en",
@@ -859,14 +1220,33 @@
     "format": "play",
     "yearLabel": "1597",
     "description": "The complete play, from the Chorus's 'two households' to the Prince's closing woe.",
-    "passageCount": 447,
-    "unitCount": 528,
+    "passageCount": 497,
+    "unitCount": 566,
     "bookCount": 1,
     "books": [
       "Romeo and Juliet"
     ],
     "file": "books/romeo-and-juliet.json",
-    "bytes": 136487
+    "bytes": 145924
+  },
+  {
+    "id": "rumpelstiltskin",
+    "title": "Rumpelstiltskin",
+    "language": "en",
+    "author": "Brothers Grimm · tr. Edgar Taylor & Marian Edwardes",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1812",
+    "description": "From Grimms' Fairy Tales: the miller's boast, straw spun into gold and the little man's name guessed on the third day.",
+    "passageCount": 35,
+    "unitCount": 35,
+    "bookCount": 1,
+    "books": [
+      "Rumpelstiltskin"
+    ],
+    "file": "books/rumpelstiltskin.json",
+    "bytes": 6452
   },
   {
     "id": "sense-and-sensibility",
@@ -908,6 +1288,25 @@
     ],
     "file": "books/sherlock-holmes.json",
     "bytes": 1425118
+  },
+  {
+    "id": "sleeping-beauty",
+    "title": "Sleeping Beauty",
+    "language": "en",
+    "author": "Brothers Grimm · tr. Edgar Taylor & Marian Edwardes",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1812",
+    "description": "Grimms' 'Briar Rose': the thirteenth fairy, the spindle in the old tower and the hundred years' sleep behind the thorns.",
+    "passageCount": 40,
+    "unitCount": 40,
+    "bookCount": 1,
+    "books": [
+      "Sleeping Beauty"
+    ],
+    "file": "books/sleeping-beauty.json",
+    "bytes": 8422
   },
   {
     "id": "snow-white",
@@ -984,6 +1383,45 @@
     ],
     "file": "books/pinocchio.json",
     "bytes": 222595
+  },
+  {
+    "id": "tom-sawyer",
+    "title": "The Adventures of Tom Sawyer",
+    "language": "en",
+    "author": "Mark Twain",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1876",
+    "description": "Whitewashing the fence, the murder in the graveyard, Jackson's Island and the treasure in McDougal's cave.",
+    "passageCount": 1747,
+    "unitCount": 1747,
+    "bookCount": 1,
+    "books": [
+      "The Adventures of Tom Sawyer"
+    ],
+    "file": "books/tom-sawyer.json",
+    "bytes": 416141
+  },
+  {
+    "id": "arabian-nights",
+    "title": "The Arabian Nights",
+    "language": "en",
+    "author": "ed. Andrew Lang",
+    "category": "fairy-tales-kids",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1704–1717 / 1898",
+    "description": "Lang's Arabian Nights Entertainments — Scheherazade, Sindbad's seven voyages, Aladdin, the Enchanted Horse — and Ali Baba's Forty Thieves from his Blue Fairy Book.",
+    "passageCount": 2523,
+    "unitCount": 2523,
+    "bookCount": 2,
+    "books": [
+      "The Arabian Nights Entertainments",
+      "The Blue Fairy Book"
+    ],
+    "file": "books/arabian-nights.json",
+    "bytes": 639627
   },
   {
     "id": "art-of-war",
@@ -1244,6 +1682,44 @@
     "bytes": 1513661
   },
   {
+    "id": "bremen-town-musicians",
+    "title": "The Bremen Town Musicians",
+    "language": "en",
+    "author": "Brothers Grimm · tr. Edgar Taylor & Marian Edwardes",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1819",
+    "description": "Grimms' 'The Travelling Musicians': the ass, the dog, the cat and the cock, their concert at the window and the robbers' house.",
+    "passageCount": 40,
+    "unitCount": 40,
+    "bookCount": 1,
+    "books": [
+      "The Bremen Town Musicians"
+    ],
+    "file": "books/bremen-town-musicians.json",
+    "bytes": 7636
+  },
+  {
+    "id": "brothers-karamazov",
+    "title": "The Brothers Karamazov",
+    "language": "en",
+    "author": "Fyodor Dostoyevsky · tr. Constance Garnett",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1880",
+    "description": "Four parts and the Epilogue — a father's murder, the Grand Inquisitor, Mitya's trial and the speech at the stone.",
+    "passageCount": 7645,
+    "unitCount": 7645,
+    "bookCount": 1,
+    "books": [
+      "The Brothers Karamazov"
+    ],
+    "file": "books/brothers-karamazov.json",
+    "bytes": 2069000
+  },
+  {
     "id": "communist-manifesto",
     "title": "The Communist Manifesto",
     "language": "en",
@@ -1272,14 +1748,96 @@
     "format": "prose",
     "yearLabel": "1844",
     "description": "All 117 chapters, from the Pharaon's return to Marseilles to 'Wait and hope.'",
-    "passageCount": 7932,
-    "unitCount": 11173,
+    "passageCount": 7934,
+    "unitCount": 11175,
     "bookCount": 1,
     "books": [
       "The Count of Monte Cristo"
     ],
     "file": "books/count-of-monte-cristo.json",
-    "bytes": 2751627
+    "bytes": 2751862
+  },
+  {
+    "id": "divine-comedy",
+    "title": "The Divine Comedy",
+    "language": "en",
+    "author": "Dante Alighieri · tr. Henry Wadsworth Longfellow",
+    "category": "plays-epics",
+    "isSeries": true,
+    "format": "verse",
+    "yearLabel": "c. 1308–1321 / 1867",
+    "description": "All one hundred cantos in Longfellow's line-for-line verse, from the forest dark to 'the Love which moves the sun and the other stars.'",
+    "passageCount": 2186,
+    "unitCount": 2186,
+    "bookCount": 3,
+    "books": [
+      "Inferno",
+      "Purgatorio",
+      "Paradiso"
+    ],
+    "file": "books/divine-comedy.json",
+    "bytes": 681931
+  },
+  {
+    "id": "emperors-new-clothes",
+    "title": "The Emperor's New Clothes",
+    "language": "en",
+    "author": "Hans Christian Andersen · ed. J. H. Stickney",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1837",
+    "description": "From Hans Andersen's Fairy Tales: two swindlers at empty looms, a court that admires the cloth and the child who says the emperor has nothing on.",
+    "passageCount": 75,
+    "unitCount": 75,
+    "bookCount": 1,
+    "books": [
+      "The Emperor's New Clothes"
+    ],
+    "file": "books/emperors-new-clothes.json",
+    "bytes": 10165
+  },
+  {
+    "id": "us-founding-documents",
+    "title": "The Federalist Papers & U.S. Founding Documents",
+    "language": "en",
+    "author": "Hamilton, Madison & Jay; Continental Congress, Constitutional Convention & U.S. Congress",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1776–1992",
+    "description": "All eighty-five Federalist Papers, with the Declaration, the Articles of Confederation, the Constitution and its twenty-seven amendments, in the order they were written.",
+    "passageCount": 4464,
+    "unitCount": 4470,
+    "bookCount": 5,
+    "books": [
+      "The Declaration of Independence",
+      "The Articles of Confederation",
+      "The Constitution",
+      "The Federalist Papers",
+      "The Amendments"
+    ],
+    "file": "books/us-founding-documents.json",
+    "bytes": 1231562
+  },
+  {
+    "id": "frog-prince",
+    "title": "The Frog Prince",
+    "language": "en",
+    "author": "Brothers Grimm · tr. Edgar Taylor & Marian Edwardes",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1812",
+    "description": "Grimms' 'The Frog-Prince': the golden ball in the spring, the frog's knock at the door and three nights on the princess's pillow.",
+    "passageCount": 35,
+    "unitCount": 35,
+    "bookCount": 1,
+    "books": [
+      "The Frog Prince"
+    ],
+    "file": "books/frog-prince.json",
+    "bytes": 6626
   },
   {
     "id": "great-gatsby",
@@ -1320,6 +1878,44 @@
     "bytes": 1058821
   },
   {
+    "id": "iliad",
+    "title": "The Iliad",
+    "language": "en",
+    "author": "Homer · tr. Samuel Butler",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "c. 8th c. BC / 1898",
+    "description": "All twenty-four books in Butler's prose, from the anger of Achilles to the funeral of Hector tamer of horses.",
+    "passageCount": 2882,
+    "unitCount": 2882,
+    "bookCount": 1,
+    "books": [
+      "The Iliad"
+    ],
+    "file": "books/iliad.json",
+    "bytes": 845892
+  },
+  {
+    "id": "jungle-book",
+    "title": "The Jungle Book",
+    "language": "en",
+    "author": "Rudyard Kipling",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1894",
+    "description": "Mowgli among the Seeonee wolves, the White Seal, Rikki-tikki-tavi, Toomai of the Elephants and Her Majesty's Servants — every story and every song.",
+    "passageCount": 1171,
+    "unitCount": 1171,
+    "bookCount": 1,
+    "books": [
+      "The Jungle Book"
+    ],
+    "file": "books/jungle-book.json",
+    "bytes": 289337
+  },
+  {
     "id": "mozart-letters",
     "title": "The Letters of Wolfgang Amadeus Mozart",
     "language": "en",
@@ -1356,6 +1952,44 @@
     ],
     "file": "books/lincoln-douglas-debates.json",
     "bytes": 351382
+  },
+  {
+    "id": "little-match-girl",
+    "title": "The Little Match Girl",
+    "language": "en",
+    "author": "Hans Christian Andersen · tr. Charles Boner",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1845",
+    "description": "From A Christmas Greeting: bare feet in the snow on the last evening of the year, a vision in every match and the grandmother who comes for her.",
+    "passageCount": 37,
+    "unitCount": 37,
+    "bookCount": 1,
+    "books": [
+      "The Little Match Girl"
+    ],
+    "file": "books/little-match-girl.json",
+    "bytes": 6039
+  },
+  {
+    "id": "little-mermaid",
+    "title": "The Little Mermaid",
+    "language": "en",
+    "author": "Hans Christian Andersen · ed. J. H. Stickney",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1837",
+    "description": "From Hans Andersen's Fairy Tales: the Sea King's youngest daughter, the sea witch's bargain and the daughters of the air.",
+    "passageCount": 336,
+    "unitCount": 336,
+    "bookCount": 1,
+    "books": [
+      "The Little Mermaid"
+    ],
+    "file": "books/little-mermaid.json",
+    "bytes": 52104
   },
   {
     "id": "titanic",
@@ -1435,7 +2069,7 @@
       "Judgment & Sentences"
     ],
     "file": "books/nuremberg-trial.json",
-    "bytes": 4795209
+    "bytes": 4795244
   },
   {
     "id": "odyssey",
@@ -1516,6 +2150,44 @@
     "bytes": 439649
   },
   {
+    "id": "the-prince",
+    "title": "The Prince",
+    "language": "en",
+    "author": "Niccolò Machiavelli · tr. W. K. Marriott",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1532",
+    "description": "The dedication to Lorenzo de' Medici and all twenty-six chapters, from hereditary principalities to the exhortation to free Italy.",
+    "passageCount": 599,
+    "unitCount": 599,
+    "bookCount": 1,
+    "books": [
+      "The Prince"
+    ],
+    "file": "books/the-prince.json",
+    "bytes": 176338
+  },
+  {
+    "id": "the-secret-garden",
+    "title": "The Secret Garden",
+    "language": "en",
+    "author": "Frances Hodgson Burnett",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1911",
+    "description": "Mary Lennox, the locked garden at Misselthwaite Manor, Dickon and his creatures, and Colin on his feet.",
+    "passageCount": 1946,
+    "unitCount": 1946,
+    "bookCount": 1,
+    "books": [
+      "The Secret Garden"
+    ],
+    "file": "books/the-secret-garden.json",
+    "bytes": 464892
+  },
+  {
     "id": "helen-keller-story",
     "title": "The Story of My Life",
     "language": "en",
@@ -1592,6 +2264,25 @@
     "bytes": 5310
   },
   {
+    "id": "the-time-machine",
+    "title": "The Time Machine",
+    "language": "en",
+    "author": "H. G. Wells",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1895",
+    "description": "The Time Traveller's own account of the Eloi, the Morlocks and the dying sun, told after dinner in Richmond.",
+    "passageCount": 756,
+    "unitCount": 756,
+    "bookCount": 1,
+    "books": [
+      "The Time Machine"
+    ],
+    "file": "books/the-time-machine.json",
+    "bytes": 191840
+  },
+  {
     "id": "marco-polo",
     "title": "The Travels of Marco Polo",
     "language": "en",
@@ -1611,6 +2302,44 @@
     "bytes": 581504
   },
   {
+    "id": "ugly-duckling",
+    "title": "The Ugly Duckling",
+    "language": "en",
+    "author": "Hans Christian Andersen · ed. J. H. Stickney",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1843",
+    "description": "From Hans Andersen's Fairy Tales: the last egg to hatch, a hard winter alone and the swans on the lake in spring.",
+    "passageCount": 146,
+    "unitCount": 146,
+    "bookCount": 1,
+    "books": [
+      "The Ugly Duckling"
+    ],
+    "file": "books/ugly-duckling.json",
+    "bytes": 22444
+  },
+  {
+    "id": "the-war-of-the-worlds",
+    "title": "The War of the Worlds",
+    "language": "en",
+    "author": "H. G. Wells",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1898",
+    "description": "From the falling star on Horsell Common to the silenced Martians on Primrose Hill, in two books.",
+    "passageCount": 1456,
+    "unitCount": 1456,
+    "bookCount": 1,
+    "books": [
+      "The War of the Worlds"
+    ],
+    "file": "books/the-war-of-the-worlds.json",
+    "bytes": 355264
+  },
+  {
     "id": "wizard-of-oz",
     "title": "The Wonderful Wizard of Oz",
     "language": "en",
@@ -1628,6 +2357,25 @@
     ],
     "file": "books/wizard-of-oz.json",
     "bytes": 217806
+  },
+  {
+    "id": "thumbelina",
+    "title": "Thumbelina",
+    "language": "en",
+    "author": "Hans Christian Andersen · tr. Mary Howitt",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1835",
+    "description": "Mary Howitt's 'Tommelise': the walnut-shell cradle, the frog's son, the mole's winter burrow and the swallow's flight to the warm countries.",
+    "passageCount": 136,
+    "unitCount": 136,
+    "bookCount": 1,
+    "books": [
+      "Thumbelina"
+    ],
+    "file": "books/thumbelina.json",
+    "bytes": 24883
   },
   {
     "id": "treasure-island",
@@ -1677,8 +2425,8 @@
     "format": "prose",
     "yearLabel": "1790–2008",
     "description": "All 222 addresses from Washington to George W. Bush, president by president — dates hidden until you submit.",
-    "passageCount": 31017,
-    "unitCount": 40430,
+    "passageCount": 31018,
+    "unitCount": 40431,
     "bookCount": 41,
     "books": [
       "George Washington",
@@ -1724,7 +2472,7 @@
       "George W. Bush"
     ],
     "file": "books/state-of-the-union.json",
-    "bytes": 10433718
+    "bytes": 10433886
   },
   {
     "id": "supreme-court",
@@ -1786,6 +2534,45 @@
     ],
     "file": "books/war-and-peace.json",
     "bytes": 3366451
+  },
+  {
+    "id": "winnie-the-pooh",
+    "title": "Winnie-the-Pooh (Complete Duology)",
+    "language": "en",
+    "author": "A. A. Milne",
+    "category": "fairy-tales-kids",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1926 / 1928",
+    "description": "Winnie-the-Pooh and The House at Pooh Corner, complete — from Edward Bear bumping downstairs to the enchanted place at the top of the Forest.",
+    "passageCount": 1340,
+    "unitCount": 1340,
+    "bookCount": 2,
+    "books": [
+      "Winnie-the-Pooh",
+      "The House at Pooh Corner"
+    ],
+    "file": "books/winnie-the-pooh.json",
+    "bytes": 283821
+  },
+  {
+    "id": "wuthering-heights",
+    "title": "Wuthering Heights",
+    "language": "en",
+    "author": "Emily Brontë",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1847",
+    "description": "Nelly Dean's story of Heathcliff and Catherine, from Lockwood's snowbound night to the three headstones on the moor.",
+    "passageCount": 2610,
+    "unitCount": 2610,
+    "bookCount": 1,
+    "books": [
+      "Wuthering Heights"
+    ],
+    "file": "books/wuthering-heights.json",
+    "bytes": 690153
   },
   {
     "id": "kang-kyeong-ae-fiction",

@@ -38,6 +38,13 @@ describe("stripGutenbergBoilerplate", () => {
     expect(stripGutenbergBoilerplate(wrap("Produced by Some Volunteers\n\nCHAPTER I.\n\nText."))).toBe("CHAPTER I.\n\nText.");
   });
 
+  it("keeps the story's lines that only start like a credit", () => {
+    // Only the credit Gutenberg sets first after the START marker, in its own capitals.
+    const story = "CHAPTER I.\n\nThe music swelled, a sort of liquid warble,\nproduced by the trumpets, cymbals and bells.\nIt was loud.\n\nProduced by the house, said the bill.";
+    expect(stripGutenbergBoilerplate(wrap(story))).toBe(story);
+    expect(stripGutenbergBoilerplate(wrap(`Produced by Some Volunteers\nand a Team\n\n${story}`))).toBe(story);
+  });
+
   it("detects licence text in passages", () => {
     expect(containsBoilerplate("This eBook is for the use of anyone")).toBe(true);
     expect(containsBoilerplate("Visit www.gutenberg.org")).toBe(true);
@@ -533,6 +540,32 @@ describe("groupPlayLines", () => {
     const [passage] = groupPlayLines([{ speaker: "HAMLET", lines: ["It is not very strange; for my uncle is King of", "Denmark, and those that would make mouths at him", "while my father lived."] }]);
     expect(passage).toBe("HAMLET. It is not very strange; for my uncle is King of\nDenmark, and those that would make mouths at him while my father lived.");
   });
+
+  it("cuts a paragraph of prose longer than proseWidth at its sentences, and runs the pieces on", () => {
+    const prose = "It cannot be that Desdemona should long continue her love to the Moor,—put money in thy purse,—nor he his to her. It was a violent commencement in her, and thou shalt see an answerable sequestration. Put but money in thy purse.";
+    const passages = groupPlayLines([{ speaker: "IAGO", lines: [prose] }], { proseWidth: 71, max: 120, min: 60 });
+    expect(passages.length).toBeGreaterThan(1);
+    for (const passage of passages) expect(passage).toMatch(/^IAGO\. [^\n]+[.!?]$/);
+    expect(passages.map((p) => p.slice("IAGO. ".length)).join(" ")).toBe(prose);
+  });
+
+  it("joins a passage shorter than minKeep to a neighbour instead of leaving it out", () => {
+    const speeches = [
+      { speaker: "OTHELLO", lines: ["I am bound to thee for ever.", "Not a jot, not a jot, my lord; I see this hath a little dash’d your spirits."] },
+      { speaker: "IAGO", lines: ["I am your own for ever."] },
+    ];
+    const passages = groupPlayLines(speeches, { min: 40, max: 90 });
+    expect(passages.at(-1)).toMatch(/\nIAGO\. I am your own for ever\.$/);
+    // At a scene's start, the short passage takes the one after it.
+    expect(groupPlayLines([{ speaker: "LEAR", lines: ["No."] }, ...speeches], { min: 40, max: 90 })[0]).toMatch(/^LEAR\. No\.\nOTHELLO\. /);
+  });
+
+  it("balances a quotation a passage carries on after the speaker's name", () => {
+    const lines = ["“They met me in the day of success; and I have learned by the perfectest report,", "they have more in them than mortal knowledge.", "Whiles I stood rapt in the wonder of it, came missives from the King,", "who all-hailed me, ‘Thane of Cawdor’.", "This have I thought good to deliver thee.”"];
+    const passages = groupPlayLines([{ speaker: "LADY MACBETH", lines }], { max: 160, min: 100 });
+    expect(passages.at(-1)).toMatch(/^LADY MACBETH\. “/);
+    for (const passage of passages) expect((passage.match(/“/g) ?? []).length).toBe((passage.match(/”/g) ?? []).length);
+  });
 });
 
 describe("parsers", () => {
@@ -584,6 +617,31 @@ describe("parsers", () => {
       { speaker: "BARNARDO", lines: ["Who’s there?"] },
       { speaker: "FRANCISCO", lines: ["Nay, answer me. Stand and unfold yourself."] },
     ]);
+  });
+
+  it("runs a speech on across stage directions and blank lines, to the next speaker heading", () => {
+    const body = [
+      "Contents", "", "ACT I", "Scene I. A heath.", "", "Dramatis Personæ", "", "LADY MACBETH.", "FOOL.", "",
+      "ACT I", "", "SCENE I. Inverness.", "", " Enter Lady Macbeth, reading a letter.", "",
+      "LADY MACBETH.", "“They met me in the day of success.”", "", "Glamis thou art, and Cawdor; and shalt be", "What thou art promis’d.", "",
+      " Enter a Messenger.", "", "What is your tidings?", "", "MACBETH, LENNOX.", "What’s the matter?", "",
+      "Desdemona in bed asleep.", "", "SIWARD.", "Enter, sir, the castle.", "", "THIRD WATCH. Here is a Friar that trembles,", "And sighs.", "",
+      "Both.", "Arm’d, my lord.", "",
+      "IAGO.", "It cannot be that Desdemona should long continue her love to the Moor,—put", "money in thy purse,—nor he his to her.",
+      "[_Exit._]",
+    ].join("\n");
+    const [scene] = parsePlay(wrap(body), { directions: /^Desdemona in bed asleep\.$/, speakers: /^Both\.$/ });
+    expect(scene.label).toBe("Act I, Scene I");
+    expect(scene.speeches).toEqual([
+      { speaker: "LADY MACBETH", lines: ["“They met me in the day of success.”", "Glamis thou art, and Cawdor; and shalt be", "What thou art promis’d.", "What is your tidings?"] },
+      { speaker: "MACBETH, LENNOX", lines: ["What’s the matter?"] },
+      { speaker: "SIWARD", lines: ["Enter, sir, the castle."] },
+      { speaker: "THIRD WATCH", lines: ["Here is a Friar that trembles,", "And sighs."] },
+      { speaker: "BOTH", lines: ["Arm’d, my lord."] },
+      // Prose wrapped at the source's measure is one line again.
+      { speaker: "IAGO", lines: ["It cannot be that Desdemona should long continue her love to the Moor,—put money in thy purse,—nor he his to her."] },
+    ]);
+    expect(() => parsePlay(wrap("SCENE I. A room.\n\nA lady sits alone.\n\nOLIVIA.\nWho’s there?"), { id: "t" })).toThrow(/text before its first speaker/);
   });
 });
 

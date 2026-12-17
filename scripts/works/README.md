@@ -51,14 +51,15 @@ with the work's `joiner`. `groupProse` and `groupVerses` join with one string ev
 with its speaker's name, so their passages need none. A module that turns marks into line breaks after grouping gets it from
 `renderUnits(passages, render)`, which renders each passage, and each pair as one passage, to see what goes between them; a
 module that cuts at block boundaries itself sets it where it cuts (`groupPoem` in colonial-era-poems.mjs, `groupSpeech` in
-presidential-speeches.mjs), and across a scene break a unit follows the one before as their paragraphs would (a space, or a
-line break where a block of lines meets the break). `keepPlayable` passes a dropped unit's seam on to the next when it is the
-wider break. The build leaves it out where it equals the joiner, and it never reaches the book file.
+presidential-speeches.mjs, `groupVerse` in en/jungle-book.mjs), and across a scene break a unit follows the one before as
+their paragraphs would (a space, or a line break where a block of lines meets the break). `keepPlayable` passes a dropped
+unit's seam on to the next when it is the wider break. The build leaves it out where it equals the joiner, and it never
+reaches the book file.
 
 A unit may also carry `opens` and `closes`: the marks the module added at its start and end where it cut inside a quotation
 or note, closing it in one passage and reopening it in the next (`closes: "）"`, then `opens: "（"`; scripts/works/lzh/_hdb-xml.mjs
-sets them). When the boundary review merges two such units, the mirrored marks are dropped again (`joinUnits`), so the merged
-block reads as the source does.
+sets them, and so do scripts/works/en/_gutenberg-novel.mjs, iliad.mjs and divine-comedy.mjs for “ ”). When the boundary
+review merges two such units, the mirrored marks are dropped again (`joinUnits`), so the merged block reads as the source does.
 
 Helpers in detail:
 
@@ -75,6 +76,12 @@ Helpers in detail:
   `node scripts/check-book.mjs <id> --lang=ko --ends="<regex>"`. The other `VERSE_DEFAULTS` of scripts/lib/chunker.mjs (`min`,
   `max`, `maxVerses`, `sentenceMax`, `sentenceMaxVerses`) pass through too; krv-bible lets a sentence run over 16 verses.
 - `groupProse` has no "scene break" marker: to end a passage at a break, group each scene separately.
+- English helpers (scripts/works/en/): `_whole-prose.mjs` groups as groupProse does without leaving out a sentence longer than a
+  card or a short fragment, and keeps the lines of verse marked with `markVerse` (`wholeUnits`); `_long-sentences.mjs` keeps a
+  sentence longer than a card whole or cuts it at its clauses, as far as a work's allowances go (`groupLong`);
+  `_gutenberg-novel.mjs` cuts such sentences at their clauses and closes and reopens the quotations a cut leaves open
+  (`novelUnits`); `_gutenberg-prose.mjs` reads a Gutenberg novel as the built-in prose kind does, keeping short fragments,
+  with errata and scene breaks (`gutenbergProse`).
 - Paced fetching: scripts/works/ko/_http.mjs has `createPacedFetcher` (spaced requests, retried on HTTP 429/503 with
   Retry-After) and `isCached`. Nothing in them is Korean, so an English module may use them too, with its own `stampFile`, for
   a host that rate-limits (claude-constitution does for the Wayback Machine).
@@ -88,8 +95,10 @@ Helpers in detail:
   SHA-256 on every build (constituent-assembly-1948's HWP files from record.assembly.go.kr; the 삼국사기/삼국유사 ZIPs from
   data.go.kr). The licence must allow redistributing the files as they are (both are 공공누리 제1유형).
 
-A work may also use the built-in kinds (`gutenberg` + `kind: "prose"` + `prose: {…}`) when its source is
-a Project Gutenberg text.
+A work may also use the built-in kinds when its source is a Project Gutenberg text: `gutenberg` + `kind: "prose"` +
+`prose: {…}`; `kind: "tale"` + `tale: { start, end }` for one tale of a collection, in five stage sections; `kind: "play"` for a
+play in the PG Shakespeare Team's layout (parsePlay in scripts/lib/parsers.mjs), with `play: { directions, speakers, startAt }`
+for its stage directions set flush left, its speaker headings in mixed case and a prologue before Act I (macbeth.mjs).
 
 Build one work without touching the catalog (safe while other works are being built):
 
@@ -103,10 +112,12 @@ each boundary between passages, whether the two neighbours become one block.
 Check a built work against the corpus rules before it is in the catalog:
 
 ```sh
-node scripts/check-book.mjs <id> [--lang=ko|lzh] [--poems] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
+node scripts/check-book.mjs <id> [--lang=ko|lzh] [--poems] [--tale] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
 ```
 
-`--lang` scales the character budgets, `--poems` lets lines end unpunctuated, `--format=code` checks prose outside code (needed
+`--lang` scales the character budgets, `--poems` lets lines end unpunctuated, `--tale` checks a short tale by the corpus tests'
+`SHORT_TALES` rules (at least 18 passages as cut, the five stage sections, first and last passages within 4% of the ends, a
+median of at least 60 characters), `--format=code` checks prose outside code (needed
 until the catalog lists the work), `--ends` replaces the sentence-ending rule, `--cut-limit` replaces the 0.5% of passages
 allowed to end mid-sentence (for a work the corpus tests give its own limit: `--cut-limit=0.015` for krv-bible), and
 `--old-hangul` counts an Old Hangul syllable as one character (implied once the manifest lists the work as `oldHangul`).
