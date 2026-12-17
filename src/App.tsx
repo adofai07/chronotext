@@ -7,11 +7,12 @@ import { HintToolbar } from "./components/HintToolbar";
 import { PuzzleCode } from "./components/PuzzleCode";
 import { Reader } from "./components/Reader";
 import { ResultsSummary } from "./components/ResultsSummary";
+import { SourceCredit } from "./components/SourceCredit";
 import { CATALOG, filterLanguage, langTagOf, loadPassages, loadWork, type CategoryFilter, type LoadedWork, type WorkMeta } from "./data";
 import { useStreak } from "./hooks/useStreak";
 import { useTheme } from "./hooks/useTheme";
 import { useLocale } from "./i18n/locale";
-import { LOCALES, type Locale, type Strings } from "./i18n/strings";
+import { LOCALE_LANGUAGES, localeOf, type Strings } from "./i18n/strings";
 import { loadReadingPosition, saveReadingPosition } from "./utils/storage";
 import {
   applyHintToStreak,
@@ -31,8 +32,6 @@ function errorMessage(err: unknown, t: Strings, fallback: string): string {
   return err instanceof PuzzleCodeError ? t.puzzleProblems[err.problem] : fallback;
 }
 
-const isLocale = (language: string): language is Locale => LOCALES.some((l) => l.id === language);
-
 export default function App() {
   const { locale, setLocale, t } = useLocale();
   const [theme, toggleTheme] = useTheme();
@@ -41,8 +40,8 @@ export default function App() {
   const [screen, setScreen] = useState<"setup" | "game" | "read">("setup");
   const [reading, setReading] = useState<{ work: WorkMeta; text: LoadedWork; section: number; passage?: number } | null>(null);
   const [category, setCategory] = useState<CategoryFilter>("all");
-  // The catalog shows only works written in the interface language.
-  const works = filterLanguage(CATALOG, locale);
+  // The catalog shows only works written in the interface language's languages.
+  const works = filterLanguage(CATALOG, LOCALE_LANGUAGES[locale]);
   const [roundSize, setRoundSize] = useState(4);
   const [round, setRound] = useState<Round | null>(null);
   const [loading, setLoading] = useState(false);
@@ -120,8 +119,9 @@ export default function App() {
       const work = CATALOG.find((w) => w.id === spec.workId);
       if (!work) throw new PuzzleCodeError(`No work called “${spec.workId}” in this catalog`, "unknown-work");
       const replay = createRoundFromCode(work, await loadPassages(work), spec);
-      // A shared code for a work in another language opens the site in that language.
-      if (isLocale(work.language)) setLocale(work.language);
+      // A shared code for a work in another language opens the site in the interface that shows it.
+      const workLocale = localeOf(work.language);
+      if (workLocale) setLocale(workLocale);
       setRound(replay);
       setScreen("game");
       window.scrollTo({ top: 0 });
@@ -234,6 +234,7 @@ export default function App() {
                   <p className="mt-2 text-sm text-muted">
                     {round.work.author} · {round.work.yearLabel}
                   </p>
+                  <SourceCredit credit={round.work.credit} className="mt-1" />
                 </div>
                 <dl className="grid grid-cols-3 border-l border-t border-rule">
                   {[

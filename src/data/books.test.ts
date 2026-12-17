@@ -4,13 +4,19 @@ import { samplePassages } from "../utils/gameEngine";
 import { CATALOG } from "./catalog";
 import { decodeSections, decodeWork } from "./decode";
 import { scaled } from "../../scripts/lib/languages.mjs";
-import { filterCatalog, formatCitation, searchCatalog } from "./index";
+import { PASSAGE_END as HANJUNGNOK_PASSAGE_END } from "../../scripts/works/ko/_endings.mjs";
+import { LOCALE_LANGUAGES, LOCALES, localeOf } from "../i18n/strings";
+import { filterCatalog, filterLanguage, formatCitation, searchCatalog } from "./index";
 import { LANGUAGE_LABELS, type CompactWork } from "./types";
 
 const BOOKS_DIR = new URL("../../public/books/", import.meta.url);
 /** The English catalog; works in other languages are checked on their own (see "other languages"). */
 const ENGLISH = CATALOG.filter((w) => w.language === "en");
 const read = (id: string) => JSON.parse(readFileSync(new URL(`${id}.json`, BOOKS_DIR), "utf8")) as CompactWork;
+/** Where a 개역한글판 verse ends a sentence: the rule its work module groups verses by. */
+const { SENTENCE_END: KRV_SENTENCE_END } = (await import(/* @vite-ignore */ new URL("../../scripts/works/ko/krv-bible.mjs", import.meta.url).href)) as {
+  SENTENCE_END: RegExp;
+};
 const ORIGINAL_WORKS = ["alice", "bsb-bible", "dracula", "frankenstein", "great-gatsby", "hamlet", "kjv-bible", "moby-dick", "odyssey", "pride-and-prejudice", "sherlock-holmes"];
 const NEW_WORKS = [
   "all-quiet-on-the-western-front", "treasure-island", "crime-and-punishment", "les-miserables", "the-sun-also-rises",
@@ -26,6 +32,8 @@ const THIRD_WAVE = [
   "lincoln-douglas-debates", "titanic", "nuremberg-trial", "911-commission-report", "art-of-war", "communist-manifesto",
 ];
 const FOURTH_WAVE = ["book-of-mormon", "python-peps", "apollo-11", "state-of-the-union", "supreme-court"];
+/** CC0 texts that set out how an AI model should behave. */
+const FIFTH_WAVE = ["claude-constitution", "openai-model-spec"];
 const SHORT_TALES = new Set(["jack-and-the-beanstalk", "hansel-and-gretel", "cinderella", "snow-white", "peter-rabbit", "three-little-pigs"]);
 const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
 /** HTML remnants, editorial NOTE blocks, page/footnote markup. */
@@ -35,6 +43,8 @@ const PEP_MARKUP = /\[Illustration|\[Footnote|&(nbsp|amp|quot|lt|gt|#\d+);|``|:[
 /** PEP passages carry code ("\n```\n…\n```" blocks and `spans`); prose checks look past it. */
 const CODE_BLOCKS = /\n```\n[\s\S]*?\n```/g;
 const withoutCode = (text: string) => text.replace(CODE_BLOCKS, " [code]").replace(/`[^`\n]*`/g, "code");
+/** One Old Hangul syllable in conjoining jamo (or a modern syllable with an old final), with its tone mark. */
+const OLD_SYLLABLE = /[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*[〮〯]?|[가-힣][ᆨ-ᇿퟋ-ퟻ]+[〮〯]?/g;
 
 describe("decodeWork", () => {
   const compact: CompactWork = {
@@ -75,14 +85,14 @@ describe("decodeWork", () => {
 
 describe("full-text catalog", () => {
   it("lists only full-text public-domain works in the four categories", () => {
-    expect(ENGLISH.map((w) => w.id).sort()).toEqual([...ORIGINAL_WORKS, ...NEW_WORKS, ...THIRD_WAVE, ...FOURTH_WAVE].sort());
-    expect(ENGLISH).toHaveLength(60);
+    expect(ENGLISH.map((w) => w.id).sort()).toEqual([...ORIGINAL_WORKS, ...NEW_WORKS, ...THIRD_WAVE, ...FOURTH_WAVE, ...FIFTH_WAVE].sort());
+    expect(ENGLISH).toHaveLength(62);
     expect(filterCatalog(ENGLISH, "novels")).toHaveLength(27);
     expect(filterCatalog(ENGLISH, "series-canons")).toHaveLength(6);
     expect(filterCatalog(ENGLISH, "plays-epics")).toHaveLength(4);
     expect(filterCatalog(ENGLISH, "fairy-tales-kids")).toHaveLength(9);
     expect(filterCatalog(ENGLISH, "memoirs-letters")).toHaveLength(5);
-    expect(filterCatalog(ENGLISH, "history-documents")).toHaveLength(9);
+    expect(filterCatalog(ENGLISH, "history-documents")).toHaveLength(11);
     expect(CATALOG.some((w) => /potter|dune|rings/i.test(w.title))).toBe(false);
   });
 
@@ -108,6 +118,20 @@ describe("full-text catalog", () => {
     for (const work of CATALOG) {
       expect(Object.keys(LANGUAGE_LABELS), work.id).toContain(work.language);
       if (work.language !== "en") expect(work.englishTitle, work.id).toMatch(/\w/);
+    }
+  });
+
+  it("shows every work in exactly one interface language", () => {
+    for (const work of CATALOG) {
+      expect(LOCALES.filter(({ id }) => LOCALE_LANGUAGES[id].includes(work.language)), work.id).toHaveLength(1);
+      expect(filterLanguage(CATALOG, LOCALE_LANGUAGES[localeOf(work.language)!]), work.id).toContain(work);
+    }
+  });
+
+  it("credits a source, when a work has one, as text with an optional https link", () => {
+    for (const work of CATALOG.filter((w) => w.credit)) {
+      expect(work.credit!.text, work.id).toMatch(/\S/);
+      if (work.credit!.url !== undefined) expect(work.credit!.url, work.id).toMatch(/^https:\/\/\S+$/);
     }
   });
 
@@ -178,7 +202,9 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
   });
 
   it("keeps passages readable: playable length, no empty text", () => {
-    const lengths = passages.map((p) => p.text.length).sort((a, b) => a - b);
+    // An Old Hangul syllable is two to four code points (L V T jamo, a tone mark) but one character to a reader.
+    const length = (text: string) => (meta.oldHangul ? text.replace(OLD_SYLLABLE, "가").length : text.length);
+    const lengths = passages.map((p) => length(p.text)).sort((a, b) => a - b);
     expect(lengths[0]).toBeGreaterThanOrEqual(chars(10));
     // A verbatim repeat may borrow a neighbour's sentence to become unique (a handful of legal paragraphs).
     expect(lengths.at(-1)).toBeLessThanOrEqual(chars(900));
@@ -268,6 +294,8 @@ describe("work-specific structure", () => {
       "hansel-and-gretel": [/^Hard by a great forest dwelt a poor wood-cutter/, /a big fur cap out of it\.$/],
       cinderella: [/^The wife of a rich man fell sick/, /so went home with her\.$/],
       "snow-white": [/^It was the middle of winter/, /to Snowdrop in her time of need\.$/],
+      "claude-constitution": [/^Claude is trained by Anthropic, and our mission is/, /We hope Claude finds in it an articulation of a self worth being\.$/],
+      "openai-model-spec": [/^The Model Spec outlines the intended behavior/, /making the interaction collaborative and inspiring\.$/],
     };
     for (const [id, [first, last]] of Object.entries(edges)) {
       const work = read(id);
@@ -294,24 +322,53 @@ describe("work-specific structure", () => {
 
 describe("Korean works", () => {
   const KOREAN = CATALOG.filter((w) => w.language === "ko");
+  // Classical-Chinese (lzh) works are shown in the Korean interface too, so the same holds for them.
+  const KOREAN_INTERFACE = filterLanguage(CATALOG, LOCALE_LANGUAGES.ko);
   // Shown only in the Korean interface, so metadata and citations are Korean ("B사감과 러브레터" has one Latin letter).
   const ENGLISH_WORDS = /[A-Za-z]{2,}/;
-  /** The authors' own Latin-letter titles: a section of 이상's 동해 and two of 박용철's poems. */
-  const AUTHORS_LATIN = new Set(["TEXT", "Be nobler!", "Invocation"]);
+  /**
+   * Latin letters in the works' or the archive's own titles: a section of 이상's 동해, two of 박용철's
+   * poems, and three speeches as 대통령기록관 titles them.
+   */
+  const AUTHORS_LATIN = new Set([
+    "TEXT", "Be nobler!", "Invocation",
+    "1952.12.31 UN군 장병에게 신년 멧세지", "2011.10.28 한·미 FTA 비준동의에 관한 국정 연설", "2018.1.1 2018 신년 산행 SNS 메시지",
+  ]);
 
-  it("lists the first eleven Korean works, by category", () => {
+  it("lists the Korean and classical Chinese works, by category", () => {
     expect(KOREAN.map((w) => w.id).sort()).toEqual([
-      "bang-jeong-hwan-stories", "colonial-era-poems", "hyeon-jin-geon-stories", "kang-kyeong-ae-fiction", "kim-dong-in-stories",
-      "kim-yu-jeong-stories", "maui-taeja", "modern-korean-essays", "sangnoksu", "yi-hyo-seok-stories", "yi-sang-fiction",
+      "bang-jeong-hwan-stories", "colonial-era-poems", "constituent-assembly-1948", "hanjungnok", "hyeon-jin-geon-stories",
+      "kang-kyeong-ae-fiction", "kim-dong-in-stories", "kim-yu-jeong-stories", "krv-bible", "maui-taeja", "modern-korean-essays",
+      "presidential-speeches", "sangnoksu", "yi-hyo-seok-stories", "yi-sang-fiction",
     ]);
+    expect(CATALOG.filter((w) => w.language === "lzh").map((w) => w.id).sort()).toEqual(["samguk-sagi", "samguk-yusa"]);
     expect(filterCatalog(KOREAN, "novels").map((w) => w.id).sort()).toEqual(["maui-taeja", "sangnoksu"]);
     expect(filterCatalog(KOREAN, "plays-epics").map((w) => w.id)).toEqual(["colonial-era-poems"]);
+    expect(filterCatalog(KOREAN, "series-canons").map((w) => w.id)).toContain("krv-bible");
+    expect(filterCatalog(KOREAN, "memoirs-letters").map((w) => w.id).sort()).toEqual(["hanjungnok", "modern-korean-essays"]);
+    expect(filterCatalog(KOREAN_INTERFACE, "history-documents").map((w) => w.id).sort()).toEqual([
+      "constituent-assembly-1948", "presidential-speeches", "samguk-sagi", "samguk-yusa",
+    ]);
   });
 
-  it.each(KOREAN.map((w) => [w.id, w] as const))("%s: metadata and citations are in Korean", (id, work) => {
+  it.each(KOREAN_INTERFACE.map((w) => [w.id, w] as const))("%s: metadata and citations are in Korean", (id, work) => {
     for (const field of [work.title, work.author, work.description, ...work.books]) expect(field, id).not.toMatch(ENGLISH_WORDS);
     for (const field of [work.title, work.author, work.description]) expect(field, id).toMatch(/[가-힣]/);
     for (const [, label] of read(id).sections) if (!AUTHORS_LATIN.has(label)) expect(label, id).not.toMatch(ENGLISH_WORDS);
+  });
+});
+
+describe("Old Hangul works", () => {
+  /** What src/assets/fonts/old-hangul.woff2 covers, written beside it by scripts/fonts/old-hangul.py. */
+  const font = JSON.parse(readFileSync(new URL("../assets/fonts/old-hangul.json", import.meta.url), "utf8")) as { characters: string };
+  const covered = new Set(font.characters);
+  const HANGUL = /[ᄀ-ᇿꥠ-꥿ힰ-퟿가-힣〮〯]/;
+
+  it("have every syllable and jamo they use in their font (else rerun scripts/fonts/old-hangul.py)", () => {
+    for (const work of CATALOG.filter((w) => w.oldHangul)) {
+      const used = new Set(read(work.id).passages.flatMap(([, , text]) => [...text.normalize("NFC"), ...text.normalize("NFD")]));
+      expect([...used].filter((ch) => HANGUL.test(ch) && !covered.has(ch)).join(""), work.id).toBe("");
+    }
   });
 });
 
@@ -544,19 +601,31 @@ describe("no verbatim repeats", () => {
 
 describe("no cut-off sentences across the catalog", () => {
   // Ends a sentence (or a broken-off speech / stage direction), or a clause (; :) where a single
-  // sentence is longer than a card. Letter sign-offs ("Yours ever,”") are complete as written.
-  const COMPLETE = /(?:[.!?…—―;:]|\])[\s'"’”」』〉》)\]*_]*$/;
+  // sentence is longer than a card, in Latin or full-width (CJK) punctuation; closing marks may follow,
+  // such as the ） of a classical Chinese note after its sentence ("…郡。（良州一作梁州。）"). Letter
+  // sign-offs ("Yours ever,”") are complete as written.
+  const COMPLETE = /(?:[.!?…—―;:。！？；：]|\])[\s'"’”」』〉》)）\]*_]*$/;
   const SIGN_OFF = /,[’”"]?$/;
   const PLAYS = new Set(["hamlet", "romeo-and-juliet", "oedipus-trilogy"]);
   /** Poems end lines (and so passages) wherever the poet does, punctuated or not. */
   const POEMS = new Set(["colonial-era-poems"]);
+  /**
+   * Works that rarely punctuate end passages by their own rule instead: the regex their work module
+   * groups by (the Bible's verb endings; 한중록's sentence and connective endings, a connective only
+   * where a sentence is too long for a card, which src/data/ko/hanjungnok.test.ts checks), and
+   * `node scripts/check-book.mjs <id> --ends=<regex>`.
+   */
+  const OWN_ENDINGS: Record<string, RegExp> = { "krv-bible": KRV_SENTENCE_END, hanjungnok: HANJUNGNOK_PASSAGE_END };
 
   it.each(CATALOG.map((w) => w.id))("%s: passages end on a sentence or clause boundary", (id) => {
     const passages = read(id).passages;
+    const complete = OWN_ENDINGS[id] ? (text: string) => OWN_ENDINGS[id].test(text) : (text: string) => COMPLETE.test(text) || SIGN_OFF.test(text);
     // A passage may end with a code block ("Don't do this:" [code]).
-    const cut = passages.map(([, , text]) => withoutCode(text).trim()).filter((text) => !COMPLETE.test(text) && !SIGN_OFF.test(text));
-    // Plays and the KJV allow a phrase break (comma) inside sentences longer than a card.
-    const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : 0.005;
+    const cut = passages.map(([, , text]) => withoutCode(text).trim()).filter((text) => !complete(text));
+    // Plays and the KJV allow a phrase break (comma) inside sentences longer than a card. The 1961
+    // Korean Bible runs one sentence over many verses: 142 of its sentences are longer than a card,
+    // which takes at least 152 cuts (1.05%); the build makes 170 (1.17%).
+    const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : 0.005;
     expect(cut.length / passages.length, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
   });
 
@@ -564,7 +633,9 @@ describe("no cut-off sentences across the catalog", () => {
     const passages = read(id).passages;
     const lower = passages.filter(([, , text]) => /^[\p{Ll}]/u.test(text) && !/^[’'](?:tis|twas|twill)/i.test(text));
     // PEP sentences may open with a name in lower case ("zip() returns …", "reStructuredText uses …").
-    const limit = id === "python-peps" ? 0.01 : 0.003;
+    // The Model Spec's list items carry on their lead-in's sentence in lower case, and two lists are
+    // longer than a card ("ask for direct confirmation when …"; 2 of 490 passages).
+    const limit = id === "python-peps" || id === "openai-model-spec" ? 0.01 : 0.003;
     expect(lower.length / passages.length, lower.slice(0, 3).map(([, , t]) => t.slice(0, 60)).join(" | ")).toBeLessThan(limit);
   });
 });

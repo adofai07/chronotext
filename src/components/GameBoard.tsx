@@ -244,6 +244,7 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                 result={round.score?.placements[id]}
                 format={work.format}
                 lang={lang}
+                oldHangul={work.oldHangul}
               />
             </div>
           ))
@@ -267,7 +268,8 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                     locked={locked.has(id)}
                     projectedIndex={activeId === id ? projected : null}
                     format={work.format}
-                lang={lang}
+                    lang={lang}
+                    oldHangul={work.oldHangul}
                     getNewIndex={getNewIndex}
                   />
                 </div>
@@ -282,7 +284,8 @@ export function GameBoard({ round, onMove, onSubmit }: GameBoardProps) {
                     citation={citationFor(activeCard.id)}
                     overlay
                     format={work.format}
-                lang={lang}
+                    lang={lang}
+                    oldHangul={work.oldHangul}
                     controls={<DragHandle />}
                   />
                 </div>

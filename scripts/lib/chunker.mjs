@@ -1,6 +1,6 @@
 // Sentence splitting and passage grouping for prose, verses and dramatic verse.
 
-import { scaleFor } from "./languages.mjs";
+import { joinerFor, scaleFor } from "./languages.mjs";
 
 const ABBREVIATIONS = new Set([
   "mr", "mrs", "ms", "messrs", "mme", "mlle", "dr", "st", "jr", "sr", "capt", "col", "gen", "lt", "lieut",
@@ -21,6 +21,9 @@ const KO_BOUNDARY = /([.!?]+|…+|\.{3})(["'”’」』〉》)\]]*)(\s+)(?=\S)/
 // Any form of 하다 (하고, 하면서도, 했다, 할, 합니다, 허드니 …) or of the quotative 라 (라고, 이라고, 란) that
 // follows a quotation carries the sentence on; a new sentence rarely opens with one.
 const KO_RUNS_ON = /^(?:하|허|해|했|한|할|함|합|하였|하셨|하시|라|이라|란)[가-힣]{0,6}(?=[\s,.!?…'"”’」』〉》)]|$)/;
+// Classical Chinese (lzh) ends a sentence with 。！？ (. ! ? in editions punctuated with Latin marks, as in
+// 한국사데이터베이스) and any closing quotation marks; no space follows.
+const LZH_BOUNDARY = /([。！？]+|[.!?]+)([」』”’]*)(\s*)/g;
 
 /** Where a paragraph's code blocks start (each "\n```\n…\n```"); they always end it. */
 export const CODE_FENCE = "\n```\n";
@@ -32,7 +35,7 @@ export const proseOnly = (text) => text.replace(/\n```\n[\s\S]*?\n```/g, " ").re
  * `abbreviations` adds words that never end a sentence; `digitStarts: false` never starts one with
  * a digit (legal citations: "Ga. 1871", "Stat. 23"). With `codeSpans`, a sentence may open with a
  * `code span`, and code blocks stay whole at the end of the last sentence. `lang` is the text's
- * language ("ko" uses Korean rules; anything else, English).
+ * language ("ko" uses Korean rules, "lzh" classical Chinese ones; anything else, English).
  */
 export function splitSentences(text, { abbreviations, digitStarts = true, codeSpans = false, lang = "en" } = {}) {
   const fence = codeSpans ? text.indexOf(CODE_FENCE) : -1;
@@ -44,7 +47,7 @@ export function splitSentences(text, { abbreviations, digitStarts = true, codeSp
     return sentences;
   }
   const korean = lang === "ko";
-  const boundary = korean ? KO_BOUNDARY : codeSpans ? CODE_BOUNDARY : BOUNDARY;
+  const boundary = lang === "lzh" ? LZH_BOUNDARY : korean ? KO_BOUNDARY : codeSpans ? CODE_BOUNDARY : BOUNDARY;
   const sentences = [];
   let start = 0;
   boundary.lastIndex = 0;
@@ -135,11 +138,15 @@ function scanQuotes(text, style, depth) {
   return { depth, unmatched };
 }
 
+const ENDS = /(?:[.!?…]|[—―])[\s'"’”」』〉》)\]*_]*$/;
+const LZH_ENDS = /(?:[.!?…。！？]|[—―])[\s'"’”」』〉》)\]*_]*$/;
+
 /**
  * True when text ends a sentence: terminal punctuation or a broken-off dash, optionally inside
  * closing quotes/brackets. A trailing colon, semicolon or comma means the sentence runs on.
+ * Classical Chinese (`lang` "lzh") also ends one with the full-width 。！？.
  */
-export const endsSentence = (text) => /(?:[.!?…]|[—―])[\s'"’”」』〉》)\]*_]*$/.test(text.trim());
+export const endsSentence = (text, lang = "en") => (lang === "lzh" ? LZH_ENDS : ENDS).test(text.trim());
 
 export const PROSE_DEFAULTS = {
   min: 120,
@@ -170,8 +177,9 @@ export const PROSE_DEFAULTS = {
  * sentence wrapped across paragraphs) never closes a passage; it carries into the next paragraph
  * for as long as the passage stays within `hardMax`.
  *
- * `lang` scales every character budget (see LANGUAGE_SCALE); `onDrop(text)` is told about each
- * passage left out for being longer than `hardMax`.
+ * `lang` scales every character budget (see LANGUAGE_SCALE) and sets what joins sentences (a space,
+ * or nothing in classical Chinese: see SENTENCE_JOINER); `onDrop(text)` is told about each passage
+ * left out for being longer than `hardMax`.
  */
 export function groupProse(paragraphs, options = {}) {
   const { lang = "en", ...rest } = options;
@@ -181,7 +189,8 @@ export function groupProse(paragraphs, options = {}) {
   const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax, sentences, code = false, onDrop } = settings;
   // With `code`, sentences may carry code (see splitSentences), which ends a sentence and holds no quotations.
   const sentenceOptions = { ...sentences, lang, ...(code ? { codeSpans: true } : {}) };
-  const ends = code ? (text) => /\n```$/.test(text) || endsSentence(text) : endsSentence;
+  const ends = code ? (text) => /\n```$/.test(text) || endsSentence(text, lang) : (text) => endsSentence(text, lang);
+  const space = joinerFor(lang);
   const prose = code ? proseOnly : (text) => text;
   const [open, close] = QUOTE_MARKS[quoteStyle];
   /** @type {Array<{ text: string, startsOpen: boolean, endsOpen: boolean }>} */
@@ -195,7 +204,7 @@ export function groupProse(paragraphs, options = {}) {
 
   const flush = (final = false) => {
     if (buffer.length === 0) return;
-    const passage = { text: buffer.join(" "), startsOpen, endsOpen: depth > 0 };
+    const passage = { text: buffer.join(space), startsOpen, endsOpen: depth > 0 };
     buffer = [];
     length = 0;
     startsOpen = depth > 0;
@@ -205,9 +214,9 @@ export function groupProse(paragraphs, options = {}) {
       // A section made of one tiny sentence (e.g. a one-line chapter) is still kept.
       if (final && passages.length === 0 && passage.text.length >= 10) return void passages.push(passage);
       const previous = passages.at(-1);
-      if (previous !== undefined && previous.text.length + 1 + passage.text.length <= max + Math.round(80 * scaleFor(lang))) {
+      if (previous !== undefined && previous.text.length + space.length + passage.text.length <= max + Math.round(80 * scaleFor(lang))) {
         // Keep both halves balanced: close the previous quotation and reopen it if it continues.
-        previous.text = `${previous.text}${previous.endsOpen ? close : ""} ${passage.startsOpen ? open : ""}${passage.text}`;
+        previous.text = `${previous.text}${previous.endsOpen ? close : ""}${space}${passage.startsOpen ? open : ""}${passage.text}`;
         previous.endsOpen = passage.endsOpen;
       } else onDrop?.(passage.text);
       return;
@@ -222,10 +231,10 @@ export function groupProse(paragraphs, options = {}) {
     const runsOn = buffer.length > 0 && (!ends(buffer.at(-1)) || continuesSentence);
     // A sentence wrapped across paragraphs inside a quotation (a letter, a long speech) carries on
     // without a fresh opening mark: keep the passage and its quote state.
-    const carriesQuote = runsOn && depth > 0 && !paragraph.trimStart().startsWith(open) && length + 1 + paragraph.length + 2 <= hardMax;
+    const carriesQuote = runsOn && depth > 0 && !paragraph.trimStart().startsWith(open) && length + space.length + paragraph.length + 2 <= hardMax;
     // A run-on that reopens the quotation (letters reopen “ on every paragraph: "…In haste" /
     // "“Yours ever," / "“JOHN SEWARD.”") closes it here and stays in the same passage.
-    const reopens = runsOn && depth > 0 && paragraph.trimStart().startsWith(open) && length + 2 + paragraph.length + 2 <= hardMax;
+    const reopens = runsOn && depth > 0 && paragraph.trimStart().startsWith(open) && length + 1 + space.length + paragraph.length + 2 <= hardMax;
     if (reopens) {
       buffer[buffer.length - 1] += close;
       depth = 0;
@@ -239,7 +248,7 @@ export function groupProse(paragraphs, options = {}) {
     if (buffer.length === 0) startsOpen = continues;
     const sentences = splitSentences(paragraph, sentenceOptions);
     for (const [i, sentence] of sentences.entries()) {
-      const next = length === 0 ? sentence.length : length + 1 + sentence.length;
+      const next = length === 0 ? sentence.length : length + space.length + sentence.length;
       const full = buffer.length >= maxSentences || next > max;
       const canStretch = depth > 0 && next <= quoteMax && buffer.length < maxSentences + 2;
       const runOn = !ends(buffer.at(-1) ?? ".") || (i === 0 && continuesSentence);
@@ -249,10 +258,10 @@ export function groupProse(paragraphs, options = {}) {
         // passage instead of dangling at the end of this one.
         const leadIn = buffer.at(-1);
         // Not when the lead-in closes a quotation opened earlier: the passage left behind would end inside it.
-        const carry = depth === 0 && depthBeforeLast === 0 && buffer.length > 1 && !ends(leadIn) && leadIn.length + 1 + sentence.length + 2 <= hardMax;
+        const carry = depth === 0 && depthBeforeLast === 0 && buffer.length > 1 && !ends(leadIn) && leadIn.length + space.length + sentence.length + 2 <= hardMax;
         if (carry) {
           buffer.pop();
-          length -= leadIn.length + 1;
+          length -= leadIn.length + space.length;
         }
         flush();
         if (carry) {
@@ -261,7 +270,7 @@ export function groupProse(paragraphs, options = {}) {
         }
       }
       buffer.push(sentence);
-      length = length === 0 ? sentence.length : length + 1 + sentence.length;
+      length = length === 0 ? sentence.length : length + space.length + sentence.length;
       depthBeforeLast = depth;
       depth = quoteDepthAfter(prose(sentence), quoteStyle, depth);
       // The paragraph's last sentence waits for the boundary, where a run-on next paragraph can join.
@@ -279,11 +288,13 @@ export const VERSE_DEFAULTS = { min: 100, max: 280, maxVerses: 3, sentenceMax: 6
  * (2–3 verses) until the passage reaches ~100 characters without exceeding ~280. A passage never
  * stops mid-sentence while it can still reach the sentence's end within `sentenceMax` characters
  * and `sentenceMaxVerses` verses (KJV sentences often run across several verses). `lang` scales the
- * character budgets; `joiner` goes between verses (a newline keeps a poem's lines).
+ * character budgets; `joiner` goes between verses (a newline keeps a poem's lines; the default is the
+ * language's sentence joiner). `endsSentence(text)` replaces the punctuation rule for where a verse
+ * ends a sentence, for a text that rarely punctuates (a Korean Bible ends verses with 니라, 하라, 도다 …).
  * Input: [{ verse: number, text }]. Output: [{ from, to, text }].
  */
 export function groupVerses(verses, options = {}) {
-  const { lang = "en", joiner = " ", ...rest } = options;
+  const { lang = "en", joiner = joinerFor(lang), endsSentence: ends = (text) => endsSentence(text, lang), ...rest } = options;
   const settings = { ...VERSE_DEFAULTS, ...rest };
   // Character budgets are for English; other languages scale them (see LANGUAGE_SCALE).
   for (const key of ["min", "max", "sentenceMax"]) settings[key] = Math.round(settings[key] * scaleFor(lang));
@@ -304,7 +315,7 @@ export function groupVerses(verses, options = {}) {
     const full = buffer.length >= maxVerses || length >= min || next > max;
     // Many verses end mid-sentence ("…and for days, and years:"); keep going to the sentence's end.
     // A verse opening in lower case ("they and every kind…") continues the sentence, even after a dash.
-    const midSentence = buffer.length > 0 && (!endsSentence(buffer.at(-1).text) || /^["“‘(]*\p{Ll}/u.test(verse.text));
+    const midSentence = buffer.length > 0 && (!ends(buffer.at(-1).text) || /^["“‘(]*\p{Ll}/u.test(verse.text));
     const canExtend = midSentence && next <= sentenceMax && buffer.length < sentenceMaxVerses;
     if (buffer.length > 0 && full && !canExtend) flush();
     buffer.push(verse);

@@ -4,7 +4,7 @@
 // - stripHanjaGlosses / hanjaReadingPairs: the shared Hanja-gloss policy
 // - applyErrata / dropLines: exact, counted edits that throw when the source drifts
 // - angleQuotes: ASCII <…> inner speech → 〈…〉 (never strip it as HTML)
-// - unplayable / keepPlayable: passages with lost syllables, placeholders, stray jamo or markup
+// - unplayable / keepPlayable / malformedOldHangul: lost syllables, placeholders, stray jamo, markup
 // - BREAK / splitScenes / groupScenes: scene breaks, since groupProse has no break token
 
 import { detectQuoteStyle } from "../../lib/chunker.mjs";
@@ -119,6 +119,18 @@ export function dropLines(text, patterns, { label = "dropLines", strict = true }
 export const angleQuotes = (text) => text.replace(/<<([^<>]{1,300}?)>>/g, "《$1》").replace(/<([^<>]{1,300}?)>/g, "〈$1〉");
 
 const CJK_NUMERAL = /[一二三四五六七八九十百千〇]/;
+// Conjoining jamo by position (fillers and unassigned code points excluded) and the tone marks 〮 〯.
+const LEAD = "\\u1100-\\u115E\\uA960-\\uA97C";
+const VOWEL = "\\u1161-\\u11A7\\uD7B0-\\uD7C6";
+const TAIL = "\\u11A8-\\u11FF\\uD7CB-\\uD7FB";
+const JAMO_RUN = /[ᄀ-ᇿꥠ-꥿ힰ-퟿〮〯]+/g;
+// Decomposed (NFD), a run of jamo is whole syllables: L+ V+ T*, each optionally followed by a tone mark.
+const OLD_SYLLABLES = new RegExp(`^(?:[${LEAD}]+[${VOWEL}]+[${TAIL}]*[\\u302E\\u302F]?)+$`);
+
+/** A malformed Old Hangul sequence in `text` (an incomplete syllable, a filler, a stray tone mark), or null. */
+export function malformedOldHangul(text) {
+  return text.normalize("NFD").match(JAMO_RUN)?.find((run) => !OLD_SYLLABLES.test(run)) ?? null;
+}
 // A '?' inside a word stands for a lost syllable ('여?는'), unless a quotative follows ('것이냐?고').
 const INNER_QUESTION = /[가-힣]\?(?!(?:고|하고|하구|하며|하면서|하는|하니|하자|하던|하곤|하였|했|한다|라고|라는|란|며|는\s*듯|는\s*표정)(?:[\s,.!?…"”’」』)]|$))[가-힣]/;
 const WORD_INITIAL_QUESTION = /(^|[\s"“‘「『(])\?[가-힣]/;
@@ -129,7 +141,7 @@ const SAI_SIOT = new RegExp(`(?<=[\\uAC00-\\uD7A3${HANJA}])ㅅ(?=[\\uAC00-\\uD7A
  * syllables in old HWP fonts), U+FFFD, a '?' standing for a lost syllable inside or at the start of
  * a word ('여?는', '그 ?볕'; not '것이냐?고' and not the spaced '왜 그러니 ?' of 1930s typesetting),
  * an unreadable Hanja '(小?)', □ and 〇 placeholders (〇 between CJK numerals, as in 一九四〇, is
- * fine), compatibility jamo, conjoining jamo / Old Hangul (not rendered reliably yet), control
+ * fine), compatibility jamo, conjoining jamo / Old Hangul (unless `oldHangul`), control
  * characters (a leaked BREAK) and leftover markup ({ } [[ ]] '' tags entities).
  * Jamo that are text are not flagged: shape words ('ㄱ자로', 'ㄷ자형'), a sound drawn out after a
  * dash ('테―ㄴ데', '여편네 ─ ㄴ가', '무―ㄹㅅ'), and 사이시옷 ㅅ between two syllables or Hanja
@@ -137,8 +149,11 @@ const SAI_SIOT = new RegExp(`(?<=[\\uAC00-\\uD7A3${HANJA}])ㅅ(?=[\\uAC00-\\uD7A
  * `allowJamo`: a string of jamo allowed anywhere (e.g. "ㄱㄴ"), or a global RegExp whose matches are
  * allowed (e.g. /ㄱㄴ과 ㅏㅑㅓㅕ/g). `questionMarks: false` skips the '?' checks, for an author who
  * writes without spaces ('먹었는가?그는' in 지주회시).
+ * `oldHangul: true` (an Old Hangul work, set in its own font) accepts conjoining jamo that make whole
+ * syllables (L+ V+ T*, optionally with a tone mark 〮 〯; also a modern syllable with an old final, '가ᇫ')
+ * and flags the rest as "malformed Old Hangul"; it also counts ㆍ (U+318D) as a stray jamo.
  */
-export function unplayable(passage, { allowJamo, saiSiot = true, questionMarks = true } = {}) {
+export function unplayable(passage, { allowJamo, saiSiot = true, questionMarks = true, oldHangul = false } = {}) {
   const text = typeof passage === "string" ? passage : passage.text;
   if (/[-]/.test(text)) return "private-use character";
   if (/�/.test(text)) return "replacement character";
@@ -149,12 +164,15 @@ export function unplayable(passage, { allowJamo, saiSiot = true, questionMarks =
   for (let i = text.indexOf("〇"); i >= 0; i = text.indexOf("〇", i + 1)) {
     if (!CJK_NUMERAL.test(text[i - 1] ?? "") && !CJK_NUMERAL.test(text[i + 1] ?? "")) return "placeholder 〇";
   }
-  if (/[ᄀ-ᇿꥠ-꥿ힰ-퟿]/.test(text)) return "conjoining jamo (Old Hangul)";
+  if (oldHangul) {
+    if (malformedOldHangul(text)) return "malformed Old Hangul";
+  } else if (/[ᄀ-ᇿꥠ-꥿ힰ-퟿]/.test(text)) return "conjoining jamo (Old Hangul)";
   let rest = text.replace(/[ㄱ-ㅎ](?=[자형])/g, "").replace(/[-―─]\s?[ㄱ-ㅣ](?:\s?[ㄱ-ㅣ])*/g, "");
   if (saiSiot) rest = rest.replace(SAI_SIOT, "");
   if (allowJamo instanceof RegExp) rest = rest.replace(allowJamo, "");
   else if (typeof allowJamo === "string") rest = [...rest].filter((ch) => !allowJamo.includes(ch)).join("");
-  if (/[ㄱ-ㆌㆎ]/.test(rest)) return "stray jamo";
+  // In an Old Hangul text, ㆍ is an arae-a typed as a loose letter, not a middle dot.
+  if ((oldHangul ? /[ㄱ-ㆎ]/ : /[ㄱ-ㆌㆎ]/).test(rest)) return "stray jamo";
   if (/[{}]|\[\[|\]\]|''|<\/?[A-Za-z][^>]*>|&[A-Za-z]+;|&#\d+;/.test(text)) return "markup";
   return false;
 }

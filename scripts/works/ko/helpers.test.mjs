@@ -19,6 +19,7 @@ import {
   hanjaReadingPairs,
   isBreak,
   keepPlayable,
+  malformedOldHangul,
   normalizeKo,
   splitScenes,
   stripHanjaGlosses,
@@ -180,6 +181,39 @@ describe("unplayable", () => {
     expect(unplayable("뒤ㅅ문", { saiSiot: false })).toBe("stray jamo");
     expect(unplayable("술을먹었는가?그는", { questionMarks: false })).toBe(false);
     expect(unplayable({ text: "여?는" })).toBe("lost syllable (?)");
+  });
+  it("accepts whole Old Hangul syllables only when the work opts in", () => {
+    const old = (text) => unplayable(text, { oldHangul: true });
+    const fine = [
+      "외삼촌 ᄊᆞ인 기분", // L V T
+      "ᄆᆞᄋᆞᆷ과 ᄯᅳᆮ", // several syllables in a run, mixed with modern ones
+      "ᄒᆞᆫ〮 나라", // a tone mark after a syllable
+      "가〯 나ᇫ".normalize("NFC"), // a modern syllable with a tone mark, and with an old final (NFC keeps 나 + ᇫ)
+      "ꥸᅡ ᄀힰ 가ퟋ", // Jamo Extended-A and -B
+      "ᄀ가", // L+ V+ as Unicode allows
+    ];
+    for (const text of fine) {
+      expect(old(text), text).toBe(false);
+      expect(unplayable(text), text).toBe(/[ᄀ-ᇿꥠ-꥿ힰ-퟿]/.test(text) ? "conjoining jamo (Old Hangul)" : false);
+    }
+    const bad = [
+      ["ᄒ 나라", "malformed Old Hangul"], // a lead with no vowel
+      ["ᆞᆫ 나라", "malformed Old Hangul"], // a vowel with no lead
+      ["가ᄀ", "malformed Old Hangul"], // a lead left after a syllable
+      ["ᆫ다", "malformed Old Hangul"], // a stray final
+      ["ᅟᅡ 소리", "malformed Old Hangul"], // fillers are not syllables
+      ["〮 나라", "malformed Old Hangul"], // a tone mark with no syllable
+      ["ᄒᆞᆫ〮〮", "malformed Old Hangul"], // two tone marks
+      ["꥽ᅡ", "malformed Old Hangul"], // an unassigned code point in the jamo blocks
+      ["ㅎㆍㄴ 나라", "stray jamo"], // compatibility jamo, ㆍ included
+      ["ᄒᆞᆫㆍ", "stray jamo"],
+      ["ᄒᆞᆫ □", "placeholder □"],
+      ["ᄒᆞ", "private-use character"], // a syllable in a font's private-use slot
+    ];
+    for (const [text, reason] of bad) expect(old(text), text).toBe(reason);
+    expect(unplayable("ᄒᆞᆫ·나라", { oldHangul: true })).toBe(false);
+    expect(malformedOldHangul("ᄒᆞᆫ 나라 ᄒ")).toBe("ᄒ");
+    expect(malformedOldHangul("한 나라")).toBeNull();
   });
   it("keepPlayable filters and reports", () => {
     const dropped = [];

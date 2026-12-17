@@ -15,6 +15,23 @@ export function joinSuffix(first, second) {
   return from === to ? `${prefix}${from}` : `${prefix}${from}–${to}`;
 }
 
+/** The opening mark each closing mark pairs with. */
+const REOPEN = { "”": "“", "’": "‘", "）": "（" };
+
+/**
+ * Joins two consecutive units into one. A work that cuts inside a quotation or note closes it at the
+ * end of the first unit and reopens it at the start of the next, and lists the marks it added as
+ * `closes` and `opens` (scripts/works/lzh/_hdb-xml.mjs); when the two mirror each other, the join
+ * drops them, so the block reads as the source does. The block keeps the second unit's `closes`.
+ */
+export function joinUnits(a, b, joiner) {
+  const seam =
+    a.closes && b.opens === [...a.closes].reverse().map((mark) => REOPEN[mark]).join("") && a.text.endsWith(a.closes) && b.text.startsWith(b.opens);
+  const text = seam ? `${a.text.slice(0, -a.closes.length)}${joiner}${b.text.slice(b.opens.length)}` : `${a.text}${joiner}${b.text}`;
+  const { closes, ...rest } = a;
+  return { ...rest, suffix: joinSuffix(a.suffix, b.suffix), text, ...(b.closes ? { closes: b.closes } : {}) };
+}
+
 /**
  * Merges every unit whose text repeats elsewhere in the work into a neighbour of the same book and
  * section, choosing the side that makes the block unique (then the shorter result), and repeats
@@ -35,15 +52,18 @@ export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = I
     if (!list.some(repeated)) return { units: list, merged, unresolved: [] };
 
     const sameSection = (a, b) => a && b && a.bookIndex === b.bookIndex && (scope === "book" || a.section === b.section);
-    const join = (a, b) => ({ ...a, suffix: joinSuffix(a.suffix, b.suffix), text: `${a.text}${joiner}${b.text}` });
-    /** Moves only the neighbour's nearest sentence into the block, when a whole merge is too long. */
+    const join = (a, b) => joinUnits(a, b, joiner);
+    /**
+     * Moves only the neighbour's nearest sentence into the block, when a whole merge is too long. Only
+     * in running text, whose blocks join like sentences (" ", or "" in classical Chinese), never lines.
+     */
     const borrow = (side, neighbour, unit) => {
-      if (unit.suffix || joiner !== " " || neighbour.text.length + 1 + unit.text.length <= maxLength) return null;
+      if (unit.suffix || joiner.trim() !== "" || joiner.includes("\n") || neighbour.text.length + joiner.length + unit.text.length <= maxLength) return null;
       const sentences = splitSentences(neighbour.text, sentenceOptions);
       if (sentences.length < 2) return null;
       const taken = side === "previous" ? sentences.at(-1) : sentences[0];
-      const rest = (side === "previous" ? sentences.slice(0, -1) : sentences.slice(1)).join(" ");
-      const block = { ...unit, text: side === "previous" ? `${taken} ${unit.text}` : `${unit.text} ${taken}` };
+      const rest = (side === "previous" ? sentences.slice(0, -1) : sentences.slice(1)).join(joiner);
+      const block = { ...unit, text: side === "previous" ? `${taken}${joiner}${unit.text}` : `${unit.text}${joiner}${taken}` };
       return { side, block, rest: { ...neighbour, text: rest } };
     };
     const next = [];

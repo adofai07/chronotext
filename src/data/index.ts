@@ -12,13 +12,21 @@ export function filterCatalog(works: WorkMeta[], filter: CategoryFilter): WorkMe
   return filter === "all" ? works : works.filter((w) => w.category === filter);
 }
 
-/** The works written in one language (the interface language picks which). */
-export function filterLanguage(works: WorkMeta[], language: Language): WorkMeta[] {
-  return works.filter((w) => w.language === language);
+/** The works written in any of `languages` (the interface language picks which: LOCALE_LANGUAGES). */
+export function filterLanguage(works: WorkMeta[], languages: readonly Language[]): WorkMeta[] {
+  return works.filter((w) => languages.includes(w.language));
 }
 
+/**
+ * Render tags for languages whose own tag would pick the wrong glyphs. Classical Chinese from Korea
+ * renders as "ko": Hanja in their Korean forms from Noto Sans KR, and Korean system fonts (Malgun
+ * Gothic, Apple SD Gothic Neo) first for those it lacks, in every browser. "lzh" alone leaves the
+ * fallback to the browser's locale, and shapers read it as Traditional Chinese.
+ */
+const RENDER_TAGS: Partial<Record<Language, string>> = { lzh: "ko" };
+
 /** The tag passages are rendered with, so each script gets its own font ("zh-Hant" → Noto Sans TC). */
-export const langTagOf = (work: Pick<WorkMeta, "language" | "langTag">): string => work.langTag ?? work.language;
+export const langTagOf = (work: Pick<WorkMeta, "language" | "langTag">): string => work.langTag ?? RENDER_TAGS[work.language] ?? work.language;
 
 /** Lower-case, accent-free form so "miserables" finds "Les Misérables". */
 function fold(text: string): string {

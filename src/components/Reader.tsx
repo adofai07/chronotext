@@ -4,6 +4,7 @@ import { langTagOf, type LoadedWork, type WorkMeta } from "../data";
 import { useLocale } from "../i18n/locale";
 import { ContentsMenu } from "./ContentsMenu";
 import { PassageText } from "./SortableCard";
+import { SourceCredit } from "./SourceCredit";
 import { TimelineBar } from "./TimelineBar";
 
 interface ReaderProps {
@@ -114,6 +115,7 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
             <p className="mt-2 text-sm text-muted">
               {work.author} · {work.yearLabel}
             </p>
+            <SourceCredit credit={work.credit} className="mt-1" />
           </div>
 
           <ContentsMenu sections={sections} sectionIndex={sectionIndex} onSection={onSection} />
@@ -176,7 +178,13 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
                 {verse && (
                   <span className="micro tnum pt-1.5 text-muted">{/§?\d+(?:–\d+)?$/.exec(passage.chapterOrSection)?.[0]}</span>
                 )}
-                <PassageText text={passage.text} format={work.format} lang={langTagOf(work)} className="text-[1.05rem] leading-[1.7] sm:text-[1.12rem]" />
+                <PassageText
+                  text={passage.text}
+                  format={work.format}
+                  lang={langTagOf(work)}
+                  oldHangul={work.oldHangul}
+                  className="text-[1.05rem] leading-[1.7] sm:text-[1.12rem]"
+                />
               </div>
               );
           })}

@@ -1,13 +1,27 @@
-import type { SourceCategory } from "../data/types";
+import type { Language, SourceCategory } from "../data/types";
 import type { PuzzleCodeProblem } from "../utils/puzzleCode";
 
-/** Interface languages. Each shows only the works written in that language. */
+/** Interface languages. Each shows only the works written in its languages (LOCALE_LANGUAGES). */
 export type Locale = "en" | "ko";
 
 export const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
   { id: "en", label: "English" },
   { id: "ko", label: "한국어" },
 ];
+
+/**
+ * The work languages each interface shows. Classical Chinese (漢文) written in Korea, such as
+ * 삼국사기, is read in the Korean tradition, so the Korean interface shows it.
+ */
+export const LOCALE_LANGUAGES: Record<Locale, readonly Language[]> = {
+  en: ["en"],
+  ko: ["ko", "lzh"],
+};
+
+/** The interface that shows works in `language` (undefined when none does). */
+export function localeOf(language: Language): Locale | undefined {
+  return LOCALES.find(({ id }) => LOCALE_LANGUAGES[id].includes(language))?.id;
+}
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -57,9 +71,9 @@ const en = {
   books: (n: number) => `${n} books`,
   fullText: (size: string) => `Full text · ${size}`,
   read: "Read",
-  play: "Play",
   readWork: (title: string) => `Read ${title}`,
   playWork: (title: string) => `Play ${title}`,
+  source: "Source",
   // Round
   changeBook: "Change book",
   nowSorting: "Now sorting",
@@ -181,9 +195,9 @@ const ko: Strings = {
   books: (n) => `${n}권`,
   fullText: (size) => `전문 · ${size}`,
   read: "읽기",
-  play: "시작",
   readWork: (title) => `${title} 읽기`,
   playWork: (title) => `${title} 시작`,
+  source: "출처",
   changeBook: "다른 작품",
   nowSorting: "지금 맞추는 작품",
   passagesStat: "구절",

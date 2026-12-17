@@ -3,7 +3,7 @@
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { joinSuffix } from "./repeats.mjs";
+import { joinUnits } from "./repeats.mjs";
 
 /** Bump when the review question changes, so cached answers to the old question are not reused. */
 export const REVIEW_VERSION = 1;
@@ -45,10 +45,14 @@ export function applyReviews(units, title, reviews, { joiner = " ", maxMerged = 
     if (previous && reviewable(previous, unit, joiner, maxMerged)) {
       const answer = reviews.get(reviewKey(title, previous.text, unit.text));
       if (!answer) missing++;
-      else if (answer.decision === "merge" && block.text.length + joiner.length + unit.text.length <= maxMerged) {
-        out[out.length - 1] = { ...block, suffix: joinSuffix(block.suffix, unit.suffix), text: `${block.text}${joiner}${unit.text}` };
-        merged++;
-        return;
+      else if (answer.decision === "merge") {
+        // Marks a work added where it cut a quotation or note go again (joinUnits).
+        const joined = joinUnits(block, unit, joiner);
+        if (joined.text.length <= maxMerged) {
+          out[out.length - 1] = joined;
+          merged++;
+          return;
+        }
       }
     }
     out.push({ ...unit });

@@ -1,7 +1,8 @@
-# Works in other languages
+# Work modules
 
 Each file `scripts/works/<language>/<id>.mjs` default-exports one work, and `npm run build:books` picks it up.
-The `<language>` folder is the language code (`ko`, …), and each work's `language` must match it.
+The `<language>` folder is the language code (`en`, `ko`, `lzh`, …), and each work's `language` must match it.
+English works may be modules too (`scripts/works/en/`), next to the built-in Gutenberg works in scripts/build-books.mjs.
 Files whose names start with `_` are shared helpers, not works.
 
 ```js
@@ -34,7 +35,18 @@ Optional work fields:
 
 - `format`: `"prose"` (the default for custom books), or `"verse"` only when units carry verse numbers in `suffix` (the reader
   shows them in a gutter). Line breaks (`\n`) in a passage are kept on screen in every format, so poems stay `"prose"`.
-- `joiner`: what joins two blocks when they are merged. The default is `" "`; use `"\n"` for poems so their lines stay apart.
+- `joiner`: what joins two blocks when they are merged. The default is the language's sentence joiner (`" "`, or `""` in
+  classical Chinese); use `"\n"` for poems so their lines stay apart.
+- `credit`: `{ text, url? }`, the source to credit when the text's licence asks for it (KOGL: 공공누리). The reader, the round
+  and its results show it as a small "출처 / Source" line, linked to `url` (https) in a new tab. `text` is in the
+  interface language: `{ text: "대통령기록관 · 공공누리 제1유형", url: "https://www.pa.go.kr/…" }`. Without it nothing is shown.
+- `oldHangul: true`: the text is in Old Hangul (conjoining jamo). Every passage is then set in the Old Hangul font, so old
+  and modern syllables in one word match (see "Old Hangul" below).
+
+A unit may also carry `opens` and `closes`: the marks the module added at its start and end where it cut inside a quotation
+or note, closing it in one passage and reopening it in the next (`closes: "）"`, then `opens: "（"`; scripts/works/lzh/_hdb-xml.mjs
+sets them). When the boundary review merges two such units, the mirrored marks are dropped again (`joinUnits` in
+scripts/lib/repeats.mjs), so the merged block reads as the source does.
 
 Helpers in detail:
 
@@ -43,7 +55,25 @@ Helpers in detail:
 - `units` helpers: `groupProse(paragraphs, options)` takes the options in scripts/lib/chunker.mjs, including `onDrop(text)` to count
   passages left out for being too long. `splitSentences` and `groupVerses(verses, { joiner })` are already bound to the language,
   so its budgets are scaled.
+- `groupVerses(verses, { endsSentence })`: `endsSentence(text) → boolean` replaces the punctuation rule for where a verse ends a
+  sentence (a passage keeps going to the end of one). For a text that rarely punctuates, such as the 개역한글판 Bible, the rule
+  is its verb endings: `SENTENCE_END` in scripts/works/ko/krv-bible.mjs (-니라, -더라, -도다, questions, the hortative -자 …). Give
+  the corpus tests the same rule (`OWN_ENDINGS` in src/data/books.test.ts, imported from the module) and check with
+  `node scripts/check-book.mjs <id> --lang=ko --ends="<regex>"`. The other `VERSE_DEFAULTS` of scripts/lib/chunker.mjs (`min`,
+  `max`, `maxVerses`, `sentenceMax`, `sentenceMaxVerses`) pass through too; krv-bible lets a sentence run over 16 verses.
 - `groupProse` has no "scene break" marker: to end a passage at a break, group each scene separately.
+- Paced fetching: scripts/works/ko/_http.mjs has `createPacedFetcher` (spaced requests, retried on HTTP 429/503 with
+  Retry-After) and `isCached`. Nothing in them is Korean, so an English module may use them too, with its own `stampFile`, for
+  a host that rate-limits (claude-constitution does for the Wayback Machine).
+- HWP documents: scripts/works/ko/_hwp.mjs reads HWP 5.0 text with no dependencies. `readCfb(bytes)` gives the CFB streams by
+  path, `hwpInfo(bytes)` the version and flags, `hwpParagraphs(bytes)` every paragraph as `{ section, depth, text }` (depth 0 is
+  the body; 1 and more is text inside controls: table cells such as a cover, headers and footers, text boxes) and
+  `hwpBodyText(bytes)` the body's lines. Tabs, line breaks, hyphens and fixed spaces become text; encrypted and distribution
+  documents are refused.
+- Vendored sources: when a site's robots.txt forbids automated fetching, or its download links change with every revision,
+  the files may be downloaded once and kept unchanged under `scripts/sources/<id>/`, with the module checking each file's
+  SHA-256 on every build (constituent-assembly-1948's HWP files from record.assembly.go.kr; the 삼국사기/삼국유사 ZIPs from
+  data.go.kr). The licence must allow redistributing the files as they are (both are 공공누리 제1유형).
 
 A work may also use the built-in kinds (`gutenberg` + `kind: "prose"` + `prose: {…}`) when its source is
 a Project Gutenberg text.
@@ -57,14 +87,27 @@ node scripts/build-books.mjs --only=mujeong --no-catalog --verbose
 Then `npm run build:books` writes every book and the catalog, and the boundary review
 checks each boundary between passages.
 
+Check a built work against the corpus rules before it is in the catalog:
+
+```sh
+node scripts/check-book.mjs <id> [--lang=ko|lzh] [--poems] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
+```
+
+`--lang` scales the character budgets, `--poems` lets lines end unpunctuated, `--format=code` checks prose outside code (needed
+until the catalog lists the work), `--ends` replaces the sentence-ending rule, `--cut-limit` replaces the 0.5% of passages
+allowed to end mid-sentence (for a work the corpus tests give its own limit: `--cut-limit=0.015` for krv-bible), and
+`--old-hangul` counts an Old Hangul syllable as one character (implied once the manifest lists the work as `oldHangul`).
+
 Rules for every work:
 
 - **Public domain everywhere it is served.** In Korea, an author who died before 1963 is out of copyright.
   In the US, anything published before 1931 is out of copyright, and so is a work whose author died before
   1946 (it was already public domain in Korea in 1996, so US copyright was never restored).
   Modern editions must not add copyrighted material such as annotations, modernised rewrites or translations.
+  Openly licensed texts qualify too: CC0, and 공공누리 제1유형 (free use, with the source shown in `credit`). Anything else is
+  the user's decision, recorded in the module's header.
 - **Only the work itself.** Leave out editors' notes, footnotes, glosses, tables of contents, source
-  credits and wiki markup.
+  credits and wiki markup. A credit the licence requires goes in the work's `credit`, never in the text.
 - **Faithful text.** Keep the author's words and punctuation. Fixing encoding problems and markup is fine.
 
 ## Korean conventions
@@ -79,3 +122,66 @@ Korean works appear only in the Korean interface, so all of their metadata and c
   - **Numbered parts of a story:** the bare number ("3"). The reader shows bare numbers as a grid.
   - **A story, essay or poem with no parts:** its own title. When that equals the book title, the citation shows it once.
 - **Poems:** one line per `\n` and a stanza break as `\n\n` (shown as a gap). Check with `node scripts/check-book.mjs <id> --lang=ko --poems`.
+- **공공누리 제3유형 (변경금지):** the text stays verbatim: no `stripHanjaGlosses`, no `keepPlayable` drops and no typo errata, and
+  a sentence too long for one card is cut at a comma rather than dropped (presidential-speeches groups with its own
+  `groupSpeech`, because `groupProse` drops over-long sentences and short fragments). Errors in the archive's metadata are
+  fixed only in the section labels (`DATE_ERRATA`, `TITLE_ERRATA` there).
+
+## Classical Chinese (`lzh`)
+
+Classical Chinese written in Korea (漢文: 삼국사기, 삼국유사) goes in `scripts/works/lzh/` with `language: "lzh"`.
+The Korean interface shows these works (`LOCALE_LANGUAGES` in src/i18n/strings.ts), so they follow the Korean conventions
+above: title, author, description and section labels in Korean, `englishTitle` for search.
+
+- Sentences end after 。！？ and any closing 」』”’; `，；：` never end one. Sentences, paragraphs and merged blocks are joined
+  with no space (`joiner` defaults to `""`), and `endsSentence(text, "lzh")` accepts the full-width marks. Join a source's
+  wrapped lines without a space too (`paragraphs(body, { wrap: "none" })` with the Wikisource helpers).
+- Budgets are scaled by 0.25 (`LANGUAGE_SCALE` in scripts/lib/languages.mjs): a Han character carries about three Hangul
+  syllables' worth, so `groupProse` aims at 30–80 characters a passage. Check with `node scripts/check-book.mjs <id> --lang=lzh`
+  (a passage may end on the ） of a note after its sentence: "…郡。（良州一作梁州。）").
+- The 국사편찬위원회 한국사데이터베이스 XML (삼국사기, 삼국유사) is read with scripts/works/lzh/_hdb-xml.mjs:
+  - `loadVolumes(file, sha256)` reads a vendored, SHA-pinned ZIP of the XML volumes;
+  - `paragraphText` drops 교감주, DB주석 and links, keeps the original notes (원주) in （…）, sets the edition's ASCII
+    `, . : ; ? !` in full width, removes XML whitespace and maps `<newChar>` glyphs; `levelParagraphs` also applies errata and
+    nests inner quotations as ‘…’;
+  - `groupWithNotes(groupProse, splitSentences, paragraphs, { longest, glueBelow, shortBelow, keep })` groups them: a short note
+    stays whole with its sentence, an introduction (曰。) stays with what it introduces, an over-long sentence is cut at its
+    clauses, a quotation or long note cut by a passage boundary is closed and reopened (the unit's `closes` and `opens`), and
+    fragments under `shortBelow` join across the cut. `regularVerseSpans(text, { longest })` keeps verses in regular 5- or
+    7-character lines whole.
+- Passages render with `lang="ko"`, so Hanja take their Korean forms from Noto Sans KR. It covers 4,619 of the 20,989 CJK
+  Unified Ideographs (the KS X 1001 Hanja) and 266 compatibility ideographs, none in Extension A or B: rarer characters and
+  variant forms (髙, 徳, 㑹; 6.6% of the Han characters in the 삼국사기/삼국유사 sources) come from Korean system fonts first.
+
+## Old Hangul
+
+A work whose text has Old Hangul (conjoining jamo, e.g. ᄒᆞᆫ, ᄆᆞᄋᆞᆷ, ᄯᅳᆮ) sets `oldHangul: true`:
+
+- Normalise with `normalizeKo(text, { middleDot: false })` (NFC composes only modern syllables and keeps Old Hangul jamo;
+  `middleDot: false` leaves a loose ㆍ, an arae-a typed as a letter, to be caught rather than turned into ·),
+  and keep passages with `keepPlayable(units, { oldHangul: true })`: whole syllables (L+ V+ T*, a tone mark 〮 〯 after one)
+  are fine, while malformed sequences, fillers, stray compatibility jamo (ㆍ included) and private-use code points are dropped.
+  `malformedOldHangul(text)` returns the first bad sequence, for logging.
+- Its passages are set in "Chrono Old Hangul" (`.old-hangul` in src/styles/theme.css): Allo for Latin and digits, then a
+  subset of NAVER's 나눔바른고딕 옛한글 (SIL OFL 1.1, src/assets/fonts/OFL.txt; renamed, as the licence reserves "Nanum"), then
+  Noto Sans KR. The font downloads only when such a work's text is on screen.
+- The subset (src/assets/fonts/old-hangul.woff2) covers the characters of the built Old Hangul works plus every conjoining
+  jamo. After building or changing an Old Hangul work, regenerate it (needs `pip install "fonttools[woff]"`, and uharfbuzz to
+  check that syllables still compose):
+
+  ```sh
+  python scripts/fonts/old-hangul.py
+  ```
+
+  The corpus tests fail when a work uses a syllable the subset lacks.
+- The corpus tests and check-book count an Old Hangul syllable (its L V T jamo and tone mark, or a modern syllable with an old
+  final) as one character, as a reader does: counted in code points, 한중록's passages are 16% longer.
+
+## Unpunctuated prose
+
+Prose with no punctuation (한중록) is split by scripts/works/ko/_endings.mjs. A sentence ends at a final ending ('…ᄒᆞ더니라',
+'…이로다', '…ᄒᆞ리오') unless a quotative or speech verb follows ('…ᄒᆞ라 ᄒᆞ시니', '…부녀시라 칭찬ᄒᆞ시니'), or a short speech closes
+on one within the next three words ('…ᄌᆞ식을 알냐 물너가라 ᄒᆞ시니'). `groupSentences(paragraphs, { lang })` groups those
+sentences the way `groupProse` groups punctuated ones, and cuts a sentence only when it is longer than `hardMax`, at its
+connectives ('…ᄒᆞ시니', '…ᄒᆞ고'). Give the corpus tests its `PASSAGE_END` in `OWN_ENDINGS` and check with
+`node scripts/check-book.mjs <id> --lang=ko --ends="<PASSAGE_END.source>"`.

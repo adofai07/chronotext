@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOCALES, STRINGS } from "./strings";
+import { LOCALE_LANGUAGES, LOCALES, STRINGS, localeOf } from "./strings";
 
 /** Every leaf string of a dictionary, with functions called on sample arguments. */
 function leaves(value: unknown, path = ""): Array<[string, string]> {
@@ -13,6 +13,16 @@ function leaves(value: unknown, path = ""): Array<[string, string]> {
 describe("interface strings", () => {
   it("offers English and Korean", () => {
     expect(LOCALES.map((l) => l.id)).toEqual(["en", "ko"]);
+  });
+
+  it("shows classical Chinese in the Korean interface, and each language in one interface only", () => {
+    expect(LOCALE_LANGUAGES).toEqual({ en: ["en"], ko: ["ko", "lzh"] });
+    expect(localeOf("en")).toBe("en");
+    expect(localeOf("ko")).toBe("ko");
+    expect(localeOf("lzh")).toBe("ko");
+    expect(localeOf("fr")).toBeUndefined();
+    const all = Object.values(LOCALE_LANGUAGES).flat();
+    expect(new Set(all).size).toBe(all.length);
   });
 
   it("translates every English string into Korean", () => {

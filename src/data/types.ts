@@ -22,8 +22,19 @@ export interface Passage {
   text: string;
 }
 
-/** The language a work's text is in (the interface itself stays in English). */
-export type Language = "en" | "fr" | "de" | "es" | "it" | "cs" | "pl" | "ko" | "ja" | "zh";
+/**
+ * The language a work's text is in; an interface language shows the works of its languages
+ * (LOCALE_LANGUAGES). "lzh" is classical Chinese (漢文), such as 삼국사기, shown in the Korean interface.
+ */
+export type Language = "en" | "fr" | "de" | "es" | "it" | "cs" | "pl" | "ko" | "ja" | "zh" | "lzh";
+
+/** Where a work's text comes from, shown wherever it is read (a KOGL licence asks for the source). */
+export interface WorkCredit {
+  /** In the work's interface language ("대통령기록관, 공공누리 제1유형"). */
+  text: string;
+  /** The source's page, linked from the text. */
+  url?: string;
+}
 
 export interface BookWork {
   id: string;
@@ -40,6 +51,10 @@ export interface BookWork {
   isSeries: boolean;
   yearLabel: string;
   description: string;
+  /** The source to credit, for texts whose licence asks for it. */
+  credit?: WorkCredit;
+  /** Text in Old Hangul (conjoining jamo): every passage is set in the Old Hangul font. */
+  oldHangul?: boolean;
   passages: Passage[];
 }
 
@@ -83,6 +98,7 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
   ko: "Korean",
   ja: "Japanese",
   zh: "Chinese",
+  lzh: "Classical Chinese",
 };
 
 export const CATEGORY_LABELS: Record<SourceCategory, string> = {

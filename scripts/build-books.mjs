@@ -7,7 +7,7 @@
 //   npm run build:books -- --only=x --no-catalog  # write x's book file only, leave the catalog alone
 //
 // Outputs public/books/<id>.json (compact, lazy-loaded by the app) and src/data/catalog.ts (manifest).
-// Works in other languages live in scripts/works/<language>/<id>.mjs (see scripts/works/README.md).
+// Work modules live in scripts/works/<language>/<id>.mjs, English ones in scripts/works/en (see scripts/works/README.md).
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteVersePassage, splitSentences } from "./lib/chunker.mjs";
 import { OMITTED_VERSES } from "./lib/canon.mjs";
 import { mergeRepeats, repeatKey } from "./lib/repeats.mjs";
-import { scaled } from "./lib/languages.mjs";
+import { joinerFor, scaled } from "./lib/languages.mjs";
 import { MERGED_MAX, applyReviews, loadReviews } from "./lib/review.mjs";
 import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
 import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
@@ -796,10 +796,11 @@ const BUILT_IN_WORKS = [
 ];
 
 /**
- * Works in other languages: each file in scripts/works/<language>/ default-exports one work (or an
- * array of works) in the same shape as above, plus `language`, an optional `englishTitle` and
- * `langTag`. A book may bring its own `load(helpers)` and `units(raw, helpers)` (see SOURCE_HELPERS
- * and unitsForBook) instead of a built-in kind.
+ * Work modules: each file in scripts/works/<language>/ (scripts/works/en for English) default-exports
+ * one work (or an array of works) in the same shape as above, plus `language`, an optional
+ * `englishTitle` and `langTag`, `credit` and `oldHangul` (see scripts/works/README.md). A book may
+ * bring its own `load(helpers)` and `units(raw, helpers)` (see SOURCE_HELPERS and unitsForBook)
+ * instead of a built-in kind.
  */
 async function loadWorkModules() {
   const dir = resolve(ROOT, "scripts/works");
@@ -810,6 +811,7 @@ async function loadWorkModules() {
       let module;
       try {
         module = await import(pathToFileURL(resolve(dir, language, file)).href);
+        if (module.default === undefined) throw new Error(`scripts/works/${language}/${file} has no default export`);
       } catch (error) {
         // With --only, a broken module of another work (e.g. one still being written) is skipped.
         if (!only || only.includes(file.replace(/\.mjs$/, ""))) throw error;
@@ -818,6 +820,11 @@ async function loadWorkModules() {
       }
       for (const work of [module.default].flat()) {
         if (work.language !== language) throw new Error(`scripts/works/${language}/${file}: language must be "${language}"`);
+        // A credit is shown as a line of text, linked to its https URL when there is one.
+        const { credit } = work;
+        if (credit !== undefined && (typeof credit?.text !== "string" || !credit.text.trim() || (credit.url !== undefined && !/^https:\/\/\S+$/.test(credit.url)))) {
+          throw new Error(`scripts/works/${language}/${file}: credit must be { text, url? } with an https url`);
+        }
         works.push(work);
       }
     }
@@ -1099,7 +1106,7 @@ function unitsForBook(book, raw, id, reread, lang = "en") {
       const before = section.paragraphs.length;
       // Sentences (30+ characters) found verbatim earlier are re-read; the rest of the session stays.
       const isReread = (sentence) => repeatKey(sentence).length >= 30 && reread.earlier.includes(repeatKey(sentence));
-      section.paragraphs = section.paragraphs.map((p) => splitSentences(p, { lang }).filter((s) => !isReread(s)).join(" ")).filter((p) => /\p{L}/u.test(p));
+      section.paragraphs = section.paragraphs.map((p) => splitSentences(p, { lang }).filter((s) => !isReread(s)).join(joinerFor(lang))).filter((p) => /\p{L}/u.test(p));
       if (verbose && before > section.paragraphs.length) console.log(`${id}: ${section.label}: ${before - section.paragraphs.length} paragraph(s) fully re-read`);
     }
   }
@@ -1165,12 +1172,13 @@ for (const work of WORKS) {
     }
   }
   // A passage repeated word for word elsewhere cannot be placed, so each copy joins a neighbour.
-  // Lines of a play or poem stay on their own lines when blocks are joined (a work may set `joiner`).
-  const joiner = work.joiner ?? (["play", "playset", "transcript"].includes(work.books[0].kind) ? "\n" : " ");
+  // Lines of a play or poem stay on their own lines when blocks are joined (a work may set `joiner`);
+  // running text joins like sentences of its language (no space in classical Chinese).
+  const lang = work.language;
+  const joiner = work.joiner ?? (["play", "playset", "transcript"].includes(work.books[0].kind) ? "\n" : joinerFor(lang));
   // PEPs share boilerplate sections ("Security Implications: None known."), so a repeat may join the
   // neighbouring section of its PEP.
   const peps = work.books[0].kind === "peps";
-  const lang = work.language;
   const deduped = mergeRepeats(chunks, {
     joiner,
     maxLength: scaled(650, lang),
@@ -1242,6 +1250,8 @@ function manifestEntry(work, books, passageCount, bytes) {
       "prose",
     yearLabel: work.yearLabel,
     description: work.description,
+    ...(work.credit ? { credit: work.credit } : {}),
+    ...(work.oldHangul ? { oldHangul: true } : {}),
     passageCount,
     bookCount: books.length,
     books,

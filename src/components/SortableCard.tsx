@@ -27,6 +27,8 @@ export interface CardFaceProps {
   format?: TextFormat;
   /** The text's language (BCP 47), so it is read and set in the right font. */
   lang?: string;
+  /** The work is in Old Hangul: its text is set in the Old Hangul font. */
+  oldHangul?: boolean;
   controls?: ReactNode;
 }
 
@@ -52,20 +54,25 @@ function withCodeSpans(line: string) {
   );
 }
 
-/** Passage body: keeps verse line breaks, sets play speaker names as bold small labels and code in Fira Code. */
+/**
+ * Passage body: keeps verse line breaks, sets play speaker names as bold small labels and code in Fira
+ * Code. An Old Hangul work's text is set in the Old Hangul font, so its old and modern syllables match.
+ */
 export function PassageText({
   text,
   format,
   lang,
+  oldHangul = false,
   className = "text-[0.98rem] font-medium leading-[1.5] sm:text-[1.05rem]",
 }: {
   text: string;
   format: TextFormat;
   lang?: string;
+  oldHangul?: boolean;
   className?: string;
 }) {
   return (
-    <div lang={lang} className={className}>
+    <div lang={lang} className={oldHangul ? `old-hangul ${className}` : className}>
       {(format === "code" ? text.split(CODE_BLOCK_RE) : [text]).map((part, p) =>
         p % 2 ? (
           <pre key={p} className="code-block">
@@ -96,7 +103,7 @@ export function PassageText({
 }
 
 /** Presentational colored sentence block (used in the list, the drag overlay and the results). */
-export function CardFace({ passage, colorIndex, citation, locked, result, overlay, format, lang, controls }: CardFaceProps) {
+export function CardFace({ passage, colorIndex, citation, locked, result, overlay, format, lang, oldHangul, controls }: CardFaceProps) {
   const { t } = useLocale();
   const exact = result && result.submittedIndex === result.trueIndex;
   const style: CSSProperties = {
@@ -137,7 +144,7 @@ export function CardFace({ passage, colorIndex, citation, locked, result, overla
             )}
           </div>
         )}
-        <PassageText text={passage.text} format={format ?? "prose"} lang={lang} />
+        <PassageText text={passage.text} format={format ?? "prose"} lang={lang} oldHangul={oldHangul} />
         {result && (
           <TimelineBar
             className="mt-auto pt-1"
@@ -183,6 +190,7 @@ interface SortableCardProps {
   projectedIndex: number | null;
   format: TextFormat;
   lang?: string;
+  oldHangul?: boolean;
   getNewIndex: NewIndexGetter;
   style?: CSSProperties;
 }
@@ -197,6 +205,7 @@ export function SortableCard({
   projectedIndex,
   format,
   lang,
+  oldHangul,
   getNewIndex,
   style,
 }: SortableCardProps) {
@@ -225,6 +234,7 @@ export function SortableCard({
           locked={locked}
           format={format}
           lang={lang}
+          oldHangul={oldHangul}
           controls={<DragHandle />}
         />
       </div>

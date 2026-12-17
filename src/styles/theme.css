@@ -7,6 +7,19 @@
   letter-spacing: 0.02em;
 }
 
+/* Old Hangul works (oldHangul in the catalog) set their passages in a subset of NAVER's
+   NanumBarunGothic YetHangul (OFL 1.1, renamed as the licence requires; see src/assets/fonts and
+   scripts/fonts/old-hangul.py). Its GSUB composes conjoining jamo (ᄒᆞᆫ) into syllables, and its modern
+   syllables match them. Only text in .old-hangul uses it, so it downloads only when such a work is
+   on screen; until then the text waits rather than showing loose jamo. */
+@font-face {
+  font-family: "Chrono Old Hangul";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../assets/fonts/old-hangul.woff2") format("woff2");
+}
+
 /* ── Swiss theme tokens ──────────────────────────────────────────────────────
    Light: warm archival paper. Dark: matte charcoal. Block colours are tuned per
    theme so the paired ink always clears WCAG AA (checked in theme.test.ts). */
@@ -160,6 +173,11 @@ select {
   /* Hangul syllables fill the whole em box, so stacked lines need more room. */
   :lang(ko) .display {
     line-height: 1.15;
+  }
+
+  /* Latin and digits stay in Allo; every Hangul syllable, old or modern, comes from the Old Hangul font. */
+  .old-hangul {
+    font-family: "Allo", "Chrono Old Hangul", "Noto Sans KR Variable", system-ui, -apple-system, sans-serif;
   }
 
   .rule-t {

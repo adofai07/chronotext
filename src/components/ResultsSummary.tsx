@@ -5,6 +5,7 @@ import { useLocale } from "../i18n/locale";
 import type { StreakState } from "../utils/gameEngine";
 import { slotLabel } from "../utils/gameEngine";
 import type { Round } from "../utils/round";
+import { SourceCredit } from "./SourceCredit";
 import { TimelineBar } from "./TimelineBar";
 
 interface ResultsSummaryProps {
@@ -76,6 +77,7 @@ export function ResultsSummary({ round, streak, onNewRound, onChangeBook, onRead
           }))}
           ariaLabel={t.roundPositions(round.solution.map((id) => `${Math.round(round.cards[id].locationPercent)}%`).join(", "))}
         />
+        <SourceCredit credit={round.work.credit} className="mt-4" />
       </div>
 
       <div className="mt-8 grid gap-2 sm:grid-cols-2">

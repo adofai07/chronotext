@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { balanceQuotes, continuesQuotation, detectQuoteStyle, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteDepthAfter, quoteVersePassage, splitSentences } from "./chunker.mjs";
+import { balanceQuotes, continuesQuotation, detectQuoteStyle, endsSentence, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteDepthAfter, quoteVersePassage, splitSentences } from "./chunker.mjs";
+import { joinerFor, scaled } from "./languages.mjs";
 import { cleanInline, containsBoilerplate, extractSubStory, stripBracketBlocks, stripGutenbergBoilerplate, toParagraphs } from "./gutenberg.mjs";
 import { isJunkParagraph, parseBible, parseBibleJson, parsePlay, parseProse, romanToInt, titleCase } from "./parsers.mjs";
 import { BIBLE_CANON } from "./canon.mjs";
-import { joinSuffix, mergeRepeats } from "./repeats.mjs";
+import { joinSuffix, joinUnits, mergeRepeats } from "./repeats.mjs";
 import { applyReviews, reviewKey } from "./review.mjs";
 import { joinLineQuotes, parsePep, parseSpacelog, pepHeader } from "./sources.mjs";
 
@@ -122,6 +123,39 @@ describe("languages", () => {
     expect(dropped).toHaveLength(1);
   });
 
+  it("splits classical Chinese after 。！？ and their closing quotation marks, with no space between sentences", () => {
+    const lzh = (text) => splitSentences(text, { lang: "lzh" });
+    expect(lzh("始祖姓朴氏，諱赫居世。前漢孝宣帝五鳳元年甲子，即位。號居西干！時年十三？")).toEqual([
+      "始祖姓朴氏，諱赫居世。", "前漢孝宣帝五鳳元年甲子，即位。", "號居西干！", "時年十三？",
+    ]);
+    expect(lzh("王曰：「善。」遂行。曰『可乎？』")).toEqual(["王曰：「善。」", "遂行。", "曰『可乎？』"]);
+    // A stray space is not kept, and ， ； ： never end a sentence.
+    expect(lzh("國號徐那伐。 先是，朝鮮遺民；分居山谷之間")).toEqual(["國號徐那伐。", "先是，朝鮮遺民；分居山谷之間"]);
+    // Editions punctuated with Latin marks split the same way.
+    expect(lzh("始祖姓朴氏,諱赫居世.前漢孝宣帝五鳳元年甲子,即位.號居西干!")).toEqual(["始祖姓朴氏,諱赫居世.", "前漢孝宣帝五鳳元年甲子,即位.", "號居西干!"]);
+    expect(endsSentence("分居山谷之間。」", "lzh")).toBe(true);
+    expect(endsSentence("分居山谷之間。」")).toBe(false); // other languages keep the Latin rule
+    expect(endsSentence("先是，朝鮮遺民；", "lzh")).toBe(false);
+  });
+
+  it("scales classical Chinese to 0.25 of the English budgets and joins its sentences without spaces", () => {
+    expect(scaled(320, "lzh")).toBe(80);
+    expect(joinerFor("lzh")).toBe("");
+    expect(joinerFor("ko")).toBe(" ");
+    const sentences = Array.from({ length: 30 }, (_, i) => `${"王".repeat(10 + (i % 7))}${i}年。`);
+    const passages = groupProse([sentences.join("")], { lang: "lzh" });
+    expect(passages.length).toBeGreaterThan(1);
+    expect(passages.join("")).toBe(sentences.join("")); // nothing lost, no space added
+    for (const passage of passages) {
+      expect(passage).not.toMatch(/\s/);
+      expect(passage.length).toBeLessThanOrEqual(Math.round(320 * 0.25));
+      expect(passage.endsWith("。")).toBe(true);
+    }
+    // Paragraphs and verses join the same way.
+    expect(groupProse(["王曰善。", "遂行。"], { lang: "lzh", minKeep: 0 })).toEqual(["王曰善。遂行。"]);
+    expect(groupVerses([{ verse: 1, text: "王曰善。" }, { verse: 2, text: "遂行。" }], { lang: "lzh" })[0].text).toBe("王曰善。遂行。");
+  });
+
   it("groups a poem's lines in Korean budgets, keeping line breaks", () => {
     const lines = Array.from({ length: 12 }, (_, i) => ({ verse: i + 1, text: `${i + 1}행 별 헤는 밤에 바람이 분다` }));
     const groups = groupVerses(lines, { lang: "ko", joiner: "\n" });
@@ -182,6 +216,22 @@ describe("groupVerses", () => {
       [5, 5],
     ]);
     expect(groups[1].text.startsWith("Jesus wept. Then said")).toBe(true);
+  });
+
+  it("takes a work's own rule for where a verse ends a sentence", () => {
+    // 개역한글판 verses rarely end with a full stop; the endings carry the sentence.
+    const verses = [
+      { verse: 1, text: "태초에 하나님이 천지를 창조하시니라" },
+      { verse: 2, text: "땅이 혼돈하고 공허하며 흑암이 깊음 위에 있고 하나님의 신은 수면에 운행하시니라" },
+      { verse: 3, text: "하나님이 가라사대 빛이 있으라 하시매 빛이 있었고" },
+      { verse: 4, text: "그 빛이 하나님의 보시기에 좋았더라 하나님이 빛과 어두움을 나누사" },
+      { verse: 5, text: "빛을 낮이라 칭하시고 어두움을 밤이라 칭하시니라 저녁이 되며 아침이 되니 이는 첫째 날이니라" },
+    ];
+    const ends = (text) => /(니라|더라|하라|도다|리라|로다|소서|니이다)[.!?]?$/.test(text);
+    const groups = groupVerses(verses, { lang: "ko", min: 20, maxVerses: 1, endsSentence: ends });
+    // Verses 3–4 run on to the end of their sentence in 5; with punctuation alone, every verse would run on.
+    expect(groups.map((g) => [g.from, g.to])).toEqual([[1, 1], [2, 2], [3, 5]]);
+    expect(groupVerses(verses, { lang: "ko", min: 20, maxVerses: 1 }).map((g) => [g.from, g.to])).toEqual([[1, 5]]);
   });
 
   it("keeps a verse that opens in lower case with the sentence it continues", () => {
@@ -254,6 +304,21 @@ describe("Boundary review (applying cached answers)", () => {
     expect(out).toEqual([{ ...units[0], suffix: "3–4", text: "And God said, Let there be light. And God saw the light." }]);
     expect(applyReviews(units, "BSB", answers("KJV", [[units[0].text, units[1].text, "merge"]])).units).toHaveLength(2);
   });
+
+  it("drops the marks a work added where it cut a quotation or note, and only those", () => {
+    const units = [
+      { ...unit("王曰。“臣聞‘吾聞之。’”"), closes: "’”" },
+      { ...unit("“‘古之道也。’”（一云。）"), opens: "“‘", closes: "）" },
+      { ...unit("（又云。）"), opens: "（" },
+    ];
+    const merge = (list) => answers("史", list.slice(1).map((u, i) => [list[i].text, u.text, "merge"]));
+    const { units: out } = applyReviews(units, "史", merge(units), { joiner: "" });
+    expect(out).toEqual([{ bookIndex: 0, section: "Chapter 1", suffix: undefined, text: "王曰。“臣聞‘吾聞之。古之道也。’”（一云。又云。）" }]);
+    // Marks that do not mirror each other are the source's own, so the units join verbatim.
+    const own = [{ ...unit("曰。“甲。”"), closes: "”" }, { ...unit("（乙。）"), opens: "（" }];
+    expect(applyReviews(own, "史", merge(own), { joiner: "" }).units[0].text).toBe("曰。“甲。”（乙。）");
+    expect(joinUnits(units[1], units[2], "")).toMatchObject({ opens: "“‘", text: "“‘古之道也。’”（一云。又云。）" });
+  });
 });
 
 describe("verbatim repeats", () => {
@@ -286,6 +351,16 @@ describe("verbatim repeats", () => {
     const { units } = mergeRepeats([unit(long, "Day 2"), unit("The charter applies to all defendants equally.", "Day 2"), unit("The charter applies to all defendants equally.", "Day 9"), unit("Next witness.", "Day 9")], { maxLength: 300 });
     expect(units[0].text.endsWith("at length.")).toBe(true);
     expect(units[1].text).toBe("The court then adjourned. The charter applies to all defendants equally.");
+  });
+
+  it("borrows a classical Chinese sentence without a space, and never a line of a poem", () => {
+    const long = `${"王幸南郊。".repeat(20)}大赦。`;
+    const lzh = { joiner: "", maxLength: 60, sentences: { lang: "lzh" } };
+    const { units } = mergeRepeats([unit(long, "卷一"), unit("冬十月，地震。", "卷一"), unit("冬十月，地震。", "卷二"), unit("夏旱。", "卷二")], lzh);
+    expect(units[0].text).toBe("王幸南郊。".repeat(20));
+    expect(units[1].text).toBe("大赦。冬十月，地震。");
+    const poem = mergeRepeats([unit(long, "A"), unit("Same line", "A"), unit("Same line", "B")], { joiner: "\n", maxLength: 60 });
+    expect(poem.units[0].text).toBe(`${long}\nSame line`);
   });
 
   it("joins verse and section-number suffixes into ranges", () => {
