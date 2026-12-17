@@ -292,6 +292,29 @@ describe("work-specific structure", () => {
   });
 });
 
+describe("Korean works", () => {
+  const KOREAN = CATALOG.filter((w) => w.language === "ko");
+  // Shown only in the Korean interface, so metadata and citations are Korean ("B사감과 러브레터" has one Latin letter).
+  const ENGLISH_WORDS = /[A-Za-z]{2,}/;
+  /** The authors' own Latin-letter titles: a section of 이상's 동해 and two of 박용철's poems. */
+  const AUTHORS_LATIN = new Set(["TEXT", "Be nobler!", "Invocation"]);
+
+  it("lists the first eleven Korean works, by category", () => {
+    expect(KOREAN.map((w) => w.id).sort()).toEqual([
+      "bang-jeong-hwan-stories", "colonial-era-poems", "hyeon-jin-geon-stories", "kang-kyeong-ae-fiction", "kim-dong-in-stories",
+      "kim-yu-jeong-stories", "maui-taeja", "modern-korean-essays", "sangnoksu", "yi-hyo-seok-stories", "yi-sang-fiction",
+    ]);
+    expect(filterCatalog(KOREAN, "novels").map((w) => w.id).sort()).toEqual(["maui-taeja", "sangnoksu"]);
+    expect(filterCatalog(KOREAN, "plays-epics").map((w) => w.id)).toEqual(["colonial-era-poems"]);
+  });
+
+  it.each(KOREAN.map((w) => [w.id, w] as const))("%s: metadata and citations are in Korean", (id, work) => {
+    for (const field of [work.title, work.author, work.description, ...work.books]) expect(field, id).not.toMatch(ENGLISH_WORDS);
+    for (const field of [work.title, work.author, work.description]) expect(field, id).toMatch(/[가-힣]/);
+    for (const [, label] of read(id).sections) if (!AUTHORS_LATIN.has(label)) expect(label, id).not.toMatch(ENGLISH_WORDS);
+  });
+});
+
 describe("third wave: memoirs, letters, documents and more", () => {
   const labels = (id: string) => read(id).sections.map(([, label]) => label);
 
