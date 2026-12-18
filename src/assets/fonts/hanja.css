@@ -54,3 +54,12 @@
   src: url("./hanja-symbols.woff2?no-inline") format("woff2");
   unicode-range: U+269C;
 }
+
+@font-face {
+  font-family: "Chrono Hanja";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./hanja-ext.woff2?no-inline") format("woff2");
+  unicode-range: U+20202, U+20332, U+20545, U+20937, U+209B8, U+20E08, U+211AE, U+212A0, U+2137C, U+213BA, U+21678, U+21BC3, U+220C4, U+22214, U+2231C, U+223AA, U+2263D, U+22B36, U+234FD, U+236FB, U+23CDA, U+23D60, U+2499C, U+24A0F, U+24B01, U+24D36, U+255AA, U+25779, U+25B07, U+26461, U+265AE, U+26840, U+26E10, U+27A0F, U+27ABF, U+27D25, U+27D28, U+27D64, U+282B1, U+284CD, U+28622, U+28941, U+28A50, U+28D92, U+28D9A, U+2A0EC, U+2A279;
+}

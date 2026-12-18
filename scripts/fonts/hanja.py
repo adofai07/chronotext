@@ -13,7 +13,10 @@ axis where the source has one (any other axis, such as Noto Sans' width, is pinn
 - Noto Sans CJK KR (the variable OTF of notofonts/noto-cjk at a pinned commit, Korean forms);
 - Source Sans 3, the design Noto Sans KR's Latin and Greek follow;
 - Noto Sans, Noto Sans Math and Noto Sans Symbols (google/fonts at a pinned commit), for the rest. Noto Sans Math has
-  no wght axis, so what it draws (∼ ⋅) keeps its one weight.
+  no wght axis, so what it draws (∼ ⋅) keeps its one weight;
+- Plangothic P1 (the Plangothic Project's release V2.9.5795), a companion to Source Han Sans, Noto Sans CJK's design,
+  that draws every Han character of the CJK extensions from B on: the rarest variants of the 漢文 works (𠕅 𤨏 𨘢).
+  It has one weight, like Noto Sans Math, and Mainland Chinese forms, the only ones it has.
 
 The sources differ in outline format (TrueType and CFF2) and axes, so each is its own file under one family. It
 covers the characters the built books (every string in public/books/*.json) or the interface sources (src, not tests)
@@ -23,8 +26,8 @@ letter, format controls not at all, and right-to-left scripts (a Hebrew or Arabi
 for them, as joining needs layout rules the subsets drop; none of them is looked for. It writes to src/assets/fonts:
 
 - hanja.woff2 (from Noto Sans KR), hanja-cjk.woff2 (Noto Sans CJK KR), hanja-latin.woff2 (Source Sans 3),
-  hanja-sans.woff2 (Noto Sans), hanja-math.woff2 (Noto Sans Math) and hanja-symbols.woff2 (Noto Sans Symbols), each
-  only if one of its characters is wanted;
+  hanja-sans.woff2 (Noto Sans), hanja-math.woff2 (Noto Sans Math), hanja-symbols.woff2 (Noto Sans Symbols) and
+  hanja-ext.woff2 (Plangothic P1), each only if one of its characters is wanted;
 - hanja.css, their @font-face rules, each with a unicode-range of exactly its characters, so a file downloads
   only when one of them is on screen (src/styles/theme.css imports it and lists "Chrono Hanja" after Noto Sans KR).
   The URLs end in ?no-inline, or Vite would inline the files under 4 KB into the app's stylesheet, which every page
@@ -35,9 +38,10 @@ for them, as joining needs layout rules the subsets drop; none of them is looked
 - OFL-hanja.txt, the copyright notice of each source used and the licence they share.
 
 All of them are under the SIL Open Font License 1.1 (Noto Sans KR and Noto Sans CJK KR with the same Adobe copyright,
-whose notice is google/fonts' ofl/notosanskr/OFL.txt at the pinned commit). The licence reserves "Source" and Noto is
-Google's trademark, so the subsets are renamed and neither name identifies them; the copyright and description (name
-IDs 0 and 10) credit the sources. No GSUB or GPOS rule changes these characters in Korean text, so the subsets keep
+whose notice is google/fonts' ofl/notosanskr/OFL.txt at the pinned commit; Plangothic's licence file has no notice, so
+its notice is the font's own copyright record). The licences reserve "Source", "Plangothic" and "遍黑", and Noto is
+Google's trademark, so the subsets are renamed and none of these names identifies them; the copyright and description
+(name IDs 0 and 10) credit the sources. No GSUB or GPOS rule changes these characters in Korean text, so the subsets keep
 none; HarfBuzz checks that each character shapes to the full font's glyph and advance at weights 100, 400, 700 and 900.
 
 Rerun it after a work is (re)built, so new characters are covered:
@@ -76,8 +80,9 @@ ALLO = ROOT / "node_modules/allo-font/fonts/webfonts/AlloVariable.woff2"
 FAMILY = "Chrono Hanja"
 LICENSE = "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
 LICENSE_URL = "https://openfontlicense.org"
-# The licence's Reserved Font Name and Google's trademark: only the copyright and description records may carry them.
-RESERVED = re.compile(r"\bSource\b|Noto", re.IGNORECASE)
+# The licences' Reserved Font Names (Plangothic's also in its Japanese name) and Google's trademark: only the copyright
+# and description records may carry them.
+RESERVED = re.compile(r"\bSource\b|Noto|Plangothic|遍黑|プランゴシック", re.IGNORECASE)
 
 
 @dataclass
@@ -94,10 +99,12 @@ class Source:
     licence: Download  # its OFL.txt
     family: str  # as the credit names it
     renames: list  # (source name, Chrono Hanja name) pairs for the name table
+    notice: str = ""  # the copyright notice, where the licence file has none of its own
 
 
 # The google/fonts commit the later sources are pinned to, the one that added Noto Sans 2.015 (a variable font).
 GOOGLE_FONTS = "https://raw.githubusercontent.com/google/fonts/2984c575fdce412ee02b2baaba67672b9a9434d8/ofl"
+PLANGOTHIC = "https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project"
 # Noto Sans KR and Noto Sans CJK KR have the same Adobe copyright and licence.
 ADOBE = Download(
     "https://raw.githubusercontent.com/google/fonts/4efc2774c63917927efe769ca845def6bd6debae/ofl/notosanskr/OFL.txt",
@@ -186,6 +193,24 @@ SOURCES = [
         ),
         "Noto Sans Symbols (google/fonts)",
         [("Noto Sans Symbols", FAMILY), ("NotoSansSymbols", "ChronoHanjaSymbols")],
+    ),
+    Source(
+        "hanja-ext.woff2",
+        Download(
+            f"{PLANGOTHIC}/releases/download/V2.9.5795/PlangothicP1-Regular.ttf",
+            "550b5d0775b15405946b18f4843df439a51e69508d7e6778d94c1f7a53dc5ad6",
+            "PlangothicP1-Regular-V2.9.5795.ttf",
+        ),
+        # The licence file at the release's commit.
+        Download(
+            "https://raw.githubusercontent.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project/51485203670f18b6f5fa40913ffcde55027ddcb1/LICENSE-OFL.txt",
+            "e564f06d018e7b95bc3594c96a17f1d41865af4038c375e7aa974dd69df38602",
+            "OFL-plangothic-51485203670f18b6f5fa40913ffcde55027ddcb1.txt",
+        ),
+        "Plangothic P1 (Plangothic Project)",
+        [("Plangothic P1", FAMILY), ("PlangothicP1", "ChronoHanjaExt"), ("プランゴシックP1", FAMILY), ("遍黑體P1", FAMILY), ("遍黑体P1", FAMILY)],
+        # The font's copyright record, and the names the project's README reserves.
+        f"Copyright (c) 2024 by Fitzgerald P. Köeingsegg. All rights reserved. Reserved Font Names: \"Plangothic\" and \"遍黑\" ({PLANGOTHIC}).",
     ),
 ]
 
@@ -304,9 +329,11 @@ def licence(sources):
     """OFL-hanja.txt: the copyright notices of the sources, then the licence text they share (the same in each OFL.txt
     but for line breaks and the address of the FAQ)."""
     notices, texts = [], {}
-    for file in {source.licence.cache: source.licence for source in sources}.values():
-        notice, _, text = download(file).decode("utf-8").replace("\r\n", "\n").strip().partition("\n\n")
-        notices.append(notice)
+    for file, notice in {source.licence.cache: (source.licence, source.notice) for source in sources}.values():
+        content = download(file).decode("utf-8").replace("\r\n", "\n").strip()
+        # A licence file with no notice of its own (Plangothic's) is the licence text alone.
+        own, _, text = ("", "", content) if notice else content.partition("\n\n")
+        notices.append(notice or own)
         texts.setdefault(re.sub(r"\s+", " ", re.sub(r"https?://\S+", "", text)), text)
     if len(texts) > 1:
         raise SystemExit("the sources' OFL.txt files differ in more than their notices; check them before shipping one licence text")

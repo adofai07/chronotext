@@ -480,6 +480,10 @@ describe("Han characters", () => {
       expect([...used].filter((ch) => !inSlices(ch.codePointAt(0)!) && !known.has(ch)).join(""), id).toBe("");
     }
   });
+
+  it("all have a font: none is left to the system's fonts", () => {
+    expect([...hanja.missing].filter((ch) => ch.match(CJK)).join("")).toBe("");
+  });
 });
 
 describe("third wave: memoirs, letters, documents and more", () => {

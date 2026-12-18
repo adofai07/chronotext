@@ -212,7 +212,8 @@ above: title, author, description and section labels in Korean, `englishTitle` f
 - Passages render with `lang="ko"`, so Hanja take their Korean forms from Noto Sans KR. Its slices cover 4,619 of the 20,989
   CJK Unified Ideographs (the KS X 1001 Hanja) and 266 compatibility ideographs, none in Extension A or B; rarer characters
   and variant forms (国, 髙, 㑹) come from "Chrono Hanja", a subset of the full Noto Sans KR and, for what that lacks, Noto Sans
-  CJK KR (SIL OFL 1.1, src/assets/fonts/OFL-hanja.txt; renamed, as the licence reserves "Source"). It holds exactly the
+  CJK KR, and for the rarest, which that lacks too (𠕅, 𤨏), Plangothic P1 (SIL OFL 1.1, src/assets/fonts/OFL-hanja.txt; renamed, as
+  the licences reserve "Source" and "Plangothic"). It holds exactly the
   characters the books and the interface use that the slices lack, so after building a work that may bring new ones,
   regenerate it (needs `pip install "fonttools[woff]" uharfbuzz`; the corpus tests fail on a character it lacks):
 

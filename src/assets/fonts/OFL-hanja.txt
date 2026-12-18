@@ -3,6 +3,7 @@ Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Sour
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/math)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
+Copyright (c) 2024 by Fitzgerald P. Köeingsegg. All rights reserved. Reserved Font Names: "Plangothic" and "遍黑" (https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
