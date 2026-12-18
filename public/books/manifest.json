@@ -276,14 +276,14 @@
     "format": "prose",
     "yearLabel": "2026",
     "description": "All seven parts, from Anthropic's mission to 'A final word' — helpfulness, honesty, hard constraints, safety and Claude's nature.",
-    "passageCount": 694,
+    "passageCount": 528,
     "unitCount": 774,
     "bookCount": 1,
     "books": [
       "Claude's Constitution"
     ],
     "file": "books/claude-constitution.json",
-    "bytes": 190865
+    "bytes": 188973
   },
   {
     "id": "crime-and-punishment",
@@ -656,14 +656,14 @@
     "format": "prose",
     "yearLabel": "1859",
     "description": "The 1859 first edition, all fourteen chapters — from pigeon fanciers and the struggle for existence to the entangled bank.",
-    "passageCount": 2943,
+    "passageCount": 2504,
     "unitCount": 3230,
     "bookCount": 1,
     "books": [
       "On the Origin of Species"
     ],
     "file": "books/origin-of-species.json",
-    "bytes": 907928
+    "bytes": 903069
   },
   {
     "id": "openai-model-spec",
@@ -675,14 +675,14 @@
     "format": "code",
     "yearLabel": "2026",
     "description": "The 29 October 2026 release, from the chain of command to Be creative — every principle with its commentary, the example conversations and the remarks on them removed.",
-    "passageCount": 459,
+    "passageCount": 344,
     "unitCount": 490,
     "bookCount": 1,
     "books": [
       "OpenAI Model Spec"
     ],
     "file": "books/openai-model-spec.json",
-    "bytes": 121156
+    "bytes": 119834
   },
   {
     "id": "othello",
@@ -1356,14 +1356,14 @@
     "format": "prose",
     "yearLabel": "2004",
     "description": "All thirteen chapters, from 'We Have Some Planes' to 'How to Do It? A Different Way of Organizing the Government.'",
-    "passageCount": 4091,
+    "passageCount": 3735,
     "unitCount": 4929,
     "bookCount": 1,
     "books": [
       "The 9/11 Commission Report"
     ],
     "file": "books/911-commission-report.json",
-    "bytes": 1199247
+    "bytes": 1195128
   },
   {
     "id": "pinocchio",
@@ -1433,14 +1433,14 @@
     "format": "verse",
     "yearLabel": "c. 5th c. BCE",
     "description": "Thirteen chapters of numbered maxims, Laying Plans to The Use of Spies — Giles's commentary removed.",
-    "passageCount": 310,
+    "passageCount": 258,
     "unitCount": 326,
     "bookCount": 1,
     "books": [
       "The Art of War"
     ],
     "file": "books/art-of-war.json",
-    "bytes": 65282
+    "bytes": 64505
   },
   {
     "id": "franklin-autobiography",
@@ -1729,14 +1729,14 @@
     "format": "prose",
     "yearLabel": "1848",
     "description": "From 'A spectre is haunting Europe' through Sections I–IV.",
-    "passageCount": 266,
+    "passageCount": 252,
     "unitCount": 315,
     "bookCount": 1,
     "books": [
       "The Communist Manifesto"
     ],
     "file": "books/communist-manifesto.json",
-    "bytes": 75104
+    "bytes": 74952
   },
   {
     "id": "count-of-monte-cristo",
@@ -1807,7 +1807,7 @@
     "format": "prose",
     "yearLabel": "1776–1992",
     "description": "All eighty-five Federalist Papers, with the Declaration, the Articles of Confederation, the Constitution and its twenty-seven amendments, in the order they were written.",
-    "passageCount": 3891,
+    "passageCount": 3064,
     "unitCount": 4470,
     "bookCount": 5,
     "books": [
@@ -1818,7 +1818,7 @@
       "The Amendments"
     ],
     "file": "books/us-founding-documents.json",
-    "bytes": 1224606
+    "bytes": 1214609
   },
   {
     "id": "frog-prince",
@@ -1944,14 +1944,14 @@
     "format": "prose",
     "yearLabel": "1858",
     "description": "Lincoln's speeches in all seven joint debates, Ottawa to Alton (Douglas's are not in this edition).",
-    "passageCount": 995,
+    "passageCount": 878,
     "unitCount": 1317,
     "bookCount": 1,
     "books": [
       "The Lincoln–Douglas Debates"
     ],
     "file": "books/lincoln-douglas-debates.json",
-    "bytes": 351382
+    "bytes": 350135
   },
   {
     "id": "little-match-girl",
@@ -2159,14 +2159,14 @@
     "format": "prose",
     "yearLabel": "1532",
     "description": "The dedication to Lorenzo de' Medici and all twenty-six chapters, from hereditary principalities to the exhortation to free Italy.",
-    "passageCount": 534,
+    "passageCount": 463,
     "unitCount": 599,
     "bookCount": 1,
     "books": [
       "The Prince"
     ],
     "file": "books/the-prince.json",
-    "bytes": 175607
+    "bytes": 174804
   },
   {
     "id": "the-secret-garden",
@@ -2484,7 +2484,7 @@
     "format": "prose",
     "yearLabel": "1803–2010",
     "description": "Twenty-four landmark cases from Marbury v. Madison to Citizens United, with their concurrences and dissents.",
-    "passageCount": 6166,
+    "passageCount": 5498,
     "unitCount": 8119,
     "bookCount": 24,
     "books": [
@@ -2514,7 +2514,7 @@
       "Citizens United v. FEC (2010)"
     ],
     "file": "books/supreme-court.json",
-    "bytes": 2148958
+    "bytes": 2141110
   },
   {
     "id": "war-and-peace",
@@ -2844,7 +2844,7 @@
       "text": "국사편찬위원회 한국사데이터베이스 원문, 공공누리 제1유형",
       "url": "https://www.data.go.kr/data/15053635/fileData.do"
     },
-    "passageCount": 2915,
+    "passageCount": 2808,
     "unitCount": 3308,
     "bookCount": 4,
     "books": [
@@ -2854,7 +2854,7 @@
       "열전"
     ],
     "file": "books/samguk-sagi.json",
-    "bytes": 574900
+    "bytes": 573463
   },
   {
     "id": "samguk-yusa",
@@ -2871,7 +2871,7 @@
       "text": "국사편찬위원회 한국사데이터베이스 원문, 공공누리 제1유형",
       "url": "https://www.data.go.kr/data/15053634/fileData.do"
     },
-    "passageCount": 1244,
+    "passageCount": 1169,
     "unitCount": 1514,
     "bookCount": 8,
     "books": [
@@ -2885,7 +2885,7 @@
       "효선"
     ],
     "file": "books/samguk-yusa.json",
-    "bytes": 304017
+    "bytes": 303017
   },
   {
     "id": "sangnoksu",
