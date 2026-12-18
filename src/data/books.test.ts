@@ -275,9 +275,9 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
       long += lengths.filter((n) => n > chars(650, language)).length;
       const median = lengths[Math.floor(lengths.length / 2)];
       expect(median, language).toBeGreaterThanOrEqual(chars(SHORT_TALES.has(id) ? 60 : 100, language));
-      // Reviewed merges join context-poor neighbours, so typical blocks run longer, most in a work of long
-      // turns (the 1948 Assembly debates).
-      expect(median, language).toBeLessThanOrEqual(chars(400, language));
+      // Reviewed merges join context-poor neighbours, so typical blocks run longer, most in works of long
+      // paragraphs or turns (the State of the Union addresses, the 1948 Assembly debates).
+      expect(median, language).toBeLessThanOrEqual(chars(420, language));
     }
     // The Book of Mormon has a dozen single verses over 650 characters, which cannot be split.
     expect(long / meta.unitCount).toBeLessThanOrEqual(id === "book-of-mormon" ? 0.003 : 0.002);

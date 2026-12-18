@@ -773,7 +773,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "code",
     "yearLabel": "2000–2025",
     "description": "Every accepted, active and final PEP in the public domain, from PEP 1 to the 8000s — prose only, code examples removed.",
-    "passageCount": 21810,
+    "passageCount": 18576,
     "unitCount": 26280,
     "bookCount": 394,
     "books": [
@@ -1173,7 +1173,7 @@ export const CATALOG: WorkMeta[] = [
       "PEP 8108 — 2027 Term Steering Council election"
     ],
     "file": "books/python-peps.json",
-    "bytes": 6187936
+    "bytes": 6144293
   },
   {
     "id": "rapunzel",
@@ -2061,7 +2061,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1945–1946",
     "description": "Indictment, the first twenty-nine days of proceedings, and the Judgment — dates hidden until you submit.",
-    "passageCount": 13949,
+    "passageCount": 12401,
     "unitCount": 18128,
     "bookCount": 5,
     "books": [
@@ -2072,7 +2072,7 @@ export const CATALOG: WorkMeta[] = [
       "Judgment & Sentences"
     ],
     "file": "books/nuremberg-trial.json",
-    "bytes": 4795232
+    "bytes": 4777272
   },
   {
     "id": "odyssey",
@@ -2428,7 +2428,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1790–2008",
     "description": "All 222 addresses from Washington to George W. Bush, president by president — dates hidden until you submit.",
-    "passageCount": 31018,
+    "passageCount": 25237,
     "unitCount": 40431,
     "bookCount": 41,
     "books": [
@@ -2475,7 +2475,7 @@ export const CATALOG: WorkMeta[] = [
       "George W. Bush"
     ],
     "file": "books/state-of-the-union.json",
-    "bytes": 10433886
+    "bytes": 10362138
   },
   {
     "id": "supreme-court",
