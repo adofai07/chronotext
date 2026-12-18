@@ -70,9 +70,9 @@ describe("yi-hyo-seok-stories", () => {
   it("has the fifty-six stories as books, in order of publication", () => {
     expect(work.id).toBe("yi-hyo-seok-stories");
     expect(work.books).toEqual(STORIES);
-    // 5,221 before the boundary review; merging every boundary it may merge would leave 2,032.
-    expect(texts.length).toBeGreaterThan(2000);
-    expect(texts.length).toBeLessThan(5400);
+    // 4,592 before the boundary review; merging every boundary it may merge would leave 1,627.
+    expect(texts.length).toBeGreaterThan(1600);
+    expect(texts.length).toBeLessThan(4750);
     // Every story is there, in its own run of passages.
     const order = work.passages.map((p) => work.sections[p[0]][0]);
     expect(order.every((b, i) => i === 0 || b >= order[i - 1])).toBe(true);
@@ -144,7 +144,8 @@ describe("yi-hyo-seok-stories", () => {
   });
 
   it("corrects the typing errors of the Wikisource copies (OKHC has each reading)", () => {
-    const all = texts.join("\n");
+    // (The passages joined with a space, as the review joins prose, so that a check may span a cut.)
+    const all = texts.join(" ");
     for (const fixed of [
       "길은 지금 긴 산허리에 걸려 있다.",
       "현보와 역시 별 목표없이",
@@ -181,7 +182,7 @@ describe("yi-hyo-seok-stories", () => {
   });
 
   it("restores the phrases the Wikisource copies skipped, and mends broken words", () => {
-    const all = texts.join("\n");
+    const all = texts.join(" ");
     for (const kept of [
       "휘적휘적 걷는 세 사람의 야릇한 풍채",
       "「못 견디겠다.」 「배고파 죽겠다.」 하는 패가",
@@ -228,7 +229,7 @@ describe("yi-hyo-seok-stories", () => {
   });
 
   it("puts back the sentence ends that the Wikisource typists dropped (OKHC has each)", () => {
-    const all = texts.join("\n");
+    const all = texts.join(" ");
     // [run-on as the page had it, the sentence end put back]. Where the period now ends a passage,
     // only the end of the first sentence is checked.
     const ends: Array<[string, string]> = [
@@ -273,7 +274,8 @@ describe("yi-hyo-seok-stories", () => {
     expect(texts.some((t) => closesLine(t, "양해를 비는 바이올시다.\n오전 두시쯤, 가해자"))).toBe(true);
     expect(texts.some((t) => closesLine(t, "또 편지함세.\n××역두에서 P\n노군에게"))).toBe(true);
     expect(texts.some((t) => closesLine(t, "두어 자 적어 올리는 터입니다.\n××동 89 ─ 주남죽"))).toBe(true);
-    expect(texts.some((t) => t.includes("더 없는 기쁨이겠읍니다.\n계순\n쏟아지는 눈물을"))).toBe(true);
+    expect(texts.some((t) => closesLine(t, "더 없는 기쁨이겠읍니다.\n계순"))).toBe(true);
+    expect(texts.join("\n")).toContain("더 없는 기쁨이겠읍니다.\n계순\n쏟아지는 눈물을");
     expect(texts.filter((t) => /^(?:계순|××역두에서 P|오전 두시쯤, 가해자|××동 89 ─ 주남죽|1941년 5월 1일)\n/.test(t))).toEqual([]);
     // A paragraph break that is the only mark of a sentence end stays a line break.
     expect(texts.some((t) => opensWith(t, "B부인은 병오생이다\n병오생의 여자란"))).toBe(true);
@@ -327,7 +329,7 @@ describe("yi-hyo-seok-stories", () => {
       expect(count(text, /『/g)).toBe(count(text, /』/g));
       expect(count(text, /"/g) % 2).toBe(0);
       expect(text.length).toBeGreaterThanOrEqual(6);
-      expect(text.length).toBeLessThanOrEqual(390);
+      expect(text.length).toBeLessThanOrEqual(488);
     }
   });
 });

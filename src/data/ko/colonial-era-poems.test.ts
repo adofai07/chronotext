@@ -7,7 +7,7 @@ type Work = { id: string; title: string; englishTitle: string; language: string;
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/colonial-era-poems.json", import.meta.url), "utf8")) as Book;
 const texts = book.passages.map(([, , text]) => text);
-// The boundary review may merge neighbouring passages of a piece up to 390 characters, joining them as the
+// The boundary review may merge neighbouring passages of a piece up to 488 characters, joining them as the
 // cut parted them: with a line break between lines, a blank line between stanzas, a space in prose. `all`
 // joins passages with a line break, so a check on it holds however many are merged unless it spans a cut in
 // prose or needs the gap at a cut between stanzas. The checks hold before and after the review (checked
@@ -71,9 +71,9 @@ describe("colonial-era-poems", () => {
   it("has the three books in order", () => {
     expect(book.id).toBe("colonial-era-poems");
     expect(book.books).toEqual(["그날이 오면", "박용철 시집", "하늘과 바람과 별과 시"]);
-    // 521 before the review; merging every boundary the review may merge would leave 314.
-    expect(book.passages.length).toBeGreaterThanOrEqual(300);
-    expect(book.passages.length).toBeLessThan(550);
+    // 441 before the review; merging every boundary the review may merge would leave 286.
+    expect(book.passages.length).toBeGreaterThanOrEqual(275);
+    expect(book.passages.length).toBeLessThan(470);
     expect(book.sections).toHaveLength(229);
   });
 
@@ -185,7 +185,9 @@ describe("colonial-era-poems", () => {
     expect(all).toContain("낙지발 같은 흡반으로");
     // Errata checked against the 1949 print, and the transcriber's 【】 and the author's draft note gone.
     // The one gloss the print itself gives ([5], the author's pointer to 三十而立) is kept.
-    expect(passagesIn("머리말씀").some((t) => `\n${t}`.includes("\n三十이면 선(立)다는데 나는 아직 배밀이도 하지 못합니다."))).toBe(true);
+    // (It opens a line or a passage, or follows the space where the review joined that passage to the one before.)
+    const pointer = "三十이면 선(立)다는데 나는 아직 배밀이도 하지 못합니다.";
+    expect(passagesIn("머리말씀").some((t) => `\n${t}`.includes(`\n${pointer}`) || ` ${t}`.includes(` ${pointer}`))).toBe(true);
     for (const fixed of ["이따위 변변ㅎ지 못한", "미어질 듯하거든", "뾰죽한 소리를 한 아꾸다가와의 말이"]) {
       expect(all, fixed).toContain(fixed);
     }
@@ -251,8 +253,8 @@ describe("colonial-era-poems", () => {
     for (const [section, , text] of book.passages) {
       if (PROSE.has(book.sections[section][1])) expect(text.length, text).toBeGreaterThanOrEqual(50);
     }
-    // 320 a card, and up to 390 where the review joined two.
-    for (const text of texts) expect(text.length, text).toBeLessThanOrEqual(390);
+    // A card holds 488 characters at most, however the review joins passages.
+    for (const text of texts) expect(text.length, text).toBeLessThanOrEqual(488);
   });
 
   it("gives the prison letter as the 1949 book prints it, not the later textbook text", () => {

@@ -51,21 +51,23 @@
 // Scene breaks ({{문단 그림}}) end passages; no passage crosses one.
 //
 // Known gap: 지도의 암실, 휴업과 사정 and 지팽이 역사 are written in long unpunctuated runs, and some of
-// those single sentences are longer than a passage may be (390 characters) with no punctuated sentence
+// those single sentences are longer than a passage may be (488 characters) with no punctuated sentence
 // end inside. Where the author put a dash (―) inside one, SPLITS breaks it there at no cost, as
 // check-book takes a dash for a clause end (four runs). Any other break leaves a passage ending
-// mid-sentence, which check-book allows for only 0.5% of passages (8 of about 1790): two go to
+// mid-sentence, which check-book allows for only 0.5% of passages (8 of about 1620): two go to
 // authorial endings (the C간호부 letter's sign-off '△△올림」' and 종생기's closing 이상(以上)) and five to
 // SPLITS (the title event of 지팽이 역사, one 1184-character sentence in three passages; the landlady's
-// water story there; two 지도의 암실 runs). The 0.2% of passages allowed over 390 (3) go to `long`: the
-// first letter of 12월 12일, and in 지팽이 역사 S's 453-character sentence about her bag and the last
-// third of the title event. Seven run-on sentences of 414 to 1030 characters are still left out (2.1%
-// of the work's Hangul): four in 지도의 암실 (it keeps 75.6% of its Hangul) and three in 휴업과 사정
-// (85.5%). FINAL_ENDINGS_COMPLETE below keeps six of them once the shared rule allows.
+// water story there; two 지도의 암실 runs). The 0.2% of passages allowed over 488 go to `long`: the
+// first letter of 12월 12일, and (kept whole, though they now fit a card) in 지팽이 역사 S's 453-character
+// sentence about her bag and the last third of the title event. Two run-on sentences of 595 and 1030
+// characters are still left out, with a 29-character fragment that cannot join a passage beside them
+// (0.9% of the work's Hangul): 지도의 암실 keeps 88.9% of its Hangul and 휴업과 사정 94.1%.
+// FINAL_ENDINGS_COMPLETE below keeps the 1030-character one once the shared rule allows.
 
 import { BREAK, cleanWikitext, isBreak, paragraphs, splitHeadings, splitScenes, wsBatch } from "./_wikisource.mjs";
 import { applyErrata, keepPlayable, normalizeKo, stripHanjaGlosses } from "./_ko-text.mjs";
 import { okhcRecords } from "./_okhc.mjs";
+import { scaled } from "../../lib/languages.mjs";
 
 const BATCH_NAME = "yi-sang-fiction";
 /** ○ (U+25CB), which the sources use for a blank or a lost character. */
@@ -74,11 +76,11 @@ const CIRCLE = String.fromCharCode(0x25cb);
 // Off while check-book and src/data/books.test.ts count a Korean passage ending on an unpunctuated
 // sentence-final form (…한다, …아닐까) as ending mid-sentence (they accept a dash, ―, since the
 // chunker update). If that rule comes to accept such endings, set this to true: RUN_ON_SPLITS (below
-// SPLITS) then breaks the run-ons at the author's own unpunctuated sentence ends, which keeps all four
-// left out of 지도의 암실 (100% of its Hangul) and two of the three in 휴업과 사정 (94.1%), and restores
-// the third eye-skip of 지팽이 역사 (PATCHES) in a paragraph broken at a clause end. Built with it
-// (checked): 1802 passages, 99.7% of the Hangul, the same 3 over 390, and 4 mid-sentence endings under
-// a rule that also accepts …다/라/요/까/지 (the two title-event SPLITS, '△△올림」' and 이상(以上); 16
+// SPLITS) then breaks the run-ons at the author's own unpunctuated sentence ends, which kept all four
+// then left out of 지도의 암실 (100% of its Hangul) and two of the three in 휴업과 사정 (94.1%), and restores
+// the third eye-skip of 지팽이 역사 (PATCHES) in a paragraph broken at a clause end. Built with it at the
+// earlier scale of 0.6 (checked): 1802 passages, 99.7% of the Hangul, the same 3 over 390, and 4 mid-sentence
+// endings under a rule that also accepts …다/라/요/까/지 (the two title-event SPLITS, '△△올림」' and 이상(以上); 16
 // under today's rule), so both budgets hold down to 1500 passages. Still left out then: 휴업과 사정's
 // '잉크와펜…' (595), one sentence chained with connective endings, with no sentence end or dash inside.
 // Re-check the switch whenever SPLITS change: each RUN_ON_SPLITS entry must still match exactly once.
@@ -470,9 +472,9 @@ const GLOSSES = {
 //   the water story, at the clause end closing the landlady's account ('아주머니는 그러는지라')
 // - 지도의 암실: a 626-character and a 496-character run, at sentence ends the author left unpunctuated
 //   (as all of them)
-// With these, the work has 7 mid-sentence endings (these five, '△△올림」' and 이상(以上)) and 3 passages
-// over 390 (`long`) among the about 1790 it is cut into, within the 0.5% and 0.2% the checks allow of
-// those (at least 1400 and 1500), however many of them the boundary review merges.
+// With these, the work has 7 mid-sentence endings (these five, '△△올림」' and 이상(以上)) and 1 passage
+// over 488 (`long`) among the about 1620 it is cut into, within the 0.5% and 0.2% the checks allow of
+// those (at least 1400 and 500), however many of them the reviews merge.
 const SPLITS = {
   "지팽이 역사": [
     ["맨처음에 보고 ―", "그래서 무슨 기생이"],
@@ -547,9 +549,9 @@ const PATCHES = {
       after: "고 들어왔습니다.",
       okhc: "었을 뿐인데 바깥어른은 뚱뚱한 트렁크를 하나 낑낑 매어가면서 들",
     },
-    // A third skip makes its one-sentence paragraph 392 characters, over the passage cap, with no
-    // `long` slot left; a break there would take the last mid-sentence ending and raise the passages
-    // that budget needs to 1600 (see SPLITS). It is restored only with FINAL_ENDINGS_COMPLETE, which
+    // A third skip makes its one-sentence paragraph 392 characters, over the passage cap at the earlier
+    // scale of 0.6 (390), with no `long` slot left; a break there would take the last mid-sentence ending
+    // and raise the passages that budget needs to 1600 (see SPLITS). It is restored only with FINAL_ENDINGS_COMPLETE, which
     // breaks that paragraph at a clause end (RUN_ON_SPLITS). The Wikisource text spells 드러눕다
     // '들어누니까' in the same sentence.
     ...(FINAL_ENDINGS_COMPLETE
@@ -875,13 +877,13 @@ async function loadBook(book, helpers) {
 /** The hard cap (English-scale, as groupProse takes it) for a paragraph listed in a book's `long`. */
 const LONG_HARD_MAX = 900;
 /** The usual Korean passage cap (groupProse's hardMax at Korean scale); a dropped text over it is over-long. */
-const PASSAGE_MAX = 390;
+const PASSAGE_MAX = scaled(650, "ko");
 
 /**
  * groupProse over one scene. A paragraph listed in the book's `long` (by its opening words) is grouped
- * on its own with a higher cap (540 Korean characters, the check's ceiling): each is one unpunctuated
- * run-on sentence over the usual 390, with no punctuated boundary inside to split at. The check allows
- * 0.2% of passages over 390, so only a few are listed.
+ * on its own with a higher cap (675 Korean characters, the check's ceiling): each is one unpunctuated
+ * run-on sentence of 430 characters or more, with no punctuated boundary inside to split at, kept whole
+ * as a passage of its own. The check allows 0.2% of passages over the usual 488, so only a few are listed.
  */
 function groupScene(scene, groupProse, options, long, used) {
   const out = [];

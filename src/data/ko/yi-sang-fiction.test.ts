@@ -64,7 +64,7 @@ describe("이상 소설선", () => {
     const order = work.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section >= order[i - 1])).toBe(true);
     // More than 4,500 characters each (김유정 has 4,717): 25 passages or more before the boundary review,
-    // which may join neighbours of a section with a space up to 390 characters, and 12 or more after it.
+    // which may join neighbours of a section with a space up to 488 characters, and 12 or more after it.
     for (const [title] of BOOKS) expect(passagesOf(title).join(" ").length, title).toBeGreaterThan(4500);
   });
 
@@ -117,7 +117,8 @@ describe("이상 소설선", () => {
     for (const [title, [first, last]] of Object.entries(edges)) {
       const book = passagesOf(title);
       expect(book[0].startsWith(first), title).toBe(true);
-      expect(book.at(-1)!.endsWith(last), title).toBe(true);
+      // (Over the last passage or the last two, which the review may join with a space.)
+      expect(book.slice(-2).join(" ").endsWith(last), title).toBe(true);
     }
   });
 
@@ -357,23 +358,27 @@ describe("이상 소설선", () => {
       ["이 냉수 한 지게에 오전 하는 줄은 김상이 서울살아도 ―", "서울사니까 모르리라고 그리길래"],
       ["경우가 옳은 것이 아니냐고 아주머니는 그러는지라", "그것 참 수고가 많으시다고"],
     ];
+    // (The review may join the passages on either side of a break, with a space.)
     for (const [end, start] of breaks) {
-      const i = texts.findIndex((text) => text.endsWith(end));
-      expect(i, end).toBeGreaterThan(0);
-      expect(texts[i + 1].startsWith(start), start).toBe(true);
+      expect(texts.some((text) => `${text} `.includes(`${end} `)), end).toBe(true);
+      expect(texts.join(" ")).toContain(`${end} ${start}`);
     }
   });
 
   it("keeps the title event of 지팽이 역사, broken only between clauses", () => {
     const book = passagesOf("지팽이 역사");
-    const first = book.findIndex((text) => text.startsWith("내가 너무 「모나리사」만을 바라다보니까"));
+    // Three pieces, each a passage as cut, then the next sentence; the review may join any two of them with a space,
+    // so every passage from the first piece to that sentence opens on one of them.
+    const pieces = ["내가 너무 「모나리사」만을 바라다보니까", "그것이 대단히 실례 행동 같고", "두 미인은 또 일시에 시선을", "영감님은 그것도 모르고"];
+    const first = book.findIndex((text) => text.includes(pieces[0]));
+    const last = book.findIndex((text) => text.includes(pieces[3]));
     expect(first).toBeGreaterThan(0);
-    expect(book[first].endsWith("S를 향하여 마조 싱그레 웃었더니")).toBe(true);
-    expect(book[first + 1].startsWith("그것이 대단히 실례 행동 같고")).toBe(true);
-    expect(book[first + 1].endsWith("저것 좀 보라고 소리를 질렀더니")).toBe(true);
-    expect(book[first + 2].startsWith("두 미인은 또 일시에 시선을")).toBe(true);
-    expect(book[first + 2].endsWith("그 길다란 지팽이가 간데 온 데가 없읍니다.")).toBe(true);
-    expect(book[first + 3].startsWith("영감님은 그것도 모르고")).toBe(true);
+    expect(` ${book[first]}`.includes(` ${pieces[0]}`)).toBe(true);
+    for (let i = first + 1; i <= last; i++) expect(pieces.some((piece) => book[i].startsWith(piece)), book[i].slice(0, 30)).toBe(true);
+    const event = book.slice(first, last + 1).join(" ");
+    for (const seam of ["S를 향하여 마조 싱그레 웃었더니 그것이 대단히 실례 행동 같고", "저것 좀 보라고 소리를 질렀더니 두 미인은 또 일시에 시선을", "그 길다란 지팽이가 간데 온 데가 없읍니다. 영감님은 그것도 모르고"]) {
+      expect(event, seam).toContain(seam);
+    }
   });
 
   it("keeps every passage playable: balanced quotation marks, within the caps, no repeats", () => {
@@ -383,14 +388,20 @@ describe("이상 소설선", () => {
       expect(count(text, /『/g), text).toBe(count(text, /』/g));
       expect(count(text, /"/g) % 2, text).toBe(0);
       expect(text.length, text).toBeGreaterThanOrEqual(10);
-      expect(text.length, text).toBeLessThanOrEqual(540);
+      expect(text.length, text).toBeLessThanOrEqual(675);
     }
-    // Three unpunctuated run-on sentences are kept whole beyond the usual 390 (the corpus allows 0.2%):
-    // the first letter of 12월 12일, and in 지팽이 역사 S's sentence about her bag and the last third of
-    // the title event.
-    const long = texts.filter((text) => text.length > 390);
-    expect(long.map((text) => ["M에게 보내는 편지(第一信)", "S의 그 인생관을", "두 미인은 또 일시에"].findIndex((o) => text.startsWith(o)))).toEqual([0, 1, 2]);
-    expect(passagesOf("지팽이 역사").find((text) => text.startsWith("S의 그 인생관을"))!.endsWith("중지하는 모양입니다.")).toBe(true);
+    // One unpunctuated run-on sentence is kept whole beyond the usual 488 (the corpus allows 0.2%): the first
+    // letter of 12월 12일. In 지팽이 역사, S's sentence about her bag and the last third of the title event (453
+    // and 435 characters) are kept whole too, each in one passage.
+    const long = texts.filter((text) => text.length > 488);
+    expect(long.map((text) => text.split("\n")[0])).toEqual(["M에게 보내는 편지(第一信)"]);
+    for (const [start, end] of [
+      ["S의 그 인생관을", "중지하는 모양입니다."],
+      ["두 미인은 또 일시에", "그 길다란 지팽이가 간데 온 데가 없읍니다."],
+    ]) {
+      const text = passagesOf("지팽이 역사").find((t) => t.includes(start))!;
+      expect(text.indexOf(end, text.indexOf(start)), start).toBeGreaterThan(0);
+    }
     expect(new Set(texts).size).toBe(texts.length);
   });
 });

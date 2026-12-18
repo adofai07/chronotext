@@ -626,7 +626,7 @@ function lengthCost(length) {
 
 /**
  * Groups a poem into passages by dynamic programming over its line ends: passages of about
- * 72–192 characters (Korean budgets), ending where a stanza or sentence ends, never inside a
+ * 90–240 characters (Korean budgets), ending where a stanza or sentence ends, never inside a
  * quotation when avoidable, and crossing a part mark (×, ○ ○, I/II …) only to avoid ending on a
  * line without punctuation. Lines stay on their own lines ("\n") and stanzas apart ("\n\n"; a
  * stanza gap counts as one character in the budget). A HARD mark splits the poem into parts grouped
@@ -826,7 +826,7 @@ function joinQuotatives(paras) {
 /**
  * groupProse options for the prison letter (English budgets; groupProse scales them). Each part
  * opens with a one-word salutation ('어머님!') that counts as a sentence, so a passage may hold five,
- * and a little more length (204 characters), so that part 8's opening passage can end on
+ * and a little more length (255 characters), so that part 8's opening passage can end on
  * '「여러분!」하고는 … 때문에……' (see GLUE).
  */
 const LETTER = { max: 340, maxSentences: 5 };

@@ -75,6 +75,7 @@ import { HANJA, applyErrata, dropLines, hanjaReadingPairs, keepPlayable, normali
 import { buildVocab, wrapDecision } from "./_align.mjs";
 import { shortHash } from "./_http.mjs";
 import { endsSentence } from "../../lib/chunker.mjs";
+import { scaled } from "../../lib/languages.mjs";
 
 const BATCH_NAME = "modern-korean-essays";
 
@@ -887,8 +888,6 @@ const BY_AUTHOR = [
         page: "병상 이후",
         title: "병상 이후", // After the Sickbed; 〈청색지〉 1939.5
         revid: 221355,
-        // '그러는 동안에도 "…못 합니다." 의사가 권하는 술잔을 사양하는 이러한 소리와 함께 …' is one sentence.
-        keepWithNext: ['그러는 동안에도 "아 - 고만하세요'],
         // The closing full stop and the author's dateline, which the transcription lost (OKHC).
         errata: [
           ["광명을 보고 있다.' 고", "광명을 보고 있다.' 고.\n\n─ 의주통(義州通) 공사장에서."],
@@ -1241,7 +1240,7 @@ const OPENS_ON_DASH = /^[─―—]/;
  * so a quotation and the verb that reports it stay together. When both together would pass `hardMax`,
  * the previous passage's last sentence moves forward instead. Returns the units and the count joined.
  */
-function joinContinuations(units, splitSentences, label, hardMax = 390) {
+function joinContinuations(units, splitSentences, label, hardMax = scaled(650, "ko")) {
   const out = [];
   let joined = 0;
   for (const unit of units) {
@@ -1275,7 +1274,7 @@ function joinContinuations(units, splitSentences, label, hardMax = 390) {
  * 함께 … 않았다.') is cut by the chunker at the quotation's full stop. Where such a cut ends a passage,
  * the sentence's start (`starts`, each found once) moves to the next passage of the section.
  */
-function keepWithNext(units, starts, splitSentences, label, hardMax = 390) {
+function keepWithNext(units, starts, splitSentences, label, hardMax = scaled(650, "ko")) {
   const found = starts.map(() => 0);
   units.forEach((unit, i) => {
     const last = splitSentences(unit.text).at(-1);

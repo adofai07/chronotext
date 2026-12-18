@@ -60,7 +60,7 @@ describe("한중록 (hanjungnok)", () => {
     expect(book.sections).toEqual(VOLUMES.map(([label]) => [0, label]));
     for (let i = 1; i < book.passages.length; i++) expect(book.passages[i][0]).toBeGreaterThanOrEqual(book.passages[i - 1][0]);
     // Over 25,000 characters each (권사 has some 26,300): more than 100 passages before the boundary
-    // review, which may join neighbours of a 권 with a space up to 390 characters, and more than 90 after it.
+    // review, which may join neighbours of a 권 with a space up to 488 characters, and more than 70 after it.
     for (const [label] of VOLUMES) expect(volume(label).join(" ").length, label).toBeGreaterThan(25000);
   });
 
@@ -119,14 +119,14 @@ describe("한중록 (hanjungnok)", () => {
     texts.forEach((text, i) => {
       if (ends.test(text)) return;
       cuts++;
-      // The passages from here to the sentence's end are one sentence (or more) over 390 characters.
+      // The passages from here to the sentence's end are one sentence (or more) over 488 characters.
       let j = i;
       let length = text.length;
       while (!ends.test(texts[j]) && j < texts.length - 1 && sectionOf(j + 1) === sectionOf(i)) length += 1 + texts[++j].length;
-      expect(length, `…${text.slice(-30)}`).toBeGreaterThan(390);
+      expect(length, `…${text.slice(-30)}`).toBeGreaterThan(488);
     });
-    // Under 15% of the 937 passages before the review (123); a merge never adds a cut, but lowers the passage count.
-    expect(cuts).toBeLessThan(141);
+    // Under 10% of the 809 passages before the review (65); a merge never adds a cut, but lowers the passage count.
+    expect(cuts).toBeLessThan(81);
   });
 
   it("keeps a quotation in one passage with the verb that governs it", () => {
@@ -141,7 +141,7 @@ describe("한중록 (hanjungnok)", () => {
 
   it("keeps passages to one card", () => {
     const lengths = texts.map((t) => t.length).sort((a, b) => a - b);
-    expect(lengths.at(-1)).toBeLessThanOrEqual(390);
+    expect(lengths.at(-1)).toBeLessThanOrEqual(488);
     expect(lengths[0]).toBeGreaterThanOrEqual(20);
     expect(lengths.filter((n) => n < 60).length).toBeLessThan(15);
   });

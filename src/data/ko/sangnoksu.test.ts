@@ -11,7 +11,7 @@ const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /**
  * Where a block or a letter meets the text around it: a line break or a passage's edge. The boundary review
- * may merge neighbours of a chapter up to 390 characters, and a merge puts back the line break the cut took
+ * may merge neighbours of a chapter up to 488 characters, and a merge puts back the line break the cut took
  * out, so the checks hold before and after the review (checked against simulated merges from none to all).
  */
 const BEFORE = "(?:^|\\n)";
@@ -93,9 +93,9 @@ describe("상록수 (sangnoksu)", () => {
   it("is one book, 상록수", () => {
     expect(book.id).toBe("sangnoksu");
     expect(book.books).toEqual(["상록수"]);
-    // 1,736 before the review; merging every boundary it may merge would leave 799.
-    expect(book.passages.length).toBeGreaterThan(780);
-    expect(book.passages.length).toBeLessThan(1850);
+    // 1,507 before the review; merging every boundary it may merge would leave 633.
+    expect(book.passages.length).toBeGreaterThan(610);
+    expect(book.passages.length).toBeLessThan(1600);
   });
 
   it("has Korean metadata", () => {
@@ -130,8 +130,9 @@ describe("상록수 (sangnoksu)", () => {
         "가을 학기가 되자, ○○일보사에서 주최하는 학생계몽운동에 참가하였던 대원들이 돌아왔다. 오늘 저녁은 각처에서 모여든 대원들을 위로하는 다과회가 그 신문사 누상에서 열린 것이다.",
       ),
     ).toBe(true);
+    // (Over the last passage or the last two, which the review may join with a space.)
     expect(
-      texts.at(-1)!.endsWith(
+      texts.slice(-2).join(" ").endsWith(
         "앞으로 가지가지 새로이 활동할 생각을 하며 걷자니, 그는 제풀에 어깻바람이 났다. " +
           "회관 근처까지 다가온 동혁은 누가 등뒤에서, '엇, 둘! 엇, 둘!' 하고 구령을 불러 주는 것처럼 다리를 쭉쭉 내뻗었다. 상록수 그늘을 향하여 뚜벅뚜벅 걸었다.",
       ),
@@ -218,13 +219,13 @@ describe("상록수 (sangnoksu)", () => {
       expect(count(text, /"/g) % 2, text).toBe(0);
       expect(count(text, /'/g) % 2, text).toBe(0);
       expect(text, text).not.toMatch(/^["']*(?:하고|하는|하며|하면서도?|하다가|한다\.|는 |고 |라고 |를 |한 (?:것|뒤|다음|후))/);
-      expect(text.length).toBeGreaterThanOrEqual(24);
-      expect(text.length).toBeLessThanOrEqual(390);
+      expect(text.length).toBeGreaterThanOrEqual(30);
+      expect(text.length).toBeLessThanOrEqual(488);
     }
     expect(new Set(texts).size).toBe(texts.length);
-    // Only one passage ends on a lead-in: the sentence before Dong-hyeok's speech at the meeting and
-    // the speech with its two quotatives come to 430 characters, more than a passage holds.
-    expect(texts.filter((text) => /,["']*$/.test(text)).map((text) => text.slice(-12))).toEqual(["목소리를 떨어트리더니,"]);
+    // No passage ends on a lead-in: the longest, before Dong-hyeok's speech at the meeting, comes to 430
+    // characters with the speech and its two quotatives, which a passage holds.
+    expect(texts.filter((text) => /,["']*$/.test(text)).map((text) => text.slice(-12))).toEqual([]);
     // A short quotation, or a run of them, stays with the verb or the sentence that frames it.
     for (const frame of [
       '동혁이가, "여보게, 궁상은 고만 떨게. 온, 밥이 체허겠네그려." 하고 숟가락을 놓더니,',
@@ -253,8 +254,6 @@ describe("상록수 (sangnoksu)", () => {
       "칠 할 가량이나 된다. 오십 이상 늙은이와 젖먹이를 빼어놓으면 거진 다 눈을 띄어 준 셈이다. 더구나 부인 친목계를",
       // The farmers' band: each sound comes before the player whose clause it belongs to.
       '"깽무깽, 깽깽, 깽무, 깽무, 깨갱깽." 상쇠잡이가 앞장을 서고, "떵떵 떵더꿍 떵기떵기 떵더꿍." 장구잡이는 뒤를 따른다.',
-      // A repair does not leave a one-sentence scrap behind when the two passages fit together.
-      "두 사람의 눈앞을 달렸다. 그것은 두 사람의 평생을 두고",
     ]) {
       passageWith(frame);
     }
@@ -278,8 +277,13 @@ describe("상록수 (sangnoksu)", () => {
       const text = passageWith(inside);
       expect(count(text.slice(0, text.indexOf(inside)), /"/g) % 2, inside).toBe(1);
     }
-    // A ' citation inside a speech is closed and reopened inside the speech's marks.
-    expect(passageWith("내버려두지도 않는다.")).toMatch(/않는다\.'"(?: |$)/);
-    expect(passageWith("항상 굳은 자신과 성산을")).toMatch(/(?:^| )"'항상/);
+    // A ' citation inside a speech stays in one passage, or where a passage ends in it, it is closed and
+    // reopened inside the speech's marks.
+    const cited = passageWith("내버려두지도 않는다.");
+    if (cited.includes("항상 굳은 자신과 성산을")) expect(cited).toContain("내버려두지도 않는다. 항상 굳은 자신과 성산을");
+    else {
+      expect(cited).toMatch(/않는다\.'"(?: |$)/);
+      expect(passageWith("항상 굳은 자신과 성산을")).toMatch(/(?:^| )"'항상/);
+    }
   });
 });

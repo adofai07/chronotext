@@ -47,12 +47,12 @@
 // so a passage ends at a sentence end, never on a stage direction, a heading or a signature, which run
 // on into the next sentence; the period after an item number ('二. ', '1. ', '-. ', and inside a line
 // '참고 1. 도별, 2. 추첨') never ends a sentence, so a number never ends a passage without its item.
-// Nothing is dropped: a sentence too long for a passage (six in speeches, and the preamble as read in
-// the first and the third reading) is cut after a clause's comma (splitLong). Lists read out without
-// punctuation stay whole, up to a card's 540 characters, so they end on the sentence after them: the
-// draft's article on the 국무회의 in its three readings and the first half of the rules read out in
-// 제1차 are the four passages over 390. The rules' second half, longer still, is cut between items. So
-// the passages that end without a sentence end are that one and the 15 sittings' closing times.
+// Nothing is dropped: a sentence too long for a passage (one in a speech, and the preamble as read in
+// the first reading) is cut after a clause's comma (splitLong). Lists read out without punctuation stay
+// whole, up to a card's 675 characters, so they end on the sentence after them. The rules read out in
+// 제1차, longer still, are cut between items into two halves, the two passages over 488; the second ends
+// on its last item ('十一. 폐회'), as the turn after it does not fit on its card. So the passages that end
+// without a sentence end are that one and the 15 sittings' closing times.
 //
 // Labels: books are the stages (개원, 헌법안 제1독회, 제2독회, 제3독회, 정부 수립), sections the sittings
 // ('제17차 (6월 23일)'). 제27차 (7.7) ends the second reading and opens the third, so its sitting is cut
@@ -64,6 +64,7 @@ import { resolve } from "node:path";
 import { ROOT } from "./_http.mjs";
 import { hwpParagraphs } from "./_hwp.mjs";
 import { applyErrata, keepPlayable, normalizeKo, stripHanjaGlosses } from "./_ko-text.mjs";
+import { scaled } from "../../lib/languages.mjs";
 
 const ID = "constituent-assembly-1948";
 export const SOURCE_DIR = resolve(ROOT, "scripts/sources", ID);
@@ -346,11 +347,12 @@ const GLUE = "\u0003";
 const ITEM = /(?<=^「?| )((?:[一二三四五六七八九十]{1,3}|\d{1,2}|[가나다라마바사아자차카타파하]|-)\.) /g;
 
 /**
- * A sentence longer than LONG_SENTENCE is cut (splitLong); a list read out (isList) stays whole up to
- * LONG_LIST, a card's limit (900 × 0.6), so that it can end on the sentence after it.
+ * A sentence longer than LONG_SENTENCE, just under a card's usual 488 characters, is cut (splitLong); a list
+ * read out (isList) stays whole up to LONG_LIST, a card's limit (900 × 0.75), so that it can end on the
+ * sentence after it.
  */
-export const LONG_SENTENCE = 380;
-export const LONG_LIST = 540;
+export const LONG_SENTENCE = scaled(650, "ko") - 10;
+export const LONG_LIST = scaled(900, "ko");
 // Ends each piece splitLong cuts off, so that groupProse takes it for a sentence end and never joins the
 // pieces again; it is removed from the passages.
 const CUT = "\u0004…";
@@ -383,7 +385,7 @@ export function splitLong(text, splitSentences) {
 
 /**
  * Passages of one part of a sitting, from its blocks. groupProse may make a passage as long as a card
- * allows (hardMax 900 × 0.6): only lists run past its usual 390, as splitLong cut every long sentence.
+ * allows (hardMax 900 × 0.75): only lists run past its usual 488, as splitLong cut every long sentence.
  * Returns units { text, joinBefore }: a passage cut where a line starts follows the one before on a new
  * line when the two are merged, one cut inside a line follows it after a space.
  */

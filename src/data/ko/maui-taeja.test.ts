@@ -11,7 +11,7 @@ const source = readFileSync(new URL("../../../scripts/works/ko/maui-taeja.mjs", 
 const meta = (key: string) => source.match(new RegExp(`^  ${key}: "([^"]*)",$`, "m"))?.[1];
 const texts = book.passages.map(([, , text]) => text);
 // The boundary review may merge neighbouring passages of a chapter, joining them with a space (so `all`
-// reads the same), up to 390 characters; the checks hold before and after it (checked against simulated
+// reads the same), up to 488 characters; the checks hold before and after it (checked against simulated
 // merges from none to all).
 const all = texts.join(" ");
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
@@ -42,9 +42,9 @@ describe("마의태자 (maui-taeja)", () => {
   it("is one book, 마의태자", () => {
     expect(book.id).toBe("maui-taeja");
     expect(book.books).toEqual(["마의태자"]);
-    // 2,754 before the review; merging every boundary it may merge would leave 1,180.
-    expect(book.passages.length).toBeGreaterThan(1150);
-    expect(book.passages.length).toBeLessThan(2850);
+    // 2,400 before the review; merging every boundary it may merge would leave 933.
+    expect(book.passages.length).toBeGreaterThan(900);
+    expect(book.passages.length).toBeLessThan(2500);
   });
 
   it("has Korean metadata, with the English title kept only for search", () => {
@@ -63,7 +63,7 @@ describe("마의태자 (maui-taeja)", () => {
   it("keeps each quotative with the speech it finishes", () => {
     // Each speech is its own line in the source and the next line finishes the sentence ('하고 …').
     const continuation = /^(?:하(?:고|였|시|는|여|며|면|던|니|지|다가|게)[가-힣]*(?![가-힣])|한(?:다|즉)?[ .,]|할 |함이었다|이라는|라고|고 |[을를는] )/;
-    // Under 0.2% of the 2,754 cards before the review, which only takes openings away: 3, none a quotative of a speech.
+    // Under 0.2% of the 2,400 cards before the review, which only takes openings away: 3, none a quotative of a speech.
     const opening = texts.filter((text) => continuation.test(text));
     expect(opening.length).toBeLessThanOrEqual(3);
     for (const joined of [
@@ -78,15 +78,18 @@ describe("마의태자 (maui-taeja)", () => {
     }
   });
 
-  it("keeps the sentences the chunker cannot fit, and drops a left-out speech's lead-in and end", () => {
+  it("keeps the longest sentences whole, and drops a left-out speech's lead-in and end", () => {
     expect(all.includes("엄벌할 것을 말하였다. 이리하여 큰 역사가 시작되었다.")).toBe(true); // a short scene end
-    const long = texts.filter((text) => text.length > 390);
-    expect(long.length).toBe(4);
-    expect(long.every((text) => text.length <= 460)).toBe(true);
-    expect(long.some((text) => text.startsWith("노승은 여러 말을 하던 끝에, 『이 산중에 무슨 아뢸 만한 일이"))).toBe(true); // the hermits, ch17
-    expect(long.some((text) => text.startsWith("맹공은 세 번 머리를 조아리며, 『아뢰옵기 황송하오나"))).toBe(true);
-    // ch10: one sentence of 443 characters whose lead-in ('…손이 발이 되도록,') stays with its speech.
-    expect(long.some((text) => text.includes("손이 발이 되도록, 『먹은 것은 다 토해 놓을 것이니"))).toBe(true);
+    // Every sentence fits on a card (488 characters), the longest of them some 430 to 450 characters each.
+    expect(texts.filter((text) => text.length > 488)).toEqual([]);
+    for (const [start, end] of [
+      ["노승은 여러 말을 하던 끝에, 『이 산중에 무슨 아뢸 만한 일이", "저 밝은대 꼭대기에 섰는 양이 보이나이다.』"], // the hermits, ch17
+      ["맹공은 세 번 머리를 조아리며, 『아뢰옵기 황송하오나", "궁예를 막게 하시옵소서 하고 아뢰오.』"],
+      // ch10: one sentence of 443 characters whose lead-in ('…손이 발이 되도록,') stays with its speech.
+      ["손이 발이 되도록, 『먹은 것은 다 토해 놓을 것이니", "팔다리가 비비 꼬여 나둥그러지기도 하였다."],
+    ]) {
+      expect(texts.some((text) => text.includes(start) && text.indexOf(end, text.indexOf(start)) > 0), start).toBe(true);
+    }
     // ch13: the second faction's speech has a lost syllable, so its lead-in and its last sentence
     // (which the next card would open with, as if the first faction said it) go too.
     expect(all.includes("이렇게 주장하였다")).toBe(false);
@@ -107,7 +110,7 @@ describe("마의태자 (maui-taeja)", () => {
     ]) {
       expect(all.includes(joined), joined).toBe(true);
     }
-    // Only a sentence too long to join even up to 460 still ends in a lead-in ('…뜻을 말하고,' + its speech).
+    // Only a sentence too long to join even up to 578 still ends in a lead-in ('…뜻을 말하고,' + its speech).
     expect(texts.filter((text) => /(?:,|:|[—―]+)$/.test(text)).length).toBeLessThanOrEqual(1);
   });
 

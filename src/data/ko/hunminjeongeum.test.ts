@@ -64,8 +64,9 @@ describe("훈민정음 (hunminjeongeum)", () => {
       ...["어제 서문", "예의", "한음 치성"].map((label) => [1, label]),
     ]);
     for (let i = 1; i < book.passages.length; i++) expect(book.passages[i][0]).toBeGreaterThanOrEqual(book.passages[i - 1][0]);
-    // More than the 100 passages a short work needs, before any boundary review.
-    expect(book.passages.length).toBeGreaterThanOrEqual(100);
+    // 125 passages as cut, more than the 100 a short work needs (the corpus tests count them, unitCount); merging
+    // every boundary the review may merge would leave 71.
+    expect(book.passages.length).toBeGreaterThanOrEqual(65);
   });
 
   it("opens and closes each book on its own words, without the titles", () => {
@@ -114,13 +115,13 @@ describe("훈민정음 (hunminjeongeum)", () => {
     expect(text).not.toMatch(/[{}[\]<>|=]/);
   });
 
-  it("keeps all three layers of each 언해본 segment on lines of their own, two or three segments a passage", async () => {
+  it("keeps all three layers of each 언해본 segment on lines of their own, whole segments a passage", async () => {
     const { segmentText } = await work();
     let segments = 0;
     for (const p of eonhae) {
+      // One to three segments as cut; the review may join passages, a blank line apart.
       const blocks = p.text.split("\n\n");
       expect(blocks.length, p.text.slice(0, 20)).toBeGreaterThanOrEqual(1);
-      expect(blocks.length, p.text.slice(0, 20)).toBeLessThanOrEqual(3);
       for (const block of blocks) {
         const lines = block.split("\n");
         expect(lines.length).toBeGreaterThanOrEqual(2);
@@ -142,7 +143,10 @@ describe("훈민정음 (hunminjeongeum)", () => {
     expect(["제자해", "초성해", "중성해", "종성해", "합자해"].map((label) => verse(label).length)).toEqual([86, 8, 8, 20, 20]);
     for (const label of ["제자해", "초성해", "중성해", "종성해", "합자해"]) {
       const groups = section(haerye, label).filter((t) => t.includes("\n"));
-      expect(groups[0].startsWith("訣曰\n"), label).toBe(true);
+      // 訣曰 opens the first group, on a line of its own (after the prose, where the review joins the two).
+      const lines = groups.join("\n").split("\n");
+      expect(lines.indexOf("訣曰"), label).toBeGreaterThanOrEqual(0);
+      expect(lines.slice(0, lines.indexOf("訣曰")).some((line) => VERSE.test(line)), label).toBe(false);
       expect(count(groups.join("\n"), "訣曰"), label).toBe(1);
       for (const group of groups) expect(group.split("\n").filter((line) => VERSE.test(line)).length % 2, label).toBe(0);
     }
@@ -176,13 +180,13 @@ describe("훈민정음 (hunminjeongeum)", () => {
     const { readerLength } = await languages();
     const lengths = (list: typeof passages) => list.map((p) => readerLength(p.text, true)).sort((a, b) => a - b);
     const [h, e] = [lengths(haerye), lengths(eonhae)];
-    // Classical Chinese: 30–80 characters a passage (a scale of 0.25), a card at most 163.
-    expect(h.at(-1)).toBeLessThanOrEqual(80);
+    // Classical Chinese: 30–80 characters a passage (a scale of 0.25), a card at most 163 (where the review joins two).
+    expect(h.at(-1)).toBeLessThanOrEqual(163);
     expect(h[0]).toBeGreaterThanOrEqual(25);
     expect(h[Math.floor(h.length / 2)]).toBeGreaterThanOrEqual(50);
-    // Korean (0.6): around 132, a card at most 390.
-    expect(e.at(-1)).toBeLessThanOrEqual(216);
-    expect(e[0]).toBeGreaterThanOrEqual(72);
+    // Korean (0.75): around 165, never under 90, a card at most 488.
+    expect(e.at(-1)).toBeLessThanOrEqual(488);
+    expect(e[0]).toBeGreaterThanOrEqual(90);
   });
 
   it("lists its proofreading by scan page, pinned to the transcriptions' revisions", async () => {

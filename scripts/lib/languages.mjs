@@ -2,13 +2,14 @@
 
 /**
  * How long a passage is, relative to English, for the same amount of reading: Korean packs about
- * as much into 0.6 of the characters. Classical Chinese (lzh, 漢文) is denser still: a Han character
- * is a word, carrying about three Hangul syllables' worth (0.6 / 3 = 0.2). It starts at 0.25, a
- * little above that, since the text is read slowly and the smallest budgets (minKeep 40 → 10) would
- * otherwise leave passages too short to place. Every character budget (passage targets, card caps,
+ * as much into 0.75 of the characters. It packs more into a character than English, though less than
+ * the 0.6 it started at assumed: at 0.6, Korean blocks read about 25% shorter than English ones.
+ * Classical Chinese (lzh, 漢文) is denser still: a Han character is a word, carrying about three Hangul
+ * syllables' worth (0.75 / 3 = 0.25), and the text is read slowly; less would leave the smallest
+ * budgets (minKeep 40 → 10) too short to place. Every character budget (passage targets, card caps,
  * review merges) is multiplied by it.
  */
-export const LANGUAGE_SCALE = { en: 1, ko: 0.6, lzh: 0.25 };
+export const LANGUAGE_SCALE = { en: 1, ko: 0.75, lzh: 0.25 };
 
 export const scaleFor = (lang = "en") => LANGUAGE_SCALE[lang] ?? 1;
 

@@ -23,6 +23,7 @@
 // is complete but garbled ('갑 하나카', '나각오는') with nothing to correct it against.
 
 import { QUOTE_MARKS, quoteDepthAfter, seamBetween } from "../../lib/chunker.mjs";
+import { scaled } from "../../lib/languages.mjs";
 import { fetchRange } from "./_http.mjs";
 import { OKHC_URL, okhcRecords, parseRecord } from "./_okhc.mjs";
 import { alignChars, buildVocab, foldChar, respaceFromTwin, wrapDecision } from "./_align.mjs";
@@ -178,11 +179,10 @@ export const STORIES = [
     ],
     // One sentence of 445 characters (the mother's confession and warning) with no boundary inside.
     // Two more run on for about 490 and 445 characters ('석숭 아버지는 이놈이 또 어디로 내뺐구나…',
-    // '이뿐이가 얼른 올라와야…') and are not listed: each is broken where a clause ending on a comma
-    // meets the speech the page sets as its next paragraph ('…더 책하지 않고, / "어 망할 자식두…"
-    // 하고'; the last erratum above keeps the first break there), so two passages end on a comma.
-    // Listed, they would make four passages over the usual cap: 0.197% of the 2029 the work is cut into,
-    // only just within the check's 0.2%.
+    // '이뿐이가 얼른 올라와야…') and are not listed: the second fits on a card as it is, and the first is
+    // broken where a clause ending on a comma meets the speech the page sets as its next paragraph ('…더
+    // 책하지 않고, / "어 망할 자식두…" 하고'; the last erratum above keeps the break there), so one passage
+    // ends on a comma.
     long: ["징역살이 맨 마지막 밤이 깊었을 제"],
   },
   {
@@ -700,8 +700,8 @@ export function joinQuotatives(paras) {
   return out;
 }
 
-/** The longest sentence protectSpeech makes: the hard maximum (390) less a quotation mark at each end. */
-const SENTENCE_CAP = 388;
+/** The longest sentence protectSpeech makes: the hard maximum (488) less a quotation mark at each end. */
+const SENTENCE_CAP = scaled(650, "ko") - 2;
 /** A short exclamation or question inside a speech ('쩨!', '점순아!', '술이냐?'): at most this many characters. */
 const SHORT_CRY = 6;
 
@@ -756,9 +756,9 @@ export function protectSpeech(paras, quoteStyle, splitSentences) {
 /**
  * groupProse per scene, as groupScenes does, except for the story's `alone` paragraphs and `long`
  * sentences, which are grouped on their own. A `long` sentence (about 445 characters, with no
- * boundary inside to split at) gets the cap raised to 540 characters, the check's ceiling (it allows
- * 0.2% of passages over 390), so it is kept rather than left out; the rest of its paragraph is grouped
- * as usual, before and after it. Nothing else changes: a sentence over the usual maximum closes the
+ * boundary inside to split at) is a passage of its own, with the cap raised to 675 characters, the
+ * check's ceiling (it allows 0.2% of passages over 488), so it is never left out; the rest of its
+ * paragraph is grouped as usual, before and after it. Nothing else changes: a sentence over the usual maximum closes the
  * passage before it and opens none after it either way. Every listed text must be found once.
  *
  * A story printed in titled parts (`parts`) has one section per part, its scenes, labelled with the

@@ -8,7 +8,7 @@ import type { CompactWork, WorkCredit } from "../types";
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/constituent-assembly-1948.json", import.meta.url), "utf8")) as CompactWork;
 const texts = book.passages.map(([, , text]) => text);
-// The boundary review may merge neighbouring passages of a sitting up to 390 characters, joining them as the
+// The boundary review may merge neighbouring passages of a sitting up to 488 characters, joining them as the
 // cut parted them: with a line break where a turn or a line starts, with a space inside a line. `all` joins
 // passages with a line break, so a check on it holds however many are merged unless it spans a cut inside a
 // line. The checks hold before and after the review (checked against simulated merges from none to all).
@@ -68,9 +68,9 @@ describe("제헌국회 헌법 제정 회의록 (constituent-assembly-1948)", () 
     expect(book.id).toBe("constituent-assembly-1948");
     expect(book.books).toEqual(BOOKS);
     expect(book.sections).toEqual(SECTIONS);
-    // 5,114 before the review; merging every boundary it may merge would leave 2,295.
-    expect(book.passages.length).toBeGreaterThan(2200);
-    expect(book.passages.length).toBeLessThan(5400);
+    // 4,286 before the review; merging every boundary it may merge would leave 1,819.
+    expect(book.passages.length).toBeGreaterThan(1750);
+    expect(book.passages.length).toBeLessThan(4500);
     const order = book.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section === order[i - 1] || section === order[i - 1] + 1)).toBe(true);
     expect(order.at(-1)).toBe(SECTIONS.length - 1);
@@ -198,8 +198,8 @@ describe("제헌국회 헌법 제정 회의록 (constituent-assembly-1948)", () 
     passageWith("본 의원이 시간제한상 발언치 못한 부분을 서면으로 게재하겠읍니다.");
     passageWith("송봉해 의원을 말씀하시기를 말씀할 것은 속기록에 보내겠다고 말씀합니다.");
     passageWith("(합창 예술대학합창단)\n○사무총장 전규홍 지금은 축사가 있겠읍니다.");
-    // The article that followed the edition's note stays, in the turn before it.
-    passageWith("○의장 이승만 24조 이의가 없으면 그대로 접수합니다.\n「제25조 모든 국민은 법률에 정하는 바에 의하야 공무를 담임할 권리가 있다.」");
+    // The article that followed the edition's note stays, in the turn before it, on the next line.
+    expect(all).toContain("○의장 이승만 24조 이의가 없으면 그대로 접수합니다.\n「제25조 모든 국민은 법률에 정하는 바에 의하야 공무를 담임할 권리가 있다.」");
   });
 
   it("normalises the marks and keeps every quotation whole", () => {
@@ -220,7 +220,8 @@ describe("제헌국회 헌법 제정 회의록 (constituent-assembly-1948)", () 
     const withHanja = texts.filter((text) => HANJA.test(text));
     // Bare Hanja numerals number the rules read out in 제1차 ('一. 국회의원은 …', '「二. 집회한 …').
     const numerals = (text: string) => text.replace(/(?<=^|\n|「)[一二三四五六七八九十]{1,3}\. /g, "");
-    expect(withHanja.filter((text) => HANJA.test(numerals(text))).map((text) => text.match(new RegExp(HANJA.source, "gu"))!.join(""))).toEqual(["太", "連連連延", "連"]);
+    // (In reading order, over the passages that hold them, which the review may join.)
+    expect(withHanja.filter((text) => HANJA.test(numerals(text))).map((text) => text.match(new RegExp(HANJA.source, "gu"))!.join("")).join("")).toBe("太連連連延連");
     passageWith("저 생각에는 역시 콩태(太)자, 즉 의미가 태양이지마는");
     passageWith("○류성갑 의원 연(連)자가 이 연(連)자가 아닌 것 같읍니다.");
     passageWith("이 모든 간난한 문제를 앞에 놓은 우리들은"); // 간난(艱難)
@@ -234,28 +235,27 @@ describe("제헌국회 헌법 제정 회의록 (constituent-assembly-1948)", () 
     const open = texts.filter((text) => !COMPLETE.test(text) && !SIGN_OFF.test(text)).map((text) => text.split("\n").at(-1)!);
     const closings = TIMES.map(([, closing]) => closing);
     expect(open.filter((line) => closings.includes(line))).toHaveLength(15);
-    // The rules for the opening sitting, read out in 제1차, run on for over 500 characters unpunctuated (the
-    // review may join the passage after it, which leaves none).
-    const rules = "각 위원회에는 전문지식을 가진 직원(차를 전문위원이라 칭함)과 녹사(서기)를 둘 것";
-    expect(open.filter((line) => !closings.includes(line))).toEqual(open.includes(rules) ? [rules] : []);
-    expect(`${all}\n`).toContain(`\n${rules}\n`);
-    // Sentences too long for a passage are cut after a clause's comma: 8 passages before the review, which
+    // The rules for the opening sitting, read out in 제1차, run on for over 1,000 characters unpunctuated: their
+    // second half ends on its last item, as the turn after it does not fit on its card (nor may a merge join them).
+    expect(open.filter((line) => !closings.includes(line))).toEqual(["十一. 폐회"]);
+    expect(`${all}\n`).toContain("\n각 위원회에는 전문지식을 가진 직원(차를 전문위원이라 칭함)과 녹사(서기)를 둘 것\n");
+    // Sentences too long for a passage are cut after a clause's comma: 2 passages before the review, which
     // may join the next to one, with a space (the line goes on); the 13 lines that end on a comma stay.
     const commaCuts = texts.filter((text) => /,$/.test(text)).length;
-    expect(commaCuts).toBeLessThanOrEqual(8);
+    expect(commaCuts).toBeLessThanOrEqual(2);
     expect(count(`${all}\n`, /,\n/g)).toBe(13 + commaCuts);
     expect(passageWith("민족의 단결을 공고히 하며,")).toMatch(/민족의 단결을 공고히 하며,(?: |$)/);
     expect(passageWith("민족의 단결을 공고히 하며,")).toMatch(/(?:^|\n)○조헌영 의원 \(낭독\)\n목차\n전문\n제1장 총강/);
   });
 
-  it("is sized for cards, only lists read out running past 390 characters", () => {
+  it("is sized for cards, only the list read out in 제1차 running past 488 characters", () => {
     const lengths = texts.map((text) => text.length).sort((a, b) => a - b);
     expect(lengths[0]).toBeGreaterThanOrEqual(20);
-    expect(lengths.at(-1)).toBeLessThanOrEqual(540);
-    expect(lengths[Math.floor(lengths.length / 2)]).toBeGreaterThan(120);
-    // The rules of 제1차, and the draft's article on the 국무회의 in each of its three readings.
-    const long = texts.filter((text) => text.length > 390);
-    expect(long.map((text) => text.split("\n")[0])).toEqual(["一. 국회구성과국회준칙에관한결의(안)", "1. 국정의 기본적 계획과 정책", "「1. 국정의 기본적 계획과 정책", "「1. 국정의 기본적 계획과 정책"]);
+    expect(lengths.at(-1)).toBeLessThanOrEqual(675);
+    expect(lengths[Math.floor(lengths.length / 2)]).toBeGreaterThan(150);
+    // The two halves of the rules of 제1차.
+    const long = texts.filter((text) => text.length > 488);
+    expect(long.map((text) => text.split("\n")[0])).toEqual(["一. 국회구성과국회준칙에관한결의(안)", "만일 과반수를 얻은 자가 없으면 다점자 순위로 1인을 선정하여 결선투표를 행할 것"]);
     expect(new Set(texts).size).toBe(texts.length);
   });
 });

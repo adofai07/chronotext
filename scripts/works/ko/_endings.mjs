@@ -187,8 +187,10 @@ export function splitClauses(sentence, { max }) {
  * `min` takes the next sentence even past `max`, while the two stay within `hardMax`. A sentence
  * longer than `max` is a passage of its own, and one longer than `hardMax` is cut at its connectives
  * into as few pieces as fit in `hardMax` (splitClauses), so that as few passages as possible end
- * inside a sentence. A passage shorter than `minKeep` at the end joins the one before. Nothing is
- * dropped: the passages joined with spaces give the paragraphs back.
+ * inside a sentence. A paragraph's last words, shorter than `minKeep`, left over when a passage closed
+ * inside the paragraph, go back to that passage within `hardMax` (the date under 권이's preface) rather
+ * than open the next paragraph's; a passage shorter than `minKeep` at the end joins the one before.
+ * Nothing is dropped: the passages joined with spaces give the paragraphs back.
  *
  * Budgets are for English, scaled by `lang` like groupProse's (PROSE_DEFAULTS).
  * Returns [{ text, cut }], `cut` being true for a passage that ends inside a sentence.
@@ -202,14 +204,24 @@ export function groupSentences(paragraphs, options = {}) {
   let buffer = [];
   let length = 0;
   let open = false; // the buffer ends inside a sentence
+  let closedInParagraph = false; // a passage closed inside the current paragraph
   const flush = () => {
     if (buffer.length === 0) return;
     passages.push({ text: buffer.join(" "), cut: open });
     buffer = [];
     length = 0;
+    closedInParagraph = true;
   };
   for (const paragraph of paragraphs) {
+    const previous = passages.at(-1);
+    if (closedInParagraph && buffer.length > 0 && length < minKeep && previous.text.length + 1 + length <= hardMax) {
+      previous.text = `${previous.text} ${buffer.join(" ")}`;
+      previous.cut = open;
+      buffer = [];
+      length = 0;
+    }
     if (length >= min) flush();
+    closedInParagraph = false;
     // A sentence over hardMax comes in pieces, each of which may close a passage.
     const units = splitSentences(paragraph).flatMap((sentence) => {
       const pieces = sentence.length > hardMax ? splitClauses(sentence, { max: hardMax }) : [sentence];

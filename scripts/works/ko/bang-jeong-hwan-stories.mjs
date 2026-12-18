@@ -459,8 +459,8 @@ const SPEECH = /^[가-힣 0-9,]+: /;
 
 /**
  * Play passages: whole speeches and directions, one per line, grouped to the language's passage size
- * (72–192 characters, closing once past 132). A speech is never split (the longest is 340
- * characters, under the 390 cap); a passage does not end on a line that leaves its sentence open
+ * (90–240 characters, closing once past 165). A speech is never split (the longest is 340
+ * characters, under the 488 cap); a passage does not end on a line that leaves its sentence open
  * ('(독창)', '…우는 소리로,') or just before a direction that continues the speech ('하면서 …').
  */
 function groupPlay(items, { target = scaled(220, "ko"), max = scaled(320, "ko"), hardMax = scaled(650, "ko"), min = scaled(120, "ko") } = {}) {
@@ -668,8 +668,8 @@ const KEEP = {
     // 창호's worry runs on into its reason ('…당할는지 모르겠는데. 8시까지면 … 앞이 캄캄한 것 같았습니다.').
     ["8시! 8시! 지금 이러고", "앞이 캄캄한 것 같았습니다."],
   ],
-  // 상천 clinging to 언니, 언니's speech, and the sentence that names her voice (196 characters, a little
-  // over the grouper's 192: alone, the first sentence would be a 51-character passage).
+  // 상천 clinging to 언니, 언니's speech, and the sentence that names her voice (196 characters, kept as
+  // one: alone, the first sentence would be a 51-character passage).
   "절영도 섬 너머": [["그럴 때마다 어린 상천이는", "언니의 눈물이 방울방울 떨어졌습니다."]],
   "칠칠단의 비밀": [
     ["그랬습니다.” 능청스럽게 비틀거리면서"],
@@ -731,11 +731,14 @@ const signOffs = (paras) =>
     return out;
   }, []);
 
-/** A section's last passage under SHORT_TAIL characters joins the one before it when they fit ('…까닭이었습니다.'). */
+/**
+ * A section's last passage under SHORT_TAIL characters joins the one before it when they fit, as groupProse joins a
+ * fragment (within its max + 80, scaled): '…까닭이었습니다.'.
+ */
 const SHORT_TAIL = 40;
 function mergeShortTail(passages) {
   const last = passages.at(-1);
-  if (passages.length > 1 && last.length < SHORT_TAIL && passages.at(-2).length + 1 + last.length <= scaled(320, "ko")) {
+  if (passages.length > 1 && last.length < SHORT_TAIL && passages.at(-2).length + 1 + last.length <= scaled(320 + 80, "ko")) {
     passages.splice(-2, 2, `${passages.at(-2)} ${last}`);
   }
   return passages;

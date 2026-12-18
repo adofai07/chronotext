@@ -61,6 +61,7 @@
 import { wsBatch, wsGet, cleanWikitext, splitHeadings, paragraphs, BREAK, isBreak, groupScenes } from "./_wikisource.mjs";
 import { normalizeKo, stripHanjaGlosses, applyErrata, keepPlayable } from "./_ko-text.mjs";
 import { QUOTE_MARKS, continuesQuotation, quoteDepthAfter } from "../../lib/chunker.mjs";
+import { scaled } from "../../lib/languages.mjs";
 
 const GAP = `\n\n${BREAK}\n\n`;
 
@@ -629,10 +630,10 @@ export function storySections(story, raw) {
 // (Where a closing mark is followed by a form of 하다, the mark only repeats what the chunker does.)
 const NOSPLIT = String.fromCharCode(0x2063);
 const unmark = (text) => text.split(NOSPLIT).join("");
-/** A protected sentence may not grow past this (the Korean passage cap is 390; most passages are ≤ 192). */
+/** A protected sentence may not grow past this (the Korean passage cap is 488; most passages are ≤ 240). */
 const SENTENCE_MAX = 300;
-/** The Korean `min` (120 × 0.6): a shorter paragraph inside a multi-paragraph speech joins the next one. */
-const RUN_MIN = 72;
+/** The Korean `min` (120 × 0.75): a shorter paragraph inside a multi-paragraph speech joins the next one. */
+const RUN_MIN = scaled(120, "ko");
 
 // What continues the sentence of a quotation or a question: the quotative verbs and particles.
 const CONTINUES = "하고는|하고|하는(?! 수)|하였다|하였고|하였수|하였습니다|했습니다|했다|하며|하면서|하여|하던|하기까지|하리만큼|하니|라고|고|는|쳤다|소리를|소리까지";

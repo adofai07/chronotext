@@ -76,9 +76,9 @@ describe("방정환 동화·소년소설선 (bang-jeong-hwan-stories)", () => {
   it("has the 23 stories and the play, in order", () => {
     expect(book.id).toBe("bang-jeong-hwan-stories");
     expect(book.books).toEqual(BOOKS);
-    // 1,304 before the boundary review; merging every boundary it may merge would leave 572.
-    expect(book.passages.length).toBeGreaterThan(550);
-    expect(book.passages.length).toBeLessThan(1400);
+    // 1,129 before the boundary review; merging every boundary it may merge would leave 455.
+    expect(book.passages.length).toBeGreaterThan(440);
+    expect(book.passages.length).toBeLessThan(1230);
   });
 
   it("labels sections as the source heads them: story and episode titles, numbered parts, 칠칠단's chapters, the play's 장", () => {
@@ -272,8 +272,8 @@ describe("방정환 동화·소년소설선 (bang-jeong-hwan-stories)", () => {
       expect(count(text, /‘/g), text).toBe(count(text, /’/g));
       // No passage opens on the quotative of the speech before it, or on the noun it qualifies.
       expect(text, text).not.toMatch(/^(?:하고|하며|하면서|하였습니다|라고|고 |는 |소리[가를와도]? |말을 |말씀|[가-힣]*할 (?:뿐|적|틈|때))/);
-      expect(text.length).toBeGreaterThanOrEqual(24);
-      expect(text.length).toBeLessThanOrEqual(390);
+      expect(text.length).toBeGreaterThanOrEqual(30);
+      expect(text.length).toBeLessThanOrEqual(488);
     }
     // 엉터리 병정's numbered questions and set answers are one sentence, in one passage. (Here and below a
     // passage the review may join to its neighbours is matched between passage ends or the joining space.)

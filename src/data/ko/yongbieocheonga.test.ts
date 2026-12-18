@@ -126,7 +126,7 @@ describe("용비어천가 (yongbieocheonga)", () => {
   it("keeps passages to one card", () => {
     const lengths = texts.map((t) => t.length).sort((a, b) => a - b);
     expect(lengths[0]).toBeGreaterThanOrEqual(40);
-    expect(lengths.at(-1)).toBeLessThanOrEqual(390);
+    expect(lengths.at(-1)).toBeLessThanOrEqual(488);
   });
 });
 

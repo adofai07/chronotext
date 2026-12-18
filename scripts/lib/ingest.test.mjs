@@ -6,6 +6,7 @@ import { isJunkParagraph, parseBible, parseBibleJson, parsePlay, parseProse, rom
 import { BIBLE_CANON } from "./canon.mjs";
 import { joinSuffix, joinUnits, mergeRepeats } from "./repeats.mjs";
 import { applyReviews, mergedMax, reviewKey, reviewable } from "./review.mjs";
+import { PLACEMENT_ROUNDS, applyPlacements, placementContexts, placementKey } from "./placement.mjs";
 import { joinLineQuotes, parsePep, parseSpacelog, pepHeader } from "./sources.mjs";
 
 const wrap = (body, title = "A TEST BOOK") =>
@@ -108,12 +109,12 @@ describe("splitSentences", () => {
 });
 
 describe("languages", () => {
-  it("scales Korean passages to 0.6 of the English character budgets", () => {
-    const sentences = Array.from({ length: 40 }, (_, i) => `${i}번째 문장은 이렇게 조금 길게 이어지면서 여러 가지 이야기를 한꺼번에 담아 두려고 애를 쓴다.`);
+  it("scales Korean passages to 0.75 of the English character budgets", () => {
+    const sentences = Array.from({ length: 40 }, (_, i) => `${i}번째 문장은 이렇게 조금 길게 이어지면서 여러 가지 이야기를 한꺼번에 담아 두려고 애를 쓰다가 끝내 한 줄을 더 보탠다.`);
     const english = groupProse([sentences.join(" ")]);
     const korean = groupProse([sentences.join(" ")], { lang: "ko" });
     expect(korean.length).toBeGreaterThan(english.length);
-    for (const passage of korean) expect(passage.length).toBeLessThanOrEqual(Math.round(320 * 0.6));
+    for (const passage of korean) expect(passage.length).toBeLessThanOrEqual(Math.round(320 * 0.75));
   });
 
   it("tracks 「corner」 quotations like curly ones", () => {
@@ -167,7 +168,7 @@ describe("languages", () => {
     const lines = Array.from({ length: 12 }, (_, i) => ({ verse: i + 1, text: `${i + 1}행 별 헤는 밤에 바람이 분다` }));
     const groups = groupVerses(lines, { lang: "ko", joiner: "\n" });
     expect(groups[0].text.split("\n").length).toBeGreaterThan(1);
-    for (const g of groups) expect(g.text.length).toBeLessThanOrEqual(Math.round(280 * 0.6));
+    for (const g of groups) expect(g.text.length).toBeLessThanOrEqual(Math.round(280 * 0.75));
     expect(groups.map((g) => g.text).join("\n").split("\n")).toHaveLength(12);
   });
 });
@@ -328,6 +329,103 @@ describe("boundary review (applying cached answers)", () => {
   });
 });
 
+describe("placement review (applying cached answers)", () => {
+  const unit = (text, section = "Chapter 1", extra = {}) => ({ bookIndex: 0, section, text, ...extra });
+  const say = (placeable, join = "none") => ({ placeable, join, reason: "" });
+  /** Answers keyed as the review gives them: [previous, text, next, answer], for a work's title. */
+  const answers = (title, list) => new Map(list.map(([previous, text, next, answer]) => [placementKey(title, previous, text, next), answer]));
+
+  it("joins an unplaceable passage to the neighbour its answer names, and leaves the rest", () => {
+    const [a, b, c, d, e] = ["Phileas Fogg left London.", "Nobody said a word.", "“Very well.”", "The train left Bombay at once.", "It rained."].map((text) => unit(text));
+    const reviews = answers("Eighty Days", [
+      [a.text, b.text, c.text, say(false, "previous")],
+      [b.text, c.text, d.text, say(false, "next")],
+      [d.text, e.text, "", say(false, "none")],
+    ]);
+    const { units: out, merged, missing } = applyPlacements([a, b, c, d, e], "Eighty Days", reviews);
+    expect(out.map((u) => u.text)).toEqual([`${a.text} ${b.text}`, `${c.text} ${d.text}`, e.text]);
+    // The two blocks are new contexts, with no answers yet, and so is the last passage beside the new block.
+    expect([merged, missing]).toEqual([2, 3]);
+  });
+
+  it("joins with what the cut took out, and drops the marks added at a cut quotation", () => {
+    const units = [unit("A stanza ends."), unit("A new stanza", "Chapter 1", { joinBefore: "\n\n" }), unit("曰。“臣聞。”", "卷一", { closes: "”" }), unit("“古之道也。”", "卷一", { opens: "“" })];
+    const reviews = answers("T", [
+      [units[0].text, units[1].text, "", say(false, "previous")],
+      ["", units[2].text, units[3].text, say(false, "next")],
+    ]);
+    const { units: out } = applyPlacements(units, "T", reviews, { joiner: "" });
+    expect(out.map((u) => u.text)).toEqual(["A stanza ends.\n\nA new stanza", "曰。“臣聞。古之道也。”"]);
+  });
+
+  it("never joins across a section or a book, and its neighbours there are none", () => {
+    const units = [unit("Chapter one ends."), unit("He went on.", "Chapter 2"), unit("A verse of Genesis.", "Chapter 2", { bookIndex: 1 })];
+    expect(placementContexts(units).map(({ previous, next }) => [previous, next])).toEqual([["", ""], ["", ""], ["", ""]]);
+    const reviews = answers("T", [
+      ["", units[1].text, "", say(false, "previous")],
+      ["", units[2].text, "", say(false, "previous")],
+    ]);
+    const { units: out, merged, missing } = applyPlacements(units, "T", reviews);
+    expect(out).toEqual(units);
+    expect([merged, missing]).toEqual([0, 1]);
+  });
+
+  it("keeps to the card: the work's merge cap, or a book's own in another language", () => {
+    const long = unit("x".repeat(400));
+    const short = unit("y".repeat(300));
+    const reviews = answers("T", [[long.text, short.text, "", say(false, "previous")]]);
+    expect(applyPlacements([long, short], "T", reviews).units).toHaveLength(2); // 701 characters
+    expect(applyPlacements([long, short], "T", reviews, { maxMerged: 800 }).units).toHaveLength(1);
+    // 漢文 in a Korean work: its own card (163), not the work's (488).
+    const [han1, han2] = withLanguage([unit(`${"甲".repeat(90)}。`), unit(`${"乙".repeat(80)}。`)], "lzh", "ko");
+    const hanReviews = answers("훈민정음", [[han1.text, han2.text, "", say(false, "previous")]]);
+    expect(applyPlacements([han1, han2], "훈민정음", hanReviews, { joiner: " ", maxMerged: scaled(650, "ko") }).units).toHaveLength(2);
+  });
+
+  it("looks the answers up again on the merged blocks, round by round, until none applies", () => {
+    const [a, b, c] = [unit("The bell rang."), unit("Again."), unit("And again, louder, from the tower of the old cathedral.")];
+    const ab = `${a.text} ${b.text}`;
+    const reviews = answers("T", [
+      [a.text, b.text, c.text, say(false, "previous")],
+      ["", ab, c.text, say(false, "next")],
+      ["", `${ab} ${c.text}`, "", say(true)],
+    ]);
+    expect(applyPlacements([a, b, c], "T", reviews)).toEqual({ units: [unit(`${ab} ${c.text}`)], merged: 2, missing: 0 });
+    // At most `rounds` rounds (PLACEMENT_ROUNDS by default); c, beside the new block, has no answer yet.
+    expect(applyPlacements([a, b, c], "T", reviews, { rounds: 1 })).toEqual({ units: [unit(ab), c], merged: 1, missing: 1 });
+    expect(PLACEMENT_ROUNDS).toBeGreaterThan(1);
+  });
+
+  it("joins a passage once a round: one asking to join a block merged this round waits for an answer in its new context", () => {
+    const [a, b, c] = [unit("The bell rang."), unit("Again."), unit("And again.")];
+    const reviews = answers("T", [
+      [a.text, b.text, c.text, say(false, "previous")],
+      [b.text, c.text, "", say(false, "previous")],
+    ]);
+    const { units: out, merged, missing } = applyPlacements([a, b, c], "T", reviews);
+    expect(out.map((u) => u.text)).toEqual([`${a.text} ${b.text}`, c.text]);
+    // c's answer was given beside b; beside the new block it has none (nor has the block).
+    expect([merged, missing]).toEqual([1, 2]);
+    // The same answers in any order give the same result.
+    const reversed = new Map([...reviews].reverse());
+    expect(applyPlacements([a, b, c], "T", reversed).units).toEqual(out);
+  });
+
+  it("applies an answer only in the context it was given: the same work and the same neighbours", () => {
+    const [a, b, c] = [unit("He came."), unit("He went."), unit("He stayed.")];
+    expect(placementKey("T", a.text, b.text, c.text)).not.toBe(placementKey("T", "", b.text, c.text));
+    expect(placementKey("T", a.text, b.text, c.text)).not.toBe(placementKey("T", a.text, b.text, ""));
+    expect(placementKey("T", a.text, b.text, c.text)).not.toBe(placementKey("U", a.text, b.text, c.text));
+    const elsewhere = answers("T", [
+      ["Someone else.", b.text, c.text, say(false, "previous")],
+      [a.text, b.text, "", say(false, "previous")],
+    ]);
+    expect(applyPlacements([a, b, c], "T", elsewhere)).toMatchObject({ merged: 0, missing: 3 });
+    const otherWork = answers("U", [[a.text, b.text, c.text, say(false, "previous")]]);
+    expect(applyPlacements([a, b, c], "T", otherWork)).toMatchObject({ merged: 0, missing: 3 });
+  });
+});
+
 describe("verbatim repeats", () => {
   const unit = (text, section = "Psalms 107:", suffix) => ({ bookIndex: 0, section, suffix, text });
 
@@ -481,9 +579,9 @@ describe("a book in another language than its work", () => {
     const [a, b, c] = withLanguage([han(`${"甲".repeat(80)}。`), han(`${"乙".repeat(70)}。`), han(`${"丙".repeat(90)}。`)], "lzh", "ko");
     const units = [a, b, c, ko("가".repeat(200)), ko("나".repeat(150))];
     const reviews = new Map(units.slice(1).map((unit, i) => [reviewKey("훈민정음", units[i].text, unit.text), { decision: "merge", reason: "" }]));
-    // 漢文 cards hold 163 characters (MERGED_MAX scaled by 0.25), not the Korean 390.
+    // 漢文 cards hold 163 characters (MERGED_MAX scaled by 0.25), not the Korean 488.
     expect(mergedMax(a, work.maxMerged)).toBe(163);
-    expect(mergedMax(units[3], work.maxMerged)).toBe(390);
+    expect(mergedMax(units[3], work.maxMerged)).toBe(488);
     expect(reviewable(b, c, work.joiner, work.maxMerged)).toBe(true); // 71 + 91
     expect(reviewable(a, { ...c, text: c.text.repeat(2) }, work.joiner, work.maxMerged)).toBe(false); // 81 + 182 > 163
     const { units: out, merged } = applyReviews(units, "훈민정음", reviews, work);
@@ -496,10 +594,10 @@ describe("a book in another language than its work", () => {
     const long = `${"王幸南郊。".repeat(20)}大赦。`;
     const units = withLanguage([han(long, "卷一"), han("冬十月，地震。", "卷一"), han("冬十月，地震。", "卷二"), han("夏旱。", "卷二")], "lzh", "ko");
     const languages = { lzh: { joiner: "", maxLength: 60, hardMax: 225, sentences: { lang: "lzh" } } };
-    const { units: out } = mergeRepeats(units, { joiner: " ", maxLength: 390, sentences: { lang: "ko" }, languages });
+    const { units: out } = mergeRepeats(units, { joiner: " ", maxLength: 488, sentences: { lang: "ko" }, languages });
     expect(out.map((unit) => unit.text)).toEqual(["王幸南郊。".repeat(20), "大赦。冬十月，地震。", "冬十月，地震。夏旱。"]);
     // By the work's Korean budgets, the whole neighbour would have fitted.
-    expect(mergeRepeats(units, { joiner: " ", maxLength: 390, sentences: { lang: "ko" } }).units[0].text).toBe(`${long}冬十月，地震。`);
+    expect(mergeRepeats(units, { joiner: " ", maxLength: 488, sentences: { lang: "ko" } }).units[0].text).toBe(`${long}冬十月，地震。`);
   });
 });
 

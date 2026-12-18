@@ -12,7 +12,7 @@ const labels = book.sections.map(([, label]) => label);
 const sectionOf = (i: number) => book.sections[book.passages[i][0]];
 /**
  * A passage opens (closes) with `piece`. The boundary review may join neighbouring passages of an essay up to
- * 390 characters, with a space in prose, so the piece may also follow (precede) that space; quoted verse is set
+ * 488 characters, with a space in prose, so the piece may also follow (precede) that space; quoted verse is set
  * off from what the review joins to it by a line break, or a blank line around verse in stanzas (opensLine,
  * closesLine, holdsLines for a passage that holds the verse whole). The checks hold before and after the review
  * (checked against simulated merges from none to all).
@@ -64,9 +64,9 @@ describe("modern-korean-essays", () => {
     expect(book.id).toBe("modern-korean-essays");
     // 현진건 1922.5, 나도향 end of 1922, 이효석 1925.1, 이상 1934.6, 김유정 1935.
     expect(book.books).toEqual(["현진건 수필", "나도향 수필", "이효석 수필", "이상 수필", "김유정 수필"]);
-    // 1,640 before the review; merging every boundary it may merge would leave 655.
-    expect(texts.length).toBeGreaterThan(640);
-    expect(texts.length).toBeLessThan(1750);
+    // 1,447 before the review; merging every boundary it may merge would leave 528.
+    expect(texts.length).toBeGreaterThan(510);
+    expect(texts.length).toBeLessThan(1550);
   });
 
   it("has Korean metadata, with the English title kept only for search", () => {
@@ -141,11 +141,12 @@ describe("modern-korean-essays", () => {
       expect(count(text, "'") % 2).toBe(0);
       expect(count(text, "‘")).toBe(count(text, "’"));
     }
-    // 병상 이후: the hero's written confession runs over three source passages.
-    // (Closed at the end of one passage and reopened at the start of the next, which the review may join.)
+    // 병상 이후: the hero's written confession runs over three source paragraphs, opened and closed once.
+    // (Closed at the end of a passage and reopened at the start of the next, which the review may join.)
     const i = texts.findIndex((t) => t.includes("3030 용지를 꺼내어"));
-    expect(closesWith(texts[i], "내적 파문에 지나지 않았던 것을 나는 발견하였다.'")).toBe(true);
-    expect(texts.join(" ")).toContain("내적 파문에 지나지 않았던 것을 나는 발견하였다.' '나는 또한 나로서도");
+    expect(closesWith(texts[i], "그때에 나는 과연 한때의 참혹한 걸인이었다.'")).toBe(true);
+    expect(texts.join(" ")).toContain("그때에 나는 과연 한때의 참혹한 걸인이었다.' '그러나 오늘까지의 거짓을 버리고");
+    expect(texts.join(" ")).toContain("이상의 거짓에서 살지 아니하면 안 되었다.........., 운운.'");
   });
 
   it("leaves no markup, templates, notes or control characters", () => {
@@ -206,8 +207,9 @@ describe("modern-korean-essays", () => {
       "샛별 지자 종다리 떴다 호미 메고 사립 나니\n긴 수풀 찬이슬에 베잠방이 다 젖겠다.\n아이야 시절 좋을세면 옷이 젖다 관계하랴.",
     ].join("\n\n");
     expect(`${texts.find((t) => t.startsWith("청산도 절로절로"))}\n`.startsWith(`${sijo}\n`)).toBe(true);
-    // 고도 순례 runs its sijo together: the two on 안압지 stay with their lead-in, the four on 박제상 two to a passage.
-    expect(texts.some((t) => t.includes("이런 시조 한 마디를 읊었다.\n끼치신 좋은 보배 볼수록에 고개숙다\n"))).toBe(true);
+    // 고도 순례 runs its sijo together: the one on the bell follows its lead-in on a line of its own (in its
+    // passage, or the next), the two on 안압지 stay with their lead-in, the four on 박제상 two to a passage.
+    expect(texts.join("\n")).toContain("이런 시조 한 마디를 읊었다.\n끼치신 좋은 보배 볼수록에 고개숙다\n");
     expect(texts.some((t) => closesLine(t, "시조 2수를 읊었다.\n청학백학 나래 속에 춤소매가 어지럽고\n옥수에 금잔 날아 달그림자 깨쳤나니\n어찌타 파립어옹만 긴 낚시를 드리웠노\n어여쁜 궁녀들은 연꽃 위에 피어나고\n청풍에 노래 뜨니 풍류성사 어제런 듯\n수면도 옛일을 그려 수멸수멸 울더라"))).toBe(true);
     for (const pair of [
       "끓는 물도 차다시고 모진 매도 달다시네\n살을 씹는 쇠사슬도 헌 새끼만 여기시네\n비수가 살을 오려도 태연자약하시다\n왼 몸에 불이 붙어 지글지글 타오르되\n웃음 띤 화한 얼굴 봄바람이 넘노는 듯\n이 몸이 연기 되거든 고국으로 날려라",
@@ -224,12 +226,12 @@ describe("modern-korean-essays", () => {
     // 추등잡필's epitaph, without the editors' readings (as 고도 순례's Hanja quotations).
     expect(texts.some((t) => t.includes("하였으되,\n公廉正直 信義友篤\n金蘭結契 矢同憂樂\n中世摧折 士友咸慟\n寒山片石 以表哀情\n삼촌 구우"))).toBe(true);
     // No passage is cut taller than ten lines, and blank lines come singly, inside a passage. A review merge keeps
-    // the lines of what it joins, 고도 순례's two six-line pairs of sijo a line apart, so a merged card is taller:
-    // 13 lines at most, a passage of prose with both pairs (11 for 서망율도's poem with the prose around it).
+    // the lines of what it joins, so a merged card is taller: 13 lines at most, a passage of prose with 고도 순례's
+    // two six-line pairs of sijo a line apart, or 서망율도's two poems with the prose around them.
     expect(texts.filter((text) => text.includes("고국으로 날려라 동해에 배 떠나니"))).toEqual([]);
     for (const text of texts) {
       const lines = text.split("\n").filter(Boolean).length;
-      expect(lines).toBeLessThanOrEqual(text.includes("고국으로 날려라\n동해에 배 떠나니") ? 13 : text.includes("일마다 아리다\n\n밤섬이") ? 11 : 10);
+      expect(lines).toBeLessThanOrEqual(text.includes("고국으로 날려라\n동해에 배 떠나니") || text.includes("일마다 아리다\n\n밤섬이") ? 13 : 10);
       expect(text).not.toMatch(/\n{3}|^\n|\n$/);
     }
   });

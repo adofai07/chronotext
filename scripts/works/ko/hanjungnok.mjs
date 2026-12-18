@@ -21,7 +21,7 @@
 //
 // Passages: with no punctuation, sentences end where a final ending closes one ('…ᄒᆞ더니라',
 // '…이로다', '…ᄒᆞ리오') and no quotative verb follows (see scripts/works/ko/_endings.mjs). They are
-// grouped like groupProse groups punctuated prose; a sentence longer than a card (hardMax, 390
+// grouped like groupProse groups punctuated prose; a sentence longer than a card (hardMax, 488
 // characters) is cut at its connectives ('…ᄒᆞ시니', '…ᄒᆞ고'). Lengths are counted in UTF-16 code
 // units, as the corpus tests count them, so a passage holds a little less text than in a modern work.
 //
@@ -32,6 +32,7 @@ import { OKHC_URL, parseRecord } from "./_okhc.mjs";
 import { cleanWikitext, paragraphs, templateParams, wsBatch } from "./_wikisource.mjs";
 import { applyErrata, dropLines, keepPlayable, normalizeKo } from "./_ko-text.mjs";
 import { PASSAGE_END, groupSentences } from "./_endings.mjs";
+import { scaled } from "../../lib/languages.mjs";
 
 /**
  * The six 권: the pinned revision of 한중록/N권 and the label its {{머리말}} gives (부제), with the
@@ -144,7 +145,7 @@ export default {
         const report = {};
         const units = buildUnits(volumes, { onDrop: (_, reason) => (dropped[reason] = (dropped[reason] ?? 0) + 1), report });
         const summary = Object.entries(dropped).map(([reason, n]) => `${n} ${reason}`);
-        console.log(`hanjungnok: ${units.length} passages (${report.cut} cut inside a sentence over 390 characters); left out ${summary.join(", ") || "nothing"}`);
+        console.log(`hanjungnok: ${units.length} passages (${report.cut} cut inside a sentence over ${scaled(650, "ko")} characters); left out ${summary.join(", ") || "nothing"}`);
         return units;
       },
     },

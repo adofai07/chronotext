@@ -100,7 +100,7 @@ export const SENTENCE_END =
   /(?:[다라냐뇨까랴꼬]|[구무]나|소서|[진찐]저|시오|높이세|아멘|할렐루야|[심함음임짐굶]이여|리요|[운큰는은]지요|[는인운은던한군]고|[는인운은던한닌]가|(?<!(?:[ 는하]|잠기))자|(?<!다 |다고 )하자)[\s)\]」―…]*$/u;
 
 /**
- * groupVerses' budgets are the KJV's, scaled for Korean (60–168 characters, at most 390 to finish a
+ * groupVerses' budgets are the KJV's, scaled for Korean (75–210 characters, at most 488 to finish a
  * sentence), but a sentence may run over 16 verses instead of 8: the lists of the tabernacle, the
  * offerings and the genealogies are one sentence of short clauses ('…자녀를 낳았으며 / 에벨은 삼십
  * 사세에 벨렉을 낳았고 …'), and the character cap is what should cut them.

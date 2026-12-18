@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { groupProse } from "../../lib/chunker.mjs";
+import { scaled } from "../../lib/languages.mjs";
 import { GAP, alignChars, buildVocab, coreToken, foldChar, rejoinWraps, respaceFromTwin, wrapDecision, wrapWidth } from "./_align.mjs";
 import { USER_AGENT, cachePath, createPacedFetcher, fetchRange, retryAfterMs, shortHash } from "./_http.mjs";
 import {
@@ -892,8 +893,8 @@ describe.skipIf(!cached(wsBatchCacheNames({ revids: SANGNOKSU_REVIDS }, { name: 
     expect(passages.length).toBeGreaterThan(1200);
     expect(passages.some((p) => p.includes(BREAK))).toBe(false);
     const median = passages.map((p) => p.length).sort((a, b) => a - b)[passages.length >> 1];
-    expect(median).toBeGreaterThan(60);
-    expect(median).toBeLessThan(216);
+    expect(median).toBeGreaterThan(scaled(100, "ko"));
+    expect(median).toBeLessThan(scaled(360, "ko"));
   });
 });
 

@@ -17,6 +17,7 @@ import { OMITTED_VERSES } from "./lib/canon.mjs";
 import { mergeRepeats, repeatKey } from "./lib/repeats.mjs";
 import { LANGUAGE_SCALE, joinerFor, scaled, withLanguage } from "./lib/languages.mjs";
 import { MERGED_MAX, applyReviews, loadReviews } from "./lib/review.mjs";
+import { applyPlacements, loadPlacements } from "./lib/placement.mjs";
 import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
 import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
 import { PLAY_LINE_MAX, parseBible, parseBibleJson, parseLetters, parsePlay, parseProse, parseSpeeches, romanToInt, titleCase } from "./lib/parsers.mjs";
@@ -29,6 +30,9 @@ const OUT_DIR = resolve(ROOT, "public/books");
 const REVIEW_UNITS = resolve(ROOT, ".cache/review/units");
 const reviews = loadReviews(resolve(ROOT, ".cache/review/boundaries.jsonl"));
 const reviewStats = { merged: 0, missing: 0 };
+const PLACEMENT_UNITS = resolve(ROOT, ".cache/review/placement-units");
+const placements = loadPlacements(resolve(ROOT, ".cache/review/placements.jsonl"));
+const placementStats = { merged: 0, missing: 0 };
 const CATALOG_FILE = resolve(ROOT, "src/data/catalog.ts");
 const MANIFEST_FILE = resolve(OUT_DIR, "manifest.json");
 
@@ -1231,10 +1235,22 @@ for (const work of WORKS) {
   const maxMerged = scaled(MERGED_MAX, lang);
   writeFileSync(resolve(REVIEW_UNITS, `${work.id}.json`), JSON.stringify({ id: work.id, title: work.title, language: lang, joiner, maxMerged, units: deduped.units }));
   const reviewed = applyReviews(deduped.units, work.title, reviews, { joiner, maxMerged });
-  const units = reviewed.units;
   reviewStats.merged += reviewed.merged;
   reviewStats.missing += reviewed.missing;
   if (verbose && (reviewed.merged || reviewed.missing)) console.log(`${work.id}: review merged ${reviewed.merged} boundary(ies), ${reviewed.missing} not reviewed yet`);
+
+  // Placement review: it reads the passages as the boundary review left them, and its answers join a
+  // passage that cannot be placed on its own to the neighbour that places it (never across a section).
+  mkdirSync(PLACEMENT_UNITS, { recursive: true });
+  writeFileSync(
+    resolve(PLACEMENT_UNITS, `${work.id}.json`),
+    JSON.stringify({ id: work.id, title: work.title, language: lang, joiner, maxMerged, books: bookTitles, units: reviewed.units }),
+  );
+  const placed = applyPlacements(reviewed.units, work.title, placements, { joiner, maxMerged });
+  const units = placed.units;
+  placementStats.merged += placed.merged;
+  placementStats.missing += placed.missing;
+  if (verbose && (placed.merged || placed.missing)) console.log(`${work.id}: placement review merged ${placed.merged} passage(s), ${placed.missing} not reviewed yet`);
 
   const sectionKeys = new Map();
   const sections = [];
@@ -1271,7 +1287,8 @@ ${work.id}
 }
 
 /**
- * `unitCount`: the passages the work was cut into, before any were merged (verbatim repeats, the boundary review).
+ * `unitCount`: the passages the work was cut into, before any were merged (verbatim repeats, the boundary and
+ * placement reviews).
  * `bookLanguages`: each book's language, listed only when a book's is not the work's (the corpus tests judge its
  * passages' lengths by it).
  */
@@ -1319,3 +1336,4 @@ if (writeCatalog) {
 
 console.table(report);
 console.log(`Boundary review: ${reviewStats.merged} boundaries merged, ${reviewStats.missing} reviewable boundaries not reviewed yet`);
+console.log(`Placement review: ${placementStats.merged} merges, ${placementStats.missing} passages not reviewed yet`);

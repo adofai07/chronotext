@@ -149,11 +149,11 @@ describe("성경전서 개역한글판", () => {
   it("ends passages where a sentence ends, by the verb ending, except inside sentences longer than a card", async () => {
     const { SENTENCE_END } = await loadModule();
     const cut = texts.filter((t) => !SENTENCE_END.test(t.trim()));
-    // 142 sentences (genealogies, the tabernacle's lists) run past 390 characters and need 152 cuts at
-    // least (1.05%); the grouping makes 170 (1.17% of its 14,482 passages). A reviewed merge never adds a cut
-    // but lowers the passage count (to 5,968 if it merged every boundary it may), so the count is checked:
+    // 59 sentences (genealogies, the tabernacle's lists) run past 488 characters and need 63 cuts at
+    // least (0.49%); the grouping makes 79 (0.62% of its 12,779 passages). A reviewed merge never adds a cut
+    // but lowers the passage count (to 4,778 if it merged every boundary it may), so the count is checked:
     // under 1.5% of the grouping's passages.
-    expect(cut.length).toBeLessThan(217);
+    expect(cut.length).toBeLessThan(192);
     for (const ending of ["창조하시니라", "운행하시니라", "아멘", "하나이다(셀라)", "하시니라]", "누구인가", "어디인고", "함께 가자", "아름다운지요"]) {
       expect(SENTENCE_END.test(ending), ending).toBe(true);
     }

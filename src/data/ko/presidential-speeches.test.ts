@@ -11,7 +11,7 @@ const source = readFileSync(new URL("../../../scripts/works/ko/presidential-spee
 const meta = source.slice(source.lastIndexOf("export default {"));
 const field = (name: string) => new RegExp(`^  ${name}: "([^"]*)",$`, "m").exec(meta)?.[1];
 const texts = book.passages.map(([, , text]) => text);
-// The boundary review may merge neighbouring passages of a speech up to 390 characters, joining them as the cut
+// The boundary review may merge neighbouring passages of a speech up to 488 characters, joining them as the cut
 // parted them: with a space inside the text, with a line break where a heading or the closing lines meet it.
 // The checks hold before and after it (checked against simulated merges from none to all).
 const joined = texts.join("\n");
@@ -59,9 +59,9 @@ describe("대한민국 역대 대통령 연설 (presidential-speeches)", () => {
     expect(book.books).toEqual(PRESIDENTS);
     expect(PRESIDENTS.map((president) => labelsOf(president).length)).toEqual(SPEECHES);
     expect(book.sections).toHaveLength(453);
-    // 18,098 before the review; merging every boundary it may merge would leave 7,157.
-    expect(texts.length).toBeGreaterThan(7000);
-    expect(texts.length).toBeLessThan(19000);
+    // 15,414 before the review; merging every boundary it may merge would leave 5,684.
+    expect(texts.length).toBeGreaterThan(5500);
+    expect(texts.length).toBeLessThan(16500);
     // Passages never cross speeches: each section is one run of passages.
     expect(book.passages.every(([s], i) => i === 0 || s === book.passages[i - 1][0] || s === book.passages[i - 1][0] + 1)).toBe(true);
     expect(book.passages.at(-1)![0]).toBe(book.sections.length - 1);
@@ -280,12 +280,12 @@ describe("대한민국 역대 대통령 연설 (presidential-speeches)", () => {
 
   it("keeps every sentence whole on a card unless it is longer than one, cutting those at a comma where it can", () => {
     const lengths = texts.map((text) => text.length);
-    expect(Math.max(...lengths)).toBeLessThanOrEqual(390);
-    expect(Math.min(...lengths)).toBeGreaterThanOrEqual(42);
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(488);
+    expect(Math.min(...lengths)).toBeGreaterThanOrEqual(53);
     // The passages that stop inside a sentence are 이승만's run-on sentences, and one passage ends on the archive's stray '¡'.
     const cut = book.passages.filter(([, , text]) => !COMPLETE.test(text.trim()) && !SIGN_OFF.test(text.trim()));
-    // Under 0.2% of the 18,098 passages before the review (30); a merge never adds one, but lowers the passage count.
-    expect(cut.length).toBeLessThan(36);
+    // Under 0.2% of the 15,414 passages before the review (19); a merge never adds one, but lowers the passage count.
+    expect(cut.length).toBeLessThan(31);
     for (const [s, , text] of cut) {
       expect(bookOf(s) === "이승만" || text.endsWith("감사합니다. ¡"), text.slice(-40)).toBe(true);
     }

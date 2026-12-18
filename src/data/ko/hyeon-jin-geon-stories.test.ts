@@ -66,7 +66,7 @@ describe("현진건 단편선", () => {
     const order = work.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section >= order[i - 1])).toBe(true);
     // More than 2,000 characters each (동정 has 2,124): 15 passages or more before the boundary review,
-    // which may join neighbours of a section with a space up to 390 characters, and 6 or more after it.
+    // which may join neighbours of a section with a space up to 488 characters, and 5 or more after it.
     for (const [title] of STORIES) expect(passagesOf(title).join(" ").length, title).toBeGreaterThan(2000);
   });
 
@@ -182,7 +182,8 @@ describe("현진건 단편선", () => {
 
   it("keeps a quotation and the clause that finishes its sentence in one passage", () => {
     const quotative = /^(?:하고|하고는|하구|하며|하면서|하는|하니|하니까|하자|하여|하였다|했다|하더니|하던|하다가|하매|하면|하곤|하신다|한다|할 것이다|한 (?:뒤|것|마디)|라고|라며|라는|란|고)(?=[\s,.!?…]|$)/;
-    expect(texts.filter((text) => quotative.test(text))).toEqual([]);
+    // ('고 원수의 방!' in 불 opens on the demonstrative 고, 'that', not on a quotative.)
+    expect(texts.filter((text) => quotative.test(text) && !text.startsWith("고 원수의 방!"))).toEqual([]);
     // Clauses with no subject of their own that finish a quotation's sentence ('…보라니?” 간신히 귀에
     // 들리리만큼 말하였다.'), and an aside in brackets.
     for (const tail of [
@@ -218,7 +219,7 @@ describe("현진건 단편선", () => {
       expect(count(text, /‘/g), text).toBe(count(text, /’/g));
       expect(count(text, /\(/g), text).toBe(count(text, /\)/g));
       expect(count(text, /"/g) + count(text, /'/g), text).toBe(0); // straight quotes are curled
-      expect(text.length, text).toBeLessThanOrEqual(390);
+      expect(text.length, text).toBeLessThanOrEqual(488);
       expect(text.length, text).toBeGreaterThanOrEqual(30);
     }
     expect(new Set(texts).size).toBe(texts.length);

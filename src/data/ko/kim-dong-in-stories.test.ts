@@ -12,7 +12,7 @@ const labelsOf = (book: string) => work.sections.filter(([b]) => work.books[b] =
 const range = (n: number, label: (i: number) => string) => Array.from({ length: n }, (_, i) => label(i + 1));
 /**
  * A passage opens (closes) with `piece`, or holds it whole. The boundary review may join neighbouring passages
- * of a section up to 390 characters, with a space in prose, so the piece may also follow (precede) that space.
+ * of a section up to 488 characters, with a space in prose, so the piece may also follow (precede) that space.
  * The checks hold before and after the review (checked against simulated merges from none to all).
  */
 const opensWith = (text: string, piece: string) => ` ${text}`.includes(` ${piece}`);
@@ -100,7 +100,7 @@ describe("김동인 단편선", () => {
   it("cites the source's numbered parts, dates and fragments, and the other stories by their own titles", () => {
     for (const title of STORIES) {
       expect(labelsOf(title), title).toEqual(DIVIDED[title] ?? [title]);
-      // More than 1,500 characters (X씨 has 1,728): 16 passages or more before the review, and at least 5 after it.
+      // More than 1,500 characters (X씨 has 1,728): 14 passages or more before the review, and at least 4 after it.
       expect(passagesOf(title).join(" ").length, title).toBeGreaterThan(1500);
     }
     // No English is left in a label, except in the two titles that have a Latin letter (X씨, K박사의 연구).
@@ -244,13 +244,15 @@ describe("김동인 단편선", () => {
   });
 
   it("marks every passage of a speech that runs over several paragraphs", () => {
-    // 유서 ch. 30 and 죄와 벌: one opening and one closing mark in the source, several passages here.
-    // Each paragraph's part closes before anything else opens (the review may join the narration after it).
-    const speech = (start: string) => texts.find((t) => opensWith(t, start));
-    for (const start of ["“사고무친이란 말이 말로는", "“A씨가 세상을 떠난 것이 사실이며", "“그 대신 ─ 봉선 씨가", "“그리고 다만 내가 재직 때에", "“그래서 공소는 그만 취하해버렸는데"]) {
-      const passage = speech(start);
+    // 유서 ch. 30 and 죄와 벌: one opening and one closing mark in the source, several passages here. A passage's
+    // part of the speech (one paragraph or more) opens with a mark, the paragraph's or one reopened where the
+    // speech was cut, and closes before anything else opens (the review may join the narration after it).
+    for (const start of ["사고무친이란 말이 말로는", "A씨가 세상을 떠난 것이 사실이며", "그 대신 ─ 봉선 씨가", "그리고 다만 내가 재직 때에", "그래서 공소는 그만 취하해버렸는데"]) {
+      const passage = texts.find((t) => t.includes(start));
       expect(passage, start).toBeDefined();
-      expect(passage!.slice(passage!.indexOf(start)), start).toMatch(/^“[^“”]*”(?: |$)/);
+      const from = passage!.lastIndexOf("“", passage!.indexOf(start));
+      expect(from, start).toBeGreaterThanOrEqual(0);
+      expect(passage!.slice(from), start).toMatch(/^“[^“”]*”(?: |$)/);
     }
     expect(all).toContain("그러나 지금 생각과 현실과는 온전히 달라요.”");
     expect(all).not.toContain("그 대신 ─ 봉선 씨가 머리를 가로 저을 것 같으면, 나는 곧 ○ 군에게 온갖 증거를 다 제공해서 봉선 씨를 검사국에 고소하게 하겠습니다. “자, 두");

@@ -29,7 +29,7 @@ npm run build:books  # re-ingest the full texts (Project Gutenberg and the sourc
 | Path | What |
 | --- | --- |
 | `scripts/build-books.mjs` | Catalog config + ingestion: fetch Gutenberg text (cached in `.cache/gutenberg`), parse, chunk, write output |
-| `scripts/lib/` | `gutenberg.mjs` boilerplate/markup stripping · `parsers.mjs` prose/KJV/play structure · `sources.mjs` Book of Mormon, State of the Union, Spacelog transcript, PEP and court-opinion parsers · `chunker.mjs` sentence, verse and play-line grouping · `repeats.mjs` / `review.mjs` repeat merging and boundary reviews |
+| `scripts/lib/` | `gutenberg.mjs` boilerplate/markup stripping · `parsers.mjs` prose/KJV/play structure · `sources.mjs` Book of Mormon, State of the Union, Spacelog transcript, PEP and court-opinion parsers · `chunker.mjs` sentence, verse and play-line grouping · `repeats.mjs` / `review.mjs` / `placement.mjs` repeat merging, boundary and placement reviews |
 | `public/books/<id>.json` | Generated compact full texts, lazy-loaded per work and cached in memory |
 | `src/data/catalog.ts` | Generated manifest (metadata, passage counts, file sizes) |
 | `src/data/decode.ts` | Compact JSON → `Passage[]` and reader sections |
@@ -55,4 +55,4 @@ Add an entry to `WORKS` in `scripts/build-books.mjs` with its Gutenberg id(s) an
 - Works in other languages are modules in `scripts/works/<language>/` (see `scripts/works/README.md`), and so are English works
   that need their own parsing (`scripts/works/en/`). Their metadata and citations are in that language, since they appear only in its interface.
 
-Then run `npm run build:books` and `npm test`. The audit fails if boilerplate leaks, ordering breaks or coverage is thin. The boundary review then decides, at each new boundary between passages, whether the two neighbours become one block; its answers are cached in `.cache/review` and applied by the next `npm run build:books`.
+Then run `npm run build:books` and `npm test`. The audit fails if boilerplate leaks, ordering breaks or coverage is thin. The boundary review then decides, at each new boundary between passages, whether the two neighbours become one block, and the placement review decides, for each passage, whether a reader who knows the work could place it by its own text, joining one that could not to the neighbour in its section that places it (a passage is never taken out of play). Their answers are cached in `.cache/review` and applied by the next `npm run build:books` (see `scripts/works/README.md`).

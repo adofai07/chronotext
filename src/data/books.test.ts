@@ -78,8 +78,8 @@ const withoutCode = (text: string) => text.replace(CODE_BLOCKS, " [code]").repla
 /**
  * How many passages a work's size and shares are taken of: the passages the build cut it into, before any
  * were merged (`unitCount`). Merging two passages never adds a cut-off ending, a lower-case opening or an
- * unbalanced quotation, and the boundary review never joins past a card, so a share holds however many
- * merges a work gets; for a work with none, it is the share of its passages.
+ * unbalanced quotation, and neither review (boundary, placement) joins past a card, so a share holds however
+ * many merges a work gets; for a work with none, it is the share of its passages.
  */
 const unitCountOf = (id: string) => CATALOG.find((w) => w.id === id)!.unitCount;
 
@@ -275,12 +275,16 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
       long += lengths.filter((n) => n > chars(650, language)).length;
       const median = lengths[Math.floor(lengths.length / 2)];
       expect(median, language).toBeGreaterThanOrEqual(chars(SHORT_TALES.has(id) ? 60 : 100, language));
-      // Reviewed merges join context-poor neighbours, so typical blocks run a little longer. Unlike the
-      // shares above, this is meant to fail if the review merges most of a work (about 60% of its boundaries).
-      expect(median, language).toBeLessThanOrEqual(chars(360, language));
+      // Reviewed merges join context-poor neighbours, so typical blocks run longer, most in a work of long
+      // turns (the 1948 Assembly debates).
+      expect(median, language).toBeLessThanOrEqual(chars(400, language));
     }
     // The Book of Mormon has a dozen single verses over 650 characters, which cannot be split.
     expect(long / meta.unitCount).toBeLessThanOrEqual(id === "book-of-mormon" ? 0.003 : 0.002);
+  });
+
+  it("is not merged away: the reviews join at most 60% of its passages", () => {
+    expect(meta.passageCount / meta.unitCount).toBeGreaterThanOrEqual(0.4);
   });
 });
 

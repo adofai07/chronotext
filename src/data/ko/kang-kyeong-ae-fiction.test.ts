@@ -9,7 +9,7 @@ const texts = book.passages.map(([, , text]) => text);
 const bookOf = (passage: Book["passages"][number]) => book.books[book.sections[passage[0]][0]];
 const passagesOf = (title: string) => book.passages.filter((p) => bookOf(p) === title).map(([, , text]) => text);
 const labelsOf = (title: string) => book.sections.filter(([b]) => book.books[b] === title).map(([, label]) => label);
-// The boundary review may merge neighbouring passages of a section up to 390 characters, joining them with a
+// The boundary review may merge neighbouring passages of a section up to 488 characters, joining them with a
 // space, or with a line break where a song meets the cut; the checks hold before and after it (checked against
 // simulated merges from none to all).
 
@@ -22,9 +22,9 @@ describe("kang-kyeong-ae-fiction", () => {
       "파금", "어머니와 딸", "그 여자", "월사금", "부자", "채전", "축구전", "유무", "소금", "인간문제",
       "동정", "모자", "원고료 이백원", "해고", "번뇌", "지하촌", "산남", "어둠", "마약",
     ]);
-    // 4,677 before the review; merging every boundary it may merge would leave 1,601.
-    expect(book.passages.length).toBeGreaterThan(1550);
-    expect(book.passages.length).toBeLessThan(4800);
+    // 4,290 before the review; merging every boundary it may merge would leave 1,247.
+    expect(book.passages.length).toBeGreaterThan(1200);
+    expect(book.passages.length).toBeLessThan(4400);
   });
 
   it("has Korean metadata", () => {
@@ -60,8 +60,9 @@ describe("kang-kyeong-ae-fiction", () => {
           "동쪽 하늘에 엉킨 구름 속으로 손길같이 내뽑는 붉은 햇발이 음습한 안개를 일시에 거두어 먼 산 밑에 흰 막을 드리우고 그 위로 보이는 푸른 하늘은 사람의 마음을 가볍게 한다.",
       ),
     ).toBe(true);
+    // (Over the last passage or the last two, which the review may join with a space.)
     expect(
-      texts.at(-1)!.endsWith(
+      texts.slice(-2).join(" ").endsWith(
         "그는 응 하고 울었다. 그리고 기어라도 볼까, 다리 팔을 움직이다 그만 쓰러진다. 아가 아가 어쭉 일어나봐 흥 제, 남편은 어찌될 줄 알고. " +
           "이제 등록한 아편장이가 될지 어떨지 고요히 숨이 끊어지고 만다.",
       ),
@@ -236,12 +237,13 @@ describe("kang-kyeong-ae-fiction", () => {
       "앉을방 줄방\n파리 잡아 줄방\n또다시 이런 노래가 멀리 사라진다.",
       // Inside the drunk workmate's speech.
       "\"오동동 추야에\n달이 동동 밝은데\n임의 동동 생각이\n저리 둥둥 나누나.\n가을 하니 달이 밝거던",
-      "와꾸 와꾸 잘 돌아라\n핑핑 잘 돌아라\n발전기 소음을 타고 이런 노래가 꺼졌다…… 살았다…… 하였다. 선비도 어느덧 그 노래에 맞추어,\n" +
-        "와꾸 와꾸 잘 돌아라\n핑핑 잘 돌아라\n네가 잘 돌면 상금\n네가 못 돌면 벌금\n겨우 이렇게 입 속으로 부른 선비는",
+      // (Two blocks: a passage may end after '하였다.', and the review join the next with a space.)
+      "와꾸 와꾸 잘 돌아라\n핑핑 잘 돌아라\n발전기 소음을 타고 이런 노래가 꺼졌다…… 살았다…… 하였다.",
+      "선비도 어느덧 그 노래에 맞추어,\n와꾸 와꾸 잘 돌아라\n핑핑 잘 돌아라\n네가 잘 돌면 상금\n네가 못 돌면 벌금\n겨우 이렇게 입 속으로 부른 선비는",
     ]) expect(human, block).toContain(block);
-    // Line breaks come only with these songs and 채전's list (2 passages of 파금, 1 of 채전 and 8 of 인간문제
-    // before the review, with 10, 3 and 39): never doubled, never beside a space. A merge adds one where it
-    // joins a passage to a song it was cut from (2 such cuts in 파금, 4 in 인간문제).
+    // Line breaks come only with these songs and 채전's list (2 passages of 파금, 1 of 채전 and 9 of 인간문제
+    // before the review, with 10, 3 and 40): never doubled, never beside a space. A merge adds one where it
+    // joins a passage to a song it was cut from (2 such cuts in 파금, 3 in 인간문제).
     const lineBreaks = Object.fromEntries(
       book.books.map((title) => [title, passagesOf(title).join(" ").split("\n").length - 1]).filter(([, breaks]) => breaks),
     );
@@ -249,7 +251,7 @@ describe("kang-kyeong-ae-fiction", () => {
     expect(lineBreaks.파금).toBeGreaterThanOrEqual(10);
     expect(lineBreaks.파금).toBeLessThanOrEqual(12);
     expect(lineBreaks.채전).toBe(3);
-    expect(lineBreaks.인간문제).toBeGreaterThanOrEqual(39);
+    expect(lineBreaks.인간문제).toBeGreaterThanOrEqual(40);
     expect(lineBreaks.인간문제).toBeLessThanOrEqual(43);
     for (const text of texts) expect(text).not.toMatch(/\n\n| \n|\n /);
     // R speaks from '아주머니 지루한 대로 들어주세요' to '오늘밤만을 제발 용서해주셔요' (some 3,100 characters), with
@@ -316,7 +318,8 @@ describe("kang-kyeong-ae-fiction", () => {
     expect(underground).toContain("「누구……사탕……히……」");
     expect(underground).toContain("「그럼 앓다가 그리 되었구려―― 약 써봤수?」");
     expect(underground).toContain("가자! 바자에서 선뜻 물러섰다.");
-    const hats = passagesOf("모자").join("\n");
+    // (Joined with a space, as the review joins passages of prose.)
+    const hats = passagesOf("모자").join(" ");
     expect(hats).not.toMatch(/\.\./);
     expect(hats).toContain("살러 왔읍니다……. 그러나?");
     // 어머니와 딸: a box-drawing dash and a dot run after an ellipsis; no book keeps either.

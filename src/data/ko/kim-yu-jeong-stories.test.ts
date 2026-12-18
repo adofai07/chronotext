@@ -9,7 +9,7 @@ const bookOf = (passage: CompactWork["passages"][number]) => work.books[work.sec
 const passagesOf = (book: string) => work.passages.filter((p) => bookOf(p) === book).map(([, , text]) => text);
 /**
  * A passage opens (closes) with `piece`. The boundary review may join neighbouring passages of a section up
- * to 390 characters, with a space in prose, so the piece may also follow (precede) that space; 가을's bill of
+ * to 488 characters, with a space in prose, so the piece may also follow (precede) that space; 가을's bill of
  * sale and the line added to it stand on lines of their own, so a join beside them is a line break
  * (closesLine, and holdsLines for a passage that holds the bill whole). The checks hold before and after the
  * review (checked against simulated merges from none to all).
@@ -78,7 +78,7 @@ describe("김유정 단편선", () => {
     expect([...work.books, ...work.sections.map(([, label]) => label)].filter((s) => /[A-Za-z]/.test(s))).toEqual([]);
     const order = work.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section >= order[i - 1])).toBe(true);
-    // More than 3,000 characters each (연기 has 3,140): over 20 passages before the review, 9 or more after it.
+    // More than 3,000 characters each (연기 has 3,140): over 20 passages before the review, 8 or more after it.
     for (const title of STORIES) expect(passagesOf(title).join(" ").length, title).toBeGreaterThan(3000);
     // Each part of 산골 opens on its own first line.
     const openings = ["머리 위에서 굽어보던 햇님이", "두 손등으로 눈물을 씻고", "이뿐이는 남다른 부끄럼으로", "가득히 품에 찬 서러움을", "모든 새들은 어제와 같이"];
@@ -200,25 +200,28 @@ describe("김유정 단편선", () => {
     }
   });
 
-  it("keeps the two sentences longer than the usual cap whole, each as a passage of its own", () => {
+  it("keeps its two longest sentences whole, each as a passage of its own", () => {
+    // About 445 characters, with no boundary inside to split at (the module's `long`).
     for (const [start, end] of [
       ["징역살이 맨 마지막 밤이 깊었을 제", "몸 잘 갖고 있으라 하고 딱 떼는 것이 아닌가."],
       ["잠시 입을 삐죽이 내밀고", "똑똑히 일곱 손가락을 펴뵈는 것이다."],
     ]) {
-      const passage = texts.find((t) => t.startsWith(start));
+      const passage = texts.find((t) => t.includes(start));
       expect(passage, start).toBeDefined();
-      expect(passage!.endsWith(end), start).toBe(true);
-      expect(passage!.length).toBeLessThanOrEqual(540);
+      expect(opensWith(passage!, start) && closesWith(passage!, end), start).toBe(true);
     }
-    expect(texts.filter((t) => t.length > 390)).toHaveLength(2);
+    expect(texts.filter((t) => t.length > 488)).toEqual([]);
   });
 
   it("keeps a quotation and the quotative verb that finishes its sentence in one passage", () => {
     // Any form of 하다 or the quotative 라 after a closing quotation mark, as the chunker reads it (the
     // 1930s records glue the next word on: '하고대뜸'). No passage after a quotation opens with one.
     const quotative = /^(?:하|허|해|했|한|할|함|합|하였|하셨|하시|라|이라|란)[가-힣]{0,6}(?=[\s,.!?…'"”’」』〉》)]|$)/;
+    // ('한 고랑을 마치고', one furrow, and '하지만', but, open sentences of their own.)
+    const ownSentence = /^(?:한 고랑|하지만 )/;
     const split = work.passages.filter(
-      ([section, , text], i) => i > 0 && work.passages[i - 1][0] === section && /[”"」』’'〉》]$/.test(work.passages[i - 1][2]) && quotative.test(text),
+      ([section, , text], i) =>
+        i > 0 && work.passages[i - 1][0] === section && /[”"」』’'〉》]$/.test(work.passages[i - 1][2]) && quotative.test(text) && !ownSentence.test(text),
     );
     expect(split.map(([, , text]) => text)).toEqual([]);
     for (const whole of [
@@ -277,13 +280,12 @@ describe("김유정 단편선", () => {
     expect(texts.some((t) => opensWith(t, "\"어 망할 자식두 다 많어이!\" 하고") && t.includes("\"너보고 누가 밭 매달랬어? 가, 어여 가, 가.\" 하고"))).toBe(true);
   });
 
-  it("ends every passage on a sentence end but four: 산골's two long sentences and 가을's bill of sale", () => {
+  it("ends every passage on a sentence end but three: a long sentence of 산골 and 가을's bill of sale", () => {
     // The same test as scripts/check-book.mjs, without its allowance for a final comma.
     const complete = /(?:[.!?…—―;:]|\])[\s'"’”」』〉》)\]*_]*$/;
     const expected: Array<[string, string]> = [
-      // About 490 and 445 characters each: broken at a comma before the speech the page sets apart.
+      // About 490 characters: broken at a comma before the speech the page sets apart.
       ["산골", "퉁명스러이 뻗댐에는 더 책하지 않고,"],
-      ["산골", "이뿐이가 고개를 푹 숙이고 있다가,"],
       // Unpunctuated in both sources.
       ["가을", "갑술년 시월 이십일\n조복만\n황거풍 전"],
       ["가을", "내 안해는 물러달라지 않기로 맹세합니다"],

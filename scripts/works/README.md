@@ -50,14 +50,14 @@ A book may also have its own `language` when it is in another language than its 
 a Korean work: `{ title: "해례본", language: "lzh", load, units }`. Its `units` helpers are bound to that language
 (`groupProse`, `splitSentences`, `groupVerses` and `renderUnits` follow its budgets, sentence ends and joiner, `""` between
 sentences in classical Chinese), and its units carry it as `lang` (`withLanguage` in scripts/lib/languages.mjs), so a merge
-(a verbatim repeat, the boundary review) joins them with its joiner and keeps to its card size. The catalog lists each book's
+(a verbatim repeat, the boundary or placement review) joins them with its joiner and keeps to its card size. The catalog lists each book's
 language in `bookLanguages` when one differs from the work's, and the corpus tests and check-book judge each book's passages
 by its language's length rules (`--book-langs=lzh,ko`, the 해례본 before the 언해본, until the catalog lists the work). The
 language must have budgets (`LANGUAGE_SCALE`). The text is still rendered with the work's language.
 
 A unit may also carry `joinBefore`: what separated it from the unit before it where the text was cut, the string the
 grouping would have put between the two in one passage (`" "`, `"\n"` before a line or block of its own, `"\n\n"` before a
-stanza). When two units are merged (the boundary review, or a verbatim repeat), `joinUnits` in scripts/lib/repeats.mjs puts it
+stanza). When two units are merged (the boundary or placement review, or a verbatim repeat), `joinUnits` in scripts/lib/repeats.mjs puts it
 back, so merging all the units of a section reads exactly as the section would as one passage; a unit without it is joined
 with the work's `joiner`. `groupProse` and `groupVerses` join with one string everywhere and a play passage always opens a line
 with its speaker's name, so their passages need none. A module that turns marks into line breaks after grouping gets it from
@@ -70,8 +70,8 @@ reaches the book file.
 
 A unit may also carry `opens` and `closes`: the marks the module added at its start and end where it cut inside a quotation
 or note, closing it in one passage and reopening it in the next (`closes: "）"`, then `opens: "（"`; scripts/works/lzh/_hdb-xml.mjs
-sets them, and so do scripts/works/en/_gutenberg-novel.mjs, iliad.mjs and divine-comedy.mjs for “ ”). When the boundary
-review merges two such units, the mirrored marks are dropped again (`joinUnits`), so the merged block reads as the source does.
+sets them, and so do scripts/works/en/_gutenberg-novel.mjs, iliad.mjs and divine-comedy.mjs for “ ”). When a review
+merges two such units, the mirrored marks are dropped again (`joinUnits`), so the merged block reads as the source does.
 
 Helpers in detail:
 
@@ -119,8 +119,22 @@ Build one work without touching the catalog (safe while other works are being bu
 node scripts/build-books.mjs --only=mujeong --no-catalog --verbose
 ```
 
-Then `npm run build:books` writes every book and the catalog, and the boundary review decides, at
-each boundary between passages, whether the two neighbours become one block.
+Then `npm run build:books` writes every book and the catalog, and two reviews decide how passages are joined; neither
+edits the text or takes a passage out of play:
+
+- The **boundary review** decides, at each boundary between passages, whether the two neighbours become one block.
+- The **placement review** decides, for each passage, whether a reader who knows the work could tell roughly where it
+  comes from (which part, chapter, speech or period) by its own text: a name, an event, a place, a date, a distinctive
+  turn. A passage that could not be placed is joined to the neighbour in its section that supplies what is missing, the
+  passage before or after it, as long as the block fits on a card. Its answers hold only for a passage beside the
+  neighbours it was judged with, so a merge asks again about the new block and the passages beside it, except that one
+  already judged placeable keeps that answer: whether a passage can be placed rests on its own text.
+
+Their answers are cached in `.cache/review` (`boundaries.jsonl` and `placements.jsonl`, keyed by the texts judged), and
+the build applies them in that order: the boundary review's merges, then the placement review's on the passages they
+leave (written to `.cache/review/placement-units`), looked up again round by round on the merged blocks
+(scripts/lib/placement.mjs). A passage with no answer yet stays as it was cut, and the build counts them. `unitCount` in
+the catalog is still the passages as cut, before any merge.
 
 Check a built work against the corpus rules before it is in the catalog:
 

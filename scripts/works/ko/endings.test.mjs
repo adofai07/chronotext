@@ -131,7 +131,7 @@ describe("splitClauses", () => {
 });
 
 describe("groupSentences", () => {
-  // n clauses and a final ending: 16n + 5 characters (sentence(5) is 85, sentence(24) is 389).
+  // n clauses and a final ending: 16n + 5 characters (sentence(6) is 101, sentence(30) is 485).
   const sentence = (n, end = "ᄒᆞ더니라") => `${"ᄂᆡ 그 일을 ᄉᆡᆼ각ᄒᆞ니 ".repeat(n)}${end}`;
   const join = (passages) => passages.map((p) => p.text).join(" ");
   const [MIN, MAX, HARD_MAX] = [PROSE_DEFAULTS.min, PROSE_DEFAULTS.max, PROSE_DEFAULTS.hardMax].map((n) => scaled(n, "ko"));
@@ -140,7 +140,7 @@ describe("groupSentences", () => {
     const paragraphs = [Array.from({ length: 12 }, () => sentence(2)).join(" "), Array.from({ length: 6 }, () => sentence(4)).join(" ")];
     const passages = groupSentences(paragraphs, { lang: "ko" });
     expect(join(passages)).toBe(paragraphs.join(" "));
-    expect(passages.length).toBe(6);
+    expect(passages.length).toBe(5);
     for (const p of passages) {
       expect(p.text.length).toBeGreaterThanOrEqual(MIN);
       expect(p.text.length).toBeLessThanOrEqual(MAX);
@@ -148,18 +148,28 @@ describe("groupSentences", () => {
     }
   });
   it("closes a passage at a paragraph break once it has reached min", () => {
-    expect(groupSentences([sentence(5), sentence(5)], { lang: "ko" }).map((p) => p.text)).toEqual([sentence(5), sentence(5)]);
+    expect(groupSentences([sentence(6), sentence(6)], { lang: "ko" }).map((p) => p.text)).toEqual([sentence(6), sentence(6)]);
   });
   it("lets a passage short of min take the next sentence, even past max", () => {
     expect(groupSentences([`${sentence(1)} ${sentence(14)}`], { lang: "ko" })).toEqual([{ text: `${sentence(1)} ${sentence(14)}`, cut: false }]);
   });
   it("keeps a sentence up to hardMax whole and cuts a longer one at its connectives", () => {
-    expect(sentence(24).length).toBeLessThanOrEqual(HARD_MAX);
-    expect(groupSentences([sentence(24)], { lang: "ko" })).toEqual([{ text: sentence(24), cut: false }]);
-    const passages = groupSentences([sentence(60)], { lang: "ko" });
-    expect(join(passages)).toBe(sentence(60));
+    expect(sentence(30).length).toBeLessThanOrEqual(HARD_MAX);
+    expect(groupSentences([sentence(30)], { lang: "ko" })).toEqual([{ text: sentence(30), cut: false }]);
+    const passages = groupSentences([sentence(75)], { lang: "ko" });
+    expect(join(passages)).toBe(sentence(75));
     expect(passages.map((p) => p.cut)).toEqual([true, true, false]);
     for (const p of passages) expect(p.text.length).toBeLessThanOrEqual(HARD_MAX);
+  });
+  it("gives a paragraph's short last words back to its passage rather than to the next paragraph's", () => {
+    // sentence(14) fills a passage (229 of 240), so the date is left over; it stays in its paragraph.
+    const date = "을튝 ᄉᆞ월일";
+    expect(groupSentences([`${sentence(14)} ${date}`, sentence(8)], { lang: "ko" })).toEqual([
+      { text: `${sentence(14)} ${date}`, cut: false },
+      { text: sentence(8), cut: false },
+    ]);
+    // Left over words of `minKeep` or more open the next passage as before.
+    expect(groupSentences([`${sentence(14)} ${sentence(2)}`, sentence(8)], { lang: "ko" }).map((p) => p.text)).toEqual([sentence(14), `${sentence(2)} ${sentence(8)}`]);
   });
   it("joins a short last passage to the one before", () => {
     expect(groupSentences([sentence(20), "그 ᄯᆡ 일이라"], { lang: "ko" })).toEqual([{ text: `${sentence(20)} 그 ᄯᆡ 일이라`, cut: false }]);

@@ -121,7 +121,7 @@ const ALLOW_JAMO = "ㄱㄴ";
  */
 const SPEECH_CONTINUES = ["주여! 그는 청춘입니다.", "주여! 오오, 사랑이 충만하신 주여!"];
 
-/** The Korean passage cap (scripts/lib/languages.mjs: 0.6 × 650), counting added quotation marks. */
+/** The Korean passage cap (scripts/lib/languages.mjs: 0.75 × 650), counting added quotation marks. */
 const HARD_MAX = scaled(650, "ko");
 /** A joined paragraph's sentences stay under the cap with room for two added marks. */
 const SENTENCE_MAX = HARD_MAX - 2;
@@ -474,12 +474,13 @@ function letterSpans(paras, starts) {
 }
 
 /**
- * A short quotation that a '-고,' clause runs into, with the main clause still to come after it: the
- * sounds of the farmers' band ('상쇠잡이가 앞장을 서고, "떵떵 떵더꿍 떵기떵기 떵더꿍." | 장구잡이는
- * 뒤를 따른다.'). A quotative '하고,' / '허구,' does not count: what follows it is a new quotation.
+ * A short quotation that a '-고,' or '-는데,' clause runs into, with the main clause still to come after
+ * it: the sounds of the farmers' band ('…펄펄 날리는데, "깽무깽, …" | 상쇠잡이가 앞장을 서고, "떵떵 떵더꿍
+ * 떵기떵기 떵더꿍." | 장구잡이는 뒤를 따른다.'). A quotative '하고,' / '허구,' does not count: what follows
+ * it is a new quotation.
  */
 const EMBEDDED_MAX = 40;
-const CLAUSE_GO = /(?<![하허])고, $/;
+const CLAUSE_GO = /(?:(?<![하허])고|는데), $/;
 
 /** badness without the attribution rule. */
 function quoteBadness(model, pos) {

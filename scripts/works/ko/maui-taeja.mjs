@@ -45,9 +45,9 @@
 // - Spaces after a gloss: the keyed text has none ('행궁(行宮)앞에'), so stripping the gloss would
 //   glue two words; where a new word follows, a space is put after the gloss (gap()).
 // Lost syllables (private-use code points), unreadable Hanja in two Classical Chinese lines (一〇之,
-// 臣〇等) and the nine spots where words were dropped (LOST_TEXT) are not guessed: those passages are
-// left out (29 of about 2,800), with the lead-in that introduces a left-out speech and the end of such
-// a speech when the next card opens with it.
+// 臣〇等) and the nine spots where words were dropped (LOST_TEXT) are not guessed: the sentences that
+// hold them are left out (29 passages; the rest of the card each fell in stays, apartLost), with the
+// lead-in that introduces a left-out speech and the end of such a speech when the next card opens with it.
 // The 28 asides in Hangul parentheses stay, as the plan says, including the two that read like
 // glosses ('수라(임금에게 드리는 밥)', '실싸퀴(실속)'): with no access to the 1926 newspaper or the
 // 1928 박문서관 book there is no evidence that an editor added them.
@@ -59,7 +59,7 @@
 // never starts in the middle of one. The passages are then aligned with the text, so nothing the
 // chunker drops is lost (restoreGaps), and evened out (tidy): a paragraph's short last sentence that
 // groupProse pushed onto the next card goes back to its paragraph, a lead-in such as '…하던 끝에,'
-// goes with its speech (up to 460 characters when the two are one sentence), and a card under 40
+// goes with its speech (up to 578 characters when the two are one sentence), and a card under 40
 // characters joins a neighbour. The chunker itself now runs any
 // 하다/라 form on after a closing mark (〉 included); the joins here still cover what it does not:
 // quotatives across paragraphs, particles after a mark ('『…』을 불렀다'), and '통! 하고' with no mark.
@@ -69,6 +69,7 @@
 
 import { BREAK, cleanWikitext, isBreak, paragraphs, splitHeadings, splitScenes, wsBatch } from "./_wikisource.mjs";
 import { applyErrata, normalizeKo, stripHanjaGlosses, unplayable } from "./_ko-text.mjs";
+import { scaled } from "../../lib/languages.mjs";
 
 /**
  * The 17 chapters: pinned revision and the page's heading. The table of contents (page 마의태자) puts
@@ -1024,12 +1025,12 @@ const PARTICLE = /^(?:을|를|는|고|라고|이라고|라는|이라는|으로|�
 /** '하고' always continues; the rest only after a closing mark ('한 달이 지나서', '할 수 없이' start sentences). */
 const continues = (prev, paragraph) =>
   /^하고(?![가-힣])/.test(paragraph) || (/[』」〉]$/.test(prev) && (QUOTATIVE.test(paragraph) || PARTICLE.test(paragraph)));
-/** The Korean caps (scripts/lib/languages.mjs): hardMax 390, less two quotation marks groupProse may add; minKeep. */
-const HARD_MAX = 390;
-const SENTENCE_MAX = 388;
-const MIN_KEEP = 24;
-/** A single sentence longer than HARD_MAX is still kept up to this length (check-book allows ≤ 0.2% over 390). */
-const LONG_KEEP = 460;
+/** The Korean caps (scripts/lib/languages.mjs): hardMax 488, less two quotation marks groupProse may add; minKeep. */
+const HARD_MAX = scaled(650, "ko");
+const SENTENCE_MAX = HARD_MAX - 2;
+const MIN_KEEP = scaled(40, "ko");
+/** A single sentence longer than HARD_MAX is still kept up to this length (check-book allows ≤ 0.2% over 488). */
+const LONG_KEEP = scaled(770, "ko");
 
 export function joinContinuations(paragraphs, splitSentences) {
   const out = [];
@@ -1329,6 +1330,40 @@ function playable(units, splitSentences, onDrop) {
   return out;
 }
 
+/** Why a stretch of the text would be left out (playable's checks), or false. */
+const unreadable = (text) => unplayable(text.replace(HELD, " ")) || lostText(text);
+
+/**
+ * A card that would be left out loses only the sentences that make it so (one a lost-text marker
+ * crosses, or one unreadable on its own): the readable sentences before and after them stay, as cards
+ * of their own when they come to SHORT characters or more, so that a longer card takes no more of the
+ * story out with it than a short one. Returns the card's spans, the unreadable one among them.
+ */
+function apartLost(cards, span, splitSentences) {
+  const { sceneText, render } = cards;
+  if (!unreadable(render(span))) return [span];
+  const [start, end] = span;
+  const text = sceneText.slice(start, end);
+  const bounds = [];
+  for (const sentence of splitSentences(text)) {
+    const at = text.indexOf(sentence, bounds.length ? bounds.at(-1)[1] - start : 0);
+    if (at < 0) return [span];
+    bounds.push([start + at, start + at + sentence.length]);
+  }
+  const markers = LOST_TEXT.flatMap((marker) => {
+    const at = text.indexOf(marker);
+    return at < 0 ? [] : [[start + at, start + at + marker.length]];
+  });
+  const bad = bounds.map(([from, to]) => Boolean(unreadable(sceneText.slice(from, to))) || markers.some(([a, b]) => a < to && b > from));
+  const [first, last] = [bad.indexOf(true), bad.lastIndexOf(true)];
+  if (first < 0) return [span];
+  let [before, lost, after] = [[start, bounds[first][0]], [bounds[first][0], bounds[last][1]], [bounds[last][1], end]];
+  const short = (part) => render(part).replace(/[\s『』]/g, "").length === 0 || render(part).length < SHORT;
+  if (short(before)) [before, lost] = [null, [start, lost[1]]];
+  if (short(after)) [lost, after] = [[lost[0], end], null];
+  return [before, lost, after].filter(Boolean);
+}
+
 /**
  * All passages, in reading order: [{ section, text }]. `chunker` is { groupProse, splitSentences }
  * as the build passes them (lang "ko"); `onDrop(unit, reason)` hears about each piece left out.
@@ -1349,7 +1384,8 @@ export function buildUnits(pages, { groupProse, splitSentences }, { onDrop } = {
       let offset = 0;
       const bounds = scene.map((paragraph) => [offset, (offset += paragraph.length + 1) - 1]);
       const passages = restoreGaps(cards.sceneText, groupProse(scene, { quoteStyle: "whiteCorner" }), { onDrop });
-      return tidy(cards, cards.spans(passages), splitSentences, bounds).map((span) => ({
+      const spans = tidy(cards, cards.spans(passages), splitSentences, bounds).flatMap((span) => apartLost(cards, span, splitSentences));
+      return spans.map((span) => ({
         section: label(chapter),
         text: cards.render(span).replace(HELD, " "),
         finishesSpeech: cards.finishesSpeech(span),
@@ -1380,7 +1416,7 @@ export default {
         });
         const long = units.filter((unit) => unit.text.length > HARD_MAX).length;
         const summary = Object.entries(dropped).map(([reason, n]) => `${n} ${reason}`);
-        console.log(`maui-taeja: ${units.length} passages (${long} over 390 characters); left out ${summary.join(", ") || "nothing"}`);
+        console.log(`maui-taeja: ${units.length} passages (${long} over ${HARD_MAX} characters); left out ${summary.join(", ") || "nothing"}`);
         return units;
       },
     },

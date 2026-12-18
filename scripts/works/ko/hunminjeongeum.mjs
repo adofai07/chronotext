@@ -49,7 +49,8 @@
 // Licence: the 1446 and 1459 texts and the 1946 reprint (which adds no commentary) are public domain; the
 // transcriptions add no copyrightable expression.
 
-import { OLD_SYLLABLE, readerLength } from "../../lib/languages.mjs";
+import { PROSE_DEFAULTS } from "../../lib/chunker.mjs";
+import { OLD_SYLLABLE, readerLength, scaled } from "../../lib/languages.mjs";
 import { cleanWikitext, splitHeadings, wsBatch } from "./_wikisource.mjs";
 import { applyErrata, keepPlayable, normalizeKo } from "./_ko-text.mjs";
 
@@ -401,13 +402,14 @@ export const segmentText = ({ k, n, e }) => [k, n, e].filter(Boolean).join("\n")
 
 /**
  * The 언해본's passages, section by section: at most three whole segments each (two or three short ones, or a long
- * one alone), as near to 140 reader characters as they can be, set apart by a blank line.
+ * one alone), as near to the Korean passage target as they can be (groupProse's, 165 reader characters), set apart
+ * by a blank line.
  */
 export function eonhaeUnits(segments) {
   const units = [];
   for (const label of [...new Set(segments.map((s) => s.label))]) {
     const texts = segments.filter((s) => s.label === label).map(segmentText);
-    for (const group of groupBlocks(texts, { target: 140, maxBlocks: 3 })) units.push({ section: label, text: group.join("\n\n"), joinBefore: "\n\n" });
+    for (const group of groupBlocks(texts, { target: scaled(PROSE_DEFAULTS.target, "ko"), maxBlocks: 3 })) units.push({ section: label, text: group.join("\n\n"), joinBefore: "\n\n" });
   }
   return units;
 }
