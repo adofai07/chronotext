@@ -2,8 +2,9 @@ import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLocale } from "../i18n/locale";
 import { LOCALES, type Locale } from "../i18n/strings";
+import { Flag } from "./Flag";
 
-/** Interface-language picker, styled like the reader's Contents menu. Each language shows only its own works. */
+/** Interface-language picker, styled like the reader's Contents menu, each language with its flag. Each language shows only its own works. */
 export function LanguageMenu() {
   const { locale, setLocale, t } = useLocale();
   const [open, setOpen] = useState(false);
@@ -68,8 +69,11 @@ export function LanguageMenu() {
         className="flex h-11 w-full items-center justify-between gap-2 border border-ink bg-canvas px-3 text-left text-sm font-semibold hover:bg-surface"
         onClick={() => (open ? close() : setOpen(true))}
       >
-        <span lang={current.id} className="truncate">
-          {current.label}
+        <span className="flex min-w-0 items-center gap-2">
+          <Flag locale={current.id} />
+          <span lang={current.id} className="truncate">
+            {current.label}
+          </span>
         </span>
         <ChevronDown size={16} strokeWidth={1.5} className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -98,7 +102,10 @@ export function LanguageMenu() {
                   }`}
                   onClick={() => choose(id)}
                 >
-                  <span>{label}</span>
+                  <span className="flex items-center gap-2">
+                    <Flag locale={id} />
+                    {label}
+                  </span>
                   {active && <Check size={14} strokeWidth={2} className="shrink-0" />}
                 </button>
               </li>
