@@ -4,3 +4,4 @@ dist
 .cache
 .tmp
 scripts/local/
+__pycache__/

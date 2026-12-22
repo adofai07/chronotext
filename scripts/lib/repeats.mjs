@@ -75,7 +75,8 @@ export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = I
       if (unit.suffix || own.trim() !== "" || own.includes("\n") || neighbour.text.length + own.length + unit.text.length <= max) return null;
       const sentences = splitSentences(neighbour.text, splitOptions);
       if (sentences.length < 2) return null;
-      const taken = side === "previous" ? sentences.at(-1) : sentences[0];
+      // A Japanese sentence keeps the full-width space after it; taken without it, the space becomes the seam.
+      const taken = (side === "previous" ? sentences.at(-1) : sentences[0]).trimEnd();
       const at = side === "previous" ? neighbour.text.length - taken.length : 0;
       const exact = neighbour.text.slice(at, at + taken.length) === taken;
       if (side === "previous") {

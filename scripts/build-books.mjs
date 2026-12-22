@@ -842,7 +842,9 @@ async function loadWorkModules() {
         if (credit !== undefined && (typeof credit?.text !== "string" || !credit.text.trim() || (credit.url !== undefined && !/^https:\/\/\S+$/.test(credit.url)))) {
           throw new Error(`scripts/works/${language}/${file}: credit must be { text, url? } with an https url`);
         }
-        // A book in another language is cut and merged by that language's budgets, so they must exist.
+        // A work is cut and merged by its language's budgets, and a book in another language by that
+        // language's, so they must exist: without them, a work would quietly take the English ones.
+        if (!Object.hasOwn(LANGUAGE_SCALE, work.language)) throw new Error(`scripts/works/${language}/${file}: the work has language "${work.language}", which has no budgets (LANGUAGE_SCALE)`);
         const foreign = work.books.find((book) => book.language !== undefined && !Object.hasOwn(LANGUAGE_SCALE, book.language));
         if (foreign) throw new Error(`scripts/works/${language}/${file}: book "${foreign.title}" has language "${foreign.language}", which has no budgets (LANGUAGE_SCALE)`);
         works.push(work);

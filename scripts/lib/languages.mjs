@@ -6,10 +6,12 @@
  * the 0.6 it started at assumed: at 0.6, Korean blocks read about 25% shorter than English ones.
  * Classical Chinese (lzh, 漢文) is denser still: a Han character is a word, carrying about three Hangul
  * syllables' worth (0.75 / 3 = 0.25), and the text is read slowly; less would leave the smallest
- * budgets (minKeep 40 → 10) too short to place. Every character budget (passage targets, card caps,
- * review merges) is multiplied by it.
+ * budgets (minKeep 40 → 10) too short to place. Japanese (ja) mixes kanji, each a word or most of one,
+ * with kana, which spell its endings and particles much as Hangul does, so it falls between the two: half
+ * the English characters (0.5) is a first estimate, to be checked against its built blocks as Korean's was.
+ * Every character budget (passage targets, card caps, review merges) is multiplied by it.
  */
-export const LANGUAGE_SCALE = { en: 1, ko: 0.75, lzh: 0.25 };
+export const LANGUAGE_SCALE = { en: 1, ko: 0.75, lzh: 0.25, ja: 0.5 };
 
 export const scaleFor = (lang = "en") => LANGUAGE_SCALE[lang] ?? 1;
 
@@ -18,9 +20,11 @@ export const scaled = (chars, lang = "en") => Math.round(chars * scaleFor(lang))
 
 /**
  * What joins two sentences, or two blocks of running text, in a language. Classical Chinese puts no
- * space between sentences (學而時習之，不亦說乎。有朋自遠方來，不亦樂乎。), so it joins with "".
+ * space between sentences (學而時習之，不亦說乎。有朋自遠方來，不亦樂乎。), so it joins with "", and so does
+ * Japanese (吾輩は猫である。名前はまだ無い。). The paragraphs of a Japanese block run together the same way
+ * (…と言った。「行こう」), since a space between them would be one that no Japanese text has.
  */
-export const SENTENCE_JOINER = { lzh: "" };
+export const SENTENCE_JOINER = { lzh: "", ja: "" };
 
 export const joinerFor = (lang = "en") => SENTENCE_JOINER[lang] ?? " ";
 

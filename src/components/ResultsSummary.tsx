@@ -75,7 +75,7 @@ export function ResultsSummary({ round, streak, onNewRound, onChangeBook, onRead
             colorIndex: round.colorOf[id],
             label: slotLabel(i),
           }))}
-          ariaLabel={t.roundPositions(round.solution.map((id) => `${Math.round(round.cards[id].locationPercent)}%`).join(", "))}
+          ariaLabel={t.roundPositions(...round.solution.map((id) => `${Math.round(round.cards[id].locationPercent)}%`))}
         />
         <SourceCredit credit={round.work.credit} className="mt-4" />
       </div>

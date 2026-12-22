@@ -1,4 +1,5 @@
-import type { Locale } from "../i18n/strings";
+import { CATALOG, type WorkMeta } from "../data";
+import { LOCALES, localesWithWorks, type Locale } from "../i18n/strings";
 import { INITIAL_STREAK, type StreakState } from "./gameEngine";
 
 const STATS_KEY = "chrono-text:streak";
@@ -50,12 +51,24 @@ export function saveTheme(theme: Theme): void {
   write(THEME_KEY, theme);
 }
 
-/** The interface language the viewer chose; on a first visit, Korean if the browser prefers it. */
-export function loadLocale(): Locale {
-  const stored = read(LOCALE_KEY);
-  if (stored === "en" || stored === "ko") return stored;
+/**
+ * The interface language the viewer chose; on a first visit, one other than English if the browser lists its language
+ * at all (the one it ranks highest when it lists several), else English. Only interfaces with works in `works` count,
+ * so none opens on an empty catalog: a choice saved for one without works falls back to English, and a browser's
+ * preference for one is passed over until its works are built.
+ */
+export function loadLocale(works: WorkMeta[] = CATALOG): Locale {
+  const offered = localesWithWorks(works).map(({ id }) => id);
+  const saved = read(LOCALE_KEY);
+  const stored = LOCALES.find(({ id }) => id === saved)?.id;
+  if (stored) return offered.includes(stored) ? stored : "en";
   const preferred = typeof navigator !== "undefined" ? (navigator.languages ?? [navigator.language]) : [];
-  return preferred.some((tag) => /^ko(?:-|$)/i.test(tag)) ? "ko" : "en";
+  for (const tag of preferred) {
+    const primary = tag.split("-")[0].toLowerCase();
+    const match = offered.find((id) => id !== "en" && id === primary);
+    if (match) return match;
+  }
+  return "en";
 }
 
 export function saveLocale(locale: Locale): void {

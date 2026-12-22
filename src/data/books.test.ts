@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { samplePassages } from "../utils/gameEngine";
 import { CATALOG } from "./catalog";
 import { decodeSections, decodeWork } from "./decode";
+import { endsComplete, markupFor } from "../../scripts/lib/corpus-rules.mjs";
 import { readerLength, scaled } from "../../scripts/lib/languages.mjs";
 import { PASSAGE_END as HANJUNGNOK_PASSAGE_END } from "../../scripts/works/ko/_endings.mjs";
 import { LOCALE_LANGUAGES, LOCALES, localeOf } from "../i18n/strings";
@@ -68,8 +69,6 @@ const SHORT_TALES = new Set([
  */
 const SHORT_WORKS = new Set(["yongbieocheonga", "worincheongangjigok", "hunminjeongeum"]);
 const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
-/** HTML remnants, editorial NOTE blocks, page/footnote markup. */
-const MARKUP = /\[Illustration|\[Footnote|_\w|\{|\}|<\/?[a-z][^>]*>|&(nbsp|amp|quot|lt|gt|#\d+);|\bNOTE \d+\.|\bNOTES?\.—/;
 /** PEPs name code (__init__, {name}, <stdint.h>), so only leftover reStructuredText counts there. */
 const PEP_MARKUP = /\[Illustration|\[Footnote|&(nbsp|amp|quot|lt|gt|#\d+);|``|:[a-z]+:`|`_/;
 /** PEP passages carry code ("\n```\n…\n```" blocks and `spans`); prose checks look past it. */
@@ -229,11 +228,13 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
   });
 
   it("contains zero Project Gutenberg boilerplate or markup", () => {
-    for (const p of passages) {
+    passages.forEach((p, i) => {
       // A PEP may legitimately print "******" (it never came from Gutenberg).
       expect(p.text, p.id).not.toMatch(id === "python-peps" ? /project gutenberg|gutenberg\.org/i : BOILERPLATE);
-      expect(prose(p.text), p.id).not.toMatch(id === "python-peps" ? PEP_MARKUP : MARKUP);
-    }
+      // HTML remnants, editorial NOTE blocks, page/footnote markup, and in a Japanese passage Aozora Bunko's notation
+      // (markupFor in scripts/lib/corpus-rules.mjs, which scripts/check-book.mjs applies too).
+      expect(prose(p.text), p.id).not.toMatch(id === "python-peps" ? PEP_MARKUP : markupFor(languageOf(compact.passages[i][0])));
+    });
   });
 
   it("is strictly ordered and spans ~0% to ~100%", () => {
@@ -460,30 +461,43 @@ describe("Old Hangul works", () => {
 });
 
 describe("Han characters", () => {
-  /** What Chrono Hanja covers, and what neither of its fonts has, written by scripts/fonts/hanja.py beside hanja.css. */
-  const hanja = JSON.parse(readFileSync(new URL("../assets/fonts/hanja.json", import.meta.url), "utf8")) as { characters: Record<string, string>; missing: string };
-  const known = new Set([...Object.values(hanja.characters).join(""), ...hanja.missing]);
-  /** The code points Noto Sans KR's slices (@fontsource-variable/noto-sans-kr) list in their unicode-range. */
-  const slices = readFileSync(new URL("../../node_modules/@fontsource-variable/noto-sans-kr/index.css", import.meta.url), "utf8");
-  const ranges = [...slices.matchAll(/unicode-range: ([^;]+);/g)].flatMap(([, list]) => list.split(",").map((part) => part.trim().slice(2).split("-").map((hex) => parseInt(hex, 16))));
-  const inSlices = (cp: number) => ranges.some(([lo, hi = lo]) => lo <= cp && cp <= hi);
   /** The CJK blocks scripts/fonts/hanja.py covers. */
   const CJK = /[⺀-⿿　-〿぀-ㄯ㆐-㏿㐀-䶿一-鿿豈-﫿︐-︟︰-﹏＀-￯\u{20000}-\u{3ffff}]/gu;
 
-  it("are all in Noto Sans KR or Chrono Hanja (else rerun scripts/fonts/hanja.py)", () => {
-    for (const { id } of CATALOG) {
-      const work = read(id);
-      const texts = [...work.books, ...work.sections.map(([, label]) => label), ...work.passages.map(([, , text]) => text)];
-      // Combining marks are drawn in their base letter's font, as hanja.py has it: the Hangul tone marks 〮 〯 in
-      // the Old Hangul font, which the Old Hangul works' test checks.
-      const used = new Set(texts.flatMap((text) => text.match(CJK) ?? []).filter((ch) => !/\p{M}/u.test(ch)));
-      expect([...used].filter((ch) => !inSlices(ch.codePointAt(0)!) && !known.has(ch)).join(""), id).toBe("");
-    }
-  });
+  /**
+   * The two font stacks: Japanese works are set in Noto Sans JP and Chrono Kanji, so their kanji take Japanese forms,
+   * and every other work in Noto Sans KR and Chrono Hanja. Each is a fontsource package's slices, then the fallback
+   * scripts/fonts/hanja.py builds for what they lack.
+   */
+  const STACKS = [
+    { works: "works not in Japanese", japanese: false, fonts: "Noto Sans KR or Chrono Hanja", slices: "noto-sans-kr", fallback: "hanja" },
+    { works: "Japanese works", japanese: true, fonts: "Noto Sans JP or Chrono Kanji", slices: "noto-sans-jp", fallback: "kanji" },
+  ];
 
-  it("all have a font: none is left to the system's fonts", () => {
-    expect([...hanja.missing].filter((ch) => ch.match(CJK)).join("")).toBe("");
-  });
+  for (const { works, japanese, fonts, slices, fallback } of STACKS) {
+    /** What the fallback covers, and what none of its sources has, written by scripts/fonts/hanja.py beside its CSS. */
+    const meta = JSON.parse(readFileSync(new URL(`../assets/fonts/${fallback}.json`, import.meta.url), "utf8")) as { characters: Record<string, string>; missing: string };
+    const known = new Set([...Object.values(meta.characters).join(""), ...meta.missing]);
+    /** The code points the slices (@fontsource-variable/<slices>) list in their unicode-range. */
+    const css = readFileSync(new URL(`../../node_modules/@fontsource-variable/${slices}/index.css`, import.meta.url), "utf8");
+    const ranges = [...css.matchAll(/unicode-range: ([^;]+);/g)].flatMap(([, list]) => list.split(",").map((part) => part.trim().slice(2).split("-").map((hex) => parseInt(hex, 16))));
+    const inSlices = (cp: number) => ranges.some(([lo, hi = lo]) => lo <= cp && cp <= hi);
+
+    it(`in ${works} are all in ${fonts} (else rerun scripts/fonts/hanja.py)`, () => {
+      for (const { id } of CATALOG.filter((w) => (w.language === "ja") === japanese)) {
+        const work = read(id);
+        const texts = [...work.books, ...work.sections.map(([, label]) => label), ...work.passages.map(([, , text]) => text)];
+        // Combining marks are drawn in their base letter's font, as hanja.py has it: the Hangul tone marks 〮 〯 in
+        // the Old Hangul font, which the Old Hangul works' test checks.
+        const used = new Set(texts.flatMap((text) => text.match(CJK) ?? []).filter((ch) => !/\p{M}/u.test(ch)));
+        expect([...used].filter((ch) => !inSlices(ch.codePointAt(0)!) && !known.has(ch)).join(""), id).toBe("");
+      }
+    });
+
+    it(`in ${works} all have a font: none is left to the system's fonts`, () => {
+      expect([...meta.missing].filter((ch) => ch.match(CJK)).join("")).toBe("");
+    });
+  }
 });
 
 describe("third wave: memoirs, letters, documents and more", () => {
@@ -771,9 +785,8 @@ describe("no cut-off sentences across the catalog", () => {
   // Ends a sentence (or a broken-off speech / stage direction), or a clause (; :) where a single
   // sentence is longer than a card, in Latin or full-width (CJK) punctuation; closing marks may follow,
   // such as the ） of a classical Chinese note after its sentence ("…郡。（良州一作梁州。）"). Letter
-  // sign-offs ("Yours ever,”") are complete as written.
-  const COMPLETE = /(?:[.!?…—―;:。！？；：]|\])[\s'"’”」』〉》)）\]*_]*$/;
-  const SIGN_OFF = /,[’”"]?$/;
+  // sign-offs ("Yours ever,”") are complete as written, and a Japanese passage may end with a closing 」 or
+  // 』 (「そうか」): endsComplete in scripts/lib/corpus-rules.mjs, by each passage's language, as check-book has it.
   const PLAYS = new Set(["hamlet", "romeo-and-juliet", "macbeth", "othello", "king-lear", "oedipus-trilogy"]);
   /**
    * Poems end lines (and so passages) wherever the poet does, punctuated or not: 월인천강지곡's songs, one 其 to a
@@ -790,10 +803,13 @@ describe("no cut-off sentences across the catalog", () => {
   const OWN_ENDINGS: Record<string, RegExp> = { "krv-bible": KRV_SENTENCE_END, hanjungnok: HANJUNGNOK_PASSAGE_END, hunminjeongeum: HUNMINJEONGEUM_PASSAGE_END };
 
   it.each(CATALOG.map((w) => w.id))("%s: passages end on a sentence or clause boundary", (id) => {
-    const passages = read(id).passages;
-    const complete = OWN_ENDINGS[id] ? (text: string) => OWN_ENDINGS[id].test(text) : (text: string) => COMPLETE.test(text) || SIGN_OFF.test(text);
+    const work = read(id);
+    const meta = CATALOG.find((w) => w.id === id)!;
+    /** A passage's language: its book's (a 漢文 book in a Korean work), else the work's. */
+    const languageOf = (section: number) => meta.bookLanguages?.[work.sections[section][0]] ?? meta.language;
+    const complete: (text: string, language: string) => boolean = OWN_ENDINGS[id] ? (text) => OWN_ENDINGS[id].test(text) : endsComplete;
     // A passage may end with a code block ("Don't do this:" [code]).
-    const cut = passages.map(([, , text]) => withoutCode(text).trim()).filter((text) => !complete(text));
+    const cut = work.passages.map(([section, , text]) => [withoutCode(text).trim(), languageOf(section)] as const).filter(([text, language]) => !complete(text, language)).map(([text]) => text);
     // Plays and the KJV allow a phrase break (comma) inside sentences longer than a card. The 1961
     // Korean Bible runs one sentence over many verses: 142 of its sentences are longer than a card,
     // which takes at least 152 cuts (1.05%); the build makes 170 (1.17%).

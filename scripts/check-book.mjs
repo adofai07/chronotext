@@ -2,9 +2,10 @@
 // Checks one built book file against the corpus rules in src/data/books.test.ts, before the work is
 // in the catalog (e.g. while a work module is being written):
 //
-//   node scripts/check-book.mjs <id> [--lang=ko|lzh] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
+//   node scripts/check-book.mjs <id> [--lang=ko|lzh|ja] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
 //
-//   --lang    the work's language, which scales the character budgets (default en)
+//   --lang    the work's language, which scales the character budgets (default en); a Japanese passage
+//             may also end with a closing 」 or 』 (「そうか」), and must not keep Aozora's notation
 //   --book-langs  each book's language, in order, for a work with a book in another language than its own
 //             (--book-langs=lzh,ko: the 漢文 해례본, then the 언해본): each book's passages are judged by its
 //             language's budgets, the length and median rules language by language; implied once the
@@ -32,6 +33,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { endsComplete, markupFor } from "./lib/corpus-rules.mjs";
 import { readerLength, scaled } from "./lib/languages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,7 +48,7 @@ const STAGES = ["Beginning", "Early", "Middle", "Late", "Finale"];
 const ends = flag("ends") && new RegExp(flag("ends"), "u");
 const cutLimit = Number(flag("cut-limit") ?? 0.005);
 if (!id || id.startsWith("--")) {
-  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]");
+  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh|ja] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]");
 }
 const manifest = resolve(ROOT, "public/books/manifest.json");
 const listed = existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")).find((w) => w.id === id) : undefined;
@@ -61,9 +63,6 @@ if (bookLanguages.length && bookLanguages.length !== work.books.length) throw ne
 const languageOf = ([section]) => bookLanguages[work.sections[section][0]] ?? lang;
 
 const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
-const MARKUP = /\[Illustration|\[Footnote|_\w|\{|\}|<\/?[a-z][^>]*>|&(nbsp|amp|quot|lt|gt|#\d+);|\bNOTE \d+\.|\bNOTES?\.—/;
-const COMPLETE = /(?:[.!?…—―;:。！？；：]|\])[\s'"’”」』〉》)）\]*_]*$/;
-const SIGN_OFF = /,[’”"]?$/;
 // Code works are checked outside their code, as in the corpus tests.
 const CODE_BLOCKS = /\n```\n[\s\S]*?\n```/g;
 const withoutCode = (text) => text.replace(CODE_BLOCKS, " [code]").replace(/`[^`\n]*`/g, "code");
@@ -85,8 +84,10 @@ const long = languages.reduce((sum, language) => sum + byLanguage.get(language).
 const unbalanced = texts
   .map(prose)
   .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || count(t, /「/g) !== count(t, /」/g) || count(t, /『/g) !== count(t, /』/g));
-const complete = ends ? (t) => ends.test(t) : (t) => COMPLETE.test(t) || SIGN_OFF.test(t);
-const cut = texts.map((t) => withoutCode(t).trim()).filter((t) => !complete(t));
+// Where a passage may end and what markup it must not keep depend on its language (scripts/lib/corpus-rules.mjs).
+const complete = ends ? (t) => ends.test(t) : endsComplete;
+const cut = work.passages.map((passage) => [withoutCode(passage[2]).trim(), languageOf(passage)]).filter(([t, language]) => !complete(t, language)).map(([t]) => t);
+const marked = work.passages.filter((passage) => markupFor(languageOf(passage)).test(prose(passage[2]))).map(([, , t]) => t);
 const percents = work.passages.map(([, percent]) => percent);
 // A passage sits at its midpoint, so a short tale or work starts and ends a little further from 0 and 100.
 const edge = tale ? 4 : short ? 2 : 0.5;
@@ -120,7 +121,7 @@ const rules = [
   ["≤ 0.5% unbalanced quotation marks", fraction(unbalanced), fraction(unbalanced) <= 0.005, unbalanced],
   [`≤ ${+(cutLimit * 100).toFixed(2)}% ending mid-sentence`, fraction(cut), poems || fraction(cut) <= cutLimit, cut.map((t) => `…${t.slice(-50)}`)],
   ["no boilerplate", texts.filter((t) => BOILERPLATE.test(t)).length, !texts.some((t) => BOILERPLATE.test(t)), texts.filter((t) => BOILERPLATE.test(t))],
-  ["no markup", texts.filter((t) => MARKUP.test(prose(t))).length, !texts.some((t) => MARKUP.test(prose(t))), texts.filter((t) => MARKUP.test(prose(t)))],
+  ["no markup", marked.length, marked.length === 0, marked],
   [`spans 0–${edge}% to ${100 - edge}–100%`, `${percents[0]}–${percents.at(-1)}`, percents[0] <= edge && percents.at(-1) >= 100 - edge && percents.every((p, i) => i === 0 || p >= percents[i - 1])],
   ["no verbatim repeats", texts.length - new Set(texts).size, new Set(texts).size === texts.length],
 ];

@@ -1,7 +1,7 @@
 # Work modules
 
 Each file `scripts/works/<language>/<id>.mjs` default-exports one work, and `npm run build:books` picks it up.
-The `<language>` folder is the language code (`en`, `ko`, `lzh`, …), and each work's `language` must match it.
+The `<language>` folder is the language code (`en`, `ko`, `lzh`, `ja`, …), and each work's `language` must match it.
 English works may be modules too (`scripts/works/en/`), next to the built-in Gutenberg works in scripts/build-books.mjs.
 Files whose names start with `_` are shared helpers, not works.
 
@@ -36,9 +36,9 @@ Optional work fields:
 - `format`: `"prose"` (the default for custom books), or `"verse"` only when units carry verse numbers in `suffix` (the reader
   shows them in a gutter). Line breaks (`\n`) in a passage are kept on screen in every format, so poems stay `"prose"`.
 - `joiner`: what joins two blocks when they are merged, where the second records no `joinBefore` (below). The default is the
-  language's sentence joiner (`" "`, or `""` in classical Chinese); use `"\n"` for poems so their lines stay apart.
+  language's sentence joiner (`" "`, or `""` in classical Chinese and Japanese); use `"\n"` for poems so their lines stay apart.
 - `credit`: `{ text, url? }`, the source to credit when the text's licence asks for it (KOGL: 공공누리). The reader, the round
-  and its results show it as a small "출처 / Source" line, linked to `url` (https) in a new tab. `text` is in the
+  and its results show it as a small "Source / 출처 / 出典" line, linked to `url` (https) in a new tab. `text` is in the
   interface language: `{ text: "대통령기록관 · 공공누리 제1유형", url: "https://www.pa.go.kr/…" }`. Without it nothing is shown.
 - `oldHangul: true`: the text is in Old Hangul (conjoining jamo). Every passage is then set in the Old Hangul font, so old
   and modern syllables in one word match (see "Old Hangul" below).
@@ -102,6 +102,8 @@ Helpers in detail:
   the body; 1 and more is text inside controls: table cells such as a cover, headers and footers, text boxes) and
   `hwpBodyText(bytes)` the body's lines. Tabs, line breaks, hyphens and fixed spaces become text; encrypted and distribution
   documents are refused.
+- ZIP archives: scripts/lib/zip.mjs has `readZip(bytes)` → Map(the last segment of each entry's name → Buffer), the stored
+  and deflated entries of a ZIP, with no dependencies. The 漢文 XML volumes and the 青空文庫 texts are read with it.
 - Vendored sources: when a site's robots.txt forbids automated fetching, or its download links change with every revision,
   the files may be downloaded once and kept unchanged under `scripts/sources/<id>/`, with the module checking each file's
   SHA-256 on every build (constituent-assembly-1948's HWP files from record.assembly.go.kr; the 삼국사기/삼국유사 ZIPs and
@@ -139,10 +141,11 @@ the catalog is still the passages as cut, before any merge.
 Check a built work against the corpus rules before it is in the catalog:
 
 ```sh
-node scripts/check-book.mjs <id> [--lang=ko|lzh] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
+node scripts/check-book.mjs <id> [--lang=ko|lzh|ja] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
 ```
 
-`--lang` scales the character budgets, `--book-langs` gives each book's language in order for a work with a book in another
+`--lang` scales the character budgets (with `ja`, it also applies the Japanese sentence ends and the check for 青空文庫's
+notation: see "Japanese conventions"), `--book-langs` gives each book's language in order for a work with a book in another
 language (implied once the catalog lists its `bookLanguages`), `--poems` lets lines end unpunctuated, `--tale` checks a short
 tale by the corpus tests' `SHORT_TALES` rules (at least 18 passages as cut, the five stage sections, first and last passages
 within 4% of the ends, a median of at least 60 characters), `--short` checks a short work by their `SHORT_WORKS` rules (below),
@@ -276,3 +279,92 @@ connectives ('…ᄒᆞ시니', '…ᄒᆞ고'). Give the corpus tests its `PASS
 Verse whose lines end unpunctuated (월인천강지곡's songs) is a poem: list it in `POEMS` in src/data/books.test.ts and check
 with `--poems`. A work whose passages end on units of its own rather than on sentences (훈민정음: an entry of the 예의, a
 line of a 訣, a segment of the 언해본) exports that rule as `PASSAGE_END` too, for `OWN_ENDINGS` and `--ends`.
+
+## Japanese conventions
+
+Japanese works go in `scripts/works/ja/` with `language: "ja"`. They appear only in the Japanese interface
+(`LOCALE_LANGUAGES` in src/i18n/strings.ts), so their title, author, description and section labels are Japanese:
+
+- `id` in romaji ("kokoro"): puzzle codes take only `a-z`, `0-9` and `-`.
+- `description`: one Japanese sentence in the catalog's style. `englishTitle` stays, for search.
+- Section labels: the heading as the source prints it ("上　先生と私", "第一の手記"). A part numbered with a bare number, in
+  kanji or full-width digits, is labelled in Arabic digits ("十二" → "12", `arabicLabel`), as the Korean works label theirs,
+  so the reader shows the parts as a grid. A story, essay or poem with no parts: its own title.
+- Where 青空文庫 has a text in both spellings, use its 新字新仮名 card (modern kanji and kana).
+- Ruby keeps its base and drops its reading, since passages are plain text: 青空文庫's base《reading》 and ｜, and
+  Wikisource's `{{r}}` and `{{ルビ}}`. 青空文庫's 返り点 and 送り仮名 in 漢文 (［＃レ］, ［＃（ニ）］) are reading aids too, and
+  go the same way.
+- くの字点, the repeat mark two characters tall, is written as the pair 〳〵, or 〴〵 with its dakuten (青空文庫's ／＼ and ／″＼,
+  Wikisource's `{{く}}` and `{{ぐ}}`); the kana it repeats are not spelled out.
+- Normalise to NFC, never NFKC, which would turn full-width marks (！？（）) and the full-width space into ASCII. NFC still
+  maps most CJK compatibility ideographs to their unified forms (凞 U+FA15 → U+51DE). `normalizeKo` is not for Japanese: it
+  makes ！？ ASCII and U+3000 a space.
+- Sentences end after 。！？ (or ‼ ⁇ ⁈ ⁉, or a half-width ! ?) and any closing 」』）〕】〉》”’, with the whitespace after
+  them, and at a closing 」 or 』 with no mark before it, as modern dialogue writes them (「そうか」彼は…), but only when
+  its quotation opened the sentence (声を「ハッキリ」聞いた is one sentence), and not when hiragana or a mark follows
+  (『吾輩は猫である』は, 「そうか」、と). A quotative runs on after a closing mark or after ！ or ？, with or without a space
+  (」と言った, それから？　と聞いた): と, って, など or なんて, but not the words a sentence may open with (ところが, とうとう,
+  とにかく …), and never after 。. A paragraph opening with a quotative goes on with the line before when that line ends in a
+  closing 」 or 』 or in ！ or ？, as 青空文庫 sets a line of speech and what says it on lines of their own.
+  」「 back to back are two sentences, and …… is a pause unless a closing mark or a space follows. No sentence ends inside a
+  「」 or 『』 that closes later in the paragraph (「行こう。早く。」と言った。 is one), unless the sentence would not fit on a
+  card: `groupProse` then cuts it at the quotation's own sentence ends and closes and reopens the quotation across the
+  passages, as in the other languages. `endsSentence(text, "ja")` accepts the same ends.
+- Budgets are scaled by 0.5 (`LANGUAGE_SCALE` in scripts/lib/languages.mjs): a kanji carries a word or most of one, and kana
+  spell endings and particles much as Hangul does, so Japanese falls between Korean and 漢文. `groupProse` aims at 60–160
+  characters a passage. It is a first estimate, to be checked against the built blocks as Korean's was. Sentences,
+  paragraphs and merged blocks are joined with no space (`joiner` defaults to `""`), so a block's paragraphs run together
+  (…と言った。「行こう」), except that two pieces of Latin text are joined with a space (`joinerBetween`). The full-width
+  space 青空文庫 sets after ！ or ？ stays inside a passage and goes only where a passage ends there.
+- Check with `node scripts/check-book.mjs <id> --lang=ja`, which also takes a closing 」 or 』 as a sentence end and fails a
+  passage that keeps 青空文庫's notation (［＃, 《》, ｜, or the colophon's 底本：, 入力：, 校正： and 青空文庫).
+- 青空文庫 texts are read with scripts/works/ja/_aozora.mjs:
+  - `loadAozora(helpers, url, sha256)` fetches a card's ZIP through `fetchBytes` (cached as `.cache/web/aozora/<its file
+    name>`) and throws unless it has the SHA-256 the module pins; `aozoraText` decodes the ZIP's one `.txt` from Shift_JIS
+    (a byte sequence it cannot read throws rather than becoming U+FFFD) and turns CRLF into LF.
+  - `parseAozora(text, { gaiji, remarks, onNote })` leaves out the header (the title and author lines and the
+    【テキスト中に現れる記号について】 block) and the footer from 底本： (or ［＃本文終わり］), throwing when there is none, since
+    the text may then be cut short. It returns `{ title, header, sections: [{ level, heading, label, path, paragraphs }] }`:
+    a section at each 大, 中 or 小見出し (同行 and 窓 ones and ここから… ranges included), labelled by `arabicLabel`, with
+    `path` the labels of the headings above it and its own (["上　先生と私", "1"]: こころ's numbers start again in each
+    part), and a `BREAK` paragraph at each page break (改ページ, 改丁, 改段, 改見開き). Group each section with
+    `groupScenes(groupProse, section.paragraphs)`; it is re-exported, with `BREAK`, `splitScenes` and `applyErrata`, from
+    scripts/works/ko/_ko-text.mjs.
+  - Of the ［＃…］ notes, 割り注 stays inline, in （…） unless the text already brackets it, and a 数式 figure keeps the
+    formula it shows. Layout (字下げ, 地付き …), formatting, whose text stays (傍点, 太字, 縦中横, 小書き …), corrections
+    (ママ, 底本では, 「…」に「…」の注記), figures with their captions, and 返り点 and 送り仮名 are dropped. A volunteer's
+    remark is dropped only when the module lists its exact text in `remarks`, and any other note throws. 〔…〕 accent
+    notation is composed (〔PAUL VALE'RY〕 → PAUL VALÉRY), and each line's indentation goes.
+  - 外字 (※［＃…］) resolve before anything else, since a literal 《 or ｜ is written as one: a Unicode code point in the
+    note wins, then a JIS X 0213 面-区-点 ("第3水準1-84-77") through `jisChar` in scripts/lib/jisx0213.mjs (its table,
+    jisx0213.json, is generated by jisx0213.py from Python's `euc_jis_2004` codec), then the module's `gaiji` map, keyed
+    by the note without its page and line (`gaijiKey`: "「弋＋頁」"). A note none of them resolves throws; `listGaiji(text)`
+    lists every 外字 note and how it resolves, to find those the map needs.
+  - Scene breaks the print sets as text (○, ⁂, ×, ＊), chapters marked by plain lines rather than heading notes, and closing
+    date lines come through as ordinary paragraphs, for the module to handle.
+- Japanese Wikisource is read with scripts/works/ja/_wikisource.mjs. `wsRevision(helpers, revid, { title })` fetches a page
+  at a pinned revision (cached as `.cache/web/ja/ws/rev-<revid>.json`; `title` catches a mistyped revid), and
+  `wsRevisions` several, through the Wikimedia fetcher of scripts/works/ko/_http.mjs (1.5 s between uncached requests);
+  `wsLatest(helpers, titles)` finds the revids to pin and is not for a build. `cleanJaWikitext(text, opts)` runs the Korean
+  `cleanWikitext` with Japanese Wikisource's templates (`JA_TEMPLATES`: ruby keeps its base, `{{く}}` and `{{ぐ}}` become
+  〳〵 and 〴〵, and the header, navigation and deletion notices go; an unknown template throws), its namespaces and its
+  tail headings (脚注, 出典, 関連項目 …). It keeps a full-width space inside a line, leaves ASCII <…> alone and returns NFC.
+  `jaParagraphs(body, { wrap })` joins a paragraph's wrapped lines with nothing and keeps U+3000, which the Korean
+  `paragraphs` would make a space.
+- The 国立国会図書館 国会会議録検索システム API is read with scripts/works/ja/_ndl.mjs. `kokkaiMeeting(helpers, issueID)` and
+  `kokkaiSpeech(helpers, speechID)` fetch one meeting or speech by its ID, and `kokkaiSearch(helpers, kind, params)` every
+  record of a search across its pages, throwing when the count changes between pages or passes `limit` (3,000). As the
+  API's terms ask, uncached requests go one at a time, 3 s apart across build processes (`createPacedFetcher`, retried on
+  HTTP 429/503), and every answer is cached under `.cache/web/ja/kokkai/`. The API serves a record's current text, which
+  the library may correct, so the cache is what holds a build's text fixed; a module that needs an exact text checks what
+  it reads. `speechBody` drops a speech's ○ heading, `continuesSpeech` tells the rest of a speech the chair interrupted
+  (（続）), and `speechParagraphs` starts a paragraph at each line the record indents with a full-width space, dropping the
+  rules between items of business and keeping the record's notes (〔拍手〕).
+- Fonts: Japanese passages render with `lang="ja"`, so they and the Japanese interface take their own stack in
+  src/styles/theme.css (`:root[lang|="ja"]`, `:where([lang|="ja"])`): "Allo Latin" (Allo for Latin letters only, so
+  … — “ ” come from the Japanese font, in its widths), Noto Sans JP (@fontsource-variable/noto-sans-jp, whose @font-face
+  list loads after first paint, as Noto Sans KR's does), then "Chrono Kanji" for the kanji and marks its slices lack: a
+  subset of the full Noto Sans JP, Noto Sans CJK JP (in Japanese forms), Noto Sans, Noto Sans Math, Noto Sans Symbols and,
+  for the rarest kanji, Plangothic P1. `python scripts/fonts/hanja.py` builds it beside Chrono Hanja
+  (src/assets/fonts/kanji*), from the Japanese works and the Japanese interface strings, so rerun it after building or
+  changing a Japanese work; the corpus tests check each Japanese work against Noto Sans JP's slices and `kanji.json`.

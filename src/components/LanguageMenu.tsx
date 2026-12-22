@@ -1,8 +1,12 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { CATALOG } from "../data";
 import { useLocale } from "../i18n/locale";
-import { LOCALES, type Locale } from "../i18n/strings";
+import { LOCALES, localesWithWorks, type Locale } from "../i18n/strings";
 import { Flag } from "./Flag";
+
+/** The languages on offer, those with works in the catalog: a language joins the menu with its first work. */
+const OFFERED = localesWithWorks(CATALOG);
 
 /** Interface-language picker, styled like the reader's Contents menu, each language with its flag. Each language shows only its own works. */
 export function LanguageMenu() {
@@ -86,7 +90,7 @@ export function LanguageMenu() {
           className="absolute inset-x-0 top-full z-30 -mt-px border border-ink bg-canvas py-1"
           style={{ boxShadow: "var(--shadow)" }}
         >
-          {LOCALES.map(({ id, label }) => {
+          {OFFERED.map(({ id, label }) => {
             const active = id === locale;
             return (
               <li key={id} role="none">

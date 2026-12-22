@@ -9,7 +9,7 @@
 // <newChar href="KC…"/> stands for a glyph Unicode lacks, and <reference> links NIKH's other databases.
 //
 // - loadVolumes(file, sha256) → Map(volume number → root element): a vendored ZIP, checked and parsed once
-// - readZip(bytes) → Map(basename → Buffer): the stored and deflated entries of a ZIP, no dependency
+// - readZip(bytes) → Map(basename → Buffer): the stored and deflated entries of a ZIP (scripts/lib/zip.mjs)
 // - parseXml(text) → { name, attrs, children }: elements and strings, for these well-formed files
 // - childLevels / mainTitle / textParagraphs: walk a volume's levels and their paragraphs
 // - paragraphText(paragraph, { newChars }) → the text: notes, links and markup out, 원주 in （…）,
@@ -26,8 +26,12 @@
 
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { inflateRawSync } from "node:zlib";
 import { applyErrata } from "../ko/_ko-text.mjs";
+import { readZip } from "../../lib/zip.mjs";
+
+// readZip moved to scripts/lib/zip.mjs, where the 青空文庫 reader shares it; it is still exported
+// from here for the code that imports it with the rest of this helper.
+export { readZip };
 
 const loaded = new Map();
 
@@ -51,50 +55,6 @@ export function loadVolumes(file, sha256) {
     loaded.set(key, volumes);
   }
   return loaded.get(key);
-}
-
-/**
- * The entries of a ZIP file, by the last segment of their name (data.go.kr's archives name their
- * folder in CP949, which Node cannot decode; the XML file names themselves are ASCII). Reads the
- * central directory, so data descriptors and odd local headers do not matter. Throws on a method
- * other than stored (0) or deflated (8) and on a size mismatch.
- */
-export function readZip(bytes) {
-  const buffer = Buffer.from(bytes);
-  let end = -1;
-  for (let i = buffer.length - 22; i >= Math.max(0, buffer.length - 22 - 0xffff); i--) {
-    if (buffer.readUInt32LE(i) === 0x06054b50) {
-      end = i;
-      break;
-    }
-  }
-  if (end < 0) throw new Error("readZip: no end of central directory (not a ZIP file)");
-  const count = buffer.readUInt16LE(end + 10);
-  let at = buffer.readUInt32LE(end + 16);
-  const entries = new Map();
-  for (let n = 0; n < count; n++) {
-    if (buffer.readUInt32LE(at) !== 0x02014b50) throw new Error(`readZip: bad central directory entry ${n}`);
-    const method = buffer.readUInt16LE(at + 10);
-    const compressed = buffer.readUInt32LE(at + 20);
-    const size = buffer.readUInt32LE(at + 24);
-    const nameLength = buffer.readUInt16LE(at + 28);
-    const extraLength = buffer.readUInt16LE(at + 30);
-    const commentLength = buffer.readUInt16LE(at + 32);
-    const local = buffer.readUInt32LE(at + 42);
-    const name = buffer.subarray(at + 46, at + 46 + nameLength).toString("latin1");
-    at += 46 + nameLength + extraLength + commentLength;
-    if (name.endsWith("/")) continue;
-    if (buffer.readUInt32LE(local) !== 0x04034b50) throw new Error(`readZip: bad local header for ${name}`);
-    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28);
-    const raw = buffer.subarray(start, start + compressed);
-    let data;
-    if (method === 0) data = Buffer.from(raw);
-    else if (method === 8) data = inflateRawSync(raw);
-    else throw new Error(`readZip: ${name} uses compression method ${method}`);
-    if (data.length !== size) throw new Error(`readZip: ${name} inflated to ${data.length} bytes, expected ${size}`);
-    entries.set(name.split(/[\\/]/).at(-1), data);
-  }
-  return entries;
 }
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };

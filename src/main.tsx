@@ -7,9 +7,11 @@ import App from "./App";
 import { LocaleProvider } from "./i18n/locale";
 import "./styles/theme.css";
 
-// Noto Sans KR for Korean texts. Its @font-face list (~90 KB) loads after first paint, in its own
-// chunk; the fonts themselves are split by Unicode range, so only glyphs a page shows download.
+// Noto Sans KR for Korean texts and Noto Sans JP for Japanese ones. Their @font-face lists (~90 and
+// ~105 KB) load after first paint, each in its own chunk; the fonts themselves are split by Unicode
+// range, so only glyphs a page shows download.
 void import("@fontsource-variable/noto-sans-kr");
+void import("@fontsource-variable/noto-sans-jp");
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

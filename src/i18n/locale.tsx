@@ -10,7 +10,7 @@ interface LocaleState {
 
 const LocaleContext = createContext<LocaleState>({ locale: "en", setLocale: () => {}, t: STRINGS.en });
 
-/** The viewer's interface language: the one they chose, else Korean when their browser prefers it. */
+/** The viewer's interface language: the one they chose, else the one their browser prefers, among those with works (else English). */
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setState] = useState<Locale>(loadLocale);
 

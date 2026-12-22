@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { balanceQuotes, continuesQuotation, detectQuoteStyle, endsSentence, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteDepthAfter, quoteVersePassage, renderUnits, seamBetween, splitSentences } from "./chunker.mjs";
+import { balanceQuotes, continuesQuotation, detectQuoteStyle, endsSentence, groupPlayLines, groupProse, groupVerses, joinerBetween, markVerseQuotes, quoteDepthAfter, quoteVersePassage, renderUnits, seamBetween, splitSentences } from "./chunker.mjs";
+import { endsComplete, markupFor } from "./corpus-rules.mjs";
 import { joinerFor, readerLength, scaled, withLanguage } from "./languages.mjs";
 import { cleanInline, containsBoilerplate, extractSubStory, stripBracketBlocks, stripGutenbergBoilerplate, toParagraphs } from "./gutenberg.mjs";
 import { isJunkParagraph, parseBible, parseBibleJson, parsePlay, parseProse, romanToInt, titleCase } from "./parsers.mjs";
@@ -162,6 +163,122 @@ describe("languages", () => {
     // Paragraphs and verses join the same way.
     expect(groupProse(["王曰善。", "遂行。"], { lang: "lzh", minKeep: 0 })).toEqual(["王曰善。遂行。"]);
     expect(groupVerses([{ verse: 1, text: "王曰善。" }, { verse: 2, text: "遂行。" }], { lang: "lzh" })[0].text).toBe("王曰善。遂行。");
+  });
+
+  it("splits Japanese after 。！？ and any closing marks, each sentence keeping the full-width space Aozora sets after ！？", () => {
+    const ja = (text) => splitSentences(text, { lang: "ja" });
+    expect(ja("吾輩は猫である。名前はまだ無い。どこで生れたかとんと見当がつかぬ。")).toEqual(["吾輩は猫である。", "名前はまだ無い。", "どこで生れたかとんと見当がつかぬ。"]);
+    expect(ja("なんだ！？　そうか。おれは驚いた！　それきりだ‼")).toEqual(["なんだ！？　", "そうか。", "おれは驚いた！　", "それきりだ‼"]);
+    // ！ or ？ carries on into a quotative, with or without the space; an ellipsis is a pause unless a space follows.
+    expect(ja("ドン！と音がした。えっ？どうして？")).toEqual(["ドン！と音がした。", "えっ？", "どうして？"]);
+    expect(ja("それから？　と芸者に聞いている。髪の毛？　とおたずねすると、母は笑った。")).toEqual(["それから？　と芸者に聞いている。", "髪の毛？　とおたずねすると、母は笑った。"]);
+    expect(ja("それは……私は知らない。そうか……　では行こう。")).toEqual(["それは……私は知らない。", "そうか……　", "では行こう。"]);
+    // After 。 a sentence may open with と, and after a quotation or ！ with a word that opens one (ところが, とうとう).
+    expect(ja("とにかく行こう。ところが彼は来なかった。")).toEqual(["とにかく行こう。", "ところが彼は来なかった。"]);
+    expect(ja("「行こう。」ところが彼は来なかった。「何を考えているの？」とうとう彼女が口を切った。おい！　とんだ空豆だ。")).toEqual([
+      "「行こう。」", "ところが彼は来なかった。", "「何を考えているの？」", "とうとう彼女が口を切った。", "おい！　", "とんだ空豆だ。",
+    ]);
+    // とある after a quotation is the quotative "it says".
+    expect(ja("「記憶せよ。」とある。")).toEqual(["「記憶せよ。」とある。"]);
+    expect(endsSentence("それきりだ‼", "ja")).toBe(true);
+    expect(endsSentence("吾輩は猫である。」", "ja")).toBe(true);
+    expect(endsSentence("名前はまだ無いが、", "ja")).toBe(false);
+  });
+
+  it("ends a Japanese sentence at a closing 」 or 』, but not before a quotative or a particle", () => {
+    const ja = (text) => splitSentences(text, { lang: "ja" });
+    expect(ja("「そうか」彼は頷いた。")).toEqual(["「そうか」", "彼は頷いた。"]);
+    expect(ja("「行こう。」と彼は言った。「うん。」って答えた。「まあ」という顔をした。『はい』とか『ええ』とか。")).toEqual([
+      "「行こう。」と彼は言った。", "「うん。」って答えた。", "「まあ」という顔をした。", "『はい』とか『ええ』とか。",
+    ]);
+    // A quotation with no mark before its close may be a name, which a particle or a mark carries on.
+    expect(ja("『吾輩は猫である』は名作だ。「そうか」、と彼は言った。")).toEqual(["『吾輩は猫である』は名作だ。", "「そうか」、と彼は言った。"]);
+    // Back-to-back utterances are sentences of their own.
+    expect(ja("「行こう」「うん」「行こう。」「うん。」")).toEqual(["「行こう」", "「うん」", "「行こう。」", "「うん。」"]);
+    // A quotation set inside a sentence does not end it, but one that opened before the sentence does.
+    expect(ja("救いを求める声を「ハッキリ」聞いた。")).toEqual(["救いを求める声を「ハッキリ」聞いた。"]);
+    expect(ja("「堪えないのは、現代の所謂『物を考える脳髄』諸君が、その脳髄を考えないことだ。」と言った。")).toHaveLength(1);
+    expect(ja("早く行こう」彼は言った。")).toEqual(["早く行こう」", "彼は言った。"]);
+    // A sentence too long for a card is cut there all the same, rather than left out.
+    const long = `${"猫".repeat(200)}「ハッキリ」${"犬".repeat(200)}。`;
+    expect(ja(long)).toEqual([long]);
+    expect(splitSentences(long, { lang: "ja", wholeQuoteMax: scaled(650, "ja") - 2 })).toEqual([`${"猫".repeat(200)}「ハッキリ」`, `${"犬".repeat(200)}。`]);
+    expect(endsSentence("「そうか」", "ja")).toBe(true);
+    expect(endsSentence("「そうか」")).toBe(false); // other languages keep their rules
+    expect(endsSentence("「そうか」", "lzh")).toBe(false);
+    // So a paragraph of dialogue closes its passage rather than running on into the next.
+    expect(groupProse([`${"猫".repeat(70)}。「そうか」`, `${"犬".repeat(70)}。`], { lang: "ja" })).toHaveLength(2);
+  });
+
+  it("carries a line of Japanese dialogue on into a paragraph that opens with its quotative", () => {
+    const cat = `${"猫".repeat(70)}。`;
+    const dog = `${"犬".repeat(70)}。`;
+    // Aozora sets the quotation on a line of its own and what says it on the next.
+    expect(groupProse([`${cat}「お休みなさい」`, "とおっしゃった。", dog], { lang: "ja" })).toEqual([`${cat}「お休みなさい」とおっしゃった。`, dog]);
+    expect(groupProse([`${cat}「お休みなさい」`, `ところが${dog}`], { lang: "ja" })).toEqual([`${cat}「お休みなさい」`, `ところが${dog}`]);
+    // When the two do not fit on the passage, the line of dialogue opens the next one with them.
+    const said = `とおっしゃって${"犬".repeat(230)}。`;
+    expect(groupProse([`${"猫".repeat(50)}。${"猫".repeat(40)}。「お休みなさい」`, said], { lang: "ja" })).toEqual([
+      `${"猫".repeat(50)}。${"猫".repeat(40)}。`,
+      `「お休みなさい」${said}`,
+    ]);
+  });
+
+  it("never ends a Japanese sentence inside a quotation that closes later, unless it is too long for a card", () => {
+    const ja = (text, options = {}) => splitSentences(text, { lang: "ja", ...options });
+    expect(ja("「彼は『行く。』と言った。早く。」と母は言った。父は黙った。")).toEqual(["「彼は『行く。』と言った。早く。」と母は言った。", "父は黙った。"]);
+    // A quotation left open runs on into the next paragraph, so its sentences are cut as usual.
+    expect(ja("「行こう。早く。")).toEqual(["「行こう。", "早く。"]);
+    // A longer one is cut at its own sentences, and its passages are balanced like any other language's.
+    const speech = `「${"これは長い話の一文である。".repeat(30)}」と彼は言った。`;
+    expect(ja(speech)).toEqual([speech]);
+    expect(ja(speech, { wholeQuoteMax: scaled(650, "ja") })).toHaveLength(30);
+    const passages = groupProse([speech], { lang: "ja", quoteStyle: "corner" });
+    expect(passages.length).toBeGreaterThan(1);
+    for (const passage of passages) {
+      expect((passage.match(/「/g) ?? []).length).toBe((passage.match(/」/g) ?? []).length);
+      expect(passage.length).toBeLessThanOrEqual(scaled(650, "ja"));
+    }
+    expect(passages.join("").replaceAll("」「", "")).toBe(speech);
+  });
+
+  it("scales Japanese to 0.5 of the English budgets and joins its sentences and paragraphs without spaces", () => {
+    expect(scaled(320, "ja")).toBe(160);
+    expect(joinerFor("ja")).toBe("");
+    const sentences = Array.from({ length: 30 }, (_, i) => `${"猫".repeat(20 + (i % 9))}${i}である。`);
+    const passages = groupProse([sentences.join("")], { lang: "ja" });
+    expect(passages.length).toBeGreaterThan(1);
+    expect(passages.join("")).toBe(sentences.join("")); // nothing lost, no space added
+    for (const passage of passages) {
+      expect(passage).not.toMatch(/\s/);
+      expect(passage.length).toBeLessThanOrEqual(Math.round(320 * 0.5));
+      expect(passage.endsWith("。")).toBe(true);
+    }
+    // Paragraphs run together too, a line of dialogue and all.
+    expect(groupProse(["彼はそう言った。", "「行こう」"], { lang: "ja", minKeep: 0 })).toEqual(["彼はそう言った。「行こう」"]);
+  });
+
+  it("keeps the space after a Japanese ！ or ？ inside a passage, and a space between two pieces of Latin text", () => {
+    expect(groupProse(["おれは驚いた！　それきりだ。「馬鹿野郎！　ここさ」"], { lang: "ja", minKeep: 0 })).toEqual(["おれは驚いた！　それきりだ。「馬鹿野郎！　ここさ」"]);
+    // A passage that ends there leaves the space out.
+    const [first, second] = groupProse([`${"猫".repeat(150)}！　${"犬".repeat(150)}。`], { lang: "ja" });
+    expect([first, second]).toEqual([`${"猫".repeat(150)}！`, `${"犬".repeat(150)}。`]);
+    // 風立ちぬ's epigraph; Latin text inside a paragraph keeps its own spaces.
+    expect(groupProse(["Le vent se lève, il faut tenter de vivre.", "PAUL VALÉRY"], { lang: "ja", minKeep: 0 })).toEqual(["Le vent se lève, il faut tenter de vivre. PAUL VALÉRY"]);
+    expect(groupProse(["Hello! World. 彼はそう言った。", "Ｋは黙った。", "OK"], { lang: "ja", minKeep: 0 })).toEqual(["Hello! World. 彼はそう言った。Ｋは黙った。OK"]);
+    expect([joinerBetween("vivre.”", "“PAUL", ""), joinerBetween("1914.", "1915", ""), joinerBetween("こころ。", "PAUL", ""), joinerBetween("Ｋ", "Ｋは", "")]).toEqual([" ", " ", "", ""]);
+    // Languages that join with a space keep it, and classical Chinese joins its own text with none.
+    expect([joinerBetween("a.", "b"), joinerBetween("王曰。", "善。", "")]).toEqual([" ", ""]);
+  });
+
+  it("holds a Japanese passage to its own end and markup rules in the corpus checks", () => {
+    // A closing 」 or 』 ends a Japanese passage as it ends a sentence, and only there.
+    expect(["「そうか」", "それきりだ‼", "名前はまだ無いが、"].map((text) => endsComplete(text, "ja"))).toEqual([true, true, false]);
+    expect(["「そうか」", "He stopped.”", "Yours ever,”", "分居山谷之間。」"].map((text) => endsComplete(text))).toEqual([false, true, true, true]);
+    // Aozora Bunko's notation is markup in Japanese only: Korean sets titles in 《》.
+    expect(["猫《ねこ》", "［＃改ページ］", "底本：「こころ」", "[Illustration]"].map((text) => markupFor("ja").test(text))).toEqual([true, true, true, true]);
+    expect(markupFor("ko").test("《춘향전》을 읽었다.")).toBe(false);
+    expect(markupFor().test("[Illustration]")).toBe(true);
   });
 
   it("groups a poem's lines in Korean budgets, keeping line breaks", () => {
@@ -495,6 +612,7 @@ describe("seams: what a cut took out, put back by a merge", () => {
       ["en", paragraphs],
       ["ko", ["“어디 있느냐?” 재판장이 물었다. “방금 여기 있었습니다.”", "아무도 대답하지 않았다. 서기는 서류에서 고개를 들었고, 정리들은 서로 쳐다보았다.", "그때 그가 말했다."]],
       ["lzh", ["王曰。“善。”遂行。", "冬十月，地震。夏旱。民飢。", "秋七月，隕霜殺穀。"]],
+      ["ja", ["「どこにいる？」と判事は尋ねた。「さっきまでここにいました。」", "誰も答えなかった。書記は書類から顔を上げ、廷吏たちは顔を見合わせた。", "そのとき彼が言った。"]],
     ]) {
       const passages = groupProse(paras, { lang, min: 20, target: 30, max: 60, maxSentences: 2, minKeep: 5 });
       expect(passages.length, lang).toBeGreaterThan(2);
@@ -532,6 +650,12 @@ describe("seams: what a cut took out, put back by a merge", () => {
     // An author's missing space stays missing; classical Chinese joins with none.
     expect(seamBetween("하였다.", "⁣K는 갔다.", (text) => text.replace(/ ?⁣/g, ""))).toBe("");
     expect(seamBetween("王曰。", "善。", undefined, "")).toBe("");
+    // Where a language joins with nothing, two pieces of Latin text keep a space, which a merge puts back.
+    expect(renderUnits(["Le vent se lève, il faut tenter de vivre.", "PAUL VALÉRY", "風立ちぬ。"], undefined, "")).toEqual([
+      { text: "Le vent se lève, il faut tenter de vivre." },
+      { text: "PAUL VALÉRY", joinBefore: " " },
+      { text: "風立ちぬ。", joinBefore: "" },
+    ]);
     expect(() => seamBetween("a", "b", (text) => text.toUpperCase().replace("A B", "A-B"))).toThrow(/do not render the same/);
   });
 

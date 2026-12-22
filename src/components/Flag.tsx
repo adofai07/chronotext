@@ -44,11 +44,23 @@ const TAEGUKGI: Drawing = {
   ),
 };
 
-const FLAGS: Record<Locale, Drawing> = { en: UNION_FLAG, ko: TAEGUKGI };
+/** 日の丸 as the 1999 national flag act sets it: a red disc three-fifths of the height across, at the centre, on white. */
+const HINOMARU: Drawing = {
+  viewBox: "-15 -10 30 20",
+  draw: () => (
+    <>
+      <path d="M-15-10h30v20h-30z" fill="#fff" />
+      <circle r="6" fill="#bc002d" />
+    </>
+  ),
+};
+
+const FLAGS: Record<Locale, Drawing> = { en: UNION_FLAG, ko: TAEGUKGI, ja: HINOMARU };
 
 /**
- * The flag beside an interface language in the language menu: the United Kingdom's for English. Drawn here because
- * Windows has no flag emoji (it shows the letters). Decorative: the language's name labels it.
+ * The flag beside an interface language in the language menu: that of the country the language comes from, wherever
+ * most of its speakers now live (the United Kingdom's for English, Spain's for Spanish). Drawn here because Windows
+ * has no flag emoji (it shows the letters). Decorative: the language's name labels it.
  */
 export function Flag({ locale }: { locale: Locale }) {
   const id = `flag${useId().replace(/[^\w-]/g, "")}`;

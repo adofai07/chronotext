@@ -1,12 +1,13 @@
-import type { Language, SourceCategory } from "../data/types";
+import { filterLanguage, type Language, type SourceCategory, type WorkMeta } from "../data";
 import type { PuzzleCodeProblem } from "../utils/puzzleCode";
 
 /** Interface languages. Each shows only the works written in its languages (LOCALE_LANGUAGES). */
-export type Locale = "en" | "ko";
+export type Locale = "en" | "ko" | "ja";
 
 export const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
   { id: "en", label: "English" },
   { id: "ko", label: "한국어" },
+  { id: "ja", label: "日本語" },
 ];
 
 /**
@@ -16,11 +17,20 @@ export const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
 export const LOCALE_LANGUAGES: Record<Locale, readonly Language[]> = {
   en: ["en"],
   ko: ["ko", "lzh"],
+  ja: ["ja"],
 };
 
 /** The interface that shows works in `language` (undefined when none does). */
 export function localeOf(language: Language): Locale | undefined {
   return LOCALES.find(({ id }) => LOCALE_LANGUAGES[id].includes(language))?.id;
+}
+
+/**
+ * The interfaces with works to show in `works`, in menu order. An interface can be translated before its first work is
+ * built; until then it is neither offered nor chosen for a browser that prefers it, as it would open on an empty catalog.
+ */
+export function localesWithWorks(works: WorkMeta[]): typeof LOCALES {
+  return LOCALES.filter(({ id }) => filterLanguage(works, LOCALE_LANGUAGES[id]).length > 0);
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -121,7 +131,8 @@ const en = {
   exactMatches: "Exact matches",
   orderAccuracy: "Order accuracy",
   whereInWork: "Where this round falls in",
-  roundPositions: (percents: string) => `Round passages at ${percents} of the work`,
+  // The positions come as a list, as each language joins them its own way (Japanese with an ideographic comma).
+  roundPositions: (...percents: string[]) => `Round passages at ${percents.join(", ")} of the work`,
   newRound: "New round (same book)",
   readInContext: "Read in context — from the earliest passage",
   // Reader
@@ -242,7 +253,7 @@ const ko: Strings = {
   exactMatches: "정확히 맞힌 수",
   orderAccuracy: "순서 정확도",
   whereInWork: "이번 라운드의 위치 —",
-  roundPositions: (percents) => `이번 구절들은 작품의 ${percents} 지점에 있습니다`,
+  roundPositions: (...percents) => `이번 구절들은 작품의 ${percents.join(", ")} 지점에 있습니다`,
   newRound: "새 라운드 (같은 작품)",
   readInContext: "앞뒤 맥락과 함께 읽기 — 가장 앞선 구절부터",
   backToLibrary: "작품 목록으로",
@@ -268,4 +279,120 @@ const ko: Strings = {
   },
 };
 
-export const STRINGS: Record<Locale, Strings> = { en, ko };
+const ja: Strings = {
+  numberLocale: "ja-JP",
+  skipToContent: "本文へスキップ",
+  home: "CHRONO // TEXT — 作品選択に戻る",
+  tagline: ["文や詩句を", "書かれた順に並べ替える"],
+  streak: "連勝",
+  best: "最高",
+  themeLabel: (theme) => (theme === "dark" ? "ライト" : "ダーク"),
+  themeAction: (theme) => (theme === "dark" ? "ライトモードに切り替え" : "ダークモードに切り替え"),
+  language: "言語",
+  setup: "設定",
+  headline: ["散らばった文を", "元の順に。"],
+  intro:
+    "著作権の切れた作品をひとつ選ぶと、全文のどこかから2〜6節が出題されます。作品に出てくる順に並べ替えましょう。いちばん前の一節が01です。",
+  categoryStep: "ジャンル",
+  roundSizeStep: "1ラウンドの出題数",
+  roundSize: "出題数",
+  filterByCategory: "ジャンルで絞り込む",
+  all: "すべて",
+  categories: {
+    novels: "小説",
+    "series-canons": "シリーズ・全集",
+    "plays-epics": "戯曲・詩歌",
+    "fairy-tales-kids": "童話・児童書",
+    "memoirs-letters": "回想録・書簡",
+    "history-documents": "歴史・記録",
+  },
+  replayCode: "パズルコードで再挑戦",
+  loadCodeForm: "パズルコードの読み込み",
+  puzzleCode: "パズルコード",
+  load: "読み込む",
+  catalog: "作品一覧",
+  catalogRegion: "作品一覧",
+  workCount: (n) => `${pad(n)}作品`,
+  searchLabel: "タイトルか著者名で検索",
+  searchPlaceholder: "タイトル・著者名で検索",
+  clearSearch: "検索語をクリア",
+  noMatch: (query, category) => `${category ? `${category}には` : ""}${query ? `「${query}」に一致する` : ""}作品がありません`,
+  series: "シリーズ",
+  passages: (n) => `${n}節`,
+  books: (n) => `全${n}巻`,
+  fullText: (size) => `全文 · ${size}`,
+  read: "読む",
+  readWork: (title) => `『${title}』を読む`,
+  playWork: (title) => `『${title}』で遊ぶ`,
+  source: "出典",
+  changeBook: "作品を選び直す",
+  nowSorting: "挑戦中の作品",
+  passagesStat: "出題数",
+  poolStat: "総数",
+  booksStat: "巻数",
+  roundFooter: (category, series) => `${category} · 全文 · ${series ? "シリーズ" : "作品"}全体からランダムに出題`,
+  roundRegion: "ラウンド",
+  statusWrong: "順番が違います。ブロックを正しい位置に移しました。",
+  statusCorrect: "正しい順番です。",
+  statusPlaying: "ブロックをドラッグして並べ替えてください。01がいちばん前です。",
+  earliestLatest: "前 ↑ · 後 ↓",
+  trueOrder: "正しい順番",
+  yourOrder: "あなたの並び順（前から）",
+  dragHelp: "固定されていないブロックはどこをつかんでも動かせます · 固定されたブロックは動きません",
+  checkOrder: "答え合わせ",
+  exact: "正解",
+  yourSlot: (from, to) => `回答 ${from} → ${to}`,
+  locked: "固定",
+  lockedCard: "固定されたカード",
+  draggableCard: "ドラッグできるカード",
+  position: (slot) => `位置 ${slot}`,
+  throughWork: (percent) => `作品の${percent}%の位置`,
+  through: (percent) => `${percent}%の位置`,
+  hints: "ヒント",
+  hintsUsed: "ヒント使用数",
+  streakBroken: "連勝ストップ（ヒント使用）",
+  hintsBreakStreak: "ヒントを使うと連勝が途切れます",
+  revealLocation: "位置を見る",
+  revealHelp: "カード1枚の巻と章を表示",
+  lockPosition: "位置を固定",
+  lockHelp: "カード1枚を正しい位置に固定",
+  puzzleCodeNote: "不具合の報告用 · 同じ問題を再現",
+  copied: "コピー済み",
+  selectAndCopy: "選択してコピー",
+  copy: "コピー",
+  result: "結果",
+  outcomes: {
+    win: { title: "クリア", note: (streak) => `ヒントなしで正解しました。連勝は${pad(streak)}になりました。` },
+    assisted: { title: "ヒントでクリア", note: () => "順番は合っていますが、ヒントを使いました。次にヒントなしで正解するまで、連勝は00のままです。" },
+    wrong: { title: "不正解", note: () => "ブロックを正しい順番に並べ直しました。連勝は00に戻りました。" },
+  },
+  exactMatches: "正解数",
+  orderAccuracy: "順序の正確さ",
+  whereInWork: "今回の出題位置 —",
+  roundPositions: (...percents) => `今回出題した各節は、作品の${percents.join("、")}の位置にあります`,
+  newRound: "次のラウンド（同じ作品）",
+  readInContext: "前後もあわせて読む（いちばん前の一節から）",
+  backToLibrary: "作品一覧へ戻る",
+  reading: "読書中",
+  positionInWork: "作品内の位置",
+  playRound: "ラウンド開始",
+  sectionNavigation: "章の移動",
+  keysTurnSections: "← → キーで章を移動",
+  beginning: "はじめ",
+  theEnd: "おわり",
+  contents: "目次",
+  booksHeading: "巻一覧",
+  allBooks: "全巻",
+  loadTextFailed: "本文を読み込めませんでした。",
+  loadPuzzleFailed: "パズルを読み込めませんでした。",
+  puzzleProblems: {
+    damaged: "パズルコードが壊れているか、入力が間違っています。",
+    "not-a-code": "CHRONO // TEXTのパズルコードではありません。",
+    "card-count": "パズルには2〜6節が必要です。",
+    "other-work": "別の作品のコードです。",
+    "other-data": "別のバージョンの作品データで作られたコードです。",
+    "unknown-work": "この一覧にない作品のコードです。",
+  },
+};
+
+export const STRINGS: Record<Locale, Strings> = { en, ko, ja };
