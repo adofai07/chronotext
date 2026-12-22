@@ -14,8 +14,13 @@
 //   against the SHA-256 the work module pins, decoded by aozoraText
 // - aozoraText(bytes, sha256, label) → text: the ZIP's one .txt, Shift_JIS decoded, CRLF → LF
 // - splitAozora(text) → { header, body, footer }: the lines of each part
-// - parseAozora(text, { gaiji, remarks, onNote }) → { title, header, sections: [{ level, heading, label, path,
-//   paragraphs }] }: the text cleaned (below), cut at its headings, scene breaks as BREAK paragraphs
+// - parseAozora(text, { gaiji, remarks, onNote, blankLines, layout, raisedApart }) → { title, header, sections: [{
+//   level, heading, label, path, paragraphs }] }: the text cleaned (below), cut at its headings, scene breaks as
+//   BREAK paragraphs (with `blankLines: "break"`, the print's blank lines too)
+// - INDENTED, SET_OFF, BLANK: the lines set apart and the blank lines that parseAozora keeps with `layout` and
+//   `blankLines: "keep"`
+// - raiseApart(text, separator): a separator where a ［＃地から…字上げ］ follows text on its line (parseAozora's
+//   `raisedApart`)
 // - listGaiji(text) → [{ note, key, char?, via? }]: every 外字 note and how it resolves, to find those a work must map
 //   (gaijiOf(note) and gaijiKey(note) for one note)
 // - classifyNote(note, remarks) → { kind, … }: what a ［＃…］ note is (throws on one it does not know)
@@ -328,16 +333,57 @@ export function arabicLabel(heading) {
 
 // ── The parser ───────────────────────────────────────────────────────────────
 
-/** A section's paragraphs with no BREAK at either end and none twice in a row (page breaks around a heading). */
+/**
+ * A section's paragraphs with no BREAK at either end and none twice in a row (page breaks around a heading), with
+ * the BLANK paragraphs of `blankLines: "keep"` left where they are and seen through.
+ */
 function tidyBreaks(paragraphs) {
   const out = [];
-  for (const p of paragraphs) if (!isBreak(p) || (out.length > 0 && !isBreak(out.at(-1)))) out.push(p);
-  if (out.length > 0 && isBreak(out.at(-1))) out.pop();
+  let last; // the last paragraph kept that is not a BLANK
+  for (const p of paragraphs) {
+    if (isBreak(p) && (last === undefined || isBreak(last))) continue;
+    out.push(p);
+    if (p !== BLANK) last = p;
+  }
+  const end = out.findLastIndex((p) => p !== BLANK);
+  if (end >= 0 && isBreak(out[end])) out.splice(end, 1);
   return out;
 }
 
 /** Leading indentation (and trailing space) of a paragraph or heading. */
 const trimLine = (text) => text.replace(/^[\u3000 \t]+/, "").replace(/[\u3000 \t]+$/, "");
+
+/**
+ * ［＃地から…字上げ］ after text on its line: the rest of the line is set flush to the foot, apart from what comes
+ * before it (a date and its sender, "治承四年五月十八日［＃地から１字上げ］大衆一同」"; a verse and its poet). Text is
+ * anything but blanks, a note's ］ and a control, format or private-use character, which a work module may have put
+ * at the start of a line to mark it.
+ */
+const MID_RAISE = /(?<=[^\s］\p{C}])［＃地から[０-９]+字上げ］/gu;
+
+/**
+ * A raw 青空文庫 text with `separator` (a full-width space) in place of each ［＃地から…字上げ］ that follows text
+ * on its line (MID_RAISE), which parseAozora would otherwise drop and so run the two together. parseAozora does this
+ * with its `raisedApart` option; a module that measures its raw lines before parsing them so measures them as they
+ * will read.
+ */
+export const raiseApart = (text, separator) => text.replace(MID_RAISE, () => separator);
+
+/**
+ * What parseAozora's `layout` and `blankLines: "keep"` keep of the print's layout, which it otherwise drops
+ * (noncharacters, like `protect`'s, so no text holds them): a paragraph from a line of an indented range
+ * (［＃ここから２字下げ］ … ［＃ここで字下げ終わり］) opens with INDENTED, one from a line that its own note sets
+ * apart (［＃２字下げ］, ［＃地付き］, ［＃地から１字上げ］ before its text) with SET_OFF, and each blank line of the
+ * body is a paragraph BLANK. Indentation is dropped as from any line.
+ */
+export const INDENTED = "\uFDE2";
+export const SET_OFF = "\uFDE3";
+export const BLANK = "\uFDE4";
+/** A line that opens an indented range, one that closes it, and one that its own layout note sets apart. */
+const RANGE_START = /^［＃ここから[^］]*字下げ[^］]*］$/;
+const RANGE_END = /^［＃ここで字下げ終わり］$/;
+const OWN_LINE = /^［＃(?:[0-9０-９]+字下げ|地から[0-9０-９]+字上げ|地付き)］(?=\S)/;
+
 /** A line as it reads in the source, for an error message. */
 const excerpt = (line) => unprotect(line).slice(0, 80);
 /** Marks of the format left in a text once its ruby and notes are gone mean the parse went wrong. */
@@ -359,12 +405,25 @@ const WARICHU_BRACKETED = new RegExp(`（${WARICHU_OPEN}([^${WARICHU_OPEN}${WARI
  *
  * Options: `gaiji`, the work's map from a 外字 note's key (gaijiKey) to its character, for the notes that give no
  * code; `remarks`, exact note texts of a volunteer's remark to leave out (［＃「雲隠れ」の帖は…ありません。］);
- * `onNote(kind, note)`, called for each ［＃…］ note with its kind (classifyNote), for logging.
+ * `onNote(kind, note)`, called for each ［＃…］ note with its kind (classifyNote), for logging, and with the kind
+ * "blank" for each run of blank lines `blankLines: "break"` reads. These change the text, and are off unless a work
+ * asks for them:
+ * - `blankLines`: what a blank line of the body is; by default it goes. With "break", a run of blank lines between
+ *   two lines of the body (the print's 一行アキ, which many texts use for their scene breaks or parts) is a scene
+ *   break, as a page break is. With "keep", each blank line is a paragraph BLANK, for a work that reads the print's
+ *   blank lines itself (one beside a poem is spacing, two a scene break).
+ * - `layout: true`: a paragraph from a line of an indented range opens with INDENTED, and one from a line its own
+ *   note sets apart with SET_OFF, so a work can keep the lines the print sets apart (a poem, a dated entry, a
+ *   sign-off) apart from the prose around them.
+ * - `raisedApart`: what to put where a ［＃地から…字上げ］ follows text on its line (raiseApart), such as a
+ *   full-width space; by default nothing, and the text before it and the text raised run together.
  */
-export function parseAozora(text, { gaiji = {}, remarks = [], onNote } = {}) {
+export function parseAozora(text, { gaiji = {}, remarks = [], onNote, blankLines, layout = false, raisedApart } = {}) {
   if (/[\uFDD0-\uFDEF]/.test(text)) throw new Error("parseAozora: the text holds a noncharacter U+FDD0–U+FDEF");
+  if (![undefined, "break", "keep"].includes(blankLines)) throw new Error(`parseAozora: blankLines must be "break" or "keep", not ${JSON.stringify(blankLines)}`);
   const { header, body } = splitAozora(text);
-  const cleaned = composeAccents(kunojiten(dropRuby(replaceGaiji(body.join("\n"), gaiji))));
+  const raw = raisedApart === undefined ? body.join("\n") : raiseApart(body.join("\n"), raisedApart);
+  const cleaned = composeAccents(kunojiten(dropRuby(replaceGaiji(raw, gaiji))));
 
   const sections = [{ level: 0, heading: "", label: "", path: [], paragraphs: [] }];
   const trail = [];
@@ -386,7 +445,29 @@ export function parseAozora(text, { gaiji = {}, remarks = [], onNote } = {}) {
 
   let block = null; // the lines of a ここから…見出し heading, while it is open
   let caption = false; // inside a ［＃キャプション］ range, whose text goes with its figure
+  let blanks = -1; // with `blankLines: "break"`, the blank lines since the last line that was not (-1 before the first)
+  let range = false; // with `layout`, inside an indented range
   for (const line of cleaned.split("\n")) {
+    const bare = line.trim();
+    if (blankLines === "keep" && bare === "") {
+      push(BLANK);
+      continue;
+    }
+    if (blankLines === "break") {
+      if (bare === "") {
+        if (blanks >= 0) blanks++;
+        continue;
+      }
+      // Between two lines of the body, a run of blank lines breaks the scene; one beside a heading ends up at an end
+      // of its section, where tidyBreaks drops it.
+      if (blanks > 0) {
+        push(BREAK);
+        onNote?.("blank", "");
+      }
+      blanks = 0;
+    }
+    if (layout && RANGE_START.test(bare)) range = true;
+    else if (layout && RANGE_END.test(bare)) range = false;
     let text = ""; // the line's text since its start or its last heading
     let heading = null; // { level, text } of an inline ［＃中見出し］…［＃中見出し終わり］ while it is open
     let warichu = false;
@@ -456,10 +537,10 @@ export function parseAozora(text, { gaiji = {}, remarks = [], onNote } = {}) {
       continue;
     }
     const paragraph = finish(text, "a paragraph");
-    if (paragraph !== "") push(paragraph);
+    if (paragraph !== "") push(layout && range ? INDENTED + paragraph : layout && OWN_LINE.test(bare) ? SET_OFF + paragraph : paragraph);
   }
   if (block || caption) throw new Error(`parseAozora: a ${block ? "ここから…見出し heading" : "キャプション"} is never closed`);
 
   for (const section of sections) section.paragraphs = tidyBreaks(section.paragraphs);
-  return { title: header[0] ?? "", header, sections: sections.filter((section) => section.paragraphs.length > 0) };
+  return { title: header[0] ?? "", header, sections: sections.filter((section) => section.paragraphs.some((p) => p !== BLANK)) };
 }

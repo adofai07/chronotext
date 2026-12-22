@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { samplePassages } from "../utils/gameEngine";
 import { CATALOG } from "./catalog";
 import { decodeSections, decodeWork } from "./decode";
-import { endsComplete, markupFor } from "../../scripts/lib/corpus-rules.mjs";
+import { endsComplete, markupFor, taleStagesFor } from "../../scripts/lib/corpus-rules.mjs";
 import { readerLength, scaled } from "../../scripts/lib/languages.mjs";
 import { PASSAGE_END as HANJUNGNOK_PASSAGE_END } from "../../scripts/works/ko/_endings.mjs";
 import { LOCALE_LANGUAGES, LOCALES, localeOf } from "../i18n/strings";
@@ -14,13 +14,54 @@ const BOOKS_DIR = new URL("../../public/books/", import.meta.url);
 /** The English catalog; works in other languages are checked on their own (see "other languages"). */
 const ENGLISH = CATALOG.filter((w) => w.language === "en");
 const read = (id: string) => JSON.parse(readFileSync(new URL(`${id}.json`, BOOKS_DIR), "utf8")) as CompactWork;
-/** Where a 개역한글판 verse ends a sentence: the rule its work module groups verses by. */
-const { SENTENCE_END: KRV_SENTENCE_END } = (await import(/* @vite-ignore */ new URL("../../scripts/works/ko/krv-bible.mjs", import.meta.url).href)) as {
-  SENTENCE_END: RegExp;
+/**
+ * A rule a work module exports for the corpus tests, by the module's path under scripts/works: where the work's
+ * passages end (`PASSAGE_END`, see OWN_ENDINGS), or the share of them that may end inside a sentence (`CUT_LIMIT`).
+ */
+const fromModule = async <T = RegExp>(module: string, name = "PASSAGE_END") =>
+  ((await import(/* @vite-ignore */ new URL(`../../scripts/works/${module}.mjs`, import.meta.url).href)) as Record<string, T>)[name];
+/**
+ * Works whose passages end by a rule of their own, which their work module groups by and exports, rather than on a
+ * sentence or clause boundary alone (endsComplete); `node scripts/check-book.mjs <id> --ends=<regex>` takes the
+ * same rule. Some rarely punctuate: the 1961 Bible's verb endings; 한중록's sentence and connective endings, a
+ * connective only where a sentence is too long for a card, which src/data/ko/hanjungnok.test.ts checks; 훈민정음's
+ * entries of the 예의, lines of a 訣, 어제 서문, 용자례 and 정인지 서, and the 언해본's segments, none of which ends in
+ * 。; たけくらべ's clauses, since 一葉 sets almost no 。 (66, to 1,479 、); and 春琴抄's sentences, which 谷崎 often
+ * ends without a mark. Others also end a passage where no sentence ends: on an item of a statute's list, which is
+ * written without a period ('1. 내무부': the laws and the constitutions); on unpunctuated verse (遠野物語's song of
+ * tale 119, おくのほそ道, 竹取物語); on the direction in （…） that 藪の中 sets after a sentence; and on the comma at
+ * which 人間失格 and 斜陽 cut a sentence longer than a card, or 斜陽's sign-offs.
+ */
+const OWN_ENDINGS: Record<string, RegExp> = {
+  "krv-bible": await fromModule("ko/krv-bible", "SENTENCE_END"),
+  hanjungnok: HANJUNGNOK_PASSAGE_END,
+  hunminjeongeum: await fromModule("ko/hunminjeongeum"),
+  "landmark-laws": await fromModule("ko/landmark-laws"),
+  "constitution-history": await fromModule("ko/constitution-history"),
+  takekurabe: await fromModule("ja/takekurabe"),
+  shunkinsho: await fromModule("ja/shunkinsho"),
+  "tono-monogatari": await fromModule("ja/tono-monogatari"),
+  "oku-no-hosomichi": await fromModule("ja/oku-no-hosomichi"),
+  "taketori-monogatari": await fromModule("ja/taketori-monogatari"),
+  "yabu-no-naka": await fromModule("ja/yabu-no-naka"),
+  "ningen-shikkaku": await fromModule("ja/ningen-shikkaku"),
+  shayo: await fromModule("ja/shayo"),
 };
-/** Where a 훈민정음 passage ends: a sentence, an entry, a couplet or a 언해본 segment, the rule its work module cuts by. */
-const { PASSAGE_END: HUNMINJEONGEUM_PASSAGE_END } = (await import(/* @vite-ignore */ new URL("../../scripts/works/ko/hunminjeongeum.mjs", import.meta.url).href)) as {
-  PASSAGE_END: RegExp;
+/** The share of 福翁自伝's passages that may end inside a sentence, as its module gives it (see the cut-off test). */
+const FUKUO_JIDEN_CUT_LIMIT = await fromModule<number>("ja/fukuo-jiden", "CUT_LIMIT");
+/** The share of 源氏物語's passages that may end inside a sentence, as its module gives it (see the cut-off test). */
+const GENJI_MONOGATARI_CUT_LIMIT = await fromModule<number>("ja/genji-monogatari", "CUT_LIMIT");
+/**
+ * Works whose print opens quotations it seldom closes, so a passage may leave a 「 open, though every 」 in it still
+ * closes a 「 before it (`node scripts/check-book.mjs <id> --unclosed-quotes`): 福翁自伝 opens reported speech with
+ * 「 and seldom closes it (306 「, 14 」), as the 1899 book prints it.
+ */
+const UNCLOSED_QUOTES = new Set(["fukuo-jiden"]);
+/** True when a 」 in `text` closes no 「 before it. */
+const closesUnopened = (text: string) => {
+  let depth = 0;
+  for (const [mark] of text.matchAll(/[「」]/g)) if ((depth += mark === "「" ? 1 : -1) < 0) return true;
+  return false;
 };
 const ORIGINAL_WORKS = ["alice", "bsb-bible", "dracula", "frankenstein", "great-gatsby", "hamlet", "kjv-bible", "moby-dick", "odyssey", "pride-and-prejudice", "sherlock-holmes"];
 const NEW_WORKS = [
@@ -54,20 +95,34 @@ const SIXTH_WAVE = [
   "oliver-twist", "great-expectations", "wuthering-heights", "the-time-machine", "the-war-of-the-worlds", "a-farewell-to-arms",
   "origin-of-species", "the-prince", "us-founding-documents",
 ];
-/** The Little Mermaid is long enough for the rules of the rest too (336 passages), and keeps the stages of a tale. */
+/**
+ * Short tales, cut one or two sentences to a passage (TALE_CHUNKS in scripts/build-books.mjs). An English tale's
+ * sections are the five stages of the story (Beginning … Finale); so are a Japanese story's when it has no parts of
+ * its own, in Japanese (冒頭 … 結末: TALE_STAGES in scripts/lib/corpus-rules.mjs), and one with parts keeps them
+ * (蜘蛛の糸, ごん狐, 赤い蝋燭と人魚, 藪の中's testimonies). The Little Mermaid is long enough for the rules of the rest
+ * too (336 passages), and keeps the stages of a tale.
+ */
 const SHORT_TALES = new Set([
   "jack-and-the-beanstalk", "hansel-and-gretel", "cinderella", "snow-white", "peter-rabbit", "three-little-pigs",
   "little-red-riding-hood", "sleeping-beauty", "rapunzel", "rumpelstiltskin", "frog-prince", "bremen-town-musicians",
   "ugly-duckling", "emperors-new-clothes", "little-match-girl", "thumbelina", "little-mermaid", "puss-in-boots", "bluebeard",
+  "rashomon", "hana", "sangetsuki", "remon", "hashire-merosu", "maihime", "takasebune", "sansho-dayu", "ningen-isu",
+  "oshie-to-tabisuru-otoko", "sero-hiki-no-goshu", "chumon-no-oi-ryoriten", "tebukuro-wo-kai-ni",
+  "kumo-no-ito", "gongitsune", "akai-rosoku-to-ningyo", "yabu-no-naka",
 ]);
 /**
  * Short works: whole works shorter than the 250 passages a full text has, kept apart because their own units are
  * the natural passages (one 장 of 용비어천가 with its 漢詩, one 其 of 월인천강지곡, an article of 훈민정음) and
- * bundling them would make the order of their books a fixed rule. Each has at least 100 passages as cut and 3
- * sections, its first and last passages within 2% of the ends (a passage is about 1% of such a work), and the
- * length and median rules of its language (`node scripts/check-book.mjs <id> --short`).
+ * bundling them would make the order of their books a fixed rule, or because, cut at the usual size, they come to
+ * fewer: short Japanese works with parts of their own (地獄変, たけくらべ, 桜の森の満開の下, おくのほそ道, 竹取物語).
+ * Each has at least 100 passages as cut and 3 sections, its first and last passages within 2% of the ends (a
+ * passage is up to 1% of such a work), and the length and median rules of its language
+ * (`node scripts/check-book.mjs <id> --short`).
  */
-const SHORT_WORKS = new Set(["yongbieocheonga", "worincheongangjigok", "hunminjeongeum"]);
+const SHORT_WORKS = new Set([
+  "yongbieocheonga", "worincheongangjigok", "hunminjeongeum",
+  "jigokuhen", "takekurabe", "sakura-no-mori-no-mankai-no-shita", "oku-no-hosomichi", "taketori-monogatari",
+]);
 const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
 /** PEPs name code (__init__, {name}, <stdint.h>), so only leftover reStructuredText counts there. */
 const PEP_MARKUP = /\[Illustration|\[Footnote|&(nbsp|amp|quot|lt|gt|#\d+);|``|:[a-z]+:`|`_/;
@@ -166,6 +221,10 @@ describe("full-text catalog", () => {
     }
   });
 
+  it("has a work for every id SHORT_TALES and SHORT_WORKS name, so none escapes their rules by a misspelt id", () => {
+    expect([...SHORT_TALES, ...SHORT_WORKS].filter((id) => !CATALOG.some((w) => w.id === id))).toEqual([]);
+  });
+
   it("shows every work in exactly one interface language", () => {
     for (const work of CATALOG) {
       expect(LOCALES.filter(({ id }) => LOCALE_LANGUAGES[id].includes(work.language)), work.id).toHaveLength(1);
@@ -214,9 +273,13 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
   it("has substantial full-text coverage", () => {
     const size = meta.unitCount;
     if (SHORT_TALES.has(id)) {
-      // Short tales use the tight 1–2 sentence profile and five stage sections.
+      // Short tales use the tight 1–2 sentence profile and the five stages of the story as sections, in English or in
+      // Japanese; a Japanese story with parts of its own (two or more) keeps them instead.
       expect(size).toBeGreaterThanOrEqual(18);
-      expect(compact.sections.map(([, label]) => label)).toEqual(["Beginning", "Early", "Middle", "Late", "Finale"]);
+      const labels = compact.sections.map(([, label]) => label);
+      const stages = taleStagesFor(meta.language);
+      if (meta.language === "ja" && !labels.some((label) => stages.includes(label))) expect(labels.length, labels.join(", ")).toBeGreaterThanOrEqual(2);
+      else expect(labels).toEqual(stages);
     } else if (SHORT_WORKS.has(id)) {
       expect(size).toBeGreaterThanOrEqual(100);
       expect(compact.sections.length).toBeGreaterThanOrEqual(3);
@@ -251,9 +314,11 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
 
   it("keeps quotation marks paired (no passage cut inside a quote)", () => {
     const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
+    // A work whose print seldom closes a 「 (UNCLOSED_QUOTES) may leave one open, but not close one it never opened.
+    const corners = (t: string) => (UNCLOSED_QUOTES.has(id) ? closesUnopened(t) : count(t, /「/g) !== count(t, /」/g));
     const unbalanced = passages
       .map((p) => prose(p.text))
-      .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || count(t, /「/g) !== count(t, /」/g) || count(t, /『/g) !== count(t, /』/g));
+      .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || corners(t) || count(t, /『/g) !== count(t, /』/g));
     // The few that remain are faithful to the source (letters that reopen “ on every line, ditto marks).
     const share = unbalanced.length / meta.unitCount;
     expect(share, unbalanced.slice(0, 3).map((t) => t.slice(0, 80)).join(" | ")).toBeLessThanOrEqual(0.005);
@@ -409,10 +474,10 @@ describe("Korean works", () => {
 
   it("lists the Korean and classical Chinese works, by category", () => {
     expect(KOREAN.map((w) => w.id).sort()).toEqual([
-      "bang-jeong-hwan-stories", "colonial-era-poems", "constituent-assembly-1948", "hanjungnok", "hunminjeongeum",
-      "hyeon-jin-geon-stories", "kang-kyeong-ae-fiction", "kim-dong-in-stories", "kim-yu-jeong-stories", "krv-bible", "maui-taeja",
-      "modern-korean-essays", "presidential-speeches", "sangnoksu", "worincheongangjigok", "yi-hyo-seok-stories", "yi-sang-fiction",
-      "yongbieocheonga",
+      "bang-jeong-hwan-stories", "colonial-era-poems", "constituent-assembly-1948", "constitution-history", "hanjungnok", "hunminjeongeum",
+      "hyeon-jin-geon-stories", "kang-kyeong-ae-fiction", "kim-dong-in-stories", "kim-yu-jeong-stories", "krv-bible", "landmark-laws",
+      "maui-taeja", "modern-korean-essays", "presidential-speeches", "sangnoksu", "worincheongangjigok", "yi-hyo-seok-stories",
+      "yi-sang-fiction", "yongbieocheonga",
     ]);
     expect(CATALOG.filter((w) => w.language === "lzh").map((w) => w.id).sort()).toEqual(["samguk-sagi", "samguk-yusa"]);
     expect(filterCatalog(KOREAN, "novels").map((w) => w.id).sort()).toEqual(["maui-taeja", "sangnoksu"]);
@@ -420,10 +485,11 @@ describe("Korean works", () => {
     expect(filterCatalog(KOREAN, "series-canons").map((w) => w.id)).toContain("krv-bible");
     expect(filterCatalog(KOREAN, "memoirs-letters").map((w) => w.id).sort()).toEqual(["hanjungnok", "modern-korean-essays"]);
     expect(filterCatalog(KOREAN_INTERFACE, "history-documents").map((w) => w.id).sort()).toEqual([
-      "constituent-assembly-1948", "hunminjeongeum", "presidential-speeches", "samguk-sagi", "samguk-yusa",
+      "constituent-assembly-1948", "constitution-history", "hunminjeongeum", "landmark-laws", "presidential-speeches", "samguk-sagi", "samguk-yusa",
     ]);
-    // The short works are all Korean, and the only work with a book in another language is 훈민정음 (its 漢文 해례본).
-    expect(CATALOG.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual([...SHORT_WORKS].sort());
+    // The Korean short works are the three 15th-century ones, and the only work with a book in another language is
+    // 훈민정음 (its 漢文 해례본).
+    expect(KOREAN.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual(["hunminjeongeum", "worincheongangjigok", "yongbieocheonga"]);
     expect(CATALOG.filter((w) => w.bookLanguages).map((w) => [w.id, w.bookLanguages])).toEqual([["hunminjeongeum", ["lzh", "ko"]]]);
   });
 
@@ -434,6 +500,62 @@ describe("Korean works", () => {
     // Titles and labels are set outside the Old Hangul font, in Noto Sans KR, which has no conjoining jamo: they are
     // modern Hangul or Hanja, even in an Old Hangul work (월인천강지곡's first 其 is labelled '1', not 끠其ᅙᅵᇙ〮).
     for (const field of [work.title, ...work.books, ...read(id).sections.map(([, label]) => label)]) expect(field, id).not.toMatch(/[ᄀ-ᇿꥠ-꥿ힰ-퟿〮〯]/);
+  });
+});
+
+describe("Japanese works", () => {
+  const JAPANESE = CATALOG.filter((w) => w.language === "ja");
+  /**
+   * Shown only in the Japanese interface, so metadata and citations are Japanese, with no run of Latin letters, in
+   * ASCII or full width (こころ's description names 親友Ｋ, one letter); English is for `englishTitle` alone. No work's
+   * own title or heading has Latin letters, as some Korean ones do (AUTHORS_LATIN there).
+   */
+  const ENGLISH_WORDS = /[A-Za-zＡ-Ｚａ-ｚ]{2,}/;
+
+  it("lists the Japanese works, by category", () => {
+    expect(JAPANESE.map((w) => w.id).sort()).toEqual([
+      "akai-rosoku-to-ningyo", "anpo-1960", "botchan", "chumon-no-oi-ryoriten", "dogura-magura", "fukuo-jiden", "genji-monogatari",
+      "ginga-tetsudo-no-yoru", "gongitsune", "hakai", "hana", "hashire-merosu", "heike-monogatari", "horoki", "inei-raisan", "jigokuhen",
+      "kaijin-nijumenso", "kanikosen", "kappa", "kaze-no-matasaburo", "kaze-tachinu", "kogoyaku-seisho", "kojiki-monogatari", "kokoro",
+      "koya-hijiri", "kumo-no-ito", "maihime", "meoto-zenzai", "ningen-isu", "ningen-shikkaku", "oku-no-hosomichi", "oshie-to-tabisuru-otoko",
+      "rashomon", "remon", "sakura-no-mori-no-mankai-no-shita", "sangetsuki", "sangokushi", "sanshiro", "sansho-dayu", "sero-hiki-no-goshu",
+      "shayo", "shisei-hoshin-enzetsu", "shunkinsho", "takasebune", "takekurabe", "taketori-monogatari", "tebukuro-wo-kai-ni",
+      "tono-monogatari", "wagahai-wa-neko-de-aru", "yabu-no-naka",
+    ]);
+    expect(filterCatalog(JAPANESE, "novels").map((w) => w.id).sort()).toEqual([
+      "botchan", "dogura-magura", "genji-monogatari", "hakai", "hana", "hashire-merosu", "jigokuhen", "kanikosen", "kappa", "kaze-tachinu",
+      "kokoro", "koya-hijiri", "maihime", "meoto-zenzai", "ningen-isu", "ningen-shikkaku", "oshie-to-tabisuru-otoko", "rashomon", "remon",
+      "sakura-no-mori-no-mankai-no-shita", "sangetsuki", "sangokushi", "sanshiro", "sansho-dayu", "shayo", "shunkinsho", "takasebune",
+      "takekurabe", "taketori-monogatari", "wagahai-wa-neko-de-aru", "yabu-no-naka",
+    ]);
+    expect(filterCatalog(JAPANESE, "fairy-tales-kids").map((w) => w.id).sort()).toEqual([
+      "akai-rosoku-to-ningyo", "chumon-no-oi-ryoriten", "ginga-tetsudo-no-yoru", "gongitsune", "kaijin-nijumenso", "kaze-no-matasaburo",
+      "kojiki-monogatari", "kumo-no-ito", "sero-hiki-no-goshu", "tebukuro-wo-kai-ni",
+    ]);
+    expect(filterCatalog(JAPANESE, "plays-epics").map((w) => w.id).sort()).toEqual(["heike-monogatari"]);
+    expect(filterCatalog(JAPANESE, "series-canons").map((w) => w.id).sort()).toEqual(["kogoyaku-seisho"]);
+    expect(filterCatalog(JAPANESE, "memoirs-letters").map((w) => w.id).sort()).toEqual(["fukuo-jiden", "horoki", "inei-raisan", "oku-no-hosomichi"]);
+    expect(filterCatalog(JAPANESE, "history-documents").map((w) => w.id).sort()).toEqual(["anpo-1960", "shisei-hoshin-enzetsu", "tono-monogatari"]);
+    // The Japanese short tales and short works (SHORT_TALES, SHORT_WORKS).
+    expect(JAPANESE.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id).sort()).toEqual([
+      "akai-rosoku-to-ningyo", "chumon-no-oi-ryoriten", "gongitsune", "hana", "hashire-merosu", "kumo-no-ito", "maihime", "ningen-isu",
+      "oshie-to-tabisuru-otoko", "rashomon", "remon", "sangetsuki", "sansho-dayu", "sero-hiki-no-goshu", "takasebune", "tebukuro-wo-kai-ni",
+      "yabu-no-naka",
+    ]);
+    expect(JAPANESE.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual([
+      "jigokuhen", "oku-no-hosomichi", "sakura-no-mori-no-mankai-no-shita", "takekurabe", "taketori-monogatari",
+    ]);
+  });
+
+  it.each(JAPANESE.map((w) => [w.id, w] as const))("%s: metadata and citations are in Japanese", (id, work) => {
+    const labels = read(id).sections.map(([, label]) => label);
+    for (const field of [work.title, work.author, work.description, ...work.books, ...labels]) {
+      expect(field, id).not.toMatch(ENGLISH_WORDS);
+      expect(field, id).not.toMatch(/\p{Script=Hangul}/u);
+    }
+    for (const field of [work.title, work.author]) expect(field, id).toMatch(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
+    // A title or a name may be all kanji (源氏物語, 紫式部), but a description is a Japanese sentence, which has kana.
+    expect(work.description, id).toMatch(/[\p{Script=Hiragana}\p{Script=Katakana}]/u);
   });
 });
 
@@ -462,7 +584,7 @@ describe("Old Hangul works", () => {
 
 describe("Han characters", () => {
   /** The CJK blocks scripts/fonts/hanja.py covers. */
-  const CJK = /[⺀-⿿　-〿぀-ㄯ㆐-㏿㐀-䶿一-鿿豈-﫿︐-︟︰-﹏＀-￯\u{20000}-\u{3ffff}]/gu;
+  const CJK = /[⺀-⿿\u3000-〿぀-ㄯ㆐-㏿㐀-䶿一-鿿豈-﫿︐-︟︰-﹏＀-￯\u{20000}-\u{3ffff}]/gu;
 
   /**
    * The two font stacks: Japanese works are set in Noto Sans JP and Chrono Kanji, so their kanji take Japanese forms,
@@ -481,16 +603,19 @@ describe("Han characters", () => {
     /** The code points the slices (@fontsource-variable/<slices>) list in their unicode-range. */
     const css = readFileSync(new URL(`../../node_modules/@fontsource-variable/${slices}/index.css`, import.meta.url), "utf8");
     const ranges = [...css.matchAll(/unicode-range: ([^;]+);/g)].flatMap(([, list]) => list.split(",").map((part) => part.trim().slice(2).split("-").map((hex) => parseInt(hex, 16))));
-    const inSlices = (cp: number) => ranges.some(([lo, hi = lo]) => lo <= cp && cp <= hi);
+    // A set of code points, not a search of the ranges: a Japanese work uses up to some 4,000 distinct characters.
+    const inSlices = new Set(ranges.flatMap(([lo, hi = lo]) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)));
 
     it(`in ${works} are all in ${fonts} (else rerun scripts/fonts/hanja.py)`, () => {
       for (const { id } of CATALOG.filter((w) => (w.language === "ja") === japanese)) {
         const work = read(id);
         const texts = [...work.books, ...work.sections.map(([, label]) => label), ...work.passages.map(([, , text]) => text)];
-        // Combining marks are drawn in their base letter's font, as hanja.py has it: the Hangul tone marks 〮 〯 in
-        // the Old Hangul font, which the Old Hangul works' test checks.
-        const used = new Set(texts.flatMap((text) => text.match(CJK) ?? []).filter((ch) => !/\p{M}/u.test(ch)));
-        expect([...used].filter((ch) => !inSlices(ch.codePointAt(0)!) && !known.has(ch)).join(""), id).toBe("");
+        // Gathered into a set first, so each distinct character is looked at once (the Japanese works run to some 11
+        // million, nearly all of them CJK). Combining marks are drawn in their base letter's font, as hanja.py has it:
+        // the Hangul tone marks 〮 〯 in the Old Hangul font, which the Old Hangul works' test checks.
+        const used = new Set<string>();
+        for (const text of texts) for (const ch of text.match(CJK) ?? []) used.add(ch);
+        expect([...used].filter((ch) => !/\p{M}/u.test(ch) && !inSlices.has(ch.codePointAt(0)!) && !known.has(ch)).join(""), id).toBe("");
       }
     });
 
@@ -793,34 +918,33 @@ describe("no cut-off sentences across the catalog", () => {
    * passage, end unpunctuated as printed.
    */
   const POEMS = new Set(["colonial-era-poems", "worincheongangjigok"]);
-  /**
-   * Works that rarely punctuate end passages by their own rule instead: the regex their work module
-   * groups by (the Bible's verb endings; 한중록's sentence and connective endings, a connective only
-   * where a sentence is too long for a card, which src/data/ko/hanjungnok.test.ts checks; 훈민정음's
-   * entries of the 예의, lines of a 訣, 어제 서문, 용자례 and 정인지 서, and the 언해본's segments, none of
-   * which ends in 。), and `node scripts/check-book.mjs <id> --ends=<regex>`.
-   */
-  const OWN_ENDINGS: Record<string, RegExp> = { "krv-bible": KRV_SENTENCE_END, hanjungnok: HANJUNGNOK_PASSAGE_END, hunminjeongeum: HUNMINJEONGEUM_PASSAGE_END };
 
   it.each(CATALOG.map((w) => w.id))("%s: passages end on a sentence or clause boundary", (id) => {
     const work = read(id);
     const meta = CATALOG.find((w) => w.id === id)!;
     /** A passage's language: its book's (a 漢文 book in a Korean work), else the work's. */
     const languageOf = (section: number) => meta.bookLanguages?.[work.sections[section][0]] ?? meta.language;
+    // Some works end their passages by their own rule (OWN_ENDINGS).
     const complete: (text: string, language: string) => boolean = OWN_ENDINGS[id] ? (text) => OWN_ENDINGS[id].test(text) : endsComplete;
     // A passage may end with a code block ("Don't do this:" [code]).
     const cut = work.passages.map(([section, , text]) => [withoutCode(text).trim(), languageOf(section)] as const).filter(([text, language]) => !complete(text, language)).map(([text]) => text);
     // Plays and the KJV allow a phrase break (comma) inside sentences longer than a card. The 1961
     // Korean Bible runs one sentence over many verses: 142 of its sentences are longer than a card,
-    // which takes at least 152 cuts (1.05%); the build makes 170 (1.17%).
-    const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : 0.005;
+    // which takes at least 152 cuts (1.05%); the build makes 170 (1.17%). 福翁自伝 runs clause after
+    // clause together as Fukuzawa talks: 30 of its sentences are longer than a card (up to 1,037
+    // characters), and their 34 cuts at a comma, with two lead-ins, end 2.2% of its passages
+    // mid-sentence, under the limit its module gives (CUT_LIMIT). 源氏物語's translation also runs a
+    // character's thoughts on clause after clause: the cuts at a comma in its sentences longer than a
+    // card, with a few lead-ins whose speech did not fit and the tanka it sets without a mark, end 56 of
+    // its 8,733 passages as cut mid-sentence (0.64%), under its own module's limit too.
+    const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : id === "fukuo-jiden" ? FUKUO_JIDEN_CUT_LIMIT : id === "genji-monogatari" ? GENJI_MONOGATARI_CUT_LIMIT : 0.005;
     const share = cut.length / unitCountOf(id);
     expect(share, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
   });
 
   it.each(CATALOG.map((w) => w.id))("%s: passages do not start mid-sentence", (id) => {
     const passages = read(id).passages;
-    const lower = passages.filter(([, , text]) => /^[\p{Ll}]/u.test(text) && !/^[’'](?:tis|twas|twill)/i.test(text));
+    const lower = passages.filter(([, , text]) => /^[\p{Ll}]/u.test(text) && !/^[’'](?:tis|twas|twill)\b/i.test(text));
     const limits: Record<string, number> = {
       // PEP sentences may open with a name in lower case ("zip() returns …", "reStructuredText uses …").
       "python-peps": 0.01,

@@ -29,11 +29,12 @@ const LZH_BOUNDARY = /([。！？]+|[.!?]+)([」』”’]*)(\s*)/g;
 // or 』 ends one with no mark before it, as modern dialogue does (「そうか」); the lookahead keeps a match from
 // being empty.
 const JA_BOUNDARY = /(?=[。！？‼⁇⁈⁉!?…‥」』])([。！？‼⁇⁈⁉!?…‥]*)([」』）〕】〉》”’]*)(\s*)/g;
-// A quotative after a quotation (」と, 」って, 」とか, 」という, 』など …), or after ！ or ？ with or without the space
+// A quotative after a quotation (」と, 」って, 」とか, 」という, 』など, 」なぞと …), or after ！ or ？ with or without the space
 // (ドン！と音がした, それから？　と芸者に聞いている), carries the sentence on. A sentence may also open with と, so
 // the words that do (ところが, とにかく, とうとう, とはいえ …) are not quotatives. とある stays one: after a
-// quotation it is "it says" (「…記憶せよ」とある) far more often than "a certain".
-const JA_RUNS_ON = /^(?:と(?!ころ|にかく|もかく|もあれ|ても|うとう|うてい|はいえ|たんに|きに|きどき|りあえず|りわけ|っくに|っさに|んだ|んでもな|どのつまり|もすれば)|って|など|なんて)/;
+// quotation it is "it says" (「…記憶せよ」とある) far more often than "a certain". Exported for the Japanese work
+// modules that join a line of speech to the quotative on the line after it before grouping.
+export const JA_RUNS_ON = /^(?:と(?!ころ|にかく|もかく|もあれ|ても|うとう|うてい|はいえ|たんに|きに|きどき|りあえず|りわけ|っくに|っさに|んだ|んでもな|どのつまり|もすれば)|って|など|なんて|なぞと|なんぞと)/;
 // After a closing 」 or 』 with no mark before it, a particle (「こころ」を読んだ) or a mark (「そうか」、と) carries
 // the sentence on: the quotation is a name or a phrase, or its sentence ends later.
 const JA_BARE_RUNS_ON = /^[\p{Script=Hiragana}\p{Pe}\p{Pf}\p{Po}\p{Pd}]/u;
@@ -80,6 +81,23 @@ function closedQuoteDepths(text) {
   }
   for (let i = 1; i < depths.length; i++) depths[i] += depths[i - 1];
   return depths;
+}
+
+/**
+ * True when `text` closes each Japanese bracket or quotation mark it opens (JA_OPENERS) and none it does not,
+ * leaving out those of quotation style `style`, which groupProse closes and reopens itself where it cuts.
+ */
+function bracketsBalanced(text, style) {
+  const tracked = QUOTE_MARKS[style][1];
+  return Object.entries(JA_OPENERS).every(([close, open]) => {
+    if (close === tracked) return true;
+    let depth = 0;
+    for (const mark of text) {
+      if (mark === open) depth++;
+      else if (mark === close && --depth < 0) return false;
+    }
+    return depth === 0;
+  });
 }
 
 /** Where a paragraph's code blocks start (each "\n```\n…\n```"); they always end it. */
@@ -130,6 +148,9 @@ export function splitSentences(text, { abbreviations, digitStarts = true, codeSp
       const after = text.slice(match.index + match[0].length);
       // Never inside a quotation that closes later (「彼は『行く。』と言った。」), nor before a quotative or particle.
       if (depths && depths[match.index + punct.length + closers.length] > 0) continue;
+      // Nor before a comma: the quotation or the cry ends there, the sentence it is set in does not (…で、「金門、馬祖は
+      // どうですか。」、総理大臣は…).
+      if (/^[、，]/.test(after)) continue;
       if (punct === "") {
         if (JA_BARE_RUNS_ON.test(after)) continue;
         // A bare closing mark ends the sentence its quotation opens (「そうか」彼は…), or one inside a quotation
@@ -272,8 +293,8 @@ export const PROSE_DEFAULTS = {
  * Groups 1–4 consecutive sentences into passages of roughly 120–320 characters. Sentences are never
  * cut. A paragraph boundary closes the passage once it has reached `min`; shorter runs (e.g. quick
  * dialogue) continue into the next paragraph of the same section. Fragments under `minKeep` merge
- * into the previous passage when they fit, otherwise they are dropped; single sentences longer than
- * `hardMax` are skipped as unplayable.
+ * into the previous passage when they fit, otherwise they are dropped (unless `fragments` keeps them,
+ * below); single sentences longer than `hardMax` are skipped as unplayable.
  *
  * Quotations: passages prefer to break where no quotation is open, stretching up to `quoteMax`
  * characters (and two extra sentences) to reach the closing mark, and never merge across a
@@ -284,19 +305,28 @@ export const PROSE_DEFAULTS = {
  * Run-on paragraphs: a paragraph that ends mid-sentence ("…and said:" before a quoted speech, or a
  * sentence wrapped across paragraphs) never closes a passage; it carries into the next paragraph
  * for as long as the passage stays within `hardMax`. So does a Japanese line of dialogue whose
- * quotative opens the next paragraph (「…」 / とおっしゃった。).
+ * quotative opens the next paragraph (「…」 / とおっしゃった。); where the two do not fit, the end of the
+ * speech opens the next passage with its quotative, cut where a sentence ends inside the quotation.
  *
  * `lang` scales every character budget (see LANGUAGE_SCALE) and sets what joins sentences (a space,
  * or nothing in classical Chinese and Japanese, but for a space between two pieces of Latin text: see
  * SENTENCE_JOINER and joinerBetween); `onDrop(text)` is told about each passage left out for being longer
- * than `hardMax`.
+ * than `hardMax`, and each fragment left out.
+ *
+ * Fragments kept: with `fragments`, a fragment that does not fit the passage before it is not dropped where a card
+ * can hold it with a neighbour (a scene's opening line before a long sentence, a short reply between two long
+ * speeches, a chapter's closing line). With "next" it opens the next passage, or joins the one before when no
+ * passage follows; with "before" it joins the passage before, or opens the next one when the two would not fit.
+ * In Japanese, which joins sentences with nothing, the text then reads as the source does. Either way the two must
+ * fit within `hardMax`.
  */
 export function groupProse(paragraphs, options = {}) {
   const { lang = "en", ...rest } = options;
   const settings = { ...PROSE_DEFAULTS, ...rest };
   // Character budgets are for English; other languages scale them (see LANGUAGE_SCALE).
   for (const key of ["min", "target", "max", "minKeep", "hardMax", "quoteMax"]) settings[key] = Math.round(settings[key] * scaleFor(lang));
-  const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax, sentences, code = false, onDrop } = settings;
+  const { min, target, max, maxSentences, minKeep, hardMax, quoteStyle, quoteMax, sentences, code = false, fragments, onDrop } = settings;
+  if (fragments !== undefined && fragments !== "next" && fragments !== "before") throw new Error(`groupProse: fragments must be "next" or "before", not ${JSON.stringify(fragments)}`);
   // With `code`, sentences may carry code (see splitSentences), which ends a sentence and holds no quotations.
   // A Japanese sentence keeps a quotation whole while it fits on a card with the two marks a cut may add;
   // a longer one would be left out, so it is cut inside, and the passages are balanced as below.
@@ -313,20 +343,52 @@ export function groupProse(paragraphs, options = {}) {
   let buffer = [];
   let length = 0;
   let depth = 0;
-  /** Quote depth before the buffer's last sentence. */
-  let depthBeforeLast = 0;
+  /** Quote depth before each sentence of the buffer. */
+  let depthsBefore = [];
   let startsOpen = false;
+  /** With `fragments` "next" or "before", a fragment held back to open the next passage. */
+  let held = null;
+
+  /**
+   * Passages `a` and `b` as one, joined as their sentences would be (by the space after `a`'s last sentence, or
+   * the language's joiner), and kept balanced: a quotation `a` leaves open is closed, and reopened where `b` goes
+   * on with it.
+   */
+  const joinPassages = (a, b) => {
+    const seam = a.after || joint(a.text, b.text);
+    return { text: `${a.text}${a.endsOpen ? close : ""}${seam}${b.startsOpen ? open : ""}${b.text}`, after: b.after, startsOpen: a.startsOpen, endsOpen: b.endsOpen };
+  };
+  /** A passage's length on a card, with the quotation marks it is rendered with. */
+  const onCard = (passage) => passage.text.length + Number(passage.startsOpen) + Number(passage.endsOpen);
+  /** Joins a fragment kept by `fragments` to the passage before it when the two fit on a card; says whether it did. */
+  const joinBefore = (fragment) => {
+    const previous = passages.at(-1);
+    if (previous === undefined || onCard(joinPassages(previous, fragment)) > hardMax) return false;
+    passages[passages.length - 1] = joinPassages(previous, fragment);
+    return true;
+  };
+
+  /** Sentences as one text, joined as a passage joins them. */
+  const joinSentences = (list) => list.reduce((text, sentence, i) => (i === 0 ? sentence : `${text}${joint(list[i - 1], sentence)}${sentence}`), "");
 
   const flush = (final = false) => {
     if (buffer.length === 0) return;
-    const joined = buffer.reduce((text, sentence, i) => (i === 0 ? sentence : `${text}${joint(buffer[i - 1], sentence)}${sentence}`), "");
+    const joined = joinSentences(buffer);
     // A Japanese sentence keeps the space after it (see splitSentences), which a passage ending with it leaves
     // out (`after`) unless a fragment joins it below.
     const text = japanese ? joined.trimEnd() : joined;
-    const passage = { text, after: joined.slice(text.length), startsOpen, endsOpen: depth > 0 };
+    let passage = { text, after: joined.slice(text.length), startsOpen, endsOpen: depth > 0 };
     buffer = [];
+    depthsBefore = [];
     length = 0;
     startsOpen = depth > 0;
+    if (held) {
+      // The fragment held back opens this passage when the two fit on a card.
+      const opened = joinPassages(held, passage);
+      if (onCard(opened) <= hardMax) passage = opened;
+      else if (!joinBefore(held)) onDrop?.(held.text);
+      held = null;
+    }
     // The cap includes any quotation marks added when the passage is rendered.
     if (passage.text.length + Number(passage.startsOpen) + Number(passage.endsOpen) > hardMax) return void onDrop?.(passage.text);
     if (passage.text.length < minKeep) {
@@ -336,13 +398,66 @@ export function groupProse(paragraphs, options = {}) {
       const seam = previous && (previous.after || joint(previous.text, passage.text));
       if (previous !== undefined && previous.text.length + seam.length + passage.text.length <= max + Math.round(80 * scaleFor(lang))) {
         // Keep both halves balanced: close the previous quotation and reopen it if it continues.
-        previous.text = `${previous.text}${previous.endsOpen ? close : ""}${seam}${passage.startsOpen ? open : ""}${passage.text}`;
-        previous.after = passage.after;
-        previous.endsOpen = passage.endsOpen;
-      } else onDrop?.(passage.text);
+        passages[passages.length - 1] = joinPassages(previous, passage);
+      } else if (fragments === undefined) onDrop?.(passage.text);
+      else if (!(fragments === "before" && joinBefore(passage))) {
+        // Kept: it opens the next passage, or with none to come joins the one before after all.
+        if (!final) held = passage;
+        else if (!joinBefore(passage)) onDrop?.(passage.text);
+      }
       return;
     }
     passages.push(passage);
+  };
+
+  /**
+   * True when Japanese `text` opens with the quotative that says the line of speech, or the cry, `speech` ends
+   * with (「…」 / とおっしゃった。; ――しめた！ / と、心は躍り…), and so carries its sentence on.
+   */
+  const says = (speech, text) => /[」』！？‼⁇⁈⁉]\s*$/.test(speech) && JA_RUNS_ON.test(text);
+
+  /**
+   * Where a Japanese line of speech cannot share its passage with what follows the quotative that says it, the
+   * end of the speech goes on to the next passage with the quotative, so that no passage opens with one: the
+   * speech's last sentence or sentences, cut where one ends inside its quotation, the fewest that will do; the
+   * passage left behind closes the quotation there and the next one reopens it, as at any cut in a quotation.
+   * Failing that, the whole of the passage's last sentence goes, as a lead-in does (it may run over several
+   * paragraphs: …見せて、 / 「…」 / と言うと…、 / 「…」). Takes that end off the buffer and returns it, or returns
+   * undefined where there is none to take: what is taken (with `next`, the sentence after it) and what is left
+   * must each fit on a card.
+   */
+  const takeSpeechEnd = (next) => {
+    if (depth > 0) return undefined;
+    let first = buffer.length - 1;
+    while (first > 0 && (!ends(buffer[first - 1]) || says(buffer[first - 1], buffer[first]))) first--;
+    const last = joinSentences(buffer.slice(first));
+    // Where each sentence inside the quotations of the last one starts in it.
+    const starts = [];
+    let at = 0;
+    for (const piece of splitSentences(last, { ...sentenceOptions, wholeQuoteMax: 0 })) {
+      at = last.indexOf(piece, at);
+      if (at < 0) return undefined;
+      starts.push(at);
+      at += piece.length;
+    }
+    for (const cut of [...starts.slice(1).reverse(), ...(first > 0 ? [0] : [])]) {
+      const [left, taken] = [last.slice(0, cut), last.slice(cut)];
+      const rest = [...buffer.slice(0, first), ...(left ? [left] : [])];
+      const kept = joinSentences(rest).trimEnd();
+      const keptDepth = quoteDepthAfter(prose(left), quoteStyle, depthsBefore[first]);
+      const { depth: takenDepth, unmatched } = scanQuotes(prose(taken), quoteStyle, keptDepth);
+      // Both must fit on a card with the marks added at the cut, which closes at most the one quotation, and the
+      // end taken may close no other mark it does not open (『』, （）).
+      if (taken.length + joint(taken, next).length + next.length + 2 > hardMax) continue;
+      if (kept.length < minKeep || kept.length + Number(startsOpen) + Number(keptDepth > 0) > hardMax) continue;
+      if (keptDepth > 1 || takenDepth !== 0 || unmatched !== 0 || !bracketsBalanced(taken, quoteStyle)) continue;
+      buffer = rest;
+      depthsBefore = depthsBefore.slice(0, rest.length);
+      length = joinSentences(rest).length;
+      depth = keptDepth;
+      return taken;
+    }
+    return undefined;
   };
 
   for (const paragraph of paragraphs) {
@@ -351,9 +466,7 @@ export function groupProse(paragraphs, options = {}) {
     // Japanese, one opening with a quotative after a line of speech does: Aozora sets a quotation, or an
     // unbracketed cry, on a line of its own and what says it on the next (「…お休みなさい」 / とおっしゃった。;
     // ――しめた！ / と、心は躍り…).
-    const continuesSentence = japanese
-      ? buffer.length > 0 && /[」』！？‼⁇⁈⁉]\s*$/.test(buffer.at(-1)) && JA_RUNS_ON.test(paragraph)
-      : /^\p{Ll}/u.test(paragraph);
+    const continuesSentence = japanese ? buffer.length > 0 && says(buffer.at(-1), paragraph) : /^\p{Ll}/u.test(paragraph);
     const runsOn = buffer.length > 0 && (!ends(buffer.at(-1)) || continuesSentence);
     // A sentence wrapped across paragraphs inside a quotation (a letter, a long speech) carries on
     // without a fresh opening mark: keep the passage and its quote state.
@@ -386,26 +499,41 @@ export function groupProse(paragraphs, options = {}) {
         const leadIn = buffer.at(-1);
         const leadsIn = !ends(leadIn) || (japanese && i === 0 && continuesSentence && ends(buffer.at(-2) ?? "。"));
         // Not when the lead-in closes a quotation opened earlier: the passage left behind would end inside it.
-        const carry = depth === 0 && depthBeforeLast === 0 && buffer.length > 1 && leadsIn && leadIn.length + joint(leadIn, sentence).length + sentence.length + 2 <= hardMax;
-        if (carry) {
+        const carry = depth === 0 && depthsBefore.at(-1) === 0 && buffer.length > 1 && leadsIn && leadIn.length + joint(leadIn, sentence).length + sentence.length + 2 <= hardMax;
+        // A Japanese line of speech that cannot go with its quotative, or a lead-in that is the quotative of the speech
+        // before it (「…」 / などと源氏が言うと、 / 「…」), takes the end of the speech along instead (takeSpeechEnd),
+        // so that the next passage does not open with the quotative. Failing that, a lead-in goes alone.
+        const quoted = japanese && (carry ? says(buffer.at(-2), leadIn) : i === 0 && continuesSentence);
+        const speechEnd = quoted ? takeSpeechEnd(sentence) : undefined;
+        if (carry && speechEnd === undefined) {
           length -= leadIn.length + joint(buffer.at(-2), leadIn).length;
           buffer.pop();
+          depthsBefore.pop();
         }
         flush();
-        if (carry) {
+        if (speechEnd !== undefined) {
+          // It may start inside the quotation the passage before closes.
+          buffer.push(speechEnd);
+          depthsBefore.push(depth);
+          length = speechEnd.length;
+          depth = quoteDepthAfter(prose(speechEnd), quoteStyle, depth);
+        } else if (carry) {
           buffer.push(leadIn);
+          depthsBefore.push(0);
           length = leadIn.length;
         }
       }
       length = length === 0 ? sentence.length : length + joint(buffer.at(-1), sentence).length + sentence.length;
       buffer.push(sentence);
-      depthBeforeLast = depth;
+      depthsBefore.push(depth);
       depth = quoteDepthAfter(prose(sentence), quoteStyle, depth);
       // The paragraph's last sentence waits for the boundary, where a run-on next paragraph can join.
       if (length >= target && depth === 0 && ends(sentence) && i < sentences.length - 1) flush();
     }
   }
   flush(true);
+  // A fragment still held back has no passage after it to open.
+  if (held && !joinBefore(held)) onDrop?.(held.text);
   return passages.map((p) => `${p.startsOpen ? open : ""}${p.text}${p.endsOpen ? close : ""}`);
 }
 

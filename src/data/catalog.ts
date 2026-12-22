@@ -165,14 +165,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1878",
     "description": "All eight parts, from the Oblonskys' unhappy household to Levin's faith under the summer stars.",
-    "passageCount": 7360,
+    "passageCount": 6653,
     "unitCount": 8571,
     "bookCount": 1,
     "books": [
       "Anna Karenina"
     ],
     "file": "books/anna-karenina.json",
-    "bytes": 2095514
+    "bytes": 2087057
   },
   {
     "id": "anne-of-green-gables",
@@ -2771,6 +2771,76 @@ export const CATALOG: WorkMeta[] = [
     "bytes": 5692329
   },
   {
+    "id": "landmark-laws",
+    "title": "대한민국 주요 법률 제정 연대기",
+    "englishTitle": "Landmark Laws of the Republic of Korea as Enacted, 1948–2021",
+    "language": "ko",
+    "author": "대한민국",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1948–2021",
+    "description": "1948년 정부조직법(법률 제1호)부터 2021년 중대재해 처벌 등에 관한 법률까지, 제정 당시의 조문으로 읽는 대한민국의 주요 법률 스물일곱 편.",
+    "credit": {
+      "text": "국가법령정보센터(법제처)",
+      "url": "https://www.law.go.kr"
+    },
+    "passageCount": 879,
+    "unitCount": 879,
+    "bookCount": 27,
+    "books": [
+      "1948. 7. 17. 정부조직법 (법률 제1호)",
+      "1948. 12. 1. 국가보안법 (법률 제10호)",
+      "1948. 12. 20. 국적법 (법률 제16호)",
+      "1949. 6. 21. 농지개혁법 (법률 제31호)",
+      "1949. 7. 4. 지방자치법 (법률 제32호)",
+      "1949. 12. 31. 교육법 (법률 제86호)",
+      "1953. 5. 10. 근로기준법 (법률 제286호)",
+      "1953. 9. 18. 형법 (법률 제293호)",
+      "1954. 9. 23. 형사소송법 (법률 제341호)",
+      "1958. 2. 22. 민법 (법률 제471호)",
+      "1960. 4. 4. 민사소송법 (법률 제547호)",
+      "1961. 12. 31. 도로교통법 (법률 제941호)",
+      "1962. 1. 20. 상법 (법률 제1000호)",
+      "1963. 11. 5. 산업재해보상보험법 (법률 제1438호)",
+      "1963. 12. 16. 의료보험법 (법률 제1623호)",
+      "1973. 12. 24. 국민복지연금법 (법률 제2655호)",
+      "1981. 3. 5. 주택임대차보호법 (법률 제3379호)",
+      "1986. 12. 31. 최저임금법 (법률 제3927호)",
+      "1987. 12. 4. 남녀고용평등법 (법률 제3989호)",
+      "1988. 8. 5. 헌법재판소법 (법률 제4017호)",
+      "1996. 12. 31. 공공기관의정보공개에관한법률 (법률 제5242호)",
+      "1999. 9. 7. 국민기초생활보장법 (법률 제6024호)",
+      "2007. 4. 10. 장애인차별금지 및 권리구제 등에 관한 법률 (법률 제8341호)",
+      "2007. 5. 17. 가족관계의 등록 등에 관한 법률 (법률 제8435호)",
+      "2011. 3. 29. 개인정보 보호법 (법률 제10465호)",
+      "2015. 3. 27. 부정청탁 및 금품등 수수의 금지에 관한 법률 (법률 제13278호)",
+      "2021. 1. 26. 중대재해 처벌 등에 관한 법률 (법률 제17907호)"
+    ],
+    "file": "books/landmark-laws.json",
+    "bytes": 506527
+  },
+  {
+    "id": "constitution-history",
+    "title": "대한민국 헌법 변천사",
+    "englishTitle": "The Constitution of the Republic of Korea and Its Amendments, 1948–1987",
+    "language": "ko",
+    "author": "대한민국",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1948–1987",
+    "description": "1948년 제헌 헌법의 전문부터 1987년 제9차 개정 헌법의 부칙까지, 제헌 헌법 전체와 아홉 차례의 개정이 바꾸거나 새로 넣은 조문.",
+    "passageCount": 416,
+    "unitCount": 416,
+    "bookCount": 1,
+    "books": [
+      "대한민국 헌법 변천사"
+    ],
+    "file": "books/constitution-history.json",
+    "bytes": 207722
+  },
+  {
     "id": "maui-taeja",
     "title": "마의태자",
     "englishTitle": "The Hemp-Clad Crown Prince",
@@ -3283,5 +3353,1277 @@ export const CATALOG: WorkMeta[] = [
     ],
     "file": "books/hunminjeongeum.json",
     "bytes": 38298
+  },
+  {
+    "id": "oku-no-hosomichi",
+    "title": "おくのほそ道",
+    "englishTitle": "The Narrow Road to the Deep North",
+    "language": "ja",
+    "author": "松尾芭蕉",
+    "category": "memoirs-letters",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1702",
+    "description": "「月日は百代の過客にして」から大垣での別れまで、芭蕉が曾良を伴って奥羽と北陸をめぐった旅を発句とともに綴る紀行。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/002240/card61619.html"
+    },
+    "passageCount": 125,
+    "unitCount": 125,
+    "bookCount": 1,
+    "books": [
+      "おくのほそ道"
+    ],
+    "file": "books/oku-no-hosomichi.json",
+    "bytes": 36609
+  },
+  {
+    "id": "kokoro",
+    "title": "こころ",
+    "englishTitle": "Kokoro",
+    "language": "ja",
+    "author": "夏目漱石",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1914",
+    "description": "鎌倉の海で「先生」と出会う夏から、親友Ｋとの過去を明かす先生の遺書まで、上・中・下の三部からなる長編。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000148/card773.html"
+    },
+    "passageCount": 1471,
+    "unitCount": 1471,
+    "bookCount": 1,
+    "books": [
+      "こころ"
+    ],
+    "file": "books/kokoro.json",
+    "bytes": 502594
+  },
+  {
+    "id": "gongitsune",
+    "title": "ごん狐",
+    "englishTitle": "Gon, the Little Fox",
+    "language": "ja",
+    "author": "新美南吉",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1932",
+    "description": "兵十のびくからうなぎを盗んだいたずらから、つぐないの栗を届けに来たところを火縄銃で撃たれるまで、ひとりぼっちの子狐ごんの物語。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000121/card628.html"
+    },
+    "passageCount": 98,
+    "unitCount": 98,
+    "bookCount": 1,
+    "books": [
+      "ごん狐"
+    ],
+    "file": "books/gongitsune.json",
+    "bytes": 15632
+  },
+  {
+    "id": "sero-hiki-no-goshu",
+    "title": "セロ弾きのゴーシュ",
+    "englishTitle": "Gauche the Cellist",
+    "language": "ja",
+    "author": "宮沢賢治",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1934",
+    "description": "楽長に叱られてばかりのゴーシュから、夜ごと訪ねてくる猫やかっこう、狸の子、野ねずみの親子を相手に弾きつづけ、アンコールを弾ききるまで、セロ弾きと動物たちの童話。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000081/card470.html"
+    },
+    "passageCount": 214,
+    "unitCount": 214,
+    "bookCount": 1,
+    "books": [
+      "セロ弾きのゴーシュ"
+    ],
+    "file": "books/sero-hiki-no-goshu.json",
+    "bytes": 37583
+  },
+  {
+    "id": "takekurabe",
+    "title": "たけくらべ",
+    "englishTitle": "Child's Play",
+    "language": "ja",
+    "author": "樋口一葉",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1895–1896",
+    "description": "千束神社の祭りに横町組と表町組が張り合う大音寺前の夏から、信如が修業に旅立つ朝の水仙の作り花まで、吉原の傍らに育つ美登利と少年たちの物語。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000064/card56041.html"
+    },
+    "passageCount": 236,
+    "unitCount": 236,
+    "bookCount": 1,
+    "books": [
+      "たけくらべ"
+    ],
+    "file": "books/takekurabe.json",
+    "bytes": 88843
+  },
+  {
+    "id": "dogura-magura",
+    "title": "ドグラ・マグラ",
+    "englishTitle": "Dogra Magra",
+    "language": "ja",
+    "author": "夢野久作",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1935",
+    "description": "九州帝国大学精神病科の一室で記憶を失って目覚めた「私」から、正木博士の遺稿と呉一郎の事件をめぐる迷宮を経て、再び蜜蜂の唸りに戻るまで、三大奇書の一つ。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000096/card2093.html"
+    },
+    "passageCount": 3647,
+    "unitCount": 3647,
+    "bookCount": 1,
+    "books": [
+      "ドグラ・マグラ"
+    ],
+    "file": "books/dogura-magura.json",
+    "bytes": 1313770
+  },
+  {
+    "id": "sanshiro",
+    "title": "三四郎",
+    "englishTitle": "Sanshiro",
+    "language": "ja",
+    "author": "夏目漱石",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1908",
+    "description": "熊本から上京する汽車の中から、美禰子を描いた絵「森の女」の前で「迷羊」とつぶやくまで、東京の大学に入った青年三四郎の一年。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000148/card794.html"
+    },
+    "passageCount": 1798,
+    "unitCount": 1798,
+    "bookCount": 1,
+    "books": [
+      "三四郎"
+    ],
+    "file": "books/sanshiro.json",
+    "bytes": 528197
+  },
+  {
+    "id": "sangokushi",
+    "title": "三国志",
+    "englishTitle": "Romance of the Three Kingdoms",
+    "language": "ja",
+    "author": "吉川英治",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1939–1943",
+    "description": "黄巾の乱の世に劉備・関羽・張飛が桃園で義を結ぶ日から、五丈原での諸葛孔明の死を経て、三国が晋一国となるまで、後漢末の群雄の興亡を描く長編。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/001562/card52409.html"
+    },
+    "passageCount": 16646,
+    "unitCount": 16646,
+    "bookCount": 12,
+    "books": [
+      "序",
+      "桃園の巻",
+      "群星の巻",
+      "草莽の巻",
+      "臣道の巻",
+      "孔明の巻",
+      "赤壁の巻",
+      "望蜀の巻",
+      "図南の巻",
+      "出師の巻",
+      "五丈原の巻",
+      "篇外余録"
+    ],
+    "file": "books/sangokushi.json",
+    "bytes": 5101105
+  },
+  {
+    "id": "ningen-shikkaku",
+    "title": "人間失格",
+    "englishTitle": "No Longer Human",
+    "language": "ja",
+    "author": "太宰治",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1948",
+    "description": "「はしがき」の三葉の写真から「あとがき」のマダムの言葉まで、「恥の多い生涯を送って来ました」と綴り始める大庭葉蔵の三つの手記。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000035/card301.html"
+    },
+    "passageCount": 616,
+    "unitCount": 616,
+    "bookCount": 1,
+    "books": [
+      "人間失格"
+    ],
+    "file": "books/ningen-shikkaku.json",
+    "bytes": 225219
+  },
+  {
+    "id": "ningen-isu",
+    "title": "人間椅子",
+    "englishTitle": "The Human Chair",
+    "language": "ja",
+    "author": "江戸川乱歩",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1925",
+    "description": "閨秀作家佳子に届いた、椅子の中にひそんで暮らした椅子職人の告白から、それは創作で表題は「人間椅子」とつけたいと告げる二通目の手紙まで、書簡体の怪奇小説。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/001779/card56648.html"
+    },
+    "passageCount": 240,
+    "unitCount": 240,
+    "bookCount": 1,
+    "books": [
+      "人間椅子"
+    ],
+    "file": "books/ningen-isu.json",
+    "bytes": 47456
+  },
+  {
+    "id": "kogoyaku-seisho",
+    "title": "口語訳聖書",
+    "englishTitle": "Colloquial Japanese Bible (1955)",
+    "language": "ja",
+    "author": "日本聖書協会",
+    "category": "series-canons",
+    "isSeries": true,
+    "format": "verse",
+    "yearLabel": "1954–1955",
+    "description": "創世記からヨハネの黙示録まで、日本聖書協会の口語訳（新約1954年・旧約1955年）による旧新約聖書66巻の全文。",
+    "passageCount": 20574,
+    "unitCount": 20635,
+    "bookCount": 66,
+    "books": [
+      "創世記",
+      "出エジプト記",
+      "レビ記",
+      "民数記",
+      "申命記",
+      "ヨシュア記",
+      "士師記",
+      "ルツ記",
+      "サムエル記上",
+      "サムエル記下",
+      "列王紀上",
+      "列王紀下",
+      "歴代志上",
+      "歴代志下",
+      "エズラ記",
+      "ネヘミヤ記",
+      "エステル記",
+      "ヨブ記",
+      "詩篇",
+      "箴言",
+      "伝道の書",
+      "雅歌",
+      "イザヤ書",
+      "エレミヤ書",
+      "哀歌",
+      "エゼキエル書",
+      "ダニエル書",
+      "ホセア書",
+      "ヨエル書",
+      "アモス書",
+      "オバデヤ書",
+      "ヨナ書",
+      "ミカ書",
+      "ナホム書",
+      "ハバクク書",
+      "ゼパニヤ書",
+      "ハガイ書",
+      "ゼカリヤ書",
+      "マラキ書",
+      "マタイによる福音書",
+      "マルコによる福音書",
+      "ルカによる福音書",
+      "ヨハネによる福音書",
+      "使徒行伝",
+      "ローマ人への手紙",
+      "コリント人への第一の手紙",
+      "コリント人への第二の手紙",
+      "ガラテヤ人への手紙",
+      "エペソ人への手紙",
+      "ピリピ人への手紙",
+      "コロサイ人への手紙",
+      "テサロニケ人への第一の手紙",
+      "テサロニケ人への第二の手紙",
+      "テモテへの第一の手紙",
+      "テモテへの第二の手紙",
+      "テトスへの手紙",
+      "ピレモンへの手紙",
+      "ヘブル人への手紙",
+      "ヤコブの手紙",
+      "ペテロの第一の手紙",
+      "ペテロの第二の手紙",
+      "ヨハネの第一の手紙",
+      "ヨハネの第二の手紙",
+      "ヨハネの第三の手紙",
+      "ユダの手紙",
+      "ヨハネの黙示録"
+    ],
+    "file": "books/kogoyaku-seisho.json",
+    "bytes": 5767030
+  },
+  {
+    "id": "kojiki-monogatari",
+    "title": "古事記物語",
+    "englishTitle": "Tales from the Kojiki",
+    "language": "ja",
+    "author": "鈴木三重吉",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1919–1920",
+    "description": "「女神の死」から「うし飼、うま飼」まで、国生みの神々から天皇たちの代までの古事記を子どもに語り直した十九の物語。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000107/card1530.html"
+    },
+    "passageCount": 824,
+    "unitCount": 824,
+    "bookCount": 1,
+    "books": [
+      "古事記物語"
+    ],
+    "file": "books/kojiki-monogatari.json",
+    "bytes": 298178
+  },
+  {
+    "id": "wagahai-wa-neko-de-aru",
+    "title": "吾輩は猫である",
+    "englishTitle": "I Am a Cat",
+    "language": "ja",
+    "author": "夏目漱石",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1905–1906",
+    "description": "名前のない猫が苦沙弥先生の家に住みついた日から、ビールに酔って水甕に落ちるまで、猫の目で明治の人間たちを眺めた長編。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000148/card789.html"
+    },
+    "passageCount": 2799,
+    "unitCount": 2799,
+    "bookCount": 1,
+    "books": [
+      "吾輩は猫である"
+    ],
+    "file": "books/wagahai-wa-neko-de-aru.json",
+    "bytes": 988994
+  },
+  {
+    "id": "jigokuhen",
+    "title": "地獄変",
+    "englishTitle": "Hell Screen",
+    "language": "ja",
+    "author": "芥川竜之介",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1918",
+    "description": "堀川の大殿様の噂話から、燃え上がる車の中の娘を写して地獄変の屏風を描き上げた良秀が縊れ死ぬまで、大殿様に仕えた者が語る屏風の由来。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000879/card60.html"
+    },
+    "passageCount": 227,
+    "unitCount": 227,
+    "bookCount": 1,
+    "books": [
+      "地獄変"
+    ],
+    "file": "books/jigokuhen.json",
+    "bytes": 81583
+  },
+  {
+    "id": "botchan",
+    "title": "坊っちゃん",
+    "englishTitle": "Botchan",
+    "language": "ja",
+    "author": "夏目漱石",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1906",
+    "description": "親譲りの無鉄砲で損ばかりしてきた子供の頃から、四国の中学校で赤シャツと野だいこを懲らしめて東京の清のもとへ帰るまで、江戸っ子教師の一本気な奮闘記。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000148/card752.html"
+    },
+    "passageCount": 810,
+    "unitCount": 810,
+    "bookCount": 1,
+    "books": [
+      "坊っちゃん"
+    ],
+    "file": "books/botchan.json",
+    "bytes": 274477
+  },
+  {
+    "id": "meoto-zenzai",
+    "title": "夫婦善哉",
+    "englishTitle": "Hurray for Marriage",
+    "language": "ja",
+    "author": "織田作之助",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1940",
+    "description": "借金取りの出入りする天婦羅屋で育った蝶子の生い立ちから、柳吉と法善寺の「めおとぜんざい」を啜り浄瑠璃に凝り出すまで、大阪の芸者と若旦那の所帯の浮き沈み。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000040/card545.html"
+    },
+    "passageCount": 265,
+    "unitCount": 265,
+    "bookCount": 1,
+    "books": [
+      "夫婦善哉"
+    ],
+    "file": "books/meoto-zenzai.json",
+    "bytes": 94946
+  },
+  {
+    "id": "sangetsuki",
+    "title": "山月記",
+    "englishTitle": "The Moon over the Mountain",
+    "language": "ja",
+    "author": "中島敦",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1942",
+    "description": "詩名を求めて官を退き、発狂して姿を消した李徴から、虎となって旧友袁傪に己の詩と半生を語り、白く光を失った月に咆えて叢へ躍り入るまで、唐の『人虎伝』に取った物語。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000119/card624.html"
+    },
+    "passageCount": 113,
+    "unitCount": 113,
+    "bookCount": 1,
+    "books": [
+      "山月記"
+    ],
+    "file": "books/sangetsuki.json",
+    "bytes": 18830
+  },
+  {
+    "id": "sansho-dayu",
+    "title": "山椒大夫",
+    "englishTitle": "Sansho the Steward",
+    "language": "ja",
+    "author": "森鷗外",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1915",
+    "description": "越後を旅する母子が人買いにかどわかされ、安寿と厨子王が山椒大夫に売られる日から、国守となった厨子王が佐渡で盲いた母に巡り会うまで、説経節に拠った短編。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000129/card689.html"
+    },
+    "passageCount": 381,
+    "unitCount": 381,
+    "bookCount": 1,
+    "books": [
+      "山椒大夫"
+    ],
+    "file": "books/sansho-dayu.json",
+    "bytes": 70031
+  },
+  {
+    "id": "heike-monogatari",
+    "title": "平家物語",
+    "englishTitle": "The Tale of the Heike",
+    "language": "ja",
+    "author": "作者不詳（尾崎士郎訳）",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "13世紀 / 1960",
+    "description": "序詞「祇園精舎」から灌頂の巻「大原御幸」まで、平家一門の栄華と源平の合戦、壇の浦での滅亡を語る十二巻と灌頂の巻の現代語訳。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/001529/card60756.html"
+    },
+    "passageCount": 3012,
+    "unitCount": 3012,
+    "bookCount": 1,
+    "books": [
+      "平家物語"
+    ],
+    "file": "books/heike-monogatari.json",
+    "bytes": 1072732
+  },
+  {
+    "id": "kaijin-nijumenso",
+    "title": "怪人二十面相",
+    "englishTitle": "The Fiend with Twenty Faces",
+    "language": "ja",
+    "author": "江戸川乱歩",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1936",
+    "description": "羽柴家に届いた予告状から、明智小五郎と小林少年が変装の名人と知恵くらべをくり広げ、逃げだした怪盗を少年探偵団がとりおさえるまで、少年探偵団シリーズの第一作。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/001779/card57228.html"
+    },
+    "passageCount": 1106,
+    "unitCount": 1106,
+    "bookCount": 1,
+    "books": [
+      "怪人二十面相"
+    ],
+    "file": "books/kaijin-nijumenso.json",
+    "bytes": 340029
+  },
+  {
+    "id": "tebukuro-wo-kai-ni",
+    "title": "手袋を買いに",
+    "englishTitle": "Buying Mittens",
+    "language": "ja",
+    "author": "新美南吉",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1943",
+    "description": "雪で冷たくなった子狐のお手々から、片手を人の手に変えてもらって町で手袋を買い、母さん狐が「ほんとうに人間はいいものかしら」とつぶやくまで、狐の親子の童話。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000121/card637.html"
+    },
+    "passageCount": 58,
+    "unitCount": 58,
+    "bookCount": 1,
+    "books": [
+      "手袋を買いに"
+    ],
+    "file": "books/tebukuro-wo-kai-ni.json",
+    "bytes": 11321
+  },
+  {
+    "id": "oshie-to-tabisuru-otoko",
+    "title": "押絵と旅する男",
+    "englishTitle": "The Traveler with the Pasted Rag Picture",
+    "language": "ja",
+    "author": "江戸川乱歩",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1929",
+    "description": "魚津の蜃気楼を見た帰りの汽車で押絵を抱えた老人と乗り合わせてから、押絵の娘に恋した兄の話を聞き、老人が小駅の闇に消えるまで、夢とも幻ともつかぬ一夜の話。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/001779/card56645.html"
+    },
+    "passageCount": 230,
+    "unitCount": 230,
+    "bookCount": 1,
+    "books": [
+      "押絵と旅する男"
+    ],
+    "file": "books/oshie-to-tabisuru-otoko.json",
+    "bytes": 54917
+  },
+  {
+    "id": "horoki",
+    "title": "放浪記",
+    "englishTitle": "Diary of a Vagabond",
+    "language": "ja",
+    "author": "林芙美子",
+    "category": "memoirs-letters",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1928–1949",
+    "description": "行商の親と九州の炭坑町を渡り歩いた「放浪記以前」から、女給や女工をしながら東京を転々とし、詩を書きつづけた日々まで、林芙美子が日記の形でつづった自伝的作品。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000291/card1813.html"
+    },
+    "passageCount": 2617,
+    "unitCount": 2617,
+    "bookCount": 3,
+    "books": [
+      "第一部",
+      "第二部",
+      "第三部"
+    ],
+    "file": "books/horoki.json",
+    "bytes": 771052
+  },
+  {
+    "id": "shayo",
+    "title": "斜陽",
+    "englishTitle": "The Setting Sun",
+    "language": "ja",
+    "author": "太宰治",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1947",
+    "description": "食堂でスウプを一さじ吸って「あ」と幽かな叫び声を挙げるお母さまから、上原に宛てたかず子の最後の手紙まで、没落してゆく貴族の母と姉弟を描く全八章。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000035/card1565.html"
+    },
+    "passageCount": 822,
+    "unitCount": 822,
+    "bookCount": 1,
+    "books": [
+      "斜陽"
+    ],
+    "file": "books/shayo.json",
+    "bytes": 276739
+  },
+  {
+    "id": "anpo-1960",
+    "title": "日米安全保障条約等特別委員会 会議録",
+    "englishTitle": "Minutes of the House of Representatives Special Committee on the Japan–US Security Treaty (1960)",
+    "language": "ja",
+    "author": "衆議院",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1960",
+    "description": "1960年2月13日の第1号から5月19日の第37号まで、新安保条約の承認をめぐる衆議院特別委員会の質疑と2日間の公聴会の全記録。",
+    "credit": {
+      "text": "国会会議録検索システム（国立国会図書館）",
+      "url": "https://kokkai.ndl.go.jp/"
+    },
+    "passageCount": 20766,
+    "unitCount": 20823,
+    "bookCount": 1,
+    "books": [
+      "日米安全保障条約等特別委員会 会議録"
+    ],
+    "file": "books/anpo-1960.json",
+    "bytes": 7775328
+  },
+  {
+    "id": "shunkinsho",
+    "title": "春琴抄",
+    "englishTitle": "A Portrait of Shunkin",
+    "language": "ja",
+    "author": "谷崎潤一郎",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1933",
+    "description": "下寺町の寺に春琴の墓を訪ねるところから、その祥月命日に佐助が八十三歳で死ぬまで、盲目の琴三絃の師匠春琴と、自ら両眼を突いて仕えた佐助の生涯。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/001383/card56866.html"
+    },
+    "passageCount": 288,
+    "unitCount": 288,
+    "bookCount": 1,
+    "books": [
+      "春琴抄"
+    ],
+    "file": "books/shunkinsho.json",
+    "bytes": 142380
+  },
+  {
+    "id": "sakura-no-mori-no-mankai-no-shita",
+    "title": "桜の森の満開の下",
+    "englishTitle": "In the Forest, Under Cherries in Full Bloom",
+    "language": "ja",
+    "author": "坂口安吾",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1947",
+    "description": "花見の賑わいは嘘だと語り出してから、満開の桜の森の下で山賊も女も花びらと虚空に消えるまで、鈴鹿峠の山賊と美しい女の物語。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/001095/card42618.html"
+    },
+    "passageCount": 180,
+    "unitCount": 180,
+    "bookCount": 1,
+    "books": [
+      "桜の森の満開の下"
+    ],
+    "file": "books/sakura-no-mori-no-mankai-no-shita.json",
+    "bytes": 52096
+  },
+  {
+    "id": "remon",
+    "title": "檸檬",
+    "englishTitle": "Lemon",
+    "language": "ja",
+    "author": "梶井基次郎",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1925",
+    "description": "不吉な塊に心を圧えつけられて京都の街を浮浪する「私」から、丸善の画本を積んだ城の頂きに檸檬を据えて外へ出るまで、寺町の果物屋で買った一顆の檸檬の話。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000074/card424.html"
+    },
+    "passageCount": 91,
+    "unitCount": 91,
+    "bookCount": 1,
+    "books": [
+      "檸檬"
+    ],
+    "file": "books/remon.json",
+    "bytes": 15996
+  },
+  {
+    "id": "shisei-hoshin-enzetsu",
+    "title": "歴代内閣総理大臣 施政方針演説",
+    "englishTitle": "General Policy Speeches of the Prime Ministers of Japan",
+    "language": "ja",
+    "author": "歴代内閣総理大臣",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1947–2026",
+    "description": "1947年の片山哲から2026年の高市早苗まで、歴代の内閣総理大臣が衆議院本会議で述べた施政方針演説92編。",
+    "credit": {
+      "text": "国会会議録検索システム（国立国会図書館）",
+      "url": "https://kokkai.ndl.go.jp/"
+    },
+    "passageCount": 7247,
+    "unitCount": 7251,
+    "bookCount": 3,
+    "books": [
+      "昭和",
+      "平成",
+      "令和"
+    ],
+    "file": "books/shisei-hoshin-enzetsu.json",
+    "bytes": 2439479
+  },
+  {
+    "id": "kappa",
+    "title": "河童",
+    "englishTitle": "Kappa",
+    "language": "ja",
+    "author": "芥川竜之介",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1927",
+    "description": "上高地で河童を追って穴に落ちた日から、人間の世界へ帰っても河童の国を恋しがる今まで、精神病院の患者第二十三号がだれにでもしゃべる河童の国の話。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000879/card69.html"
+    },
+    "passageCount": 365,
+    "unitCount": 365,
+    "bookCount": 1,
+    "books": [
+      "河童"
+    ],
+    "file": "books/kappa.json",
+    "bytes": 115947
+  },
+  {
+    "id": "chumon-no-oi-ryoriten",
+    "title": "注文の多い料理店",
+    "englishTitle": "The Restaurant of Many Orders",
+    "language": "ja",
+    "author": "宮沢賢治",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1924",
+    "description": "道に迷った二人の紳士が西洋料理店「山猫軒」に入ってから、食べられるのは自分たちだと気づき、紙くずのような顔のまま東京へ帰るまで、山猫にだまされる紳士たちの童話。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000081/card43754.html"
+    },
+    "passageCount": 105,
+    "unitCount": 108,
+    "bookCount": 1,
+    "books": [
+      "注文の多い料理店"
+    ],
+    "file": "books/chumon-no-oi-ryoriten.json",
+    "bytes": 17557
+  },
+  {
+    "id": "genji-monogatari",
+    "title": "源氏物語",
+    "englishTitle": "The Tale of Genji",
+    "language": "ja",
+    "author": "紫式部（与謝野晶子訳）",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1008年頃 / 1938–1939",
+    "description": "「桐壺」から「夢の浮橋」まで、光源氏の恋と栄華、宇治の姫君たちと薫の物語をたどる五十四帖の現代語訳。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000052/card5016.html"
+    },
+    "passageCount": 8733,
+    "unitCount": 8733,
+    "bookCount": 1,
+    "books": [
+      "源氏物語"
+    ],
+    "file": "books/genji-monogatari.json",
+    "bytes": 3499462
+  },
+  {
+    "id": "hakai",
+    "title": "破戒",
+    "englishTitle": "The Broken Commandment",
+    "language": "ja",
+    "author": "島崎藤村",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1906",
+    "description": "蓮華寺へ下宿を移す瀬川丑松から、父の戒めを破って生徒の前で素性を告白し、飯山を去るまで、被差別部落出身の青年教師の苦悩を描いた長編。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000158/card1502.html"
+    },
+    "passageCount": 1817,
+    "unitCount": 1817,
+    "bookCount": 1,
+    "books": [
+      "破戒"
+    ],
+    "file": "books/hakai.json",
+    "bytes": 628442
+  },
+  {
+    "id": "fukuo-jiden",
+    "title": "福翁自伝",
+    "englishTitle": "The Autobiography of Yukichi Fukuzawa",
+    "language": "ja",
+    "author": "福沢諭吉",
+    "category": "memoirs-letters",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1898–1899",
+    "description": "中津の下級士族の家に育った幼少の時から、長崎と大阪での蘭学修業、幕府使節に随っての欧米行、維新と慶應義塾を経て老余の半生まで、福沢諭吉が自ら語った一代記。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000296/card1864.html"
+    },
+    "passageCount": 1630,
+    "unitCount": 1630,
+    "bookCount": 1,
+    "books": [
+      "福翁自伝"
+    ],
+    "file": "books/fukuo-jiden.json",
+    "bytes": 655697
+  },
+  {
+    "id": "taketori-monogatari",
+    "title": "竹取物語",
+    "englishTitle": "The Tale of the Bamboo Cutter",
+    "language": "ja",
+    "author": "作者不詳",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "9–10世紀",
+    "description": "竹取の翁がかぐや姫を竹の中に見つける話から、五人の貴公子と帝の求婚を経て、月へ帰った姫の不死の薬を富士の山で焼くまで、現存する日本最古の物語。",
+    "passageCount": 153,
+    "unitCount": 153,
+    "bookCount": 1,
+    "books": [
+      "竹取物語"
+    ],
+    "file": "books/taketori-monogatari.json",
+    "bytes": 58233
+  },
+  {
+    "id": "rashomon",
+    "title": "羅生門",
+    "englishTitle": "Rashomon",
+    "language": "ja",
+    "author": "芥川竜之介",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1915",
+    "description": "羅生門の下で雨やみを待つ下人から、死人の髪を抜く老婆の着物を剥ぎ取って夜の底へ駆け下りるまで、荒れ果てた平安の都の一夜。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000879/card127.html"
+    },
+    "passageCount": 99,
+    "unitCount": 99,
+    "bookCount": 1,
+    "books": [
+      "羅生門"
+    ],
+    "file": "books/rashomon.json",
+    "bytes": 18298
+  },
+  {
+    "id": "maihime",
+    "title": "舞姫",
+    "englishTitle": "The Dancing Girl",
+    "language": "ja",
+    "author": "森鷗外",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1890",
+    "description": "官命でベルリンに渡った若き日から、踊り子エリスとの恋を経て、相沢謙吉の計らいで狂った彼女を残して帰国の途につくまで、セイゴンの港で綴られた太田豊太郎の手記。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000129/card58126.html"
+    },
+    "passageCount": 246,
+    "unitCount": 246,
+    "bookCount": 1,
+    "books": [
+      "舞姫"
+    ],
+    "file": "books/maihime.json",
+    "bytes": 51412
+  },
+  {
+    "id": "yabu-no-naka",
+    "title": "藪の中",
+    "englishTitle": "In a Grove",
+    "language": "ja",
+    "author": "芥川竜之介",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1922",
+    "description": "藪の中で死骸を見つけた木樵りの物語から、巫女の口を借りた死霊の物語まで、一つの殺しをめぐって食い違う七つの証言。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000879/card179.html"
+    },
+    "passageCount": 161,
+    "unitCount": 161,
+    "bookCount": 1,
+    "books": [
+      "藪の中"
+    ],
+    "file": "books/yabu-no-naka.json",
+    "bytes": 27229
+  },
+  {
+    "id": "kumo-no-ito",
+    "title": "蜘蛛の糸",
+    "englishTitle": "The Spider's Thread",
+    "language": "ja",
+    "author": "芥川竜之介",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1918",
+    "description": "極楽の蓮池のふちで御釈迦様が地獄の底へ蜘蛛の糸を下ろしてから、糸が切れて元の地獄へ落ちた犍陀多を悲しそうに見届けるまで、『赤い鳥』に寄せた童話。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000879/card92.html"
+    },
+    "passageCount": 46,
+    "unitCount": 46,
+    "bookCount": 1,
+    "books": [
+      "蜘蛛の糸"
+    ],
+    "file": "books/kumo-no-ito.json",
+    "bytes": 9191
+  },
+  {
+    "id": "kanikosen",
+    "title": "蟹工船",
+    "englishTitle": "The Crab Cannery Ship",
+    "language": "ja",
+    "author": "小林多喜二",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1929",
+    "description": "函館の港を出る博光丸から、監督に抗してストライキに立ち上がる漁夫と雑夫まで、カムサツカの海の蟹工船で酷使される労働者を描いたプロレタリア小説。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000156/card1465.html"
+    },
+    "passageCount": 625,
+    "unitCount": 625,
+    "bookCount": 1,
+    "books": [
+      "蟹工船"
+    ],
+    "file": "books/kanikosen.json",
+    "bytes": 190324
+  },
+  {
+    "id": "akai-rosoku-to-ningyo",
+    "title": "赤い蝋燭と人魚",
+    "englishTitle": "The Red Candles and the Mermaid",
+    "language": "ja",
+    "author": "小川未明",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1921",
+    "description": "北の海の人魚が人間の町に子を産み落としてから、ろうそく屋の老夫婦に育てられた娘が香具師に売られ、やがて町がほろびるまで、人魚の娘と人間の欲を描いた童話。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/001475/card51005.html"
+    },
+    "passageCount": 120,
+    "unitCount": 120,
+    "bookCount": 1,
+    "books": [
+      "赤い蝋燭と人魚"
+    ],
+    "file": "books/akai-rosoku-to-ningyo.json",
+    "bytes": 22672
+  },
+  {
+    "id": "hashire-merosu",
+    "title": "走れメロス",
+    "englishTitle": "Run, Melos!",
+    "language": "ja",
+    "author": "太宰治",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1940",
+    "description": "「メロスは激怒した。」から、刑場へ駆け戻って緋のマントに赤面するまで、人質の友のために走る牧人メロスの物語。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000035/card1567.html"
+    },
+    "passageCount": 201,
+    "unitCount": 201,
+    "bookCount": 1,
+    "books": [
+      "走れメロス"
+    ],
+    "file": "books/hashire-merosu.json",
+    "bytes": 31871
+  },
+  {
+    "id": "tono-monogatari",
+    "title": "遠野物語",
+    "englishTitle": "The Legends of Tono",
+    "language": "ja",
+    "author": "柳田国男",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1910",
+    "description": "序から獅子踊の歌まで、佐々木鏡石が語った遠野郷の山の神や山人、河童、ザシキワラシ、オシラサマの話を書き留めた百十九話。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/001566/card52504.html"
+    },
+    "passageCount": 364,
+    "unitCount": 364,
+    "bookCount": 1,
+    "books": [
+      "遠野物語"
+    ],
+    "file": "books/tono-monogatari.json",
+    "bytes": 109891
+  },
+  {
+    "id": "ginga-tetsudo-no-yoru",
+    "title": "銀河鉄道の夜",
+    "englishTitle": "Night on the Galactic Railroad",
+    "language": "ja",
+    "author": "宮沢賢治",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1934",
+    "description": "午后の授業で天の川の話を聞くジョバンニから、ケンタウル祭の夜にカムパネルラと銀河鉄道で旅をして、友が川に落ちたと知るまで、星空をめぐる少年たちの童話。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000081/card456.html"
+    },
+    "passageCount": 355,
+    "unitCount": 355,
+    "bookCount": 1,
+    "books": [
+      "銀河鉄道の夜"
+    ],
+    "file": "books/ginga-tetsudo-no-yoru.json",
+    "bytes": 119106
+  },
+  {
+    "id": "inei-raisan",
+    "title": "陰翳礼讃",
+    "englishTitle": "In Praise of Shadows",
+    "language": "ja",
+    "author": "谷崎潤一郎",
+    "category": "memoirs-letters",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1933–1934",
+    "description": "純日本風の家屋に電燈や瓦斯をどう取り附けるかという苦心から、せめて文学の領域では電燈を消してみたいという結びまで、日本の美を陰翳の中に見出す随筆。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/001383/card56642.html"
+    },
+    "passageCount": 251,
+    "unitCount": 251,
+    "bookCount": 1,
+    "books": [
+      "陰翳礼讃"
+    ],
+    "file": "books/inei-raisan.json",
+    "bytes": 95663
+  },
+  {
+    "id": "kaze-no-matasaburo",
+    "title": "風の又三郎",
+    "englishTitle": "Matasaburo the Wind Imp",
+    "language": "ja",
+    "author": "宮沢賢治",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1934",
+    "description": "谷川の岸の小さな学校に赤い髪の転校生がやって来た九月一日から、嵐の朝にもうほかへ行ったと知らされるまで、子どもたちが風の又三郎と呼んだ高田三郎との日々。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000081/card462.html"
+    },
+    "passageCount": 310,
+    "unitCount": 310,
+    "bookCount": 1,
+    "books": [
+      "風の又三郎"
+    ],
+    "file": "books/kaze-no-matasaburo.json",
+    "bytes": 93881
+  },
+  {
+    "id": "kaze-tachinu",
+    "title": "風立ちぬ",
+    "englishTitle": "The Wind Has Risen",
+    "language": "ja",
+    "author": "堀辰雄",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1936–1938",
+    "description": "「序曲」の夏の草原から「死のかげの谷」の雪の山小屋まで、病む節子と過ごした高原のサナトリウムの日々と、その死後の冬。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/001030/card4803.html"
+    },
+    "passageCount": 499,
+    "unitCount": 499,
+    "bookCount": 1,
+    "books": [
+      "風立ちぬ"
+    ],
+    "file": "books/kaze-tachinu.json",
+    "bytes": 169250
+  },
+  {
+    "id": "takasebune",
+    "title": "高瀬舟",
+    "englishTitle": "The Boat on the River Takase",
+    "language": "ja",
+    "author": "森鷗外",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1916",
+    "description": "京都の罪人を大阪へ送る高瀬舟の由来から、弟殺しの喜助の身の上話に同心庄兵衛が思い迷う朧夜の舟路まで、知足と安楽死を問う短編。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000129/card45245.html"
+    },
+    "passageCount": 112,
+    "unitCount": 112,
+    "bookCount": 1,
+    "books": [
+      "高瀬舟"
+    ],
+    "file": "books/takasebune.json",
+    "bytes": 27588
+  },
+  {
+    "id": "koya-hijiri",
+    "title": "高野聖",
+    "englishTitle": "The Holy Man of Mount Koya",
+    "language": "ja",
+    "author": "泉鏡花",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1900",
+    "description": "敦賀の旅籠で旅僧が語り出す飛騨越えの山道から、蛭の森を抜けた孤家で出会った妖しい婦人との一夜まで、高野の聖の若き日の怪異譚。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000050/card521.html"
+    },
+    "passageCount": 351,
+    "unitCount": 351,
+    "bookCount": 1,
+    "books": [
+      "高野聖"
+    ],
+    "file": "books/koya-hijiri.json",
+    "bytes": 111813
+  },
+  {
+    "id": "hana",
+    "title": "鼻",
+    "englishTitle": "The Nose",
+    "language": "ja",
+    "author": "芥川竜之介",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1916",
+    "description": "顔のまん中から五六寸もぶら下がる鼻を苦に病む禅智内供から、短くした鼻をかえって哂われ、一夜で元の長い鼻に戻ってはればれするまで、池の尾の寺の話。",
+    "credit": {
+      "text": "青空文庫",
+      "url": "https://www.aozora.gr.jp/cards/000879/card42.html"
+    },
+    "passageCount": 110,
+    "unitCount": 110,
+    "bookCount": 1,
+    "books": [
+      "鼻"
+    ],
+    "file": "books/hana.json",
+    "bytes": 18601
   }
 ];

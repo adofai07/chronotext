@@ -1,5 +1,13 @@
 {
-  "sources": {},
-  "characters": {},
+  "sources": {
+    "kanji.woff2": "https://raw.githubusercontent.com/google/fonts/4efc2774c63917927efe769ca845def6bd6debae/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf",
+    "kanji-cjk.woff2": "https://raw.githubusercontent.com/notofonts/noto-cjk/165c01b46ea533872e002e0785ff17e44f6d97d8/Sans/Variable/OTF/NotoSansCJKjp-VF.otf",
+    "kanji-ext.woff2": "https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project/releases/download/V2.9.5795/PlangothicP1-Regular.ttf"
+  },
+  "characters": {
+    "kanji.woff2": "ΙαⅠⅡⅢⅣⅤ",
+    "kanji-cjk.woff2": "㟐㵼㹅䬒懚滆潵玈璝鈚𤾂",
+    "kanji-ext.woff2": "𤢥𨥁𮤠𮪚"
+  },
   "missing": ""
 }

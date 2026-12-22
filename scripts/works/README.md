@@ -70,17 +70,21 @@ reaches the book file.
 
 A unit may also carry `opens` and `closes`: the marks the module added at its start and end where it cut inside a quotation
 or note, closing it in one passage and reopening it in the next (`closes: "）"`, then `opens: "（"`; scripts/works/lzh/_hdb-xml.mjs
-sets them, and so do scripts/works/en/_gutenberg-novel.mjs, iliad.mjs and divine-comedy.mjs for “ ”). When a review
-merges two such units, the mirrored marks are dropped again (`joinUnits`), so the merged block reads as the source does.
+sets them, and so do scripts/works/en/_gutenberg-novel.mjs, iliad.mjs and divine-comedy.mjs for “ ”, and Japanese modules for
+the 「」 and 『』 of a quotation and the （） and 〔〕 that set an aside apart: `addedMarks` in scripts/works/ja/_lines.mjs
+records 「」 and 『』, and `closeAsides` there and ja/kogoyaku-seisho.mjs all four). When a review merges two such units, the
+mirrored marks are dropped again (`joinUnits`), so the merged block reads as the source does.
 
 Helpers in detail:
 
 - `fetchWeb(url, name, { headers })` and `fetchBytes(url, name, { headers })` send the build's User-Agent, which names the repo, plus any
   `headers`, such as a `Range` for one slice of a large file. Give each slice its own cache `name`.
 - `units` helpers: `groupProse(paragraphs, options)` takes the options in scripts/lib/chunker.mjs, including `onDrop(text)` to count
-  passages left out for being too long. `splitSentences` and `groupVerses(verses, { joiner })` are already bound to the language,
-  so its budgets are scaled. `renderUnits(passages, render)` turns one run's grouped passages into units `{ text, joinBefore }`
-  (see above), joining each pair with the language's sentence joiner.
+  passages left out for being too long and fragments left out, and `fragments: "next"` or `"before"`, which keeps a fragment
+  too short to stand alone that does not fit the passage before it: it opens the next passage, or joins the one before
+  ("before" tries that first), wherever the two fit on a card. `splitSentences` and `groupVerses(verses, { joiner })` are
+  already bound to the language, so its budgets are scaled. `renderUnits(passages, render)` turns one run's grouped passages
+  into units `{ text, joinBefore }` (see above), joining each pair with the language's sentence joiner.
 - `groupVerses(verses, { endsSentence })`: `endsSentence(text) → boolean` replaces the punctuation rule for where a verse ends a
   sentence (a passage keeps going to the end of one). For a text that rarely punctuates, such as the 개역한글판 Bible, the rule
   is its verb endings: `SENTENCE_END` in scripts/works/ko/krv-bible.mjs (-니라, -더라, -도다, questions, the hortative -자 …). Give
@@ -102,6 +106,14 @@ Helpers in detail:
   the body; 1 and more is text inside controls: table cells such as a cover, headers and footers, text boxes) and
   `hwpBodyText(bytes)` the body's lines. Tabs, line breaks, hyphens and fixed spaces become text; encrypted and distribution
   documents are refused.
+- Statutes: scripts/works/ko/_lawgo.mjs reads 국가법령정보센터 (law.go.kr). `fetchLaw(helpers, { lsiSeq, efYd })` fetches one
+  version's full text (paced 1.5 s across build processes, cached as `.cache/web/ko/lawgo/<lsiSeq>-<efYd>.html`, never cached
+  when the page is not that version's); `parseLaw(html)` gives its name, its header line, the headings and articles of its body
+  (each 항, 호 and 목 a line of its own, the site's notes left out), its 부칙, and in `later` the lines an act after its
+  promulgation reworded, for the module to check; `groupStatute(blocks, helpers)` groups the articles into passages, cutting
+  between articles where it can, then before a 항, then between the items of a list (landmark-laws; constitution-history
+  groups the constitutions with it too). Its `PASSAGE_END`, a sentence or an item of a list ('1. 내무부', which a statute
+  writes without a period), goes in `OWN_ENDINGS` and `--ends`; both modules re-export it.
 - ZIP archives: scripts/lib/zip.mjs has `readZip(bytes)` → Map(the last segment of each entry's name → Buffer), the stored
   and deflated entries of a ZIP, with no dependencies. The 漢文 XML volumes and the 青空文庫 texts are read with it.
 - Vendored sources: when a site's robots.txt forbids automated fetching, or its download links change with every revision,
@@ -141,34 +153,43 @@ the catalog is still the passages as cut, before any merge.
 Check a built work against the corpus rules before it is in the catalog:
 
 ```sh
-node scripts/check-book.mjs <id> [--lang=ko|lzh|ja] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
+node scripts/check-book.mjs <id> [--lang=ko|lzh|ja] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--unclosed-quotes] [--old-hangul]
 ```
 
 `--lang` scales the character budgets (with `ja`, it also applies the Japanese sentence ends and the check for 青空文庫's
 notation: see "Japanese conventions"), `--book-langs` gives each book's language in order for a work with a book in another
 language (implied once the catalog lists its `bookLanguages`), `--poems` lets lines end unpunctuated, `--tale` checks a short
-tale by the corpus tests' `SHORT_TALES` rules (at least 18 passages as cut, the five stage sections, first and last passages
-within 4% of the ends, a median of at least 60 characters), `--short` checks a short work by their `SHORT_WORKS` rules (below),
-`--format=code` checks prose outside code (needed
-until the catalog lists the work), `--ends` replaces the sentence-ending rule, `--cut-limit` replaces the 0.5% of passages
-allowed to end mid-sentence (for a work the corpus tests give its own limit: `--cut-limit=0.015` for krv-bible), and
-`--old-hangul` counts an Old Hangul syllable as one character and its tone mark as none (implied once the manifest lists the
-work as `oldHangul`).
+tale by the corpus tests' `SHORT_TALES` rules (at least 18 passages as cut, the five stage sections in its language, or with
+`--lang=ja` the story's own parts, at least two, first and last passages within 4% of the ends, a median of at least 60
+characters), `--short` checks a short work by their `SHORT_WORKS` rules (below), `--format=code` checks prose outside code
+(needed until the catalog lists the work), `--ends` replaces the sentence-ending rule, `--cut-limit` replaces the 0.5% of
+passages allowed to end mid-sentence (for a work the corpus tests give its own limit: `--cut-limit=0.015` for krv-bible,
+`0.025` for fukuo-jiden and `0.0075` for genji-monogatari, each its module's `CUT_LIMIT`), `--unclosed-quotes` lets a
+passage leave a 「 open, though every 」 in it must close a 「 before it (the corpus tests' `UNCLOSED_QUOTES`: fukuo-jiden,
+whose print seldom closes one), and `--old-hangul` counts an Old Hangul syllable as one character and its tone mark as none
+(implied once the manifest lists the work as `oldHangul`).
 
 A work needs more than 250 passages as cut, except a short tale and a short work. A **short work** is a whole work whose
-natural passages come to fewer (용비어천가's 125 장, each song with its 漢詩; 월인천강지곡's 194 其; 훈민정음), listed in
-`SHORT_WORKS` in src/data/books.test.ts: at least 100 passages as cut, at least 3 sections, its first and last passages within
-2% of the ends, and the length and median rules of its language (or of each book's language), as for any other work. Check
-one with `--short`.
+natural passages come to fewer (용비어천가's 125 장, each song with its 漢詩; 월인천강지곡's 194 其; 훈민정음), or a short
+Japanese work with parts of its own that comes to fewer at the usual size (地獄変, たけくらべ, 桜の森の満開の下, おくのほそ道,
+竹取物語), listed in `SHORT_WORKS` in src/data/books.test.ts: at least 100 passages as cut, at least 3 sections, its first
+and last passages within 2% of the ends, and the length and median rules of its language (or of each book's language), as
+for any other work. Check one with `--short`.
 
 Rules for every work:
 
-- **Public domain everywhere it is served.** In Korea, an author who died before 1963 is out of copyright.
-  In the US, anything published before 1931 is out of copyright, and so is a work whose author died before
-  1946 (it was already public domain in Korea in 1996, so US copyright was never restored).
+- **Public domain everywhere it is served.** At home: in Korea, an author who died before 1963 is out of copyright; in
+  Japan, one who died before 1968 (the term was life plus fifty years until 2018, and its extension was not retroactive).
+  A foreign work out of copyright in its own country is out of copyright in Korea too (Copyright Act Art. 3(4)). In the
+  US, anything published before 1931 is out of copyright, and so is a work already public domain at home on 1 January
+  1996 (a Korean or Japanese author who died before 1946), whose US copyright was never restored.
   Modern editions must not add copyrighted material such as annotations, modernised rewrites or translations.
-  Openly licensed texts qualify too: CC0, and 공공누리 제1유형 (free use, with the source shown in `credit`). Anything else is
-  the user's decision, recorded in the module's header.
+  Openly licensed texts qualify too: CC0, and 공공누리 제1유형 (free use, with the source shown in `credit`). A work served
+  otherwise is an exception the maintainer decided, recorded in its module's header, and is taken down if a rights
+  holder objects: the 1961 개역한글판; the Japanese works whose US copyright was restored (published in 1931 or later by
+  an author who died after 1945, such as 人間失格, 春琴抄 and 吉川英治's 三国志), or that are a later revision or
+  translation (新版 放浪記, 尾崎士郎's 平家物語, the 1954–55 口語訳聖書); and the prime ministers' speeches and the 1960
+  Diet minutes, which 著作権法 Art. 40(1) lets anyone use in Japan.
 - **Only the work itself.** Leave out editors' notes, footnotes, glosses, tables of contents, source
   credits and wiki markup. A credit the licence requires goes in the work's `credit`, never in the text.
 - **Faithful text.** Keep the author's words and punctuation. Fixing encoding problems and markup is fine.
@@ -224,7 +245,7 @@ above: title, author, description and section labels in Korean, `englishTitle` f
   python scripts/fonts/hanja.py
   ```
 
-  It prints the characters neither font has (Extension B characters, which fall back to system fonts).
+  It prints the characters none of its sources has, which fall back to system fonts.
 
 ## Old Hangul
 
@@ -289,7 +310,17 @@ Japanese works go in `scripts/works/ja/` with `language: "ja"`. They appear only
 - `description`: one Japanese sentence in the catalog's style. `englishTitle` stays, for search.
 - Section labels: the heading as the source prints it ("上　先生と私", "第一の手記"). A part numbered with a bare number, in
   kanji or full-width digits, is labelled in Arabic digits ("十二" → "12", `arabicLabel`), as the Korean works label theirs,
-  so the reader shows the parts as a grid. A story, essay or poem with no parts: its own title.
+  so the reader shows the parts as a grid. Parts the print sets apart without a heading (after a ○ or a ★, or a blank
+  line) are numbered "1" to "N": 陰翳礼讃, 春琴抄, 夫婦善哉, 桜の森の満開の下, 風の又三郎's days.
+- Short stories: one that cut at the usual size would come to too few passages is grouped as the built-in short tales are
+  (`TALE_CHUNKS` in scripts/build-books.mjs: one or two sentences a passage, which groupProse scales for Japanese to about
+  30–75 characters), a short tale for the corpus tests (`SHORT_TALES` in src/data/books.test.ts). A story with no parts of
+  its own is cited by the stage of the story each passage falls in, the passages divided into five equal runs as for the
+  English tales: 冒頭, 序盤, 中盤, 終盤, 結末 (`TALE_STAGES.ja` in scripts/lib/corpus-rules.mjs; 羅生門, 走れメロス, 舞姫 …).
+  A story with parts keeps them (蜘蛛の糸, ごん狐, 赤い蝋燭と人魚, 藪の中's testimonies). 舞姫 and 走れメロス raise the
+  profile's `hardMax` to a card's 650, so that their longest sentences are kept and a farewell keeps its lead-in. Check with
+  `node scripts/check-book.mjs <id> --lang=ja --tale`. A longer short work with parts of its own goes in `SHORT_WORKS`
+  instead, at the usual size (地獄変, たけくらべ).
 - Where 青空文庫 has a text in both spellings, use its 新字新仮名 card (modern kanji and kana).
 - Ruby keeps its base and drops its reading, since passages are plain text: 青空文庫's base《reading》 and ｜, and
   Wikisource's `{{r}}` and `{{ルビ}}`. 青空文庫's 返り点 and 送り仮名 in 漢文 (［＃レ］, ［＃（ニ）］) are reading aids too, and
@@ -309,7 +340,9 @@ Japanese works go in `scripts/works/ja/` with `language: "ja"`. They appear only
   」「 back to back are two sentences, and …… is a pause unless a closing mark or a space follows. No sentence ends inside a
   「」 or 『』 that closes later in the paragraph (「行こう。早く。」と言った。 is one), unless the sentence would not fit on a
   card: `groupProse` then cuts it at the quotation's own sentence ends and closes and reopens the quotation across the
-  passages, as in the other languages. `endsSentence(text, "ja")` accepts the same ends.
+  passages, as in the other languages. `endsSentence(text, "ja")` accepts the same ends, and `JA_RUNS_ON` (exported by
+  scripts/lib/chunker.mjs) is the quotative rule, for a module that joins a line of speech to the quotative after it before
+  grouping.
 - Budgets are scaled by 0.5 (`LANGUAGE_SCALE` in scripts/lib/languages.mjs): a kanji carries a word or most of one, and kana
   spell endings and particles much as Hangul does, so Japanese falls between Korean and 漢文. `groupProse` aims at 60–160
   characters a passage. It is a first estimate, to be checked against the built blocks as Korean's was. Sentences,
@@ -317,7 +350,11 @@ Japanese works go in `scripts/works/ja/` with `language: "ja"`. They appear only
   (…と言った。「行こう」), except that two pieces of Latin text are joined with a space (`joinerBetween`). The full-width
   space 青空文庫 sets after ！ or ？ stays inside a passage and goes only where a passage ends there.
 - Check with `node scripts/check-book.mjs <id> --lang=ja`, which also takes a closing 」 or 』 as a sentence end and fails a
-  passage that keeps 青空文庫's notation (［＃, 《》, ｜, or the colophon's 底本：, 入力：, 校正： and 青空文庫).
+  passage that keeps 青空文庫's notation (［＃, 《》, ｜, or the colophon's 底本：, 入力：, 校正： and 青空文庫). A work whose
+  passages may also end otherwise (on a verse or a poem, a clause cut at its comma, a stage direction, a letter's sign-off)
+  exports its rule as `PASSAGE_END`, for `OWN_ENDINGS` and `--ends` (たけくらべ, 春琴抄, 遠野物語, おくのほそ道, 竹取物語,
+  藪の中, 人間失格, 斜陽); `sentenceEndFor("ja")` in scripts/lib/corpus-rules.mjs is the sentence end, unanchored, for such
+  a rule to extend.
 - 青空文庫 texts are read with scripts/works/ja/_aozora.mjs:
   - `loadAozora(helpers, url, sha256)` fetches a card's ZIP through `fetchBytes` (cached as `.cache/web/aozora/<its file
     name>`) and throws unless it has the SHA-256 the module pins; `aozoraText` decodes the ZIP's one `.txt` from Shift_JIS
@@ -342,6 +379,52 @@ Japanese works go in `scripts/works/ja/` with `language: "ja"`. They appear only
     lists every 外字 note and how it resolves, to find those the map needs.
   - Scene breaks the print sets as text (○, ⁂, ×, ＊), chapters marked by plain lines rather than heading notes, and closing
     date lines come through as ordinary paragraphs, for the module to handle.
+  - Options that keep more of the print's layout, each off unless a work asks for it: `blankLines: "break"` makes a run of
+    blank lines between two lines of the body a scene break, as a page break is (the print's 一行アキ; `onNote("blank", "")`
+    counts them), and `blankLines: "keep"` makes each blank line a `BLANK` paragraph, for a work that reads them itself.
+    `layout: true` opens a paragraph from a line of an indented range with `INDENTED`, and one from a line its own note sets
+    apart (N字下げ, 地付き, 地からN字上げ before its text) with `SET_OFF`. `raisedApart` is put where a ［＃地から…字上げ］
+    follows text on its line (a date and its sender, a verse and its poet), which would otherwise run the two together: a
+    full-width space in the classics (`raiseApart(text, separator)` does the same to a raw text).
+- Lines the print sets apart (a poem, a letter's date and signature, a song, a notice) would run into the prose around
+  them, since Japanese joins paragraphs with nothing. scripts/works/ja/_lines.mjs keeps them in three ways, each shared by a
+  group of works:
+  - `markLines(text, options)` before parsing (with `raisedApart`), `unindent` after it and `restoreLines(passage)` on each
+    passage: the lines of an indented block, or of a run of indented lines, become one paragraph with `LINE` between them,
+    and the text after them starts a line of its own (源氏物語, 平家物語, 古事記物語, 三国志, おくのほそ道; `LINE` and
+    `restoreLines` also 遠野物語 and 竹取物語);
+  - `markRanges(text)` before parsing and `groupSections(sections, helpers, options)` after it: each line of an indented
+    range, and each line outside one that ends no sentence, on a line of its own, run-on paragraphs joined before grouping,
+    a passage too short for a card joined to a neighbour and a sentence longer than a card cut at its commas, at those
+    outside any 『』, （） or 〔〕 in it where they let the pieces fit (蟹工船, 高野聖, 破戒, ドグラ・マグラ, 福翁自伝, 放浪記;
+    `setLines`, `joinRunOns`, `keepRanges`, `joinShort`, `cutSentence`, `cutLong`, `renderLines` and `groupSection` are its
+    steps, for a work that needs one of them alone: 源氏物語 cuts its sentences longer than a card with `cutLong`, on the
+    paragraphs `markLines` readied, and exports `CUT_LIMIT`, the share of its passages that may then end mid-sentence).
+    With `asides` (`ASIDES`, or the brackets it names), an aside a print sets in brackets is kept as a quotation is (below;
+    高野聖, 蟹工船, ドグラ・マグラ);
+  - `markLayout(sections, { setOff, parted })` after parseAozora with `layout` and `blankLines: "keep"`: each line of an
+    indented block and each set-off line on a line of its own, and the blank lines that break a scene as `BREAK`, with
+    `renderLayout` for the grouped passages (風立ちぬ, 斜陽, 人間失格).
+
+  It also has `cut(text, pattern, what)`, the text without the one match of a pattern (it throws unless there is exactly
+  one), `cutBefore(paragraphs, openings, seen)`, which cuts a sentence too long for a card before the words a work lists
+  as opening its later pieces (人間失格, 斜陽, 春琴抄), and `addedMarks(passages, paragraphs, id)`, the quotation marks
+  groupProse added where it cut a speech, for the units' `opens` and `closes` (斜陽, 風立ちぬ).
+
+  Some prints also set speech, thought or a note in brackets (the speech 高野聖's monk reports in （…）, Giovanni's
+  thoughts in 銀河鉄道の夜, the thoughts, letters and chants 吉川 sets in （…） in 三国志, the narrator's notes in 河童,
+  蟹工船 and ドグラ・マグラ, Dazai's asides in 人間失格, Tanizaki's notes in 〔…〕 in 春琴抄), which groupProse reads as
+  plain text and cuts like any other. Three helpers treat such an aside as groupProse treats a quotation:
+  `keepAsides(paragraphs, pairs)` before grouping keeps each aside in `pairs` (`ASIDES`: （） and 〔〕) whole where the
+  sentence holding it fits on a card, hiding from the splitter the sentence marks inside it but those that end it, and
+  joining the paragraphs it runs over, and the next one when it opens on the quotative that says the aside (never across
+  a scene break or into a line set apart); `showAsides(passage)` puts those marks back once the passages are grouped; and
+  `closeAsides(units, paragraphs, id, { pairs, render })` closes an aside that a unit still ends inside and reopens it at
+  the start of the next, and records those marks, with the quotation marks groupProse added, as the units' `opens` and
+  `closes`. `groupSection` and `groupSections` run all three when given `asides` (高野聖, 蟹工船, ドグラ・マグラ); 銀河鉄道の夜,
+  三国志, 河童, 人間失格 and 春琴抄 call them on their own. A work may also give `closeAsides` as `pairs` the marks a
+  speech in its own quotation marks quotes in, which groupProse does not close and reopen: 源氏物語 gives 『』, which its
+  speakers quote in inside a speech in 「」.
 - Japanese Wikisource is read with scripts/works/ja/_wikisource.mjs. `wsRevision(helpers, revid, { title })` fetches a page
   at a pinned revision (cached as `.cache/web/ja/ws/rev-<revid>.json`; `title` catches a mistyped revid), and
   `wsRevisions` several, through the Wikimedia fetcher of scripts/works/ko/_http.mjs (1.5 s between uncached requests);
@@ -359,12 +442,17 @@ Japanese works go in `scripts/works/ja/` with `language: "ja"`. They appear only
   the library may correct, so the cache is what holds a build's text fixed; a module that needs an exact text checks what
   it reads. `speechBody` drops a speech's ○ heading, `continuesSpeech` tells the rest of a speech the chair interrupted
   (（続）), and `speechParagraphs` starts a paragraph at each line the record indents with a full-width space, dropping the
-  rules between items of business and keeping the record's notes (〔拍手〕).
+  rules between items of business and keeping the record's notes (〔拍手〕). scripts/works/ja/_kokkai-text.mjs groups a
+  record, which must keep every word: `groupRecord(paragraphs, helpers, { longest, id })` cuts a sentence longer than
+  `longest` after the comma nearest its middle (`cutLong`), groups with groupProse, puts back beside its neighbours what
+  groupProse still leaves out, and throws if a character of the record goes missing (shisei-hoshin-enzetsu groups one
+  speech at a time, anpo-1960 one sitting's turns at a time).
 - Fonts: Japanese passages render with `lang="ja"`, so they and the Japanese interface take their own stack in
   src/styles/theme.css (`:root[lang|="ja"]`, `:where([lang|="ja"])`): "Allo Latin" (Allo for Latin letters only, so
   … — “ ” come from the Japanese font, in its widths), Noto Sans JP (@fontsource-variable/noto-sans-jp, whose @font-face
   list loads after first paint, as Noto Sans KR's does), then "Chrono Kanji" for the kanji and marks its slices lack: a
   subset of the full Noto Sans JP, Noto Sans CJK JP (in Japanese forms), Noto Sans, Noto Sans Math, Noto Sans Symbols and,
-  for the rarest kanji, Plangothic P1. `python scripts/fonts/hanja.py` builds it beside Chrono Hanja
+  for the rarest kanji, Plangothic P1 (Extension B and later: 𤢥, 𨥁), each file holding only what the text uses (the
+  notices of those used in src/assets/fonts/OFL-kanji.txt). `python scripts/fonts/hanja.py` builds it beside Chrono Hanja
   (src/assets/fonts/kanji*), from the Japanese works and the Japanese interface strings, so rerun it after building or
   changing a Japanese work; the corpus tests check each Japanese work against Noto Sans JP's slices and `kanji.json`.

@@ -10,7 +10,10 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROOT } from "../ko/_http.mjs";
 import {
+  BLANK,
   BREAK,
+  INDENTED,
+  SET_OFF,
   aozoraText,
   arabicLabel,
   classifyNote,
@@ -21,6 +24,7 @@ import {
   listGaiji,
   loadAozora,
   parseAozora,
+  raiseApart,
   splitAozora,
 } from "./_aozora.mjs";
 
@@ -299,6 +303,47 @@ describe("sections", () => {
     const { sections } = parseAozora(aozora("［＃改ページ］", "前。", "［＃改ページ］", "［＃改丁］", "後。", "［＃改ページ］", "一［＃「一」は中見出し］", "本文。"));
     expect(sections.map((s) => s.paragraphs)).toEqual([["前。", BREAK, "後。"], ["本文。"]]);
     expect(() => paragraphsOf(["前。［＃改ページ］"])).toThrow(/inside a paragraph/);
+  });
+});
+
+describe("options that keep the print's layout", () => {
+  it("drops blank lines by default, and with blankLines \"break\" makes each run of them a scene break", () => {
+    const body = ["前。", "", "", "後。", "", "一［＃「一」は中見出し］", "", "本文。", "", "続き。"];
+    expect(paragraphsOf(body)).toEqual(["前。", "後。", "本文。", "続き。"]);
+    let runs = 0;
+    const onNote = (kind) => {
+      if (kind === "blank") runs++;
+    };
+    const { sections } = parseAozora(aozora(...body), { blankLines: "break", onNote });
+    // The runs beside the heading end up at an end of a section, where they break nothing.
+    expect(sections.map((s) => s.paragraphs)).toEqual([
+      ["前。", BREAK, "後。"],
+      ["本文。", BREAK, "続き。"],
+    ]);
+    expect(runs).toBe(4);
+  });
+  it("with blankLines \"keep\" gives each blank line as BLANK, and leaves out a section with nothing else", () => {
+    const { sections } = parseAozora(aozora("前。", "", "［＃改ページ］", "", "一［＃「一」は中見出し］", "", "", "二［＃「二」は中見出し］", "本文。"), { blankLines: "keep" });
+    // The page break before the heading still goes, the blank lines around it seen through.
+    expect(sections.map((s) => [s.label, s.paragraphs])).toEqual([
+      ["", [BLANK, "前。", BLANK, BLANK]],
+      ["2", ["本文。", BLANK, BLANK, BLANK]],
+    ]);
+    expect(() => paragraphsOf(["本文。"], { blankLines: "drop" })).toThrow(/blankLines must be "break" or "keep"/);
+  });
+  it("with layout marks the lines of an indented range, and the lines their own note sets apart", () => {
+    const body = ["前。", "［＃ここから２字下げ、折り返して３字下げ］", "歌の一行、", "［＃２字下げ］二行目", "［＃ここで字下げ終わり］", "［＃地から１字上げ］十月二十日", "［＃地付き］［＃改ページ］", "［＃２字下げ］\u3000後。"];
+    expect(paragraphsOf(body)).toEqual(["前。", "歌の一行、", "二行目", "十月二十日", BREAK, "後。"]);
+    // A line with nothing after its note, or a space, is not set apart by it.
+    expect(paragraphsOf(body, { layout: true })).toEqual(["前。", `${INDENTED}歌の一行、`, `${INDENTED}二行目`, `${SET_OFF}十月二十日`, BREAK, "後。"]);
+  });
+  it("with raisedApart keeps the text raised to the foot apart from the text before it on its line", () => {
+    const line = "治承四年五月十八日［＃地から１字上げ］大衆一同」";
+    expect(one(line)).toBe("治承四年五月十八日大衆一同」");
+    expect(one(line, { raisedApart: "\u3000" })).toBe("治承四年五月十八日\u3000大衆一同」");
+    expect(one("［＃地から１字上げ］大衆一同", { raisedApart: "\u3000" })).toBe("大衆一同");
+    // A mark a work module puts at the start of a line is not text.
+    expect(raiseApart("前［＃地から１字上げ］名\n\u001F［＃地から１字上げ］名", "\u3000")).toBe("前\u3000名\n\u001F［＃地から１字上げ］名");
   });
 });
 

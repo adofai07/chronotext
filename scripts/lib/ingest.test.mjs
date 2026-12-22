@@ -210,6 +210,15 @@ describe("languages", () => {
     expect(groupProse([`${"猫".repeat(70)}。「そうか」`, `${"犬".repeat(70)}。`], { lang: "ja" })).toHaveLength(2);
   });
 
+  it("never ends a Japanese sentence before a comma, after a quotation or a cry", () => {
+    const ja = (text, options = {}) => splitSentences(text, { lang: "ja", ...options });
+    // The Diet record quotes a question and goes on with the answer in the same sentence.
+    expect(ja("あなたは、「金門、馬祖はどうですか。」、総理大臣は答えた。その点は。")).toEqual(["あなたは、「金門、馬祖はどうですか。」、総理大臣は答えた。", "その点は。"]);
+    expect(ja("「行け！」、と彼は言った。ああ！，そうか。")).toEqual(["「行け！」、と彼は言った。", "ああ！，そうか。"]);
+    // Nor where a sentence too long for a card is cut inside its quotations.
+    expect(ja("「金門。」、総理は「入る。」と言った。", { wholeQuoteMax: 0 })).toEqual(["「金門。」、総理は「入る。」と言った。"]);
+  });
+
   it("carries a line of Japanese dialogue on into a paragraph that opens with its quotative", () => {
     const cat = `${"猫".repeat(70)}。`;
     const dog = `${"犬".repeat(70)}。`;
@@ -222,6 +231,36 @@ describe("languages", () => {
       `${"猫".repeat(50)}。${"猫".repeat(40)}。`,
       `「お休みなさい」${said}`,
     ]);
+  });
+
+  it("opens a Japanese passage with the end of a speech rather than with the quotative that says it", () => {
+    const corner = { lang: "ja", quoteStyle: "corner" };
+    const cat = `${"猫".repeat(50)}。`;
+    // Too long to go whole with its quotative, the speech is cut where a sentence ends inside it: its last sentence
+    // goes on with the quotative, and the quotation is closed and reopened at the cut.
+    const said = `と言いながら${"馬".repeat(130)}。`;
+    expect(groupProse([cat, `「${"犬".repeat(120)}。${"鳥".repeat(60)}。では行こう」`, said], corner)).toEqual([
+      cat,
+      `「${"犬".repeat(120)}。${"鳥".repeat(60)}。」`,
+      `「では行こう」${said}`,
+    ]);
+    // So with a lead-in that is the quotative of the speech before it.
+    expect(groupProse([`「${"犬".repeat(80)}。${"鳥".repeat(40)}」`, "などと源氏が言うと、", `「${"馬".repeat(200)}」`], corner)).toEqual([
+      `「${"犬".repeat(80)}。」`,
+      `「${"鳥".repeat(40)}」などと源氏が言うと、「${"馬".repeat(200)}」`,
+    ]);
+    // A speech with no sentence end inside goes whole with the sentence it ends, when that fits on a card.
+    const long = `と言いながら${"馬".repeat(200)}。`;
+    expect(groupProse([`${cat}彼は言って、`, `「${"犬".repeat(100)}」`, long], corner)).toEqual([cat, `彼は言って、「${"犬".repeat(100)}」${long}`]);
+    // Otherwise it stays whole, as does a speech whose only cut would leave another quotation open.
+    const whole = `「${"犬".repeat(190)}では行こう」`;
+    expect(groupProse([cat, whole, said], corner)).toEqual([cat, whole, said]);
+    const nested = `「${"犬".repeat(100)}『${"鳥".repeat(60)}。では行こう』」`;
+    const after = `と言いながら${"馬".repeat(160)}。`;
+    expect(groupProse([nested, after], corner)).toEqual([nested, after]);
+    // Groupers that leave 「」 to the work (another quotation style) never cut inside them.
+    const speech = `「${"犬".repeat(120)}。${"鳥".repeat(60)}。では行こう」`;
+    expect(groupProse([cat, speech, said], { lang: "ja", quoteStyle: "curly" })).toEqual([cat, speech, said]);
   });
 
   it("never ends a Japanese sentence inside a quotation that closes later, unless it is too long for a card", () => {

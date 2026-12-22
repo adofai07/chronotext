@@ -2,7 +2,7 @@
 // Checks one built book file against the corpus rules in src/data/books.test.ts, before the work is
 // in the catalog (e.g. while a work module is being written):
 //
-//   node scripts/check-book.mjs <id> [--lang=ko|lzh|ja] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]
+//   node scripts/check-book.mjs <id> [--lang=ko|lzh|ja] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--unclosed-quotes] [--old-hangul]
 //
 //   --lang    the work's language, which scales the character budgets (default en); a Japanese passage
 //             may also end with a closing 」 or 』 (「そうか」), and must not keep Aozora's notation
@@ -12,8 +12,9 @@
 //             manifest lists the work with its `bookLanguages`
 //   --poems   lines may end unpunctuated
 //   --tale    a short tale, as the corpus tests' SHORT_TALES: at least 18 passages as cut, the five stage
-//             sections (Beginning, Early, Middle, Late, Finale), its first and last passages within 4% of the
-//             ends, and a median of at least 60 characters
+//             sections (Beginning, Early, Middle, Late, Finale; with --lang=ja 冒頭, 序盤, 中盤, 終盤, 結末, or
+//             instead the story's own parts, at least two), its first and last passages within 4% of the ends,
+//             and a median of at least 60 characters
 //   --short   a short work, as the corpus tests' SHORT_WORKS: at least 100 passages as cut (instead of more
 //             than 250), at least 3 sections, its first and last passages within 2% of the ends, and the length
 //             and median rules of its language
@@ -23,7 +24,9 @@
 //             sentence-ending rule for a text that rarely punctuates (--ends="(니라|하라|도다)$");
 //             the corpus tests take the same rule from OWN_ENDINGS
 //   --cut-limit  the share of passages that may end mid-sentence (default 0.005), for a work the corpus
-//             tests give its own limit (krv-bible: 0.015)
+//             tests give its own limit (krv-bible: 0.015; fukuo-jiden: 0.025, the CUT_LIMIT its module exports)
+//   --unclosed-quotes  a passage may leave a 「 open, though every 」 in it must close a 「 before it, for a
+//             work whose print seldom closes one (the corpus tests' UNCLOSED_QUOTES: fukuo-jiden)
 //   --old-hangul  count an Old Hangul syllable (conjoining jamo) as one character and its tone mark as none,
 //             as the corpus tests do for `oldHangul` works (readerLength); implied once the manifest lists
 //             the work as one
@@ -33,7 +36,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { endsComplete, markupFor } from "./lib/corpus-rules.mjs";
+import { endsComplete, markupFor, taleStagesFor } from "./lib/corpus-rules.mjs";
 import { readerLength, scaled } from "./lib/languages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -43,12 +46,13 @@ const lang = flag("lang") ?? "en";
 const poems = process.argv.includes("--poems");
 const tale = process.argv.includes("--tale");
 const short = process.argv.includes("--short");
-/** The sections of a short tale, named by the stage of the story. */
-const STAGES = ["Beginning", "Early", "Middle", "Late", "Finale"];
+const unclosedQuotes = process.argv.includes("--unclosed-quotes");
+/** The sections of a short tale with no parts of its own, named by the stage of the story in its language. */
+const STAGES = taleStagesFor(lang);
 const ends = flag("ends") && new RegExp(flag("ends"), "u");
 const cutLimit = Number(flag("cut-limit") ?? 0.005);
 if (!id || id.startsWith("--")) {
-  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh|ja] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--old-hangul]");
+  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh|ja] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--unclosed-quotes] [--old-hangul]");
 }
 const manifest = resolve(ROOT, "public/books/manifest.json");
 const listed = existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")).find((w) => w.id === id) : undefined;
@@ -68,6 +72,14 @@ const CODE_BLOCKS = /\n```\n[\s\S]*?\n```/g;
 const withoutCode = (text) => text.replace(CODE_BLOCKS, " [code]").replace(/`[^`\n]*`/g, "code");
 const prose = (text) => (format === "code" ? withoutCode(text) : text);
 const count = (text, re) => (text.match(re) ?? []).length;
+/** True when a 」 in `text` closes no 「 before it. */
+const closesUnopened = (text) => {
+  let depth = 0;
+  for (const [mark] of text.matchAll(/[「」]/g)) if ((depth += mark === "「" ? 1 : -1) < 0) return true;
+  return false;
+};
+// With --unclosed-quotes a passage may leave a 「 open, as its print does, but not close one it never opened.
+const corners = (t) => (unclosedQuotes ? closesUnopened(t) : count(t, /「/g) !== count(t, /」/g));
 // As in the corpus tests, the size and shares are of the passages the build cut the work into before any
 // were merged (the manifest's unitCount); for a work the manifest does not list yet, of its passages.
 const units = listed?.unitCount ?? texts.length;
@@ -83,7 +95,7 @@ const languages = [...byLanguage.keys()];
 const long = languages.reduce((sum, language) => sum + byLanguage.get(language).filter((n) => n > chars(650, language)).length, 0);
 const unbalanced = texts
   .map(prose)
-  .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || count(t, /「/g) !== count(t, /」/g) || count(t, /『/g) !== count(t, /』/g));
+  .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || corners(t) || count(t, /『/g) !== count(t, /』/g));
 // Where a passage may end and what markup it must not keep depend on its language (scripts/lib/corpus-rules.mjs).
 const complete = ends ? (t) => ends.test(t) : endsComplete;
 const cut = work.passages.map((passage) => [withoutCode(passage[2]).trim(), languageOf(passage)]).filter(([t, language]) => !complete(t, language)).map(([t]) => t);
@@ -92,6 +104,8 @@ const percents = work.passages.map(([, percent]) => percent);
 // A passage sits at its midpoint, so a short tale or work starts and ends a little further from 0 and 100.
 const edge = tale ? 4 : short ? 2 : 0.5;
 const labels = work.sections.map(([, label]) => label);
+// A Japanese tale with parts of its own keeps them; any other tale is cited by the stages of the story.
+const ownParts = tale && lang === "ja" && !labels.some((label) => STAGES.includes(label));
 
 const books = bookLanguages.length ? ` · books in ${bookLanguages.join(", ")}` : "";
 console.log(`${id}: ${texts.length} passages (${units} as cut) · lang ${lang}${books} · format ${format}${tale ? " · short tale" : ""}${short ? " · short work" : ""}${ends ? ` · ends ${ends}` : ""}${oldHangul ? " · Old Hangul syllables count as one" : ""}`);
@@ -102,9 +116,11 @@ const of = (language) => {
 };
 const rules = [
   tale ? ["at least 18 passages as cut", units, units >= 18] : short ? ["at least 100 passages as cut", units, units >= 100] : ["more than 250 passages as cut", units, units > 250],
-  tale
-    ? ["sections Beginning, Early, Middle, Late, Finale", labels.join(", "), labels.join() === STAGES.join()]
-    : ["at least 3 sections", work.sections.length, work.sections.length >= 3],
+  ownParts
+    ? ["at least 2 sections, the tale's own parts", labels.join(", "), labels.length >= 2]
+    : tale
+      ? [`sections ${STAGES.join(", ")}`, labels.join(", "), labels.join() === STAGES.join()]
+      : ["at least 3 sections", work.sections.length, work.sections.length >= 3],
   ...languages.flatMap((language) => {
     const { lengths, name } = of(language);
     return [
