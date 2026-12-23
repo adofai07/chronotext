@@ -2,7 +2,7 @@
 
 Pick a complete public-domain book, series or canon, get 2–6 passages from anywhere in its full text, and sort them into the order they appear. React + Vite + TypeScript, no backend.
 
-175 works, 103 of them in English: novels, plays and epics, fairy tales and fables, memoirs and letters, two Bibles (KJV and BSB), the Book of Mormon, and documents — the Apollo 11 air-to-ground transcript, every State of the Union address from 1790 to 2008, 24 landmark Supreme Court opinions, the Python Enhancement Proposals, the Nuremberg trial and the 9/11 Commission Report.
+215 works, 103 of them in English: novels, plays and epics, fairy tales and fables, memoirs and letters, two Bibles (KJV and BSB), the Book of Mormon, and documents — the Apollo 11 air-to-ground transcript, every State of the Union address from 1790 to 2008, 24 landmark Supreme Court opinions, the Python Enhancement Proposals, the Nuremberg trial and the 9/11 Commission Report.
 
 ![The library: full-text works across six categories, with search](docs/screenshots/library.jpg)
 
@@ -36,7 +36,7 @@ npm run build:books  # re-ingest the full texts (Project Gutenberg and the sourc
 | `src/utils/gameEngine.ts` | Sampling, uniform shuffle, locked-slot reordering, hints, scoring, streaks |
 | `src/utils/puzzleCode.ts` | Spoiler-free puzzle codes |
 | `src/components/` | `Header`, `BookSelector`, `GameBoard`, `SortableCard`, `HintToolbar`, `PuzzleCode`, `TimelineBar`, `ResultsSummary`, `Reader` |
-| `src/i18n/` | Interface strings in English, Korean and Japanese; the header's language menu picks one (a language is offered once it has works), and the catalog shows only works in that language |
+| `src/i18n/` | Interface strings in English, Korean, Japanese and Spanish; the header's language menu picks one (a language is offered once it has works), and the catalog shows only works in that language |
 | `src/styles/theme.css` | Swiss tokens, light/dark, Allo `ROND 0` with Noto Sans KR for Hangul (and Chrono Hanja, src/assets/fonts, for the Hanja it lacks), Japanese text in Noto Sans JP (and Chrono Kanji for the kanji it lacks) with Allo for its Latin, Fira Code for code, block colours (contrast-tested) |
 
 ## Puzzle codes

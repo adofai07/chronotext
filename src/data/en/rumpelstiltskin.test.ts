@@ -4,6 +4,7 @@
 //   node scripts/build-books.mjs --only=rumpelstiltskin --no-catalog
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { taleStagesFor } from "../../../scripts/lib/corpus-rules.mjs";
 import type { CompactWork } from "../types";
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/rumpelstiltskin.json", import.meta.url), "utf8")) as CompactWork;
@@ -23,8 +24,11 @@ const passageWith = (needle: string) => {
   expect(found, needle).toHaveLength(1);
   return found[0];
 };
-/** A short tale has no chapters, so sections name the stage of the story (as for cinderella and snow-white). */
-const STAGES = ["Beginning", "Early", "Middle", "Late", "Finale"];
+/**
+ * A short tale has no chapters, so sections name the stage of the story (as for cinderella and snow-white): the
+ * English tales' five (taleStagesFor in scripts/lib/corpus-rules.mjs).
+ */
+const STAGES = taleStagesFor("en");
 /** The corpus rules (src/data/books.test.ts): no Gutenberg boilerplate or markup, and complete sentences. */
 const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
 const MARKUP = /\[Illustration|\[Footnote|_\w|\{|\}|<\/?[a-z][^>]*>|&(nbsp|amp|quot|lt|gt|#\d+);|\bNOTE \d+\.|\bNOTES?\.—/;
@@ -61,16 +65,17 @@ describe("Rumpelstiltskin (rumpelstiltskin)", () => {
   });
 
   it("groups the tale as the built-in tale kind does", () => {
-    // The module copies the kind's profile and stages, which scripts/build-books.mjs does not export.
+    // The module copies the kind's profile, which scripts/build-books.mjs does not export.
     const build = readFileSync(new URL("../../../scripts/build-books.mjs", import.meta.url), "utf8");
-    for (const line of [
-      "const TALE_CHUNKS = { min: 60, target: 100, max: 150, maxSentences: 2, minKeep: 25, hardMax: 480 };",
-      'const TALE_STAGES = ["Beginning", "Early", "Middle", "Late", "Finale"];',
-      "const stageOf = (i, total) => TALE_STAGES[Math.floor((i * TALE_STAGES.length) / total)];",
-    ]) {
-      expect(build, line).toContain(line);
-      expect(source, line).toContain(line);
-    }
+    const profile = "const TALE_CHUNKS = { min: 60, target: 100, max: 150, maxSentences: 2, minKeep: 25, hardMax: 480 };";
+    expect(build).toContain(profile);
+    expect(source).toContain(profile);
+    // Both take the stages from scripts/lib/corpus-rules.mjs: the kind by the work's language, the module the
+    // English ones, and both cut the passages into five equal runs.
+    expect(build).toContain("const stages = taleStagesFor(lang);");
+    expect(build).toContain("return stages[Math.floor((i * stages.length) / total)];");
+    expect(source).toContain('const TALE_STAGES = taleStagesFor("en");');
+    expect(source).toContain("const stageOf = (i, total) => TALE_STAGES[Math.floor((i * TALE_STAGES.length) / total)];");
   });
 
   it("cites every passage by the stage of the story", () => {

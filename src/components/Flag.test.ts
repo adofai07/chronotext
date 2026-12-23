@@ -17,7 +17,7 @@ describe("Flag", () => {
 
   it("gives each copy its own ids, and every reference finds its target in the same copy", () => {
     // The menu shows the current language's flag twice: on its button and in the list.
-    const html = render("en", "en", "ko", "ko");
+    const html = render(...LOCALES.flatMap(({ id }) => [id, id]));
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);
     for (const svg of html.split("</svg>").filter(Boolean)) {

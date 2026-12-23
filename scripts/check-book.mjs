@@ -2,10 +2,14 @@
 // Checks one built book file against the corpus rules in src/data/books.test.ts, before the work is
 // in the catalog (e.g. while a work module is being written):
 //
-//   node scripts/check-book.mjs <id> [--lang=ko|lzh|ja] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--unclosed-quotes] [--old-hangul]
+//   node scripts/check-book.mjs <id> [--lang=ko|lzh|ja|es] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--unclosed-quotes] [--old-hangul]
 //
 //   --lang    the work's language, which scales the character budgets (default en); a Japanese passage
-//             may also end with a closing 」 or 』 (「そうか」), and must not keep Aozora's notation
+//             may also end with a closing 」 or 』 (「そうか」), and must not keep Aozora's notation; a Spanish
+//             one may also end with a closing » («¡Vamos!»), but on a comma only where its last line is a
+//             letter's closing line ("Queda de usted su afectísimo amigo,"), must pair its «» (a » that opens a
+//             paragraph of a quotation running over several reopens it), and must not keep Gutenberg's
+//             [Ilustración] and [Nota] or Wikisource's [[links]]
 //   --book-langs  each book's language, in order, for a work with a book in another language than its own
 //             (--book-langs=lzh,ko: the 漢文 해례본, then the 언해본): each book's passages are judged by its
 //             language's budgets, the length and median rules language by language; implied once the
@@ -13,8 +17,9 @@
 //   --poems   lines may end unpunctuated
 //   --tale    a short tale, as the corpus tests' SHORT_TALES: at least 18 passages as cut, the five stage
 //             sections (Beginning, Early, Middle, Late, Finale; with --lang=ja 冒頭, 序盤, 中盤, 終盤, 結末, or
-//             instead the story's own parts, at least two), its first and last passages within 4% of the ends,
-//             and a median of at least 60 characters
+//             instead the story's own parts, at least two; with --lang=es Comienzo, Primera parte, Mitad, Última
+//             parte, Final), its first and last passages within 4% of the ends, and a median of at least 60
+//             characters
 //   --short   a short work, as the corpus tests' SHORT_WORKS: at least 100 passages as cut (instead of more
 //             than 250), at least 3 sections, its first and last passages within 2% of the ends, and the length
 //             and median rules of its language
@@ -24,7 +29,8 @@
 //             sentence-ending rule for a text that rarely punctuates (--ends="(니라|하라|도다)$");
 //             the corpus tests take the same rule from OWN_ENDINGS
 //   --cut-limit  the share of passages that may end mid-sentence (default 0.005), for a work the corpus
-//             tests give its own limit (krv-bible: 0.015; fukuo-jiden: 0.025, the CUT_LIMIT its module exports)
+//             tests give its own limit (krv-bible: 0.015; fukuo-jiden: 0.025 and ley-de-enjuiciamiento-criminal:
+//             0.01, the CUT_LIMIT their modules export; the Spanish works' CUT_LIMITS_ES in the corpus tests)
 //   --unclosed-quotes  a passage may leave a 「 open, though every 」 in it must close a 「 before it, for a
 //             work whose print seldom closes one (the corpus tests' UNCLOSED_QUOTES: fukuo-jiden)
 //   --old-hangul  count an Old Hangul syllable (conjoining jamo) as one character and its tone mark as none,
@@ -36,7 +42,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { endsComplete, markupFor, taleStagesFor } from "./lib/corpus-rules.mjs";
+import { endsComplete, markupFor, quotesUnpaired, taleStagesFor } from "./lib/corpus-rules.mjs";
 import { readerLength, scaled } from "./lib/languages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -52,7 +58,7 @@ const STAGES = taleStagesFor(lang);
 const ends = flag("ends") && new RegExp(flag("ends"), "u");
 const cutLimit = Number(flag("cut-limit") ?? 0.005);
 if (!id || id.startsWith("--")) {
-  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh|ja] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--unclosed-quotes] [--old-hangul]");
+  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh|ja|es] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--unclosed-quotes] [--old-hangul]");
 }
 const manifest = resolve(ROOT, "public/books/manifest.json");
 const listed = existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")).find((w) => w.id === id) : undefined;
@@ -66,7 +72,10 @@ const bookLanguages = flag("book-langs")?.split(",") ?? listed?.bookLanguages ??
 if (bookLanguages.length && bookLanguages.length !== work.books.length) throw new Error(`--book-langs lists ${bookLanguages.length} languages for ${work.books.length} books (${work.books.join(", ")})`);
 const languageOf = ([section]) => bookLanguages[work.sections[section][0]] ?? lang;
 
-const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
+// As in the corpus tests: three asterisks are Gutenberg's (its *** START / *** END markers, a row of asterisks), but
+// not where they follow a letter or "de", where they stand for a name the print suppresses ("el señor de M***",
+// "la condesa de ***").
+const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|(?<!\p{L}|\bde )\*\*\*/iu;
 // Code works are checked outside their code, as in the corpus tests.
 const CODE_BLOCKS = /\n```\n[\s\S]*?\n```/g;
 const withoutCode = (text) => text.replace(CODE_BLOCKS, " [code]").replace(/`[^`\n]*`/g, "code");
@@ -93,9 +102,11 @@ for (const passage of work.passages) {
 }
 const languages = [...byLanguage.keys()];
 const long = languages.reduce((sum, language) => sum + byLanguage.get(language).filter((n) => n > chars(650, language)).length, 0);
-const unbalanced = texts
-  .map(prose)
-  .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || corners(t) || count(t, /『/g) !== count(t, /』/g));
+// A passage's own language may have marks of its own to pair (quotesUnpaired: «» in Spanish).
+const unbalanced = work.passages
+  .map((passage) => [prose(passage[2]), languageOf(passage)])
+  .filter(([t, language]) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || corners(t) || count(t, /『/g) !== count(t, /』/g) || quotesUnpaired(t, language))
+  .map(([t]) => t);
 // Where a passage may end and what markup it must not keep depend on its language (scripts/lib/corpus-rules.mjs).
 const complete = ends ? (t) => ends.test(t) : endsComplete;
 const cut = work.passages.map((passage) => [withoutCode(passage[2]).trim(), languageOf(passage)]).filter(([t, language]) => !complete(t, language)).map(([t]) => t);

@@ -5,8 +5,7 @@ import { useLocale } from "../i18n/locale";
 import type { StreakState } from "../utils/gameEngine";
 import { slotLabel } from "../utils/gameEngine";
 import type { Round } from "../utils/round";
-import { SourceCredit } from "./SourceCredit";
-import { TimelineBar } from "./TimelineBar";
+import { TimelineBar, formatPercent } from "./TimelineBar";
 
 interface ResultsSummaryProps {
   round: Round;
@@ -17,6 +16,10 @@ interface ResultsSummaryProps {
   onRead: () => void;
 }
 
+/**
+ * A submitted round's result, below the board. It leaves the work's source credit to the round's sidebar, which shows
+ * it under the title from the round's start to its result, so the results screen credits the source once.
+ */
 export function ResultsSummary({ round, streak, onNewRound, onChangeBook, onRead }: ResultsSummaryProps) {
   const { t } = useLocale();
   const ref = useRef<HTMLElement>(null);
@@ -34,7 +37,7 @@ export function ResultsSummary({ round, streak, onNewRound, onChangeBook, onRead
 
   const metrics = [
     { label: t.exactMatches, value: `${score.exactMatches} / ${score.total}` },
-    { label: t.orderAccuracy, value: `${score.orderAccuracy}%` },
+    { label: t.orderAccuracy, value: formatPercent(score.orderAccuracy, t.numberLocale) },
     { label: t.hintsUsed, value: String(round.hintsUsed) },
     { label: t.streak, value: String(streak.currentStreak).padStart(2, "0") },
   ];
@@ -64,7 +67,7 @@ export function ResultsSummary({ round, streak, onNewRound, onChangeBook, onRead
           <span>
             {t.whereInWork} <span lang={langTagOf(round.work)}>{round.work.title}</span>
           </span>
-          <span className="tnum">0–100%</span>
+          <span className="tnum">0–{formatPercent(100, t.numberLocale)}</span>
         </p>
         <TimelineBar
           className="text-ink"
@@ -75,9 +78,8 @@ export function ResultsSummary({ round, streak, onNewRound, onChangeBook, onRead
             colorIndex: round.colorOf[id],
             label: slotLabel(i),
           }))}
-          ariaLabel={t.roundPositions(...round.solution.map((id) => `${Math.round(round.cards[id].locationPercent)}%`))}
+          ariaLabel={t.roundPositions(...round.solution.map((id) => formatPercent(Math.round(round.cards[id].locationPercent), t.numberLocale)))}
         />
-        <SourceCredit credit={round.work.credit} className="mt-4" />
       </div>
 
       <div className="mt-8 grid gap-2 sm:grid-cols-2">

@@ -28,11 +28,39 @@ function clamp(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
 
+// An Intl.NumberFormat is slow to build and the reader's bar redraws as the page scrolls, so each is built once.
+const formats = new Map<string, Intl.NumberFormat>();
+
+function numberFormat(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const key = `${locale} ${JSON.stringify(options)}`;
+  let format = formats.get(key);
+  if (!format) formats.set(key, (format = new Intl.NumberFormat(locale, options)));
+  return format;
+}
+
+/**
+ * A whole percentage as the interface writes it (`locale` is its numberLocale): "45%" in English, Korean and Japanese,
+ * "45 %" in Spanish, where es-ES sets the sign apart with a no-break space as the RAE's Ortografía asks. The bar's
+ * scale and accessible name are written with it, and so are the results' order accuracy and the round's positions.
+ */
+export function formatPercent(percent: number, locale: string): string {
+  return numberFormat(locale, { style: "percent" }).format(percent / 100);
+}
+
+/**
+ * The shown position's number, with the locale's decimal mark ("45,3" in Spanish); each language's `through` adds the %
+ * sign. toFixed rounds it and Intl only writes the digits: Intl would round the number's shortest decimal form (12.35 to
+ * 12.4) where toFixed rounds the binary value it holds (12.3), and the English, Korean and Japanese labels stay as they were.
+ */
+export function formatPosition(percent: number, decimals: number, locale: string): string {
+  return numberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(Number(percent.toFixed(decimals)));
+}
+
 /** Sleek Swiss horizontal progress track marking where passages fall across the whole work. */
 export function TimelineBar({ markers, showScale = false, showValue = false, animate = false, decimals = 0, className = "", ariaLabel }: TimelineBarProps) {
   const { t } = useLocale();
   return (
-    <div className={className} role="img" aria-label={ariaLabel ?? markers.map((m) => `${Math.round(m.percent)}%`).join(", ")}>
+    <div className={className} role="img" aria-label={ariaLabel ?? markers.map((m) => formatPercent(Math.round(m.percent), t.numberLocale)).join(", ")}>
       <div className="relative h-5">
         <div className="absolute inset-x-0 top-1/2 h-px bg-current opacity-60" />
         {TICKS.map((tick) => (
@@ -68,13 +96,13 @@ export function TimelineBar({ markers, showScale = false, showValue = false, ani
       </div>
       {(showScale || showValue) && (
         <div className="micro tnum mt-1 flex justify-between opacity-80">
-          <span>0%</span>
+          <span>{formatPercent(0, t.numberLocale)}</span>
           {showValue && markers[0] ? (
-            <span className="font-bold opacity-100">{t.through(markers[0].percent.toFixed(decimals))}</span>
+            <span className="font-bold opacity-100">{t.through(formatPosition(markers[0].percent, decimals, t.numberLocale))}</span>
           ) : (
-            <span>50%</span>
+            <span>{formatPercent(50, t.numberLocale)}</span>
           )}
-          <span>100%</span>
+          <span>{formatPercent(100, t.numberLocale)}</span>
         </div>
       )}
     </div>

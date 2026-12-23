@@ -2,12 +2,13 @@ import { filterLanguage, type Language, type SourceCategory, type WorkMeta } fro
 import type { PuzzleCodeProblem } from "../utils/puzzleCode";
 
 /** Interface languages. Each shows only the works written in its languages (LOCALE_LANGUAGES). */
-export type Locale = "en" | "ko" | "ja";
+export type Locale = "en" | "ko" | "ja" | "es";
 
 export const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
   { id: "en", label: "English" },
   { id: "ko", label: "한국어" },
   { id: "ja", label: "日本語" },
+  { id: "es", label: "Español" },
 ];
 
 /**
@@ -18,6 +19,7 @@ export const LOCALE_LANGUAGES: Record<Locale, readonly Language[]> = {
   en: ["en"],
   ko: ["ko", "lzh"],
   ja: ["ja"],
+  es: ["es"],
 };
 
 /** The interface that shows works in `language` (undefined when none does). */
@@ -34,6 +36,9 @@ export function localesWithWorks(works: WorkMeta[]): typeof LOCALES {
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Joins a list as Spanish does, with y before the last item ("12%, 45% y 80%"). */
+const spanishList = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}` : items.join(""));
 
 const en = {
   numberLocale: "en-US",
@@ -131,7 +136,8 @@ const en = {
   exactMatches: "Exact matches",
   orderAccuracy: "Order accuracy",
   whereInWork: "Where this round falls in",
-  // The positions come as a list, as each language joins them its own way (Japanese with an ideographic comma).
+  // The positions come as a list, as each language joins them its own way (Japanese with an ideographic comma, Spanish
+  // with y before the last).
   roundPositions: (...percents: string[]) => `Round passages at ${percents.join(", ")} of the work`,
   newRound: "New round (same book)",
   readInContext: "Read in context — from the earliest passage",
@@ -395,4 +401,121 @@ const ja: Strings = {
   },
 };
 
-export const STRINGS: Record<Locale, Strings> = { en, ko, ja };
+const es: Strings = {
+  numberLocale: "es-ES",
+  skipToContent: "Saltar al contenido",
+  home: "CHRONO // TEXT — volver a la selección de obras",
+  tagline: ["Devuelve frases y versos", "a su orden original"],
+  streak: "Racha",
+  best: "Récord",
+  themeLabel: (theme) => (theme === "dark" ? "Claro" : "Oscuro"),
+  themeAction: (theme) => `Cambiar al modo ${theme === "dark" ? "claro" : "oscuro"}`,
+  language: "Idioma",
+  setup: "Preparación",
+  headline: ["Ordena", "el texto."],
+  intro:
+    "Elige una obra completa de dominio público: un libro, una serie o un canon. Recibirás de 2 a 6 pasajes de cualquier parte de su texto íntegro. Ordénalos tal como aparecen: el primero va en el 01.",
+  categoryStep: "Categoría",
+  roundSizeStep: "Pasajes por ronda",
+  roundSize: "Tamaño de la ronda",
+  filterByCategory: "Filtrar por categoría",
+  all: "Todas",
+  categories: {
+    novels: "Novela",
+    "series-canons": "Series y cánones",
+    "plays-epics": "Teatro y poesía",
+    "fairy-tales-kids": "Cuentos y literatura infantil",
+    "memoirs-letters": "Memorias y cartas",
+    "history-documents": "Historia y documentos",
+  },
+  replayCode: "Repetir una partida con su código",
+  loadCodeForm: "Cargar un código de partida",
+  puzzleCode: "Código de partida",
+  load: "Cargar",
+  catalog: "Catálogo",
+  catalogRegion: "Libros, series y cánones",
+  workCount: (n) => `${pad(n)} ${n === 1 ? "obra" : "obras"}`,
+  searchLabel: "Buscar por título o autor",
+  searchPlaceholder: "Buscar título o autor",
+  clearSearch: "Borrar búsqueda",
+  noMatch: (query, category) => `No hay obras${query ? ` que coincidan con «${query}»` : ""}${category ? ` en ${category}` : ""}`,
+  series: "Serie",
+  passages: (n) => `${n} pasajes`,
+  books: (n) => `${n} libros`,
+  fullText: (size) => `Texto íntegro · ${size}`,
+  read: "Leer",
+  readWork: (title) => `Leer ${title}`,
+  playWork: (title) => `Jugar con ${title}`,
+  source: "Fuente",
+  changeBook: "Cambiar de obra",
+  nowSorting: "Estás ordenando",
+  passagesStat: "Pasajes",
+  poolStat: "Total",
+  booksStat: "Libros",
+  roundFooter: (category, series) => `${category} · Texto íntegro · pasajes de cualquier parte de la ${series ? "serie" : "obra"}`,
+  roundRegion: "Ronda",
+  statusWrong: "Orden incorrecto: los bloques ya están en su posición real.",
+  statusCorrect: "Orden correcto.",
+  statusPlaying: "Arrastra los bloques para ordenarlos. El 01 es el primero.",
+  earliestLatest: "Antes ↑ · Después ↓",
+  trueOrder: "Orden cronológico real",
+  yourOrder: "Tu orden, del primero al último",
+  dragHelp: "Arrastra los bloques libres desde cualquier punto · Los fijados no se mueven",
+  checkOrder: "Comprobar orden",
+  exact: "Exacto",
+  yourSlot: (from, to) => `Tu puesto ${from} → ${to}`,
+  locked: "Fijado",
+  lockedCard: "tarjeta fijada",
+  draggableCard: "tarjeta arrastrable",
+  position: (slot) => `Posición ${slot}`,
+  // Spanish sets the % sign apart from the number, with a no-break space so the two never part at a line end.
+  throughWork: (percent) => `Al ${percent}\u00A0% de la obra`,
+  through: (percent) => `Al ${percent}\u00A0%`,
+  hints: "Pistas",
+  hintsUsed: "Pistas usadas",
+  streakBroken: "Racha rota (con pistas)",
+  hintsBreakStreak: "Las pistas rompen la racha",
+  revealLocation: "Ver ubicación",
+  revealHelp: "Muestra el libro y el capítulo de una tarjeta",
+  lockPosition: "Fijar posición",
+  lockHelp: "Fija una tarjeta en su lugar correcto",
+  puzzleCodeNote: "Para informar de errores · repite la partida",
+  copied: "Copiado",
+  selectAndCopy: "Selecciona y copia",
+  copy: "Copiar",
+  result: "Resultado",
+  outcomes: {
+    win: { title: "Victoria", note: (streak) => `¡Orden impecable y sin pistas! Tu racha sube a ${pad(streak)}.` },
+    assisted: { title: "Resuelto con pistas", note: () => "Orden correcto, pero con ayuda. Tu racha se queda en 00 hasta que vuelvas a ganar sin pistas." },
+    wrong: { title: "Orden incorrecto", note: () => "Los bloques ya están en su orden real. Tu racha vuelve a 00." },
+  },
+  exactMatches: "Posiciones exactas",
+  orderAccuracy: "Precisión del orden",
+  whereInWork: "Dónde cae esta ronda en",
+  roundPositions: (...percents) => `Pasajes de la ronda al ${spanishList(percents)} de la obra`,
+  newRound: "Nueva ronda (misma obra)",
+  readInContext: "Leer en contexto, desde el primer pasaje",
+  backToLibrary: "Volver a la biblioteca",
+  reading: "Leyendo",
+  positionInWork: "Posición en la obra",
+  playRound: "Jugar una ronda",
+  sectionNavigation: "Navegación por secciones",
+  keysTurnSections: "Las teclas ← → cambian de sección",
+  beginning: "Principio",
+  theEnd: "Fin",
+  contents: "Índice",
+  booksHeading: "Libros",
+  allBooks: "Todos los libros",
+  loadTextFailed: "No se pudo cargar este texto.",
+  loadPuzzleFailed: "No se pudo cargar esta partida.",
+  puzzleProblems: {
+    damaged: "Este código de partida está dañado o mal escrito.",
+    "not-a-code": "Esto no es un código de partida de CHRONO // TEXT.",
+    "card-count": "Una partida necesita de 2 a 6 pasajes.",
+    "other-work": "Este código es de otra obra.",
+    "other-data": "Este código corresponde a otra versión de los datos de la obra.",
+    "unknown-work": "Este código es de una obra que no está en este catálogo.",
+  },
+};
+
+export const STRINGS: Record<Locale, Strings> = { en, ko, ja, es };

@@ -82,6 +82,19 @@ export function formatCitation(work: Pick<WorkMeta, "isSeries">, passage: Passag
   return work.isSeries && passage.chapterOrSection !== passage.bookTitle ? `${passage.bookTitle} · ${passage.chapterOrSection}` : passage.chapterOrSection;
 }
 
-export function formatBytes(bytes: number): string {
-  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+// An Intl.NumberFormat is slow to build and the catalog writes a size for every work it lists, so each is built once.
+const sizeFormats = new Map<string, Intl.NumberFormat>();
+
+/**
+ * A work's size as the interface writes numbers (`locale` is its numberLocale, English when none is given): "1.2 MB" in
+ * English, "1,2 MB" in Spanish. toFixed and Math.round still round the size and Intl only writes the digits, so the
+ * English, Korean and Japanese sizes stay exactly as they were. Nor are the digits grouped: a size under 1 MB is at most
+ * 1024 KB, which English wrote so and Spanish writes so anyway.
+ */
+export function formatBytes(bytes: number, locale = "en-US"): string {
+  const [size, decimals, unit] = bytes >= 1024 * 1024 ? [Number((bytes / 1024 / 1024).toFixed(1)), 1, "MB"] : [Math.round(bytes / 1024), 0, "KB"];
+  const key = `${locale} ${decimals}`;
+  let format = sizeFormats.get(key);
+  if (!format) sizeFormats.set(key, (format = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: false })));
+  return `${format.format(size)} ${unit}`;
 }

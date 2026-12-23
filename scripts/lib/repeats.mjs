@@ -15,18 +15,23 @@ export function joinSuffix(first, second) {
   return from === to ? `${prefix}${from}` : `${prefix}${from}–${to}`;
 }
 
-/** The opening mark each closing mark pairs with, Japanese 「」, 『』 and 〔〕 among them. */
-const REOPEN = { "”": "“", "’": "‘", "）": "（", "」": "「", "』": "『", "〕": "〔" };
+/**
+ * The opening mark each closing mark pairs with: Japanese 「」, 『』 and 〔〕 among them, the Spanish
+ * «» and straight "" that a Spanish work closes and reopens where it cuts a quotation (a straight
+ * mark opens a quotation as it closes one), and the () of an aside the Reina-Valera Bible runs over
+ * several verses.
+ */
+const REOPEN = { "”": "“", "’": "‘", "）": "（", "」": "「", "』": "『", "〕": "〔", "»": "«", '"': '"', ")": "(" };
 
 /**
  * Joins two consecutive units into one, with what separated them where they were cut: the second
  * unit's `joinBefore` (a line break before a line or block of its own, a blank line before a stanza;
  * see seamBetween in scripts/lib/chunker.mjs), else the work's `joiner`. A work that cuts inside a
  * quotation or note closes it at the end of the first unit and reopens it at the start of the next,
- * and lists the marks it added as `closes` and `opens` (scripts/works/lzh/_hdb-xml.mjs, or a Japanese
- * work's speech cut across passages: 「…。」 | 「…」); when the two mirror each other, the join drops
- * them, so the block reads as the source does. The block keeps the first unit's `joinBefore` and the
- * second unit's `closes`.
+ * and lists the marks it added as `closes` and `opens` (scripts/works/lzh/_hdb-xml.mjs, a Japanese
+ * work's speech cut across passages: 「…。」 | 「…」, or a Spanish one's: «…» | «…»); when the two
+ * mirror each other, the join drops them, so the block reads as the source does. The block keeps the
+ * first unit's `joinBefore` and the second unit's `closes`.
  */
 export function joinUnits(a, b, joiner) {
   const join = b.joinBefore ?? joiner;

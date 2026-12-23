@@ -62,6 +62,11 @@ export function LanguageMenu() {
     else if (event.key === "Tab") close(false);
   };
 
+  // One width for every language, so the header stays still when the language changes. The header has no room for a
+  // wider one (its controls come within 4px of a 390px phone's edge, and run under the tagline at 1024px), so the
+  // toggle and the items pad their sides by 0.5rem, not the Contents menu's 0.75rem, to fit the longest label (Español,
+  // 52.7px) beside the flag and the chevron or check with 6px to spare. LanguageMenu.test.ts checks every label's
+  // measured width against it.
   return (
     <div ref={root} className="relative w-[8rem]" onKeyDown={onKeyDown}>
       <button
@@ -70,7 +75,7 @@ export function LanguageMenu() {
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={`${t.language}: ${current.label}`}
-        className="flex h-11 w-full items-center justify-between gap-2 border border-ink bg-canvas px-3 text-left text-sm font-semibold hover:bg-surface"
+        className="flex h-11 w-full items-center justify-between gap-2 border border-ink bg-canvas px-2 text-left text-sm font-semibold hover:bg-surface"
         onClick={() => (open ? close() : setOpen(true))}
       >
         <span className="flex min-w-0 items-center gap-2">
@@ -101,7 +106,7 @@ export function LanguageMenu() {
                   data-item
                   {...(active ? { "data-current": "" } : {})}
                   lang={id}
-                  className={`flex min-h-10 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold outline-offset-[-2px] ${
+                  className={`flex min-h-10 w-full items-center justify-between gap-2 px-2 py-2 text-left text-sm font-semibold outline-offset-[-2px] ${
                     active ? "bg-ink text-canvas" : "hover:bg-surface"
                   }`}
                   onClick={() => choose(id)}

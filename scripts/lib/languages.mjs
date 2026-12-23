@@ -9,9 +9,13 @@
  * budgets (minKeep 40 → 10) too short to place. Japanese (ja) mixes kanji, each a word or most of one,
  * with kana, which spell its endings and particles much as Hangul does, so it falls between the two: half
  * the English characters (0.5) is a first estimate, to be checked against its built blocks as Korean's was.
+ * Spanish (es) takes more characters than English to say the same thing, about 10–15% more in translations
+ * either way: its words are longer (gender and number endings, verb endings that carry person and tense), and
+ * it spells out with prepositions and articles what English packs into compounds (la casa de mi padre, my
+ * father's house). 1.1, the low end, is a first estimate, to be checked against its built blocks as Korean's was.
  * Every character budget (passage targets, card caps, review merges) is multiplied by it.
  */
-export const LANGUAGE_SCALE = { en: 1, ko: 0.75, lzh: 0.25, ja: 0.5 };
+export const LANGUAGE_SCALE = { en: 1, ko: 0.75, lzh: 0.25, ja: 0.5, es: 1.1 };
 
 export const scaleFor = (lang = "en") => LANGUAGE_SCALE[lang] ?? 1;
 
@@ -22,7 +26,8 @@ export const scaled = (chars, lang = "en") => Math.round(chars * scaleFor(lang))
  * What joins two sentences, or two blocks of running text, in a language. Classical Chinese puts no
  * space between sentences (學而時習之，不亦說乎。有朋自遠方來，不亦樂乎。), so it joins with "", and so does
  * Japanese (吾輩は猫である。名前はまだ無い。). The paragraphs of a Japanese block run together the same way
- * (…と言った。「行こう」), since a space between them would be one that no Japanese text has.
+ * (…と言った。「行こう」), since a space between them would be one that no Japanese text has. Every other language
+ * joins with a space: English, Korean, and Spanish, whose sentences and paragraphs are set apart as English ones are.
  */
 export const SENTENCE_JOINER = { lzh: "", ja: "" };
 

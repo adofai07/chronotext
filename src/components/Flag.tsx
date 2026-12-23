@@ -55,7 +55,22 @@ const HINOMARU: Drawing = {
   ),
 };
 
-const FLAGS: Record<Locale, Drawing> = { en: UNION_FLAG, ko: TAEGUKGI, ja: HINOMARU };
+/**
+ * La rojigualda as the Constitution (art. 4.1) and Ley 39/1981 set it: three horizontal stripes, red, yellow and red,
+ * the yellow twice as wide as each red, at 3:2. It leaves out the coat of arms, whose detail cannot be drawn legibly
+ * at menu size.
+ */
+const ROJIGUALDA: Drawing = {
+  viewBox: "0 0 30 20",
+  draw: () => (
+    <>
+      <path d="M0,0h30v20h-30z" fill="#aa151b" />
+      <path d="M0,5h30v10h-30z" fill="#f1bf00" />
+    </>
+  ),
+};
+
+const FLAGS: Record<Locale, Drawing> = { en: UNION_FLAG, ko: TAEGUKGI, ja: HINOMARU, es: ROJIGUALDA };
 
 /**
  * The flag beside an interface language in the language menu: that of the country the language comes from, wherever

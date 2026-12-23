@@ -2,10 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CATALOG, type WorkMeta } from "../data";
 import { loadLocale } from "./storage";
 
-// The catalog's English and Korean works, without a Japanese one and with one, so these hold whatever else it holds.
+// The catalog's English and Korean works, alone and with a Japanese or a Spanish one, so these hold whatever else it holds.
 const BOTCHAN: WorkMeta = { ...CATALOG[0], id: "botchan", title: "坊っちゃん", language: "ja" };
+const QUIJOTE: WorkMeta = { ...CATALOG[0], id: "quijote", title: "Don Quijote de la Mancha", language: "es" };
 const WITHOUT_JA = CATALOG.filter((work) => work.language === "en" || work.language === "ko");
 const WITH_JA = [...WITHOUT_JA, BOTCHAN];
+const WITH_ES = [...WITHOUT_JA, QUIJOTE];
 
 /** A visit by a viewer who saved `saved` as their interface language (null on a first visit), in a browser listing `languages`. */
 function visit(saved: string | null, languages: string[]) {
@@ -24,10 +26,25 @@ describe("loadLocale", () => {
     expect(loadLocale(WITHOUT_JA)).toBe("en");
   });
 
+  it("opens in Spanish for a browser that lists any Spanish only once there are Spanish works", () => {
+    for (const tag of ["es", "es-ES", "es-MX", "es-419", "ES-ar"]) {
+      visit(null, ["en-US", tag]);
+      expect(loadLocale(WITH_ES), tag).toBe("es");
+      expect(loadLocale(WITH_JA), tag).toBe("en");
+    }
+    // A saved choice of Spanish falls back to English until then.
+    visit("es", ["es-ES"]);
+    expect(loadLocale(WITH_ES)).toBe("es");
+    expect(loadLocale(WITHOUT_JA)).toBe("en");
+  });
+
   it("passes over a language without works for the next one the browser lists", () => {
     visit(null, ["ja-JP", "ko-KR", "en"]);
     expect(loadLocale(WITH_JA)).toBe("ja");
     expect(loadLocale(WITHOUT_JA)).toBe("ko");
+    visit(null, ["es-419", "ja-JP", "ko-KR"]);
+    expect(loadLocale([...WITH_JA, QUIJOTE])).toBe("es");
+    expect(loadLocale(WITH_JA)).toBe("ja");
   });
 
   it("keeps the viewer's choice while it has works, and falls back to English when it has none", () => {

@@ -19,6 +19,7 @@ import { LANGUAGE_SCALE, joinerFor, scaled, withLanguage } from "./lib/languages
 import { MERGED_MAX, applyReviews, loadReviews } from "./lib/review.mjs";
 import { applyPlacements, loadPlacements } from "./lib/placement.mjs";
 import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
+import { taleStagesFor } from "./lib/corpus-rules.mjs";
 import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
 import { PLAY_LINE_MAX, parseBible, parseBibleJson, parseLetters, parsePlay, parseProse, parseSpeeches, romanToInt, titleCase } from "./lib/parsers.mjs";
 import { parseBookOfMormon, parseOpinions, parsePep, parseSpacelog, parseStateOfTheUnion, pepHeader } from "./lib/sources.mjs";
@@ -80,8 +81,15 @@ const romanWord = (word) => intToRoman(wordToInt(word));
 
 /** Tighter chunking for short tales: 1–2 sentences, ~60–150 characters. */
 const TALE_CHUNKS = { min: 60, target: 100, max: 150, maxSentences: 2, minKeep: 25, hardMax: 480 };
-const TALE_STAGES = ["Beginning", "Early", "Middle", "Late", "Finale"];
-const stageOf = (i, total) => TALE_STAGES[Math.floor((i * TALE_STAGES.length) / total)];
+/**
+ * The stage of the story passage `i` of `total` falls in, named in `lang`: one of the five stages a short tale (or a
+ * Greek tragedy) in that language is cited by (taleStagesFor in scripts/lib/corpus-rules.mjs, by which the corpus
+ * tests check them).
+ */
+const stageOf = (i, total, lang) => {
+  const stages = taleStagesFor(lang);
+  return stages[Math.floor((i * stages.length) / total)];
+};
 
 /** Some editions repeat their final sentence ("…after all! such an Abolitionist … after all!"). */
 const dedupeEnding = (text) => {
@@ -1015,7 +1023,8 @@ const isPublicDomainPep = (source) => /public domain|CC0/i.test(source.slice(Mat
 /**
  * Chunking helpers a work module's `units(raw, helpers)` gets, bound to the work's language:
  * `groupProse(paragraphs, options)` and `splitSentences(text, options)` take the same options as in
- * scripts/lib/chunker.mjs, with `lang` (and for groupProse a detected `quoteStyle`) already set.
+ * scripts/lib/chunker.mjs, with `lang` (and for groupProse a detected `quoteStyle`) already set, and so do
+ * `groupVerses(verses, options)` and `groupPlayLines(speeches, options)`.
  * `renderUnits(passages, render)` renders grouped passages and gives each the separator its cut took
  * out (`joinBefore`, see seamBetween there), with the language's sentence joiner.
  */
@@ -1024,7 +1033,7 @@ const chunkHelpers = (lang) => ({
   groupProse: (paragraphs, options = {}) => groupProse(paragraphs, { quoteStyle: detectQuoteStyle(paragraphs.join(" ")), lang, ...options }),
   splitSentences: (text, options = {}) => splitSentences(text, { lang, ...options }),
   groupVerses: (verses, options = {}) => groupVerses(verses, { lang, ...options }),
-  groupPlayLines,
+  groupPlayLines: (speeches, options = {}) => groupPlayLines(speeches, { lang, ...options }),
   renderUnits: (passages, render) => renderUnits(passages, render, joinerFor(lang)),
   detectQuoteStyle,
   parseProse,
@@ -1052,7 +1061,7 @@ function unitsForBook(book, raw, id, reread, lang = "en") {
     );
   }
   if (book.kind === "transcript") {
-    return parseSpacelog(raw, { phases: book.phases }).flatMap((section) => groupPlayLines(section.speeches).map((text) => ({ section: section.label, text })));
+    return parseSpacelog(raw, { phases: book.phases }).flatMap((section) => groupPlayLines(section.speeches, { lang }).map((text) => ({ section: section.label, text })));
   }
   if (book.kind === "peps") {
     // A PEP with little prose (release schedules: mostly tables) is skipped.
@@ -1105,19 +1114,19 @@ function unitsForBook(book, raw, id, reread, lang = "en") {
   }
   if (book.kind === "play") {
     // parsePlay gives a speech in prose as one line; groupPlayLines cuts it again at its sentences.
-    return parsePlay(raw, { id, ...book.play }).flatMap((scene) => groupPlayLines(scene.speeches, { proseWidth: PLAY_LINE_MAX }).map((text) => ({ section: scene.label, text })));
+    return parsePlay(raw, { id, ...book.play }).flatMap((scene) => groupPlayLines(scene.speeches, { proseWidth: PLAY_LINE_MAX, lang }).map((text) => ({ section: scene.label, text })));
   }
   if (book.kind === "playset") {
     // A Greek tragedy has no acts or scenes, so sections name the stage of the play.
-    const passages = parseSpeeches(extractSubStory(raw, book.play.start, book.play.end), { footnoteNumbers: true }).flatMap((s) => groupPlayLines(s.speeches));
-    return passages.map((text, i) => ({ section: stageOf(i, passages.length), text }));
+    const passages = parseSpeeches(extractSubStory(raw, book.play.start, book.play.end), { footnoteNumbers: true }).flatMap((s) => groupPlayLines(s.speeches, { lang }));
+    return passages.map((text, i) => ({ section: stageOf(i, passages.length, lang), text }));
   }
   if (book.kind === "tale") {
     const story = extractSubStory(raw, book.tale.start, book.tale.end);
     const sections = parseProse(story, { id, startAt: book.tale.start, initialLabel: "Tale", headings: [] });
     const passages = groupProse(sections.flatMap((section) => section.paragraphs), { ...TALE_CHUNKS, quoteStyle: detectQuoteStyle(story), lang });
-    // Short tales have no chapters, so sections name the stage of the story.
-    return passages.map((text, i) => ({ section: stageOf(i, passages.length), text }));
+    // Short tales have no chapters, so sections name the stage of the story, in the tale's language.
+    return passages.map((text, i) => ({ section: stageOf(i, passages.length, lang), text }));
   }
   if (book.kind === "letters") {
     const quoteStyle = detectQuoteStyle(raw);

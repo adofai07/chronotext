@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { balanceQuotes, continuesQuotation, detectQuoteStyle, endsSentence, groupPlayLines, groupProse, groupVerses, joinerBetween, markVerseQuotes, quoteDepthAfter, quoteVersePassage, renderUnits, seamBetween, splitSentences } from "./chunker.mjs";
-import { endsComplete, markupFor } from "./corpus-rules.mjs";
+import { endsComplete, markupFor, quotesUnpaired, taleStagesFor } from "./corpus-rules.mjs";
 import { joinerFor, readerLength, scaled, withLanguage } from "./languages.mjs";
 import { cleanInline, containsBoilerplate, extractSubStory, stripBracketBlocks, stripGutenbergBoilerplate, toParagraphs } from "./gutenberg.mjs";
 import { isJunkParagraph, parseBible, parseBibleJson, parsePlay, parseProse, romanToInt, titleCase } from "./parsers.mjs";
@@ -320,6 +320,170 @@ describe("languages", () => {
     expect(markupFor().test("[Illustration]")).toBe(true);
   });
 
+  it("splits Spanish after . ! ? … and any closing marks, before a capital, ¿ ¡ « or a dash of dialogue", () => {
+    const es = (text) => splitSentences(text, { lang: "es" });
+    expect(es("¿Quién es? ¿Dónde está? ¡Qué cosa! Ya lo sé.")).toEqual(["¿Quién es?", "¿Dónde está?", "¡Qué cosa!", "Ya lo sé."]);
+    // A question or a cry before a lower-case word is set inside its sentence.
+    expect(es("¿Qué quieres?, le preguntó. ¡Ay! ¡qué dolor! Luego calló.")).toEqual(["¿Qué quieres?, le preguntó.", "¡Ay! ¡qué dolor!", "Luego calló."]);
+    expect(es("¿Quién era? ¿de dónde venía? Nadie lo supo.")).toEqual(["¿Quién era? ¿de dónde venía?", "Nadie lo supo."]);
+    // A sentence may open with an accented capital or Ñ, after ?! or an ellipsis, and with a dash a space follows.
+    expect(es("Lo vio. Ángel llegó. Ñandú es un ave. Úrsula no.")).toEqual(["Lo vio.", "Ángel llegó.", "Ñandú es un ave.", "Úrsula no."]);
+    expect(es("¿Y qué?! Nada. Esperó… Nadie vino. «¡Vamos!» Él calló.")).toEqual(["¿Y qué?!", "Nada.", "Esperó…", "Nadie vino.", "«¡Vamos!»", "Él calló."]);
+    expect(es("— ¿Quién vive? — Yo.")).toEqual(["— ¿Quién vive?", "— Yo."]);
+    // English keeps its own rules: no sentence opens with ¿ or Á there.
+    expect(splitSentences("Ya. ¿Quién es? Ángel no. Él sí.")).toEqual(["Ya. ¿Quién es? Ángel no. Él sí."]);
+  });
+
+  it("keeps Spanish abbreviations and initials, and lets a Spanish sentence end with no", () => {
+    const es = (text) => splitSentences(text, { lang: "es" });
+    expect(es("El Sr. D. José y la Sra. Dª. Luisa llegaron. Vd. lo sabe. El Excmo. Sr. Presidente habló.")).toEqual([
+      "El Sr. D. José y la Sra. Dª. Luisa llegaron.", "Vd. lo sabe.", "El Excmo. Sr. Presidente habló.",
+    ]);
+    expect(es("Lo dijo S. M. el Rey. Véase la pág. 12, el art. 5 y el núm. 7. Las SS. MM. llegaron. Nació hacia el 44 a. C. Murió joven.")).toEqual([
+      "Lo dijo S. M. el Rey.", "Véase la pág. 12, el art. 5 y el núm. 7.", "Las SS. MM. llegaron.", "Nació hacia el 44 a. C. Murió joven.",
+    ]);
+    expect(es("Lo escribió J. Hernández. Dijo que no. No vino.")).toEqual(["Lo escribió J. Hernández.", "Dijo que no.", "No vino."]);
+    // "no" is an English abbreviation (No. 5), so English runs on there.
+    expect(splitSentences("Dijo que no. No vino.")).toEqual(["Dijo que no. No vino."]);
+    // Spanish sets no second full stop after etc., so one before a capital ends the sentence; English runs on.
+    expect(es("Escribió muchas cosas, etc. Después murió.")).toEqual(["Escribió muchas cosas, etc.", "Después murió."]);
+    expect(splitSentences("He wrote many things, etc. Then he died.")).toEqual(["He wrote many things, etc. Then he died."]);
+  });
+
+  it("never ends a Spanish sentence on the number that opens a paragraph or an item", () => {
+    const es = (text) => splitSentences(text, { lang: "es" });
+    // A statute's numbered paragraph is one sentence with its number, so that no cut falls between the two.
+    expect(es("3. Para el conocimiento y fallo de las causas. Lo demás, no.")).toEqual(["3. Para el conocimiento y fallo de las causas.", "Lo demás, no."]);
+    expect(es("Lo dispone así. 1.º. Los jueces. 2º. Las partes. II. De los recursos. 12). Otros.")).toEqual([
+      "Lo dispone así.", "1.º. Los jueces.", "2º. Las partes.", "II. De los recursos.", "12). Otros.",
+    ]);
+    expect(es("a). Envíos postales. Lo demás, no.")).toEqual(["a). Envíos postales.", "Lo demás, no."]);
+    // A number at the end of a sentence still ends it, and a word in capitals that is no Roman numeral is a sentence.
+    expect(es("Llegó en 1808. Después murió. LID. Ven acá.")).toEqual(["Llegó en 1808.", "Después murió.", "LID.", "Ven acá."]);
+    // English keeps its own rules.
+    expect(splitSentences("3. To the court. II. Of judges.")).toEqual(["3.", "To the court.", "II.", "Of judges."]);
+  });
+
+  it("never ends a Spanish sentence inside a «» or “” quotation that closes later, unless it is too long for a card", () => {
+    const es = (text, options = {}) => splitSentences(text, { lang: "es", ...options });
+    expect(es("Él se fue. «Ven aquí. Te espero», dijo ella. Nadie respondió.")).toEqual(["Él se fue.", "«Ven aquí. Te espero», dijo ella.", "Nadie respondió."]);
+    expect(es("«Ven. Ya.» Él se fue. “Ven. Ya.” Ella no.")).toEqual(["«Ven. Ya.»", "Él se fue.", "“Ven. Ya.”", "Ella no."]);
+    // A quotation left open runs on into the next paragraph; one carried on with a comillas de seguir closes in it.
+    expect(es("«Ven. Ya.")).toEqual(["«Ven.", "Ya."]);
+    expect(es("»Siguió. Y calló.» Todos lo oyeron.")).toEqual(["»Siguió. Y calló.»", "Todos lo oyeron."]);
+    // A longer one is cut at its own sentences, and its passages are balanced.
+    const speech = `«${"Esta es una frase bastante larga de un discurso. ".repeat(20).trim()}», dijo el diputado.`;
+    expect(es(speech)).toEqual([speech]);
+    expect(es(speech, { wholeQuoteMax: scaled(650, "es") })).toHaveLength(20);
+    const passages = groupProse([speech], { lang: "es", quoteStyle: "angle" });
+    expect(passages.length).toBeGreaterThan(1);
+    for (const passage of passages) {
+      expect(quotesUnpaired(passage, "es"), passage).toBe(false);
+      expect(passage.length).toBeLessThanOrEqual(scaled(650, "es"));
+    }
+    expect(passages.join(" ").replaceAll("» «", " ")).toBe(speech);
+  });
+
+  it("keeps a Spanish dialogue incise whole, and opens no incise with the dash of a line of dialogue", () => {
+    const es = (text) => splitSentences(text, { lang: "es" });
+    expect(es("—¿Quién es? —preguntó el cura—. Pase usted. —Nadie respondió.")).toEqual(["—¿Quién es? —preguntó el cura—.", "Pase usted.", "—Nadie respondió."]);
+    // An incise that closes later holds its sentence ends; one that runs to the end of its sentence does not.
+    expect(es("—Ya voy —dijo él. Luego, más bajo—: No tengas miedo. Y se fue.")).toEqual(["—Ya voy —dijo él. Luego, más bajo—: No tengas miedo.", "Y se fue."]);
+    expect(es("—Ven —dijo él. —Ya voy.")).toEqual(["—Ven —dijo él.", "—Ya voy."]);
+    expect(es("—Ven aquí. Te espero —dijo él.")).toEqual(["—Ven aquí.", "Te espero —dijo él."]);
+    // So does an aside set into a sentence, and so does an incise set against the words in an older print.
+    expect(es("Don Quijote —que así se llamaba. Lo dice el autor— salió. Sancho no.")).toEqual(["Don Quijote —que así se llamaba. Lo dice el autor— salió.", "Sancho no."]);
+    expect(es("—¿Quién?—preguntó él. Luego—. Nadie.")).toEqual(["—¿Quién?—preguntó él. Luego—.", "Nadie."]);
+  });
+
+  it("tracks «» quotations, a comillas de seguir reopening one over several paragraphs", () => {
+    expect(detectQuoteStyle("«Ven» y «Va», “dijo”")).toBe("angle");
+    expect(detectQuoteStyle("No quotation marks at all.")).toBe("curly");
+    // A » that reopens a quotation is an opening mark too, as in Gutenberg's Quijote, where they outnumber the «.
+    expect(detectQuoteStyle(['"Sí", dijo.', '"No", dijo.', "«Uno.", "»Dos.", "»Tres.", "»Cuatro.", "»Cinco.»"].join(" "))).toBe("angle");
+    expect([quoteDepthAfter("«Ven. Ya", "angle"), quoteDepthAfter("»Siguió.", "angle"), quoteDepthAfter("»Siguió.»", "angle"), quoteDepthAfter("»siguió.»", "angle", 1)]).toEqual([1, 1, 0, 0]);
+    expect([continuesQuotation("Siguió.»", "angle"), continuesQuotation("»Siguió.»", "angle"), continuesQuotation("«Ven» —dijo—.", "angle")]).toEqual([true, false, false]);
+    // Each passage cut from a quotation over several paragraphs closes it, and the next reopens it with its ».
+    const sentences = (words, n) => Array.from({ length: n }, (_, i) => `${words} ${i + 1} de una historia que se alarga más de lo que convendría.`).join(" ");
+    const paragraphs = ["Entonces el cura contó lo que le había pasado, y dijo así:", `«${sentences("Era la frase", 3)}`, `»${sentences("Siguió la frase", 3)}`, "»—¿Quién es? —le pregunté.", `»${sentences("Acabó la frase", 2)}»`, "Todos callaron."];
+    const passages = groupProse(paragraphs, { lang: "es", quoteStyle: detectQuoteStyle(paragraphs.join(" ")) });
+    expect(passages.length).toBeGreaterThan(2);
+    for (const passage of passages) {
+      expect(quotesUnpaired(passage, "es"), passage).toBe(false);
+      expect(endsComplete(passage, "es"), passage).toBe(true);
+    }
+    expect(passages.join(" ").replace(/» (?=»)/g, " ")).toBe(paragraphs.join(" "));
+  });
+
+  it("reads a » right after the dash that opens a line of dialogue as a comillas de seguir, in the chunker and the corpus checks alike", () => {
+    // La Regenta sets it so, and runs such lines on after the sentence before with no space.
+    const lines = "—«Todo esto lo ha preparado Mesía. —»¿Pero quién llevará el gato al agua? —»¿Qué gato?—»¿O la gata?—»Pero ayudo a mi señor»—concluyó el coro.";
+    expect(quotesUnpaired(lines, "es")).toBe(false);
+    expect(quoteDepthAfter(lines, "angle")).toBe(0);
+    expect([quoteDepthAfter("—»Aquel cirrus negro parece la moña de un torero.", "angle"), quoteDepthAfter("—»Aquel cirrus negro...».", "angle")]).toEqual([1, 0]);
+    expect(["—»Aquel cirrus negro...».", "—»Oiga usted, mi amigo.»"].map((text) => quotesUnpaired(text, "es"))).toEqual([false, false]);
+    expect(detectQuoteStyle('"Sí", dijo. —«Uno. —»Dos. —»Tres.')).toBe("angle");
+    // A dash that closes an incise before the closing mark, or a » after a word and a dash, still closes the quotation.
+    expect(["«Ya voy —dijo él—» y se fue.", "«Ya voy, ya voy—» y se fue."].map((text) => quoteDepthAfter(text, "angle"))).toEqual([0, 0]);
+    expect(quotesUnpaired("«La guerra es mi elemento—». Y calló.", "es")).toBe(false);
+  });
+
+  it("scales Spanish to 1.1 of the English budgets and joins its sentences with a space", () => {
+    expect(scaled(320, "es")).toBe(352);
+    expect(joinerFor("es")).toBe(" ");
+    // Two sentences of 109 characters make an English passage; a Spanish one takes a third.
+    const sentences = Array.from({ length: 12 }, (_, i) => `Frase ${String(i).padStart(2, "0")} ${"x".repeat(99)}.`);
+    expect(groupProse([sentences.join(" ")]).map((p) => p.length)).toEqual(Array(6).fill(219));
+    const passages = groupProse([sentences.join(" ")], { lang: "es" });
+    expect(passages.map((p) => p.length)).toEqual(Array(4).fill(329));
+    expect(passages.join(" ")).toBe(sentences.join(" "));
+    // A closing » ends a Spanish sentence, so a paragraph that ends with one closes its passage.
+    expect(endsSentence("«¡Vamos!»", "es")).toBe(true);
+    expect(endsSentence("«¡Vamos!»")).toBe(false);
+  });
+
+  it("cuts a Spanish play's prose at Spanish sentences, in Spanish budgets", () => {
+    const speech = [{ speaker: "DOÑA IRENE", lines: ["Dijo que no. ¿Quién es? ¡Ay, Dios mío! Pues no, señor."] }];
+    const options = { proseWidth: 20, max: 20, min: 10, minKeep: 0 };
+    expect(groupPlayLines(speech, { ...options, lang: "es" })).toEqual(["DOÑA IRENE. Dijo que no.", "DOÑA IRENE. ¿Quién es?", "DOÑA IRENE. ¡Ay, Dios mío!", "DOÑA IRENE. Pues no, señor."]);
+    // By English rules, "no." is an abbreviation and ¿ opens no sentence, so the first three run together.
+    expect(groupPlayLines(speech, options)).toEqual(["DOÑA IRENE. Dijo que no. ¿Quién es? ¡Ay, Dios mío!", "DOÑA IRENE. Pues no, señor."]);
+  });
+
+  it("holds a Spanish passage to its own end, markup and quotation rules in the corpus checks", () => {
+    // A closing » ends a Spanish passage, and so does the dash that closes an incise after the mark.
+    expect(["«¡Vamos!»", "—¿Quién es?—", "Su afectísimo amigo,»", "y entonces dijo"].map((text) => endsComplete(text, "es"))).toEqual([true, true, true, false]);
+    expect(["«¡Vamos!»", "Su afectísimo amigo,»"].map((text) => endsComplete(text))).toEqual([false, false]);
+    // A comma ends a Spanish passage only on a letter's closing line, a short line of its own that opens with a
+    // capital; anywhere else, in verse or after the word "amigo" too, it is a cut inside a sentence (groupCut's,
+    // where a sentence is longer than a card). English takes any comma for a sign-off.
+    const closings = ["…y la muerte de todos sus partidarios.\nQueda de usted su afectísimo amigo,", "Soy de S. S. muy atento servidor,", "«Tu hermano,»", "Afectísimo,"];
+    expect(closings.filter((text) => !endsComplete(text, "es"))).toEqual([]);
+    const cuts = [
+      "fue llamar a su amigo el barbero maese Nicolás, con el cual se vino a casa de don Quijote,",
+      "Por obedecer ha sido\nA la inclemencia del hado,",
+      "y se fue con su amigo,",
+      "dando el pontífice santo\nPío segundo sus bulas,",
+    ];
+    expect(cuts.filter((text) => endsComplete(text, "es"))).toEqual([]);
+    expect(cuts.filter((text) => !endsComplete(text))).toEqual([]);
+    // A Spanish tale's sections are named for its stages in Spanish; a language with no names of its own takes the English ones.
+    expect([taleStagesFor("es"), taleStagesFor("ko"), taleStagesFor()]).toEqual([
+      ["Comienzo", "Primera parte", "Mitad", "Última parte", "Final"],
+      ["Beginning", "Early", "Middle", "Late", "Finale"],
+      ["Beginning", "Early", "Middle", "Late", "Finale"],
+    ]);
+    // What Gutenberg and Wikisource leave in a Spanish text is markup in Spanish passages only.
+    const leftovers = ["[Ilustración: Don Quijote]", "[Nota: véase el prólogo]", "una nota [3] aquí", "Nota del transcriptor: se respetó la ortografía", "Proyecto Gutenberg", "[[Autor:Cervantes|Cervantes]]", "{{nop}}", "<ref>Edición de 1605.</ref>"];
+    expect(leftovers.filter((text) => !markupFor("es").test(text))).toEqual([]);
+    // Nor the '' that Gutenberg's Quijote sets as a quotation mark.
+    expect(["«Ven» —dijo el Sr. D. José—. ¿Qué? ¡Ay! Pág. 12.", "con voz humilde: ''Yo, señora, soy el gigante Caraculiambro''."].filter((text) => markupFor("es").test(text))).toEqual([]);
+    expect(markupFor().test("[Ilustración: Don Quijote]")).toBe(false);
+    // A Spanish passage pairs its «», a comillas de seguir reopening the quotation; other languages count none.
+    expect(["«Ven.»", "«Ven.", "»Siguió.»", "«Primero. »Siguió.»", "«Primero.» »Siguió.»", "Fin.»", "»—¿Quién es? —le pregunté.»"].map((text) => quotesUnpaired(text, "es"))).toEqual([false, true, false, false, false, true, false]);
+    expect(quotesUnpaired("«Ven.")).toBe(false);
+  });
+
   it("groups a poem's lines in Korean budgets, keeping line breaks", () => {
     const lines = Array.from({ length: 12 }, (_, i) => ({ verse: i + 1, text: `${i + 1}행 별 헤는 밤에 바람이 분다` }));
     const groups = groupVerses(lines, { lang: "ko", joiner: "\n" });
@@ -482,6 +646,21 @@ describe("boundary review (applying cached answers)", () => {
     const own = [{ ...unit("曰。“甲。”"), closes: "”" }, { ...unit("（乙。）"), opens: "（" }];
     expect(applyReviews(own, "史", merge(own), { joiner: "" }).units[0].text).toBe("曰。“甲。”（乙。）");
     expect(joinUnits(units[1], units[2], "")).toMatchObject({ opens: "“‘", text: "“‘古之道也。’”（一云。又云。）" });
+  });
+
+  it("drops the «» and straight marks a Spanish work added at a cut, and the () of an aside run over verses", () => {
+    // The Diario cut inside the Admiral's words, closed at the cut and reopened after it.
+    const words = [
+      { ...unit("«y un pedazo de tierra bermeja hecha en polvo y después amasada,»"), closes: "»" },
+      { ...unit("«y unas hojas secas que debe ser cosa muy apreciada entre ellos.»"), opens: "«" },
+    ];
+    expect(joinUnits(words[0], words[1], " ").text).toBe("«y un pedazo de tierra bermeja hecha en polvo y después amasada, y unas hojas secas que debe ser cosa muy apreciada entre ellos.»");
+    // A straight quotation inside a «» one, cut inside both: the marks reopen innermost last.
+    const nested = [{ ...unit('«Dijo: "No quiero,"»'), closes: '"»' }, { ...unit('«"sino que vengas."»'), opens: '«"' }];
+    expect(joinUnits(nested[0], nested[1], " ").text).toBe('«Dijo: "No quiero, sino que vengas."»');
+    expect(joinUnits({ ...unit("(Y dijo Dios:)"), closes: ")" }, { ...unit("(Sea la luz.)"), opens: "(" }, " ").text).toBe("(Y dijo Dios: Sea la luz.)");
+    // Marks that do not mirror each other are the source's own.
+    expect(joinUnits({ ...unit("«Ven,»"), closes: "»" }, { ...unit("“dijo.”"), opens: "“" }, " ").text).toBe("«Ven,» “dijo.”");
   });
 });
 
@@ -652,6 +831,7 @@ describe("seams: what a cut took out, put back by a merge", () => {
       ["ko", ["“어디 있느냐?” 재판장이 물었다. “방금 여기 있었습니다.”", "아무도 대답하지 않았다. 서기는 서류에서 고개를 들었고, 정리들은 서로 쳐다보았다.", "그때 그가 말했다."]],
       ["lzh", ["王曰。“善。”遂行。", "冬十月，地震。夏旱。民飢。", "秋七月，隕霜殺穀。"]],
       ["ja", ["「どこにいる？」と判事は尋ねた。「さっきまでここにいました。」", "誰も答えなかった。書記は書類から顔を上げ、廷吏たちは顔を見合わせた。", "そのとき彼が言った。"]],
+      ["es", ["—¿Dónde está? —preguntó el juez—. Hace un momento estaba aquí.", "Nadie respondió. El escribano levantó la vista de sus papeles, y los ujieres se miraron.", "Entonces habló él."]],
     ]) {
       const passages = groupProse(paras, { lang, min: 20, target: 30, max: 60, maxSentences: 2, minKeep: 5 });
       expect(passages.length, lang).toBeGreaterThan(2);

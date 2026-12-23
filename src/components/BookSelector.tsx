@@ -199,7 +199,7 @@ export function BookSelector({
                   <p className="micro tnum flex flex-wrap gap-x-3">
                     <span>{t.passages(work.passageCount.toLocaleString(t.numberLocale))}</span>
                     {work.isSeries && <span>{t.books(work.bookCount)}</span>}
-                    <span className="opacity-70">{t.fullText(formatBytes(work.bytes))}</span>
+                    <span className="opacity-70">{t.fullText(formatBytes(work.bytes, t.numberLocale))}</span>
                   </p>
                   <div className={`flex shrink-0 ${pending ? "" : REVEAL}`}>
                     <button

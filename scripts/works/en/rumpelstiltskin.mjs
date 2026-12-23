@@ -16,6 +16,7 @@
 // song is read whole, as the wheel's song ("Round about, round about…") already is, and the card
 // before it ends "…and singing:" as printed, without a closing ’ the text does not have.
 
+import { taleStagesFor } from "../../lib/corpus-rules.mjs";
 import { cleanInline, extractSubStory } from "../../lib/gutenberg.mjs";
 
 const START = /^RUMPELSTILTSKIN$/;
@@ -23,8 +24,11 @@ const END = /^CLEVER GRETEL$/;
 
 /** The "tale" kind's profile (TALE_CHUNKS in scripts/build-books.mjs, which does not export it). */
 const TALE_CHUNKS = { min: 60, target: 100, max: 150, maxSentences: 2, minKeep: 25, hardMax: 480 };
-/** Short tales have no chapters, so sections name the stage of the story (stageOf in scripts/build-books.mjs). */
-const TALE_STAGES = ["Beginning", "Early", "Middle", "Late", "Finale"];
+/**
+ * Short tales have no chapters, so sections name the stage of the story, the passages in five equal runs (stageOf in
+ * scripts/build-books.mjs), named as the English tales' are (taleStagesFor in scripts/lib/corpus-rules.mjs).
+ */
+const TALE_STAGES = taleStagesFor("en");
 const stageOf = (i, total) => TALE_STAGES[Math.floor((i * TALE_STAGES.length) / total)];
 
 /** The story's verses (blocks of indented lines), each as one line of text, cleaned as paragraphs are. */

@@ -25,4 +25,26 @@ describe("PassageText", () => {
     const play = renderToStaticMarkup(createElement(PassageText, { text: "KING. 王曰。", format: "play", smallHan: true, className: "body" }));
     expect(play).toContain('<span class="micro mr-1.5 font-extrabold">KING</span><span class="small-han">王曰</span>。');
   });
+
+  it("sets a play's speaker names apart, in any capitals, and nothing else", () => {
+    /** The names a play passage's lines are set apart with. */
+    const speakers = (text: string) =>
+      [...renderToStaticMarkup(createElement(PassageText, { text, format: "play", lang: "es", className: "body" })).matchAll(/font-extrabold">([^<]*)</g)].map(([, name]) => name);
+    const lines = [
+      "HAMLET. To be, or not to be, that is the question:",
+      "FIRST WITCH. When shall we three meet again",
+      "MACBETH, LENNOX. What’s the matter?",
+      "PÁRMENO. ¿Qué dizes, señor?",
+      "DOÑA FRANCISCA. ¿No han venido todavía?",
+      "ORTUÑO. Está, con la edad, más grave.",
+      "REGIDOR 1.º. Católico rey Fernando,",
+      "SOLDADO 1º. Aquí está.",
+      "LUCRECIA, MELIBEA. ¡Ay, señora!",
+    ];
+    expect(speakers(lines.join("\n"))).toEqual(["HAMLET", "FIRST WITCH", "MACBETH, LENNOX", "PÁRMENO", "DOÑA FRANCISCA", "ORTUÑO", "REGIDOR 1.º", "SOLDADO 1º", "LUCRECIA, MELIBEA"]);
+    // A line that only opens in capitals, a single letter, a name with no full stop and space after it, and any
+    // speaker in a work that is not a play keep their text as it is.
+    expect(speakers("A. Bien.\nEl Rey. Ya.\nREY: Ya.\nVIVA ESPAÑA.\nde nuevo.")).toEqual([]);
+    expect(renderToStaticMarkup(createElement(PassageText, { text: "PÁRMENO. Sí.", format: "prose", className: "body" }))).not.toContain("font-extrabold");
+  });
 });

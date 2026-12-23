@@ -40,6 +40,90 @@ export const JA_RUNS_ON = /^(?:と(?!ころ|にかく|もかく|もあれ|ても
 const JA_BARE_RUNS_ON = /^[\p{Script=Hiragana}\p{Pe}\p{Pf}\p{Po}\p{Pd}]/u;
 /** The opening mark of each closing one a Japanese sentence may end with. */
 const JA_OPENERS = { "」": "「", "』": "『", "）": "（", "〕": "〔", "】": "【", "〉": "〈", "》": "《", "”": "“" };
+// Spanish (es) ends a sentence as English does, with » among the closing marks, and the next one opens with a capital
+// (Á, Ñ and the rest) or a digit, behind any ¿ ¡ « “ ( or the dash of a line of dialogue, which a space may follow
+// ("— ¿Quién?"). A ? or ! before a lower-case word ends no sentence, so a run of questions or cries written as one
+// sentence stays one (¿Quién era? ¿de dónde venía?; ¡Ay! ¡qué dolor!), and a dash before a lower-case word opens the
+// narrator's incise (—¿Quién es? —preguntó el cura), not a sentence.
+const ES_BOUNDARY = /([.!?]+|…|\.{3})(["'”’»)\]]*)(\s+)(?=(?:[¿¡«“"'‘(\[]|[—–]\s?)*[\p{Lu}0-9])/gu;
+/**
+ * Spanish words a full stop never ends a sentence after: titles and forms of address (Sr., Dña., Vd., Excmo.), the
+ * doubled capitals of plural ones (SS. MM., VV. EE., RR. PP.), the a. and d. of a. C. and d. C., and the
+ * abbreviations of references (pág., núm., art.). An initial is one too (J. Hernández, D. Quijote, S. M.). The
+ * English list is not used: no, col and the like are Spanish words, and "No." often ends a sentence. Nor is etc.: in
+ * the Spanish sources every etc. before a capital ends its sentence, its full stop serving as the sentence's
+ * (Escribió muchas cosas, etc. Después murió).
+ */
+const ES_ABBREVIATIONS = new Set([
+  "sr", "sra", "srta", "sres", "sras", "dª", "dña", "vd", "ud", "vds", "uds", "excmo", "excma", "excmos", "excmas",
+  "ilmo", "ilma", "ilmos", "ilmas", "dr", "dra", "lic", "sto", "sta", "fr", "a", "d", "pág", "págs", "cap", "núm",
+  "núms", "art", "arts", "aa", "ee", "mm", "pp", "rr", "ss", "vv",
+]);
+
+/**
+ * True when Spanish `text` ends with a word a full stop after it does not end a sentence after: one of
+ * ES_ABBREVIATIONS or of `abbreviations`, an initial, or initials run together (S.M., D.ª).
+ */
+function endsWithAbbreviationEs(text, abbreviations) {
+  const word = /(\p{L}[\p{L}.]*)$/u.exec(text)?.[1] ?? "";
+  return ES_ABBREVIATIONS.has(word.toLowerCase()) || abbreviations?.has(word.toLowerCase()) || /^\p{Lu}$/u.test(word) || /^(?:\p{L}\.)+\p{L}$/u.test(word);
+}
+
+/**
+ * The number of a paragraph or an item, which the full stop after it never makes a sentence of its own: a number
+ * ("3."), an ordinal ("1.º.", "2º."), a Roman numeral ("II.") or a letter or number with its parenthesis ("a).").
+ * A statute's numbered paragraph opens with one ("3. Para el conocimiento…"), and where the number ended a
+ * sentence, groupStatute (scripts/works/es/_statute.mjs) could cut the paragraph off from it. The Roman numeral
+ * must be a well-formed one, so that a word in capitals such as LID is not taken for one.
+ */
+const ES_PARAGRAPH_NUMBER = /^(?:\d+(?:\.?[ºª])?|(?=[IVXLCDM])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|(?:\p{L}|\d+)\))$/u;
+
+/**
+ * True when the » at `i` in Spanish `text` is a comillas de seguir rather than a closing mark: set before a word, or a
+ * mark that opens one, at the start of a paragraph or after the space a passage joins paragraphs with, it carries a
+ * quotation on over several paragraphs («… / »… / »…»), and so reopens it, as English reopens “ on each paragraph.
+ * Nineteenth-century prints also set it right after the dash that opens a line of dialogue (—»Aquel cirrus negro…),
+ * and may run such lines on after the sentence before with no space (—»¿Qué gato?—»¿O la gata?), as La Regenta
+ * does. The corpus checks read «» by it too (quotesUnpaired in scripts/lib/corpus-rules.mjs).
+ */
+export const continuesAngle = (text, i) => {
+  if (text[i] !== "»" || !/[\p{L}\p{N}¿¡«“"‘(\[—–]/u.test(text[i + 1] ?? "")) return false;
+  const opensLine = (at) => at === 0 || /\s/.test(text[at - 1]);
+  return opensLine(i) || (/[—–]/.test(text[i - 1] ?? "") && (opensLine(i - 1) || /[.!?…]/.test(text[i - 2] ?? "")));
+};
+
+/**
+ * How many dialogue incises are open at each index of a Spanish text (before the character there), counting only
+ * those that close in it. An incise opens with a dash before a lower-case word, the narrator's words set into a line
+ * of dialogue or an aside set into a sentence (—Ya voy —dijo él—. Espera; Don Quijote —que así se llamaba— salió),
+ * and closes at the next dash, set against the word before it. The dash that opens a line of dialogue opens none,
+ * and a next dash after a space opens something else (—Ven —dijo él. —Ya voy): that incise ran to the end of its
+ * sentence.
+ */
+function inciseDepths(text) {
+  const depths = new Array(text.length + 1).fill(0);
+  const dashes = [...text.matchAll(/[—–]/g)].map(({ index }) => index);
+  const speech = text.search(/\S/);
+  for (let k = 0; k < dashes.length - 1; k++) {
+    const [at, close] = [dashes[k], dashes[k + 1]];
+    if (at === speech || !/\p{Ll}/u.test(text[at + 1] ?? "") || /\s/.test(text[close - 1])) continue;
+    // Open after the opening dash up to and including the closing one, which opens nothing itself.
+    depths[at + 1]++;
+    depths[close + 1]--;
+    k++;
+  }
+  for (let i = 1; i < depths.length; i++) depths[i] += depths[i - 1];
+  return depths;
+}
+
+/**
+ * How many quotations or incises are open at each index of a Spanish text, counting only those that close in it: the
+ * «» and “” (a comillas de seguir opening one), and the dialogue incises (inciseDepths).
+ */
+function spanishDepths(text) {
+  const quotes = closedQuoteDepths(text, "«“", "»”", (i) => continuesAngle(text, i));
+  return inciseDepths(text).map((depth, i) => depth + quotes[i]);
+}
 
 /**
  * Where the quotation or bracket closed by the mark at `at` opens in `text`, or -1 when it opens before the
@@ -60,15 +144,17 @@ function openerOf(text, at) {
  * How many quotations are open at each index of a Japanese text (before the character there), counting
  * only the 「」 and 『』 that close in it: one left open runs on into the next paragraph, and nothing here
  * says where it ends. A closing mark closes the nearest open quotation of its kind; any opened inside it
- * and never closed stay uncounted.
+ * and never closed stay uncounted. Another language gives its own marks, each opening mark of `opens` at the
+ * index of its closing one in `closes`, and where a closing mark opens a quotation instead (`reopens(i)`: a
+ * Spanish comillas de seguir).
  */
-function closedQuoteDepths(text) {
+function closedQuoteDepths(text, opens = "「『", closes = "」』", reopens = () => false) {
   const depths = new Array(text.length + 1).fill(0);
   /** Open quotations, innermost last: [index, kind]. */
   const open = [];
   for (let i = 0; i < text.length; i++) {
-    const opening = "「『".indexOf(text[i]);
-    const closing = "」』".indexOf(text[i]);
+    const closing = closes.indexOf(text[i]);
+    const opening = closing >= 0 && reopens(i) ? closing : opens.indexOf(text[i]);
     if (opening >= 0) open.push([i, opening]);
     else if (closing >= 0) {
       const at = open.findLastIndex(([, kind]) => kind === closing);
@@ -110,8 +196,10 @@ export const proseOnly = (text) => text.replace(/\n```\n[\s\S]*?\n```/g, " ").re
  * `abbreviations` adds words that never end a sentence; `digitStarts: false` never starts one with
  * a digit (legal citations: "Ga. 1871", "Stat. 23"). With `codeSpans`, a sentence may open with a
  * `code span`, and code blocks stay whole at the end of the last sentence. `lang` is the text's
- * language ("ko" uses Korean rules, "lzh" classical Chinese ones, "ja" Japanese ones; anything else,
- * English). Japanese never ends a sentence inside a quotation that closes later in the text
+ * language ("ko" uses Korean rules, "lzh" classical Chinese ones, "ja" Japanese ones, "es" Spanish ones;
+ * anything else, English). Spanish never ends a sentence inside a «» or “” quotation or a dialogue incise
+ * (—dijo él—) that closes later in the text, and cuts such a sentence longer than `wholeQuoteMax` characters
+ * as Japanese does below. Japanese never ends a sentence inside a quotation that closes later in the text
  * (「行こう。早く。」と言った。 is one sentence), unless the sentence holding it would be longer than
  * `wholeQuoteMax` characters: such a sentence is cut at the quotation's own sentence ends instead, as the
  * other languages cut every quotation; a piece still too long is also cut where a quotation set in its
@@ -129,9 +217,10 @@ export function splitSentences(text, { abbreviations, digitStarts = true, codeSp
   }
   const korean = lang === "ko";
   const japanese = lang === "ja";
-  const boundary = lang === "lzh" ? LZH_BOUNDARY : japanese ? JA_BOUNDARY : korean ? KO_BOUNDARY : codeSpans ? CODE_BOUNDARY : BOUNDARY;
-  // With no room for a whole quotation, Japanese cuts inside quotations as the other languages do.
-  const depths = japanese && wholeQuoteMax > 0 ? closedQuoteDepths(text) : undefined;
+  const spanish = lang === "es";
+  const boundary = lang === "lzh" ? LZH_BOUNDARY : japanese ? JA_BOUNDARY : korean ? KO_BOUNDARY : spanish ? ES_BOUNDARY : codeSpans ? CODE_BOUNDARY : BOUNDARY;
+  // With no room for a whole quotation, Japanese and Spanish cut inside quotations as the other languages do.
+  const depths = wholeQuoteMax > 0 ? (japanese ? closedQuoteDepths(text) : spanish ? spanishDepths(text) : undefined) : undefined;
   const sentences = [];
   let start = 0;
   boundary.lastIndex = 0;
@@ -165,13 +254,21 @@ export function splitSentences(text, { abbreviations, digitStarts = true, codeSp
       // Not after a bare 。, after which a sentence may open with と as well (…来なかった。といって、…).
       if ((closers !== "" || !punct.includes("。")) && JA_RUNS_ON.test(after)) continue;
     }
+    // Spanish: never inside a quotation or an incise that closes later («Ven. Ya», dijo; —Ya voy —dijo él. Y luego—: Ven).
+    if (spanish && depths?.[match.index + punct.length + match[2].length] > 0) continue;
     // Never inside a `code span` (an odd number of backticks before the boundary).
     if (codeSpans && (text.slice(0, match.index + punct.length + match[2].length).match(/`/g) ?? []).length % 2 === 1) continue;
     if (punct === "." && match[2] === "") {
       if (!digitStarts && /\d/.test(text[match.index + match[0].length])) continue;
-      const word = /([A-Za-z][A-Za-z.]*)$/.exec(text.slice(start, match.index))?.[1] ?? "";
-      if (ABBREVIATIONS.has(word.toLowerCase()) || abbreviations?.has(word.toLowerCase()) || /^[A-Z]$/.test(word) || /^(?:[A-Za-z]\.)+[A-Za-z]$/.test(word)) {
-        continue; // "Mr. Holmes", "J. H. Watson", "i.e. this"
+      if (spanish) {
+        const before = text.slice(start, match.index);
+        if (endsWithAbbreviationEs(before, abbreviations)) continue; // "Sr. D. Quijote", "pág. 12"
+        if (ES_PARAGRAPH_NUMBER.test(before.trim())) continue; // "3. Para el conocimiento…", "II. De los jueces"
+      } else {
+        const word = /([A-Za-z][A-Za-z.]*)$/.exec(text.slice(start, match.index))?.[1] ?? "";
+        if (ABBREVIATIONS.has(word.toLowerCase()) || abbreviations?.has(word.toLowerCase()) || /^[A-Z]$/.test(word) || /^(?:[A-Za-z]\.)+[A-Za-z]$/.test(word)) {
+          continue; // "Mr. Holmes", "J. H. Watson", "i.e. this"
+        }
       }
     }
     const end = match.index + punct.length + match[2].length;
@@ -194,19 +291,26 @@ export function splitSentences(text, { abbreviations, digitStarts = true, codeSp
 
 // ── Quotation tracking ────────────────────────────────────────────────────────
 
-export const QUOTE_MARKS = { curly: ["“", "”"], straight: ['"', '"'], single: ["‘", "’"], corner: ["「", "」"], whiteCorner: ["『", "』"] };
+export const QUOTE_MARKS = { curly: ["“", "”"], straight: ['"', '"'], single: ["‘", "’"], corner: ["「", "」"], whiteCorner: ["『", "』"], angle: ["«", "»"] };
 
-/** Picks a text's primary quotation style from whichever opening mark it uses most. */
+/**
+ * Picks a text's primary quotation style from whichever opening mark it uses most. The «» of Spanish open with « and
+ * with each » that reopens a quotation in a new paragraph (continuesAngle), which in Gutenberg's Quijote outnumber the
+ * « four to one; they come last, so a text with none of any mark keeps the curly style it always had.
+ */
 export function detectQuoteStyle(text) {
   const count = (re) => (text.match(re) ?? []).length;
-  const counts = { curly: count(/“/g), straight: count(/"/g), single: count(/‘/g), corner: count(/「/g), whiteCorner: count(/『/g) };
+  const reopened = [...text.matchAll(/»/g)].filter(({ index }) => continuesAngle(text, index)).length;
+  const counts = { curly: count(/“/g), straight: count(/"/g), single: count(/‘/g), corner: count(/「/g), whiteCorner: count(/『/g), angle: count(/«/g) + reopened };
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
 }
 
 /**
  * Returns how many quotations are still open after `text`, starting from `depth`. Straight quotes
  * open after a space, bracket or dash and close otherwise; a single-style ’ only closes when it is
- * not an apostrophe inside or at the end of a word ("Hansel’s", "dwarfs’ house").
+ * not an apostrophe inside or at the end of a word ("Hansel’s", "dwarfs’ house"). A Spanish » that
+ * carries a quotation on into another paragraph (continuesAngle) opens it where none is open, and
+ * leaves it open where one is.
  */
 export function quoteDepthAfter(text, style, depth = 0) {
   return scanQuotes(text, style, depth).depth;
@@ -241,6 +345,10 @@ function scanQuotes(text, style, depth) {
       const opens = i === 0 || /[\s(\[]/.test(prev) || (/[—-]/.test(prev) && /[\p{L}\p{N}]/u.test(next));
       if (opens) depth++;
       else closeOne();
+    } else if (style === "angle") {
+      if (ch === open) depth++;
+      else if (ch === close && continuesAngle(text, i)) depth = Math.max(depth, 1);
+      else if (ch === close) closeOne();
     } else {
       // ’ doubles as the apostrophe, so it only ever closes a quotation that is open.
       if (ch === "‘") depth++;
@@ -255,14 +363,16 @@ function scanQuotes(text, style, depth) {
 const ENDS = /(?:[.!?…]|[—―])[\s'"’”」』〉》)\]*_]*$/;
 const LZH_ENDS = /(?:[.!?…。！？]|[—―])[\s'"’”」』〉》)\]*_]*$/;
 const JA_ENDS = /(?:[.!?…‥。！？‼⁇⁈⁉]|[—―]|[」』])[\s'"’”」』〉》)\]*_）〕】]*$/;
+const ES_ENDS = /(?:[.!?…]|[—―])[\s'"’”»)\]*_]*$/;
 
 /**
  * True when text ends a sentence: terminal punctuation or a broken-off dash, optionally inside
  * closing quotes/brackets. A trailing colon, semicolon or comma means the sentence runs on.
  * Classical Chinese (`lang` "lzh") also ends one with the full-width 。！？, and Japanese ("ja") with those,
- * ‼ and the like, or a closing 」 or 』 with no mark before it (「そうか」).
+ * ‼ and the like, or a closing 」 or 』 with no mark before it (「そうか」). Spanish ("es") closes a sentence
+ * with » too («¡Vamos!»).
  */
-export const endsSentence = (text, lang = "en") => (lang === "ja" ? JA_ENDS : lang === "lzh" ? LZH_ENDS : ENDS).test(text.trim());
+export const endsSentence = (text, lang = "en") => (lang === "ja" ? JA_ENDS : lang === "lzh" ? LZH_ENDS : lang === "es" ? ES_ENDS : ENDS).test(text.trim());
 
 // Latin text at the end of a piece (a letter or digit, then only ASCII punctuation or closing quotes: "vivre.")
 // and at the start of one (opening punctuation, then a letter or digit). Full-width letters (こころ's Ｋ) are set
@@ -610,27 +720,43 @@ export function groupVerses(verses, options = {}) {
   return groups;
 }
 
-/**
- * Play passages are cut by line count, so a quoted speech-within-a-speech can be split; close or
- * reopen the curly quotation marks so each passage stays balanced.
- */
-export function balanceQuotes(text) {
+/** How many «» quotations are open after `text`, from `open` before it: each « opens one, and each » closes one. */
+const anglesAfter = (text, open) => [...text.matchAll(/[«»]/g)].reduce((depth, [mark]) => (mark === "«" ? depth + 1 : Math.max(0, depth - 1)), open);
+
+/** The marks that balance a play passage's quotations, { reopen, close }, to set before and after it (see balanceQuotes). */
+function quoteBalance(text, lang, open) {
   const opens = (text.match(/“/g) ?? []).length;
   const closes = (text.match(/”/g) ?? []).length;
-  if (opens > closes) return text + "”".repeat(opens - closes);
-  if (closes > opens) return "“".repeat(closes - opens) + text;
-  return text;
+  const reopen = closes > opens ? "“".repeat(closes - opens) : "";
+  const close = opens > closes ? "”".repeat(opens - closes) : "";
+  if (lang !== "es") return { reopen, close };
+  return { reopen: `${"«".repeat(open)}${reopen}`, close: `${close}${"»".repeat(anglesAfter(text, open))}` };
+}
+
+/**
+ * Play passages are cut by line count, so a quoted speech-within-a-speech can be split; close or
+ * reopen the quotation marks so each passage stays balanced: the curly ones by their count in the
+ * passage, and in Spanish (`lang` "es") the «» too, in which a play quotes songs, coplas and speeches
+ * over many lines of verse, so that a passage may fall wholly inside one. `open` is how many «» are
+ * open before the passage (read from the start of its scene, each « opening one and each » closing
+ * one): the passage reopens them, and closes those still open at its end, outside the “”. A » that
+ * carries a quotation on over several paragraphs, as Spanish prose sets one (continuesAngle), is read
+ * as closing it.
+ */
+export function balanceQuotes(text, { lang = "en", open = 0 } = {}) {
+  const { reopen, close } = quoteBalance(text, lang, open);
+  return `${reopen}${text}${close}`;
 }
 
 export const PLAY_DEFAULTS = { min: 120, max: 280, maxLines: 6, minKeep: 30, sentenceMax: 520, sentenceMaxLines: 12, proseWidth: Infinity };
 
 /**
- * A paragraph of prose as pieces of about `width` characters (a line of the source) that end at a
+ * A paragraph of prose in `lang` as pieces of about `width` characters (a line of the source) that end at a
  * sentence, else at a comma, colon or semicolon.
  */
-function prosePieces(paragraph, width) {
+function prosePieces(paragraph, width, lang) {
   if (paragraph.length <= width) return [paragraph];
-  return splitSentences(paragraph).flatMap((sentence) =>
+  return splitSentences(paragraph, { lang }).flatMap((sentence) =>
     sentence.split(/(?<=[,;:])\s+/).reduce((pieces, part) => {
       if (pieces.length && pieces.at(-1).length + 1 + part.length <= width) pieces[pieces.length - 1] += ` ${part}`;
       else pieces.push(part);
@@ -643,20 +769,34 @@ function prosePieces(paragraph, width) {
  * Groups dramatic lines: 2–6 consecutive lines of a speech, or a short exchange of several
  * speeches, targeting ~120–280 characters. Input: [{ speaker, lines: string[] }] for one scene.
  * Output text uses "\n" between verse lines and "SPEAKER. " at the start of each speech segment;
- * prose lines (starting lower-case) are joined to the previous line with a space. A line longer than
- * `proseWidth` is a paragraph of prose (parsePlay joins a play's wrapped prose into one line): it is
- * cut into pieces about that long at its sentences and clauses (prosePieces), grouped as lines are and
- * joined with a space on the card, so a passage of prose ends where a sentence does. Like verses, a
+ * prose lines (starting lower-case) are joined to the previous line with a space, but in Spanish,
+ * whose verse opens a line in lower case wherever it carries a sentence on ("¿Sabe el maestre que
+ * estoy / en la villa?") and whose modules give prose as whole paragraphs, every line keeps its own
+ * line. A line longer than `proseWidth` is a paragraph of prose (parsePlay joins a play's wrapped
+ * prose into one line): it is cut into pieces about that long at its sentences and clauses
+ * (prosePieces), grouped as lines are and joined with a space on the card, so a passage of prose
+ * ends where a sentence does. Like verses, a
  * passage keeps going to the end of the speaker's sentence, within `sentenceMax` characters and
  * `sentenceMaxLines` lines. A passage shorter than `minKeep` (a scene's last words, a short speech
  * before one too long to share its card) joins the one before it, or the one after it when it comes
- * first. When a passage carries on a quotation, the mark that balances it goes after the speaker's name.
+ * first. When a passage carries on a quotation, the mark that balances it goes after the speaker's name
+ * (balanceQuotes: in Spanish the «» too, read over the scene's lines before the passage).
+ * `lang` scales the character budgets, all but `proseWidth`, which measures the source (see LANGUAGE_SCALE),
+ * and sets where a line ends a sentence and where prose is cut (endsSentence, splitSentences).
  */
 export function groupPlayLines(speeches, options = {}) {
-  const { min, max, maxLines, minKeep, sentenceMax, sentenceMaxLines, proseWidth } = { ...PLAY_DEFAULTS, ...options };
+  const { lang = "en", ...rest } = options;
+  const settings = { ...PLAY_DEFAULTS, ...rest };
+  for (const key of ["min", "max", "minKeep", "sentenceMax"]) settings[key] = Math.round(settings[key] * scaleFor(lang));
+  const { min, max, maxLines, minKeep, sentenceMax, sentenceMaxLines, proseWidth } = settings;
+  const sentenceEnds = (line) => endsSentence(line, lang);
+  /** A line that opens in lower case runs on after the one before, as English prose wrapped in its lines does (see above). */
+  const runsOnByCase = (line) => lang !== "es" && /^[a-z]/.test(line);
   const groups = [];
   let items = [];
   let length = 0;
+  /** How many «» quotations are open before the next line (see balanceQuotes). */
+  let angles = 0;
 
   const render = (lines) => {
     let text = "";
@@ -666,7 +806,7 @@ export function groupPlayLines(speeches, options = {}) {
         text += `${text ? "\n" : ""}${item.speaker}. ${item.line}`;
         lastSpeech = item.speech;
       } else {
-        text += item.runsOn || /^[a-z]/.test(item.line) ? ` ${item.line}` : `\n${item.line}`;
+        text += item.runsOn || runsOnByCase(item.line) ? ` ${item.line}` : `\n${item.line}`;
       }
     }
     return text;
@@ -674,10 +814,10 @@ export function groupPlayLines(speeches, options = {}) {
   /** A group of lines as its passage: rendered, with its quotation marks balanced after the first speaker's name. */
   const shown = (lines) => {
     const text = render(lines);
-    const balanced = balanceQuotes(text);
-    if (!balanced.startsWith("“") || text.startsWith("“")) return balanced;
+    const { reopen, close } = quoteBalance(text, lang, lines[0].angles);
+    if (!reopen || text.startsWith("“")) return `${reopen}${text}${close}`;
     const label = `${lines[0].speaker}. `;
-    return `${label}${balanced.slice(0, balanced.length - text.length)}${text.slice(label.length)}`;
+    return `${label}${reopen}${text.slice(label.length)}${close}`;
   };
   const flush = (count = items.length) => {
     if (items.length === 0) return;
@@ -687,7 +827,7 @@ export function groupPlayLines(speeches, options = {}) {
   };
   /** When a sentence outruns the caps, break after the last line ending a sentence, else a clause, else a phrase. */
   const lastPause = () => {
-    for (const ends of [endsSentence, (line) => /[;:]['"’”)\]]*$/.test(line.trim()), (line) => /,['"’”)\]]*$/.test(line.trim())]) {
+    for (const ends of [sentenceEnds, (line) => /[;:]['"’”)\]]*$/.test(line.trim()), (line) => /,['"’”)\]]*$/.test(line.trim())]) {
       // Only where the passage before the break is still a playable size.
       for (let k = items.length - 2; k >= 0; k--) if (ends(items[k].line) && render(items.slice(0, k + 1)).length >= min / 2) return k + 1;
     }
@@ -696,15 +836,16 @@ export function groupPlayLines(speeches, options = {}) {
 
   speeches.forEach((speech, s) => {
     if (length >= min) flush();
-    const lines = speech.lines.flatMap((paragraph) => prosePieces(paragraph, proseWidth).map((line, i) => ({ line, runsOn: i > 0 })));
+    const lines = speech.lines.flatMap((paragraph) => prosePieces(paragraph, proseWidth, lang).map((line, i) => ({ line, runsOn: i > 0 })));
     for (const { line, runsOn } of lines) {
       const next = length + line.length + 1;
       const last = items.at(-1);
-      const canFinish = last?.speech === s && !endsSentence(last.line) && next <= sentenceMax && items.length < sentenceMaxLines;
+      const canFinish = last?.speech === s && !sentenceEnds(last.line) && next <= sentenceMax && items.length < sentenceMaxLines;
       if (items.length > 0 && (items.length >= maxLines || next > max) && !canFinish) {
-        flush(last.speech === s && !endsSentence(last.line) ? lastPause() : items.length);
+        flush(last.speech === s && !sentenceEnds(last.line) ? lastPause() : items.length);
       }
-      items.push({ speaker: speech.speaker, line, speech: s, runsOn });
+      items.push({ speaker: speech.speaker, line, speech: s, runsOn, angles });
+      angles = anglesAfter(line, angles);
       length += line.length + 1;
     }
   });

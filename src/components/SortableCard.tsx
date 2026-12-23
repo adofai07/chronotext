@@ -36,8 +36,10 @@ export interface CardFaceProps {
 
 const hairline = "color-mix(in srgb, currentColor 35%, transparent)";
 
-// Play passages put each speech on its own line as "SPEAKER. text".
-const SPEAKER_RE = /^([A-Z][A-Z’' ]*[A-Z])\. /;
+// Play passages put each speech on its own line as "SPEAKER. text": a name in capitals, accented ones included
+// (PÁRMENO, DOÑA FRANCISCA), with apostrophes and spaces, a comma between the names of those who speak together
+// (MACBETH, LENNOX; LUCRECIA, MELIBEA), and a number with its ordinal sign at the end (REGIDOR 1.º, SOLDADO 1º).
+const SPEAKER_RE = /^(\p{Lu}[\p{Lu}’', ]*(?:\p{Lu}|\d\.?º))\. /u;
 // Code (PEPs): a fenced block "\n```\n…\n```" (odd parts after splitting) and `code spans`.
 const CODE_BLOCK_RE = /\n```\n([\s\S]*?)\n```[ \n]?/;
 const CODE_SPAN_RE = /`([^`\n]+)`/;

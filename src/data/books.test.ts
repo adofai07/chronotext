@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { samplePassages } from "../utils/gameEngine";
 import { CATALOG } from "./catalog";
 import { decodeSections, decodeWork } from "./decode";
-import { endsComplete, markupFor, taleStagesFor } from "../../scripts/lib/corpus-rules.mjs";
+import { endsComplete, markupFor, quotesUnpaired, taleStagesFor } from "../../scripts/lib/corpus-rules.mjs";
 import { readerLength, scaled } from "../../scripts/lib/languages.mjs";
 import { PASSAGE_END as HANJUNGNOK_PASSAGE_END } from "../../scripts/works/ko/_endings.mjs";
 import { LOCALE_LANGUAGES, LOCALES, localeOf } from "../i18n/strings";
@@ -29,8 +29,11 @@ const fromModule = async <T = RegExp>(module: string, name = "PASSAGE_END") =>
  * 。; たけくらべ's clauses, since 一葉 sets almost no 。 (66, to 1,479 、); and 春琴抄's sentences, which 谷崎 often
  * ends without a mark. Others also end a passage where no sentence ends: on an item of a statute's list, which is
  * written without a period ('1. 내무부': the laws and the constitutions); on unpunctuated verse (遠野物語's song of
- * tale 119, おくのほそ道, 竹取物語); on the direction in （…） that 藪の中 sets after a sentence; and on the comma at
- * which 人間失格 and 斜陽 cut a sentence longer than a card, or 斜陽's sign-offs.
+ * tale 119, おくのほそ道, 竹取物語); on the direction in （…） that 藪の中 sets after a sentence; on the comma at
+ * which 人間失格 and 斜陽 cut a sentence longer than a card, or 斜陽's sign-offs; and on a constitution's title, where
+ * the decree that promulgates it ends on it ('…decretan y sancionan la siguiente' / 'CONSTITUCIÓN DE LA MONARQUÍA
+ * ESPAÑOLA'), by the rule of the Spanish statutes (scripts/works/es/_statute.mjs), which the Ley de Enjuiciamiento
+ * Criminal shares and which takes no comma for a letter's closing line, since a statute has none.
  */
 const OWN_ENDINGS: Record<string, RegExp> = {
   "krv-bible": await fromModule("ko/krv-bible", "SENTENCE_END"),
@@ -46,11 +49,18 @@ const OWN_ENDINGS: Record<string, RegExp> = {
   "yabu-no-naka": await fromModule("ja/yabu-no-naka"),
   "ningen-shikkaku": await fromModule("ja/ningen-shikkaku"),
   shayo: await fromModule("ja/shayo"),
+  "constituciones-espanolas": await fromModule("es/constituciones-espanolas"),
+  "ley-de-enjuiciamiento-criminal": await fromModule("es/ley-de-enjuiciamiento-criminal"),
 };
 /** The share of 福翁自伝's passages that may end inside a sentence, as its module gives it (see the cut-off test). */
 const FUKUO_JIDEN_CUT_LIMIT = await fromModule<number>("ja/fukuo-jiden", "CUT_LIMIT");
 /** The share of 源氏物語's passages that may end inside a sentence, as its module gives it (see the cut-off test). */
 const GENJI_MONOGATARI_CUT_LIMIT = await fromModule<number>("ja/genji-monogatari", "CUT_LIMIT");
+/**
+ * The share of the Ley de Enjuiciamiento Criminal's passages that may end inside a sentence, as its module gives it
+ * (see the cut-off test).
+ */
+const LECRIM_CUT_LIMIT = await fromModule<number>("es/ley-de-enjuiciamiento-criminal", "CUT_LIMIT");
 /**
  * Works whose print opens quotations it seldom closes, so a passage may leave a 「 open, though every 」 in it still
  * closes a 「 before it (`node scripts/check-book.mjs <id> --unclosed-quotes`): 福翁自伝 opens reported speech with
@@ -99,8 +109,10 @@ const SIXTH_WAVE = [
  * Short tales, cut one or two sentences to a passage (TALE_CHUNKS in scripts/build-books.mjs). An English tale's
  * sections are the five stages of the story (Beginning … Finale); so are a Japanese story's when it has no parts of
  * its own, in Japanese (冒頭 … 結末: TALE_STAGES in scripts/lib/corpus-rules.mjs), and one with parts keeps them
- * (蜘蛛の糸, ごん狐, 赤い蝋燭と人魚, 藪の中's testimonies). The Little Mermaid is long enough for the rules of the rest
- * too (336 passages), and keeps the stages of a tale.
+ * (蜘蛛の糸, ごん狐, 赤い蝋燭と人魚, 藪の中's testimonies); and so are a Spanish tale's, in Spanish (Comienzo …
+ * Final). Sor Juana's letter to the bishop is no tale, but it has no parts either and is cut as one. The Little
+ * Mermaid and Sor Juana's letter are long enough for the rules of the rest too (336 and 323 passages), and keep the
+ * stages of a tale.
  */
 const SHORT_TALES = new Set([
   "jack-and-the-beanstalk", "hansel-and-gretel", "cinderella", "snow-white", "peter-rabbit", "three-little-pigs",
@@ -109,6 +121,7 @@ const SHORT_TALES = new Set([
   "rashomon", "hana", "sangetsuki", "remon", "hashire-merosu", "maihime", "takasebune", "sansho-dayu", "ningen-isu",
   "oshie-to-tabisuru-otoko", "sero-hiki-no-goshu", "chumon-no-oi-ryoriten", "tebukuro-wo-kai-ni",
   "kumo-no-ito", "gongitsune", "akai-rosoku-to-ningyo", "yabu-no-naka",
+  "raton-perez", "respuesta-a-sor-filotea",
 ]);
 /**
  * Short works: whole works shorter than the 250 passages a full text has, kept apart because their own units are
@@ -123,7 +136,13 @@ const SHORT_WORKS = new Set([
   "yongbieocheonga", "worincheongangjigok", "hunminjeongeum",
   "jigokuhen", "takekurabe", "sakura-no-mori-no-mankai-no-shita", "oku-no-hosomichi", "taketori-monogatari",
 ]);
-const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|\*\*\*/i;
+/**
+ * What Project Gutenberg's files add to a text: its name and site, and three asterisks (its *** START / *** END
+ * markers, a row of asterisks), but not where they follow a letter or "de": there they stand for a name the print
+ * suppresses ("el señor de M***", "la condesa de ***": María, the Episodios Nacionales). scripts/check-book.mjs has
+ * the same rule.
+ */
+const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|(?<!\p{L}|\bde )\*\*\*/iu;
 /** PEPs name code (__init__, {name}, <stdint.h>), so only leftover reStructuredText counts there. */
 const PEP_MARKUP = /\[Illustration|\[Footnote|&(nbsp|amp|quot|lt|gt|#\d+);|``|:[a-z]+:`|`_/;
 /** PEP passages carry code ("\n```\n…\n```" blocks and `spans`); prose checks look past it. */
@@ -136,6 +155,14 @@ const withoutCode = (text: string) => text.replace(CODE_BLOCKS, " [code]").repla
  * many merges a work gets; for a work with none, it is the share of its passages.
  */
 const unitCountOf = (id: string) => CATALOG.find((w) => w.id === id)!.unitCount;
+
+/**
+ * Lets the worker read its messages before each test. Vitest runs synchronous tests one after another without
+ * returning to the event loop, so the worker cannot read the replies to the progress it reports; once this file's
+ * tests run for over a minute in a row, as they do with the whole catalog, such a reply times out ("Timeout calling
+ * onTaskUpdate") and fails the run, though every test passes.
+ */
+beforeEach(() => new Promise<void>((resolve) => setImmediate(resolve)));
 
 describe("decodeWork", () => {
   const compact: CompactWork = {
@@ -250,6 +277,13 @@ describe("full-text catalog", () => {
   });
 });
 
+describe("boilerplate", () => {
+  it("takes Gutenberg's asterisks for boilerplate, but not those that stand for a name the print suppresses", () => {
+    expect(["*** START: FULL LICENSE ***", "***", "*****", "Fin del capítulo.\n***\nCapítulo II"].filter((text) => !BOILERPLATE.test(text))).toEqual([]);
+    expect(["—¡Opa! —dijo el señor de M***—, madruga usted", "las arias del piano de U***:", "la condesa de ***, persona discreta", "Saliendo a la llanura de *** después"].filter((text) => BOILERPLATE.test(text))).toEqual([]);
+  });
+});
+
 describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id, meta) => {
   const compact = read(id);
   const passages = decodeWork(compact, meta.isSeries);
@@ -273,8 +307,8 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
   it("has substantial full-text coverage", () => {
     const size = meta.unitCount;
     if (SHORT_TALES.has(id)) {
-      // Short tales use the tight 1–2 sentence profile and the five stages of the story as sections, in English or in
-      // Japanese; a Japanese story with parts of its own (two or more) keeps them instead.
+      // Short tales use the tight 1–2 sentence profile and the five stages of the story as sections, in English,
+      // Japanese or Spanish; a Japanese story with parts of its own (two or more) keeps them instead.
       expect(size).toBeGreaterThanOrEqual(18);
       const labels = compact.sections.map(([, label]) => label);
       const stages = taleStagesFor(meta.language);
@@ -294,8 +328,9 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
     passages.forEach((p, i) => {
       // A PEP may legitimately print "******" (it never came from Gutenberg).
       expect(p.text, p.id).not.toMatch(id === "python-peps" ? /project gutenberg|gutenberg\.org/i : BOILERPLATE);
-      // HTML remnants, editorial NOTE blocks, page/footnote markup, and in a Japanese passage Aozora Bunko's notation
-      // (markupFor in scripts/lib/corpus-rules.mjs, which scripts/check-book.mjs applies too).
+      // HTML remnants, editorial NOTE blocks, page/footnote markup, in a Japanese passage Aozora Bunko's notation, and
+      // in a Spanish one what Gutenberg and Wikisource leave ([Ilustración], [[links]]) (markupFor in
+      // scripts/lib/corpus-rules.mjs, which scripts/check-book.mjs applies too).
       expect(prose(p.text), p.id).not.toMatch(id === "python-peps" ? PEP_MARKUP : markupFor(languageOf(compact.passages[i][0])));
     });
   });
@@ -316,9 +351,12 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
     const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
     // A work whose print seldom closes a 「 (UNCLOSED_QUOTES) may leave one open, but not close one it never opened.
     const corners = (t: string) => (UNCLOSED_QUOTES.has(id) ? closesUnopened(t) : count(t, /「/g) !== count(t, /」/g));
+    // A passage's own language may have marks of its own to pair: a Spanish one its «» (quotesUnpaired in
+    // scripts/lib/corpus-rules.mjs, which scripts/check-book.mjs applies too).
     const unbalanced = passages
-      .map((p) => prose(p.text))
-      .filter((t) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || corners(t) || count(t, /『/g) !== count(t, /』/g));
+      .map((p, i) => [prose(p.text), languageOf(compact.passages[i][0])] as const)
+      .filter(([t, language]) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || corners(t) || count(t, /『/g) !== count(t, /』/g) || quotesUnpaired(t, language))
+      .map(([t]) => t);
     // The few that remain are faithful to the source (letters that reopen “ on every line, ditto marks).
     const share = unbalanced.length / meta.unitCount;
     expect(share, unbalanced.slice(0, 3).map((t) => t.slice(0, 80)).join(" | ")).toBeLessThanOrEqual(0.005);
@@ -556,6 +594,62 @@ describe("Japanese works", () => {
     for (const field of [work.title, work.author]) expect(field, id).toMatch(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
     // A title or a name may be all kanji (源氏物語, 紫式部), but a description is a Japanese sentence, which has kana.
     expect(work.description, id).toMatch(/[\p{Script=Hiragana}\p{Script=Katakana}]/u);
+  });
+});
+
+describe("Spanish works", () => {
+  const SPANISH = CATALOG.filter((w) => w.language === "es");
+  /**
+   * Shown only in the Spanish interface, so metadata and citations are Spanish. Spanish is written in Latin letters
+   * as English is, so what is checked is that no other script is left in them, nor the English words the build's own
+   * kinds label sections with (Chapter, Act, Scene, a tale's Beginning … Finale), and that a description reads as
+   * Spanish; English is for `englishTitle` alone.
+   */
+  const OTHER_SCRIPTS = /[\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+  const ENGLISH_LABELS = /\b(?:Chapter|Book|Part|Volume|Act|Scene|Letter|Prologue|Epilogue|Beginning|Early|Middle|Late|Finale)\b/;
+
+  it("lists the Spanish works, by category", () => {
+    expect(SPANISH.map((w) => w.id).sort()).toEqual([
+      "azul", "bolivar", "constituciones-espanolas", "cuentos-de-amor-de-locura-y-de-muerte", "cuentos-de-la-selva", "diario-de-a-bordo",
+      "don-quijote", "dona-perfecta", "el-burlador-de-sevilla", "el-buscon", "el-coloquio-de-los-perros", "el-conde-lucanor",
+      "el-juguete-rabioso", "el-si-de-las-ninas", "episodios-nacionales-primera-serie", "fabulas-samaniego", "facundo", "fortunata-y-jacinta",
+      "fuenteovejuna", "historia-verdadera-de-la-conquista", "la-celestina", "la-edad-de-oro", "la-regenta", "la-vida-es-sueno", "la-voragine",
+      "lazarillo-de-tormes", "ley-de-enjuiciamiento-criminal", "los-cuatro-jinetes-del-apocalipsis", "los-pazos-de-ulloa", "luces-de-bohemia",
+      "maria", "martin-fierro", "naufragios", "niebla", "pepita-jimenez", "raton-perez", "reina-valera-1909", "respuesta-a-sor-filotea",
+      "rinconete-y-cortadillo", "tradiciones-peruanas",
+    ]);
+    expect(filterCatalog(SPANISH, "novels").map((w) => w.id).sort()).toEqual([
+      "don-quijote", "dona-perfecta", "el-buscon", "el-coloquio-de-los-perros", "el-juguete-rabioso", "fortunata-y-jacinta", "la-regenta",
+      "la-voragine", "lazarillo-de-tormes", "los-cuatro-jinetes-del-apocalipsis", "los-pazos-de-ulloa", "maria", "niebla", "pepita-jimenez",
+      "rinconete-y-cortadillo",
+    ]);
+    expect(filterCatalog(SPANISH, "series-canons").map((w) => w.id).sort()).toEqual([
+      "azul", "cuentos-de-amor-de-locura-y-de-muerte", "el-conde-lucanor", "episodios-nacionales-primera-serie", "reina-valera-1909",
+      "tradiciones-peruanas",
+    ]);
+    expect(filterCatalog(SPANISH, "plays-epics").map((w) => w.id).sort()).toEqual([
+      "el-burlador-de-sevilla", "el-si-de-las-ninas", "fuenteovejuna", "la-celestina", "la-vida-es-sueno", "luces-de-bohemia", "martin-fierro",
+    ]);
+    expect(filterCatalog(SPANISH, "fairy-tales-kids").map((w) => w.id).sort()).toEqual(["cuentos-de-la-selva", "fabulas-samaniego", "la-edad-de-oro", "raton-perez"]);
+    expect(filterCatalog(SPANISH, "memoirs-letters").map((w) => w.id).sort()).toEqual(["diario-de-a-bordo", "respuesta-a-sor-filotea"]);
+    expect(filterCatalog(SPANISH, "history-documents").map((w) => w.id).sort()).toEqual([
+      "bolivar", "constituciones-espanolas", "facundo", "historia-verdadera-de-la-conquista", "ley-de-enjuiciamiento-criminal", "naufragios",
+    ]);
+    // The Spanish short tales (SHORT_TALES): Ratón Pérez, and Sor Juana's letter, cut as one. No Spanish work is a
+    // short work (SHORT_WORKS): every other one comes to more than 250 passages at the usual size.
+    expect(SPANISH.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id).sort()).toEqual(["raton-perez", "respuesta-a-sor-filotea"]);
+    expect(SPANISH.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id)).toEqual([]);
+  });
+
+  it.each(SPANISH.map((w) => [w.id, w] as const))("%s: metadata and citations are in Spanish", (id, work) => {
+    const labels = read(id).sections.map(([, label]) => label);
+    for (const field of [work.title, work.author, work.description, ...work.books, ...labels]) expect(field, id).not.toMatch(OTHER_SCRIPTS);
+    for (const field of [...work.books, ...labels]) expect(field, id).not.toMatch(ENGLISH_LABELS);
+    for (const field of [work.title, work.author, work.description]) expect(field, id).toMatch(/\p{Script=Latin}/u);
+    // A description is a Spanish sentence: it has Spanish's articles and prepositions, and none of English's.
+    expect(work.description, id).toMatch(/\b(?:de|del|el|la|los|las|y|en)\b/);
+    expect(work.description, id).not.toMatch(/\b(?:the|and|of|with)\b/i);
+    expect(work.englishTitle, id).toMatch(/\p{L}/u);
   });
 });
 
@@ -910,14 +1004,42 @@ describe("no cut-off sentences across the catalog", () => {
   // Ends a sentence (or a broken-off speech / stage direction), or a clause (; :) where a single
   // sentence is longer than a card, in Latin or full-width (CJK) punctuation; closing marks may follow,
   // such as the ） of a classical Chinese note after its sentence ("…郡。（良州一作梁州。）"). Letter
-  // sign-offs ("Yours ever,”") are complete as written, and a Japanese passage may end with a closing 」 or
-  // 』 (「そうか」): endsComplete in scripts/lib/corpus-rules.mjs, by each passage's language, as check-book has it.
+  // sign-offs ("Yours ever,”") are complete as written, a Japanese passage may end with a closing 」 or 』
+  // (「そうか」), and a Spanish one with a closing » («¡Vamos!»): endsComplete in scripts/lib/corpus-rules.mjs, by
+  // each passage's language, as check-book has it.
   const PLAYS = new Set(["hamlet", "romeo-and-juliet", "macbeth", "othello", "king-lear", "oedipus-trilogy"]);
   /**
    * Poems end lines (and so passages) wherever the poet does, punctuated or not: 월인천강지곡's songs, one 其 to a
    * passage, end unpunctuated as printed.
    */
   const POEMS = new Set(["colonial-era-poems", "worincheongangjigok"]);
+  /**
+   * Spanish works that end more of their passages inside a sentence than the 0.5% the rest may, as a share of their
+   * passages as cut, nearly all where groupCut (scripts/works/es/_long-sentences.mjs) cuts a sentence longer than a
+   * card at a comma because no semicolon or colon will do. A comma ends a Spanish passage only on a letter's closing
+   * line (endsComplete), so every such cut counts here.
+   */
+  const CUT_LIMITS_ES: Record<string, number> = {
+    // A dozen of the law's sentences run past a card with no semicolon or colon to cut at (its module's CUT_LIMIT
+    // says which): 17 of 1,969 passages (0.86%).
+    "ley-de-enjuiciamiento-criminal": LECRIM_CUT_LIMIT,
+    // Las Casas' extract runs the Admiral's days, and his words quoted in «», on in long sentences: 9 of 954
+    // passages (0.94%).
+    "diario-de-a-bordo": 0.01,
+    // Bernal Díaz's sentences run on clause after clause through his battles: 74 of 4,816 (1.54%).
+    "historia-verdadera-de-la-conquista": 0.016,
+    // Martí's sentences run on through commas and dashes, over Homer's battles, the Indian ruins and the theatre of
+    // Annam (one of 2,300 characters): 10 of 1,246 (0.80%).
+    "la-edad-de-oro": 0.01,
+    // A speech in verse longer than a card is cut where a line ends, on a comma once in each play (Clotaldo's, the
+    // Comendador's), and the transcriptions end three speeches without a stop (Estrella's on a comma, Rosaura's and
+    // Frondoso's on none): 3 of La vida es sueño's 401 passages (0.75%), 2 of Fuenteovejuna's 375 (0.53%).
+    "la-vida-es-sueno": 0.008,
+    fuenteovejuna: 0.006,
+    // Sor Juana's letter ends on her signature, which has no mark, and one of its sentences is cut at a comma: 2 of
+    // 323 (0.62%).
+    "respuesta-a-sor-filotea": 0.007,
+  };
 
   it.each(CATALOG.map((w) => w.id))("%s: passages end on a sentence or clause boundary", (id) => {
     const work = read(id);
@@ -936,15 +1058,19 @@ describe("no cut-off sentences across the catalog", () => {
     // mid-sentence, under the limit its module gives (CUT_LIMIT). 源氏物語's translation also runs a
     // character's thoughts on clause after clause: the cuts at a comma in its sentences longer than a
     // card, with a few lead-ins whose speech did not fit and the tanka it sets without a mark, end 56 of
-    // its 8,733 passages as cut mid-sentence (0.64%), under its own module's limit too.
-    const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : id === "fukuo-jiden" ? FUKUO_JIDEN_CUT_LIMIT : id === "genji-monogatari" ? GENJI_MONOGATARI_CUT_LIMIT : 0.005;
+    // its 8,733 passages as cut mid-sentence (0.64%), under its own module's limit too. Some Spanish works cut more
+    // of their long sentences at a comma than the rest may (CUT_LIMITS_ES).
+    const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : id === "fukuo-jiden" ? FUKUO_JIDEN_CUT_LIMIT : id === "genji-monogatari" ? GENJI_MONOGATARI_CUT_LIMIT : (CUT_LIMITS_ES[id] ?? 0.005);
     const share = cut.length / unitCountOf(id);
     expect(share, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
   });
 
   it.each(CATALOG.map((w) => w.id))("%s: passages do not start mid-sentence", (id) => {
     const passages = read(id).passages;
-    const lower = passages.filter(([, , text]) => /^[\p{Ll}]/u.test(text) && !/^[’'](?:tis|twas|twill)\b/i.test(text));
+    // An item of a lettered list opens with its letter (a Spanish statute's "b) Que lo acepten…", four in the Soviet
+    // dissent at Nuremberg), as a Korean statute's opens with its number: it starts a line of the text, not the
+    // middle of a sentence.
+    const lower = passages.filter(([, , text]) => /^[\p{Ll}]/u.test(text) && !/^[’'](?:tis|twas|twill)\b/i.test(text) && !/^\p{Ll}\) /u.test(text));
     const limits: Record<string, number> = {
       // PEP sentences may open with a name in lower case ("zip() returns …", "reStructuredText uses …").
       "python-peps": 0.01,
@@ -960,6 +1086,36 @@ describe("no cut-off sentences across the catalog", () => {
       "origin-of-species": 0.005,
       "the-prince": 0.005,
       "us-founding-documents": 0.005,
+      // Spanish works whose sentences longer than a card groupCut (scripts/works/es/_long-sentences.mjs) cuts at
+      // their clauses, after a semicolon or colon (or a comma where neither serves), so the next passage opens on the
+      // clause in lower case; each limit is a little over its share as cut.
+      // Cervantes', Juan Manuel's and Las Casas' long periods: 101 of the Quijote's 6,681 passages (1.5%), 32 of El
+      // conde Lucanor's 1,451 (2.2%), 3 of Rinconete y Cortadillo's 267 (1.1%), 11 of the Diario's 954 (1.2%).
+      "don-quijote": 0.02,
+      "el-conde-lucanor": 0.025,
+      "rinconete-y-cortadillo": 0.015,
+      "diario-de-a-bordo": 0.012,
+      // Sor Juana's long periods run on through semicolons: 9 of 323 (2.8%).
+      "respuesta-a-sor-filotea": 0.03,
+      // Bolívar's and Sarmiento's periods: 4 of 606 (0.66%), 19 of 2,016 (0.94%).
+      bolivar: 0.007,
+      facundo: 0.01,
+      // Darío's, Pardo Bazán's and Valera's descriptions, which run on through semicolons: 3 of Azul's 613 (0.49%),
+      // 10 of Los pazos de Ulloa's 1,944 (0.51%), 7 of Pepita Jiménez's 1,226 (0.57%).
+      azul: 0.005,
+      "los-pazos-de-ulloa": 0.006,
+      "pepita-jimenez": 0.006,
+      // Martí tells the children of Homer, the Indian ruins and the Annamese theatre in sentences of many clauses,
+      // which run on after a colon in lower case as Spanish writes it: 39 of La Edad de Oro's 1,246 (3.1%).
+      "la-edad-de-oro": 0.035,
+      // The law's cuts at a comma (CUT_LIMIT in its module) open the next passage in lower case too: 16 of its 1,969
+      // passages, besides the items of its lists.
+      "ley-de-enjuiciamiento-criminal": LECRIM_CUT_LIMIT,
+      // Cabeza de Vaca joins his sentences with "i" after a semicolon or colon, so 86 of Naufragios' 565 passages
+      // (15%) open on one; and Bernal Díaz runs his on, chapter after chapter, through "; y" and "; é", so that the
+      // clauses groupCut cuts his long sentences at open 1,633 of the Historia verdadera's 4,816 (33.9%).
+      naufragios: 0.16,
+      "historia-verdadera-de-la-conquista": 0.35,
     };
     const limit = limits[id] ?? 0.003;
     const share = lower.length / unitCountOf(id);

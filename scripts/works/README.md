@@ -456,3 +456,177 @@ Japanese works go in `scripts/works/ja/` with `language: "ja"`. They appear only
   notices of those used in src/assets/fonts/OFL-kanji.txt). `python scripts/fonts/hanja.py` builds it beside Chrono Hanja
   (src/assets/fonts/kanji*), from the Japanese works and the Japanese interface strings, so rerun it after building or
   changing a Japanese work; the corpus tests check each Japanese work against Noto Sans JP's slices and `kanji.json`.
+
+## Spanish conventions
+
+Spanish works go in `scripts/works/es/` with `language: "es"`. They appear only in the Spanish interface
+(`LOCALE_LANGUAGES` in src/i18n/strings.ts). A module's `units` helpers are bound to Spanish, so `groupProse`,
+`splitSentences`, `groupVerses` and `groupPlayLines` follow the budgets and the sentence rules below.
+
+- Budgets are scaled by 1.1 (`LANGUAGE_SCALE` in scripts/lib/languages.mjs): Spanish takes about 10–15% more characters
+  than English to say the same thing, in translations either way. Its words are longer (gender and number endings, verb
+  endings that carry person and tense), and it spells out with prepositions and articles what English packs into
+  compounds (la casa de mi padre, my father's house). 1.1, the low end, is a first estimate, to be checked against the
+  built blocks as Korean's was. `groupProse` aims at 132–352 characters a passage and keeps none over 715 (its `hardMax`),
+  and the short tales' profile at 66–165. Sentences, paragraphs and merged blocks are joined with a space, as in English.
+- Sentences end as in English, after . ! ? or … and any closing marks (» among them) and the space after them, where the
+  next word opens with a capital (Á, Ñ …) or a digit, behind any ¿ ¡ « “ ( or the dash of a line of dialogue, with or
+  without a space after it ("— ¿Quién?"). A ? or ! before a lower-case word ends no sentence, so a run of questions or
+  cries written as one sentence stays one (¿Quién era? ¿de dónde venía?; ¡Ay! ¡qué dolor!). `endsSentence(text, "es")`
+  takes » as a closing mark too («¡Vamos!»).
+- Quotations in «»: `detectQuoteStyle` picks the `angle` style by the « and by each comillas de seguir, the » that carries
+  a quotation on over several paragraphs («… / »… / »…»), which in Gutenberg's Quijote outnumber the « four to one.
+  `continuesAngle(text, i)` (exported by scripts/lib/chunker.mjs) tells such a » from a closing one: it is set before a
+  word, or a mark that opens one, at the start of a paragraph or after the space a passage joins paragraphs with, or right
+  after the dash that opens a line of dialogue (—»Aquel cirrus negro…), even where the print runs that line on after the
+  sentence before with no space (—»¿Qué gato?—»¿O la gata?, as La Regenta does). It reopens the quotation where none is
+  open, as English reopens “ on each paragraph, and is part of it where one is. groupProse closes a quotation a passage
+  cuts with » and reopens it with «, as it does “”.
+- No sentence ends inside a «» or “” quotation, or a dialogue incise, that closes later in the text («Ven. Ya», dijo). A
+  sentence holding one that would not fit on a card (longer than `wholeQuoteMax`, which groupProse sets to its `hardMax`
+  less the two marks a cut may add) is cut at the quotation's own sentence ends instead, as in Japanese.
+- Dialogue dashes: a dash before a lower-case word opens an incise, the narrator's words set into a line of dialogue or an
+  aside set into a sentence (—Ya voy —dijo él—. Espera; Don Quijote —que así se llamaba— salió), so it opens no sentence
+  (—¿Quién es? —preguntó el cura is one). The incise closes at the next dash set against the word before it. The dash
+  that opens a line of dialogue opens none, and a next dash after a space opens something else (—Ven —dijo él. —Ya voy):
+  that incise ran to the end of its sentence.
+- Abbreviations: a full stop never ends a sentence after a title or form of address (Sr., Sra., Srta., Sres., Dª., Dña.,
+  Vd., Ud., Excmo., Ilmo., Dr., Lic., Sto., Fr. …), the doubled capitals of plural ones (SS. MM., VV. EE., RR. PP.), the a.
+  and d. of a. C. and d. C., the abbreviations of references (pág., cap., núm., art. and their plurals), an initial
+  (J. Hernández, D. Quijote) or initials run together (S.M.). The English list is not used (no and col are Spanish words,
+  and "No." often ends a sentence), nor is etc.: in the Spanish sources every etc. before a capital ends its sentence. A
+  module adds its own words with `abbreviations`, a Set of them in lower case (`sentences: { abbreviations }` for
+  groupProse).
+- Sentences longer than a card: groupProse leaves out a sentence over its `hardMax`, and Golden Age and nineteenth-century
+  prose runs many such periods, clause after clause (138 in Gutenberg's Quijote, over a thousand in Bernal Díaz's Historia
+  verdadera). `groupCut(paragraphs, helpers, options)` in scripts/works/es/_long-sentences.mjs groups a section's
+  paragraphs as groupProse does, after cutting each sentence longer than `CARD` (713 characters) at its clause ends
+  (`cutSentence`): after ; or : and any closing marks, never inside a parenthesis or a dialogue incise, into pieces of at
+  most `LONGEST` (712) that aim at about 572, preferring a clause that opens with a capital, a figure or ¿ ¡ «. An incise
+  is read as the Spanish rules read one: it opens with a dash before a lower-case word (with or without a space between
+  them) and closes at the next dash, or runs to the end of the sentence. The dash that opens the sentence opens none, nor
+  does a dash before anything else, which opens a speech set after other marks (a tale carried on, »—Paréceme…; a
+  speaker's name, BERGANZA.—«Digo…; a colon, allí mismo:—¡Calle usted…) or parts the items of a run (the proverbs of El
+  conde Lucanor, "…la vida—Errar para perdonar…"), so the clauses after it may be cut. With `commas: true` it cuts after
+  a comma too where no ; or : will do (a passage that ends on one counts as cut mid-sentence in the corpus checks). Each
+  piece after the first opens a paragraph of its own, so groupProse ends a passage on a piece; a piece cut inside a
+  quotation reopens it, so groupProse closes it at the end of one passage and opens it again at the start of the next. A
+  sentence with no clause end to cut at is still left to groupProse, which leaves it out and tells `onDrop`. `helpers`
+  are the module's own (`groupProse`, `splitSentences` and `detectQuoteStyle`, which must be bound to Spanish),
+  `options` are groupProse's but for `hardMax`, which it refuses, and `clausePoints(sentence, { commas })` lists where a
+  sentence may be cut.
+- Short tales: a tale with no parts of its own is cited by the five stages of the story, in Spanish Comienzo, Primera
+  parte, Mitad, Última parte, Final (`TALE_STAGES.es` in scripts/lib/corpus-rules.mjs, the same five positions as the
+  English tales' Beginning … Finale). The built-in `tale` and `playset` kinds take them by the work's language, and the
+  corpus tests' `SHORT_TALES` and `check-book --tale` check a Spanish short tale for exactly those sections: only a
+  Japanese story may keep parts of its own.
+- Plays: a module that builds a play itself (with `groupPlayLines`, not a built-in `play` kind) sets `format: "play"`, so
+  that the cards and the reader set each line's speaker name apart as they do the English plays' (`SPEAKER_RE` in
+  src/components/SortableCard.tsx: a name in capitals, accented ones included, with spaces, apostrophes and a comma
+  between the names of those who speak together, and a number with its ordinal sign at the end: PÁRMENO, DOÑA FRANCISCA,
+  LUCRECIA, MELIBEA, REGIDOR 1.º, SOLDADO 1º), and `joiner: "\n"`, so that two passages merged by a review or a verbatim
+  repeat keep their lines apart (a module's books join with the language's space otherwise; the built-in play kinds join
+  with "\n"). Bound to Spanish, `groupPlayLines` (scripts/lib/chunker.mjs) groups as for the English plays, each passage
+  opening with its speaker's name, with two differences:
+  - every line of a speech keeps a line of its own. In English a line that opens in lower case runs on after the one
+    before, as prose wrapped in its lines does; Spanish verse opens a line in lower case wherever it carries a sentence on
+    ("¿Sabe el maestre que estoy / en la villa?"), and a module gives a speech in prose as whole paragraphs, which
+    `proseWidth` cuts at their sentences and runs on, as in English;
+  - a «» quotation a passage cuts (a song, a copla, a speech quoted over many lines of verse) is closed at the end of the
+    passage and reopened after the next passage's first speaker's name, read from the start of the scene, so that a
+    passage that falls wholly inside one opens and closes it too, as `balanceQuotes(text, { lang: "es", open })` does,
+    with the «» outside any “”. Each » closes a quotation there: a comillas de seguir is not read as carrying one on. The
+    “” are balanced by their count in each passage, as in English.
+- Markup: besides what no passage may keep (HTML, entities, `{}`, Gutenberg's `_italics_`, [Illustration], [Footnote]), a
+  Spanish passage must not keep Gutenberg's [Ilustración: …] and [Nota: …] blocks, its footnote anchors ([12]), its
+  transcriber's notes (Nota del transcriptor, Notas de transcripción) or its name in Spanish (Proyecto Gutenberg; the
+  English one is boilerplate to both checks), nor Wikisource's [[links]] (`markupFor("es")` in scripts/lib/corpus-rules.mjs,
+  which the corpus tests and check-book apply). Wikisource's `''italics''` are not looked for: Gutenberg's Quijote sets ''
+  as a quotation mark (280 times).
+- Check with `node scripts/check-book.mjs <id> --lang=es`, which scales the budgets by 1.1; takes as a passage's end a
+  closing » after a sentence's mark («¡Vamos!»), the dash a print sets right after the mark to close an incise
+  (—¿Quién es?—preguntó) and a letter's sign-off before a » (su afectísimo amigo,»); fails a passage whose «» are unpaired,
+  reading a comillas de seguir as reopening its quotation (`quotesUnpaired` in scripts/lib/corpus-rules.mjs, which the
+  corpus tests apply too); and fails one that keeps the markup above. `sentenceEndFor("es")` is the sentence end,
+  unanchored, for a work's own `PASSAGE_END` to extend.
+- Credits: a `credit` whose text opens with a word the interfaces label a credit with (BOE's required wording, "Fuente de
+  los datos: Agencia Estatal Boletín Oficial del Estado…") is shown without the label, which would read "Fuente Fuente de
+  los datos" (src/components/SourceCredit.tsx).
+- Helpers in scripts/works/es/:
+  - `_gutenberg.mjs`: `gutenbergText(helpers, id, sha256)` reads a Gutenberg file through the build's `fetchText` (cached
+    as `.cache/gutenberg/<id>.txt`), throws unless it has the SHA-256 the module pins, since Gutenberg updates its files in
+    place, and strips Gutenberg's header, licence and credit line (`stripGutenbergBoilerplate` in scripts/lib/gutenberg.mjs).
+    What a Spanish file carries beyond that (a transcriber's note, an index the transcriber added, an editor's prologue,
+    notes or a vocabulary) is the module's to cut.
+  - `_wikisource.mjs`: most es.wikisource texts are transcluded from the Página: pages of a scan, whose wikitext uses the
+    scan's own templates, so a text is read from its page as MediaWiki renders it (action=parse), and a text typed straight
+    into its page the same way. `wsRendered(helpers, revid, { title })` renders a pinned revision (cached as
+    `.cache/web/es/ws/parse-<revid>.json`; `title` catches a mistyped revid), and `wsRenderedPages(helpers, revids)` several;
+    `wsRevision` fetches a revision's wikitext, and `wsLatest(helpers, titles)` finds the revids to pin and is not for a
+    build. All go through the Wikimedia fetcher of scripts/works/ko/_http.mjs (1.5 s between uncached requests).
+    `renderedText(html)` gives `{ headings, paragraphs, missingPages }`: the page's furniture gone (the header, the page
+    numbers, the footnotes, anything it hides), each block a paragraph, a `<br>` a "\n", each stanza of a `<pre>` a
+    paragraph, a line of asterisks a `BREAK`, a decorated initial its letter, the text NFC. A scan page the range names
+    but nobody has typed renders as a red link: it is left out and listed in `missingPages`, and a module that finds any
+    there has an incomplete text. `pageLinks(html)` lists the main-namespace pages a page links to, in order (an index
+    page's chapters). The revid pins the page but not the scan pages under it, which render as they stand on the day it
+    is first fetched: the cache holds them fixed from then on, and a module pins the digest of the paragraphs it takes
+    with `pinned` (re-exported from _pin.mjs), so that a refreshed cache that brings a proofreader's later change fails
+    loudly instead of changing the book quietly.
+  - `_boe.mjs`: the Boletín Oficial del Estado's consolidated legislation (its open-data API). `boeText`, `boeMetadata`
+    and `boeIndex` fetch a law's /texto XML, its /metadatos fields and its block index (asking for XML, one request a
+    second across build processes, cached under `.cache/web/es/boe/`). `parseBoeText(xml)` gives its blocks (the preamble,
+    each heading, each article, the signature), each with every version it has had, dated by its publication and by the
+    day it came into force, and BOE's own notes on each amendment kept apart (`notes`); `versionAt(block, date)` and
+    `latestVersion(block)` pick one. A block BOE marks as no longer part of the law (a chapter's heading a later act
+    restructured away, an article a later act replaced with blocks of its own) keeps its last version, which still reads
+    as when it was in force, and carries the day from which it is not as `expires` (BOE's fecha_caducidad, else null):
+    `versionAt` gives it no version from that day, and `latestVersion` none at all. `firstPublished(blocks, metadata)`
+    is the text as first published. It throws when
+    BOE's consolidated text starts from a later day than the law's publication (`consolidationBaseline`: the earliest
+    publication among the law's own versions, such as 1 June 1997 for the Ley de Enjuiciamiento Criminal of 1882, whose
+    first text the API then does not hold), when a block is in force that day in another act's wording, and when a block
+    of the law's own comes into force only later. The API serves the law as it stands today, so the cache holds a build's
+    text fixed, and a module pins the digest of what it takes.
+  - `_usfm.mjs`: USFM Bibles, such as eBible.org's Reina-Valera 1909 (spaRV1909_usfm.zip). `loadUsfmZip(helpers, url,
+    sha256, name)` fetches the ZIP through `fetchBytes` and checks its SHA-256 (eBible.org rebuilds its files under the
+    same name); `usfmBible(readZip(bytes), { empty })` gives the 66 books in `BIBLE_CANON` order, as parseBibleJson gives
+    the English Bibles (`{ code, name, number, chapters, empty }`, `name` the book's \h line: Génesis, San Mateo), and
+    `usfmBook(text)` one file. A verse is the words the page prints: character styles keep their words (\w without its
+    Strong's numbers, \add, \nd, \wj …), and footnotes, cross references and the section headings an edition sets over
+    the text go; paragraph and poetry markers do not break a verse. A marker it does not know throws (\d among them: the
+    RV1909 prints its psalm titles inside verse 1), and so do chapters or verses not numbered 1, 2, 3 …. A verse with no
+    text is dropped: eBible lays the RV1909 on the KJV's verse grid and pads a shorter Spanish chapter with bare \v lines
+    (18 verses in 12 chapters), and a passage must not end on a verse number with nothing after it. `empty` must name
+    every such verse ("NUM 12:16") and no other, or usfmBible throws, as the English Bibles name the verses they leave out
+    (`OMITTED_VERSES` in scripts/lib/canon.mjs).
+  - `_prose-verse.mjs`: prose with verse and lines set in it (the poems sung or read in the Quijote, the couplets that
+    close Patronio's exemplos, a letter's heading). A module gives a section as blocks, `proseBlock(text, before)` for a
+    paragraph of running prose and `verseBlock(lines, before)` for verse, `before` what parts the block from the one
+    before it (" ", "\n" for a line of its own, "\n\n" for a stanza after another). `groupBlocks(blocks, helpers,
+    { what, inner, ...options })` groups them with groupCut (its `options` too) and gives each passage back the line
+    breaks grouping took out, by reading it back against the blocks character by character, which also proves that
+    nothing is left out, repeated or changed (it throws otherwise). Verse ends no sentence inside a line, and a sentence
+    of verse longer than a card is cut at a line end first (after a ; or :, else a comma, else any line). `inner` names
+    the styles of QUOTE_MARKS a text quotes in inside its own (["straight"] for the speeches Berganza reports in straight
+    marks inside his «» tale), whose quotations a passage that cuts them opens or closes too. The units carry
+    `joinBefore` where a passage starts a line, and `opens` and `closes` for every mark added at a passage's start or
+    end.
+  - `_statute.mjs`: the constitutions and the Ley de Enjuiciamiento Criminal. `groupArticles(blocks, helpers, what)`
+    groups a run of blocks (`{ headings, lines }`: an article, a preamble, a disposición, a signature, with the headings
+    set before it) with `groupStatute` (scripts/works/ko/_lawgo.mjs) bound to Spanish, cutting a line longer than a card
+    at its sentences and then at its clauses (`cutSentence` with `commas`), and the first line of a block whose
+    headings leave no room for it at a clause, so that its first piece goes with them; it throws unless the units, joined
+    by their `joinBefore`, are the run's lines again, and closes and reopens a “” or «» quotation a cut leaves open (a
+    formula, an oath), with the marks as `closes` and `opens`. `PASSAGE_END` (a sentence or clause end, or a
+    constitution's title where a decree's sentence ends on it, `TITLE_LINE`) goes in `OWN_ENDINGS` and `--ends`.
+    `boeLines(version, what)` sorts a BOE version's paragraphs by their class into headings, text and signature lines
+    (a class it does not know throws) and takes out BOE's soft hyphens; `curlyQuotes(line)` sets a line's straight double
+    marks as “ ”; `fold(text)` folds a heading for comparison with a label; `uniqueUnits(units, { headings,
+    splitSentences })` cuts again the passages that repeat another word for word (the law gives arts. 636 and 779 the same
+    paragraph), so that each is unique and still fits on a card. `expiredBlocks(xml)` reads BOE's fecha_caducidad from
+    the XML; it stays only while the statute modules still import it, and `expires` (see `_boe.mjs`) takes its place.
+  - `_pin.mjs`: `textSha256(value)`, the SHA-256 of a string or Buffer as it is or of any other value as JSON, and
+    `pinned(value, sha256, what)`, which returns `value` or throws naming what changed and the digest it has now, so that
+    the change is read before the new digest is pinned. They hold fixed a source that serves its current state (a
+    Gutenberg file, a page rendered over scan pages, BOE's consolidated text) when the cache is refreshed.
