@@ -87,6 +87,8 @@ describe("BookSelector", () => {
       const note = STRINGS[locale].cautions.ocr;
       expect(shown.get("a-scanned-work"), locale).toContain(`<span role="img" aria-label="${note}" title="${note}" lang="${locale}"`);
       expect(shown.get("a-scanned-work"), locale).toContain("lucide-triangle-alert");
+      // In orange, right after the title, outside the heading, which names the work alone.
+      expect(shown.get("a-scanned-work"), locale).toMatch(/<h3 class="inline whitespace-normal">A Scanned Work<\/h3><span role="img"[^>]* class="[^"]*\btext-caution\b/);
       // A work without one has no sign.
       expect(shown.get("a-work"), locale).not.toContain('role="img"');
       expect(shown.get("a-work"), locale).not.toContain("lucide-triangle-alert");

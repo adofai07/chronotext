@@ -12,6 +12,7 @@ export default {
         muted: "var(--muted)",
         rule: "var(--rule)",
         accent: "var(--accent)",
+        caution: "var(--caution)",
       },
       fontFamily: {
         sans: ['"Allo"', '"Noto Sans KR Variable"', '"Chrono Hanja"', "system-ui", "-apple-system", "sans-serif"],

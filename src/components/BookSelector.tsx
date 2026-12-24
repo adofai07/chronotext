@@ -183,14 +183,19 @@ export function BookSelector({
                 <div className="micro flex w-full items-center justify-between gap-2">
                   <span className="tnum">{String(index).padStart(2, "0")}</span>
                   <span className="flex items-center gap-1.5">
-                    {/* Above the Play button's overlay, so a pointer resting on the sign gets its explanation. */}
-                    <CautionSign caution={work.caution} className="relative z-10" />
                     {work.isSeries && <span className="border border-current px-1.5 py-0.5">{t.series}</span>}
                     <span className="border border-current px-1.5 py-0.5">{categoryLabel(work.category)}</span>
                   </span>
                 </div>
                 <div lang={langTagOf(work)}>
-                  <h3 className="text-[1.35rem] font-extrabold leading-[1.05] tracking-[-0.01em]">{work.title}</h3>
+                  {/* The title is inline so that the warning sign follows its last word, while the heading names the
+                      work alone. The title wraps as usual, but the gap between it and the sign is the block's, which
+                      does not wrap, so the sign never starts a line by itself. It sits above the Play button's
+                      overlay, so a pointer resting on it gets its explanation. */}
+                  <div className="whitespace-nowrap text-[1.35rem] font-extrabold leading-[1.05] tracking-[-0.01em]">
+                    <h3 className="inline whitespace-normal">{work.title}</h3>
+                    <CautionSign caution={work.caution} className="relative z-10 ml-1.5 align-[-0.1em]" />
+                  </div>
                   <p className="mt-1 text-sm text-muted">
                     {work.author} · {work.yearLabel}
                   </p>

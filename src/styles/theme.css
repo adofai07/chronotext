@@ -74,6 +74,9 @@
   --rule: #d6d3cb;
   --accent: #c8281a;
   --accent-ink: #ffffff;
+  /* The warning sign of a work whose text may hold errors: orange, apart from the accent's red, which marks wrong
+     answers; it clears 3:1 on the canvas and the surface, as a graphic must (checked in theme.test.ts). */
+  --caution: #d4600c;
   --shadow: 0 18px 40px -16px rgba(17, 17, 17, 0.45);
   --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -101,6 +104,7 @@
   --rule: #2a2a2d;
   --accent: #ff5a40;
   --accent-ink: #111111;
+  --caution: #ffa53d;
   --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.85);
 
   --block-1-bg: #ff5a40;

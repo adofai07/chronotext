@@ -43,5 +43,11 @@ describe("Swiss colour tokens", () => {
       expect(contrast(token(scope, "muted"), token(scope, "canvas"))).toBeGreaterThanOrEqual(4.5);
       expect(contrast(token(scope, "accent"), token(scope, "accent-ink"))).toBeGreaterThanOrEqual(4.5);
     });
+
+    it(`${theme}: the warning sign clears 3:1 on the canvas and the surface, as a graphic must (WCAG 1.4.11)`, () => {
+      for (const ground of ["canvas", "surface"]) {
+        expect(contrast(token(scope, "caution"), token(scope, ground)), ground).toBeGreaterThanOrEqual(3);
+      }
+    });
   }
 });
