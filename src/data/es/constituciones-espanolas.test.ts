@@ -1,7 +1,8 @@
 // Constitución Española (1978) y Constituciones Históricas (scripts/works/es/constituciones-espanolas.mjs): checks the
 // built book file directly (public/books/constituciones-espanolas.json), so it runs before the work is in the
 // catalog, and compares it with the module's own reading of the pinned Wikisource revisions and BOE's text in
-// .cache/web (that suite is skipped when they are not cached). Rebuild with
+// .cache/web (that suite is skipped when they are not cached) and of the vendored OCR of the 1931 Gaceta de Madrid
+// (scripts/sources/constituciones-espanolas/gaceta-1931-ocr.zip). Rebuild with
 //   node scripts/build-books.mjs --only=constituciones-espanolas --no-catalog
 // The boundary and placement reviews may later join neighbouring passages of a section, as the cut parted them (a
 // line break where a line starts, a space inside a line), so the checks on a section's text join its passages with a
@@ -37,6 +38,7 @@ const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 type Block = { headings: string[]; lines: string[] };
 type Section = { label: string; blocks: Block[] };
 type Constitution = { year: number; title: string; labels: string[]; articles: number; pages: { revid: number; title: string }[]; closing: string };
+type Gaceta = { opening: string; transitorias: string[]; closing: string[] };
 type Module = {
   default: {
     id: string;
@@ -53,11 +55,14 @@ type Module = {
   };
   PAGES: Constitution[];
   LABELS_1978: string[];
-  TRANSITORIAS_1931: unknown;
+  GACETA_1931: { file: string; sha256: string; source: string; ocr: [string, string][] };
+  ERRATA_1931: ([string, string] | [string, string, number])[];
+  LABEL_STOPS_1931: number;
   BOE_1978: { id: string };
   PASSAGE_END: RegExp;
   wikisourceSections: (lines: string[], c: Constitution) => Section[];
-  sections1931: (pages: string[][], c: Constitution, transitorias?: { lines: string[] } | null) => Section[];
+  gaceta1931: (text?: string) => Gaceta;
+  sections1931: (pages: string[][], c: Constitution, gaceta?: Gaceta) => Section[];
   sections1978: (blocks: unknown[]) => Section[];
   blocks1978: (source: unknown) => unknown[];
 };
@@ -74,9 +79,9 @@ const BOOKS = [
   "Constitución de 1978",
 ];
 /** How many sections each book has, and the articles it numbers in its main run (and in a closing run of its own). */
-const SECTIONS = [11, 5, 15, 15, 13, 15, 11, 16];
+const SECTIONS = [11, 5, 15, 15, 13, 15, 12, 16];
 const ARTICLES = [384, 50, 77, 80, 112, 89, 125, 169];
-const OWN_RUNS: Record<number, [string, number]> = { 2: ["Artículos adicionales", 2], 4: ["Disposiciones transitorias", 2] };
+const OWN_RUNS: Record<number, [string, number]> = { 2: ["Artículos adicionales", 2], 4: ["Disposiciones transitorias", 2], 6: ["Disposiciones transitorias", 0] };
 const LABELS_1978 = [
   "Preámbulo",
   "Título preliminar",
@@ -99,6 +104,19 @@ const FIRST =
   "Don Fernando Séptimo, por la gracia de Dios y la Constitución de la Monarquía española, Rey de las Españas, y en su ausencia y cautividad la Regencia del reino, nombrada por las Cortes generales y extraordinarias, a todos los que las presentes vieren y entendieren, sabed: Que las mismas Cortes han decretado y sancionado la siguiente;\nCONSTITUCIÓN POLÍTICA DE LA MONARQUÍA ESPAÑOLA\n";
 const LAST =
   "PALACIO DE LAS CORTES, A VEINTISIETE DE DICIEMBRE DE MIL NOVECIENTOS SETENTA Y OCHO.\nJUAN CARLOS\nEL PRESIDENTE DE LAS CORTES\nAntonio Hernández Gil\nEL PRESIDENTE DEL CONGRESO DE LOS DIPUTADOS\nFernando Álvarez de Miranda y Torres\nEL PRESIDENTE DEL SENADO\nAntonio Fontán Pérez";
+/** What the 1931 book takes from the Gaceta de Madrid of 10 December 1931, as read against its scan. */
+const OPENING_1931 =
+  "Como Presidente de las Cortes Constituyentes, y en su nombre, declaro solemnemente que éstas, en uso de la soberanía de que están investidas, han decretado y sancionado lo siguiente:";
+const TRANSITORIAS_1931 = [
+  "Primera. Las actuales Cortes Constituyentes elegirán, en votación secreta, el primer Presidente de la República. Para su proclamación deberá obtener la mayoría absoluta de votos de los Diputados en el ejercicio del cargo.",
+  "Si ninguno de los candidatos obtuviese la mayoría absoluta de votos, se procederá a nueva votación y será proclamado el que reúna mayor número de sufragios.",
+  "Segunda. La ley de 26 de Agosto próximo pasado, en la que se determina la competencia de la Comisión de responsabilidades, tendrá carácter constitucional transitorio hasta que concluya la misión que le fué encomendada; y la de 21 de Octubre conservará su vigencia asimismo constitucional mientras subsistan las actuales Cortes Constituyentes, si antes no la derogan éstas expresamente.",
+];
+const CLOSE_1931 = [
+  "Por tanto,",
+  "En representación de las Cortes Constituyentes, mando a todos los españoles, autoridades y particulares, que guarden y hagan guardar la presente Constitución, como norma fundamental de la República.",
+  "Palacio de las Cortes Constituyentes a nueve de Diciembre de mil novecientos treinta y uno.—El Presidente, Julián Besteiro.",
+];
 
 describe("Constitución Española (1978) y Constituciones Históricas (constituciones-espanolas)", () => {
   it("is a book per constitution, 1812 to 1978, each with a section per título", () => {
@@ -108,7 +126,7 @@ describe("Constitución Española (1978) y Constituciones Históricas (constituc
     expect(sectionsOf(7).map((i) => book.sections[i][1])).toEqual(LABELS_1978);
     // Every book but the Estatuto Real opens with its preamble.
     BOOKS.forEach((title, i) => expect(book.sections[sectionsOf(i)[0]][1] === "Preámbulo", title).toBe(i !== 1));
-    // 1,218 as cut; merging every boundary a review may merge would leave fewer, never under some 850.
+    // 1,223 as cut; merging every boundary a review may merge would leave fewer, never under some 850.
     expect(book.passages.length).toBeGreaterThan(800);
     expect(book.passages.length).toBeLessThan(1300);
     const order = book.passages.map(([section]) => section);
@@ -169,7 +187,7 @@ describe("Constitución Española (1978) y Constituciones Históricas (constituc
     expect(bookText(3)).toMatch(/\nEn Palacio a 23 de Mayo de 1845\. —YO LA REINA\. —[^\n]*Pedro José Pidal\.$/);
     expect(bookText(4)).toMatch(/\nPalacio de las Cortes en Madrid a 1º\. de Junio de 1869\.—Nicolás María Rivero[^\n]*Secretario\.$/);
     expect(bookText(5)).toMatch(/\nDado en Palacio a 30 de Junio de 1876\.—Yo el Rey\.[^\n]*Adelardo López de Ayala\.$/);
-    expect(bookText(6).endsWith("\nPalacio de las Cortes Constituyentes a 9 de Diciembre de 1931.")).toBe(true);
+    expect(bookText(6).endsWith(`\n${CLOSE_1931.join("\n")}`)).toBe(true);
     // A decree that ends on the constitution's title keeps it as the line that ends its sentence.
     for (const [i, title] of [[2, "CONSTITUCIÓN DE LA MONARQUÍA ESPAÑOLA"], [3, "CONSTITUCIÓN DE LA MONARQUÍA ESPAÑOLA"], [4, "CONSTITUCIÓN"], [5, "CONSTITUCIÓN DE LA MONARQUÍA ESPAÑOLA"], [7, "CONSTITUCIÓN"]] as const) {
       expect(sectionText(sectionsOf(i)[0]).endsWith(` la siguiente\n${title}`), BOOKS[i]).toBe(true);
@@ -181,8 +199,6 @@ describe("Constitución Española (1978) y Constituciones Históricas (constituc
     expect(all).not.toMatch(/Discutida y votada|ACTA ADICIONAL|Acta adicional|LEY DE 17 DE JULIO|Reformando de nuevo|Índice|\(art\.\d/);
     expect(all).not.toContain("Leopoldo O’Donnell");
     expect(all).not.toContain("Estatuto Real para la Convocación de las Cortes Generales del Reino");
-    // The 1845 book ends with its own signatures; the 1931 book has no Disposiciones transitorias yet.
-    expect(sectionsOf(6).map((i) => book.sections[i][1])).not.toContain("Disposiciones transitorias");
   });
 
   it("puts right the transcriptions' typography, and the 1837 page's broken and doubled text", () => {
@@ -199,6 +215,40 @@ describe("Constitución Española (1978) y Constituciones Históricas (constituc
     expect(y1837.match(/Para el gobierno interior de los pueblos habrá Ayuntamientos/g)).toHaveLength(1);
   });
 
+  it("gives the 1931 Constitution the Gaceta's promulgation and its two Disposiciones transitorias", async () => {
+    const sections = sectionsOf(6);
+    expect(sectionText(sections[0]).startsWith(`${OPENING_1931}\nEspaña, en uso de su soberanía, y representada por las Cortes Constituyentes,`)).toBe(true);
+    expect(book.sections[sections.at(-1)!][1]).toBe("Disposiciones transitorias");
+    expect(letters(sectionText(sections.at(-1)!))).toBe(letters([...TRANSITORIAS_1931, ...CLOSE_1931].join("")));
+    // Título IX ends on its last article; the transcription's closing line gives way to the Gaceta's.
+    expect(sectionText(sections.at(-2)!).endsWith("y actuará luego como Cortes ordinarias.")).toBe(true);
+    expect(bookText(6)).not.toContain("a 9 de Diciembre de 1931");
+    // The module reads them from the vendored OCR, puts right what the OCR misread, and throws on a text without them.
+    const { gaceta1931, GACETA_1931 } = await loadModule();
+    expect(gaceta1931()).toEqual({ opening: OPENING_1931, transitorias: TRANSITORIAS_1931, closing: CLOSE_1931 });
+    expect(GACETA_1931.file.replace(/\\/g, "/").endsWith("scripts/sources/constituciones-espanolas/gaceta-1931-ocr.zip")).toBe(true);
+    expect(GACETA_1931.ocr.map(([from]) => from).join(" ")).toMatch(/soleinnemente.*en leyes, especiales.*obtu\u2665iese.*protlamado.*Per tanto/s);
+    expect(() => gaceta1931("Primera. Texto.")).toThrow(/found 0 time/);
+  });
+
+  it("puts right the 1931 transcription's slips from the Gaceta, and its labels' full stops", async () => {
+    const { ERRATA_1931, LABEL_STOPS_1931 } = await loadModule();
+    const y1931 = bookText(6);
+    for (const [, to] of ERRATA_1931) expect(letters(y1931), to).toContain(letters(to));
+    expect(y1931).not.toMatch(
+      /fundamentos de privilegio|cuantos otros surjan|nombrados efectivamente|Tribunal de garantías|jefe del Estado|resolver sobre la necesidad|orden legislativa|Ministerio fiscal|político administrativ|CAPITULO|\n[1-7]\. (?:Un|El|Dos|Cuatro) /,
+    );
+    expect(y1931).toContain("\nDos miembros nombrados electivamente por todos los Colegios de Abogados de la República.");
+    expect(y1931).toContain("Los ciudadanos de uno y de otro sexo, mayores de veintitrés años");
+    expect(y1931).toContain("y sin armas.\nUna ley especial regulará el derecho de reunión");
+    expect(y1931).toContain("hayan sido adoptados. Una vez aprobados por el Parlamento");
+    // Every label of the 1931 Constitution ends on its full stop, as the Gaceta sets it.
+    const labels = y1931.split("\n").filter((line) => /^Artículo (?:\d+|primero)/.test(line));
+    expect(labels).toHaveLength(125);
+    expect(labels.filter((line) => !/^Artículo (?:primero|\d+º?)\.$/.test(line))).toEqual([]);
+    expect(labels.filter((line) => /^Artículo (?:8[6-9]|9\d|1[01]\d|12[0-5])\.$/.test(line))).toHaveLength(LABEL_STOPS_1931);
+  });
+
   it("sets each heading and article label on a line of its own, never at the end of a passage", () => {
     for (const text of texts) {
       const last = text.split("\n").at(-1)!;
@@ -206,7 +256,7 @@ describe("Constitución Española (1978) y Constituciones Históricas (constituc
       expect(text).not.toMatch(/^\s|\s$|\n\s|\s\n| {2}/);
     }
     expect(bookText(0)).toContain("\nCAPÍTULO ÚNICO\nArt. 366. En todos los pueblos de la Monarquía se establecerán escuelas");
-    expect(bookText(6)).toContain("CAPITULO PRIMERO\nGarantías individuales y políticas.\nArtículo 25.\nNo podrán ser fundamentos de privilegio jurídico");
+    expect(bookText(6)).toContain("CAPÍTULO PRIMERO\nGarantías individuales y políticas.\nArtículo 25.\nNo podrán ser fundamento de privilegio jurídico");
     expect(bookText(7)).toContain("CAPÍTULO SEGUNDO\nDerechos y libertades\nArtículo 14\nLos españoles son iguales ante la ley");
   });
 
@@ -259,20 +309,23 @@ describe.skipIf(!cached)("constituciones-espanolas against the cached sources", 
     }
   });
 
-  it("would give the 1931 Constitution its Disposiciones transitorias after Título IX, before the closing line", async () => {
+  it("gives the 1931 Constitution the Gaceta's opening before the preamble, and its Disposiciones transitorias and close after Título IX", async () => {
     const module = await loadModule();
-    expect(module.TRANSITORIAS_1931).toBeNull();
     const c = module.PAGES[6];
     const pages = (await module.default.books[6].load(helpers)) as string[][];
-    const lines = ["Primera. Texto de la primera disposición.", "Segunda. Texto de la segunda.", "Un párrafo más de la segunda."];
-    const sections = module.sections1931(pages, c, { lines });
+    const gaceta = module.gaceta1931();
+    const sections = module.sections1931(pages, c, gaceta);
     expect(sections.map((s) => s.label)).toEqual([...c.labels, "Disposiciones transitorias"]);
-    expect(sections.at(-2)!.blocks.flatMap((b) => b.lines).at(-1)).not.toBe(c.closing);
+    expect(sections[0].blocks.map((b) => b.lines[0])).toEqual([OPENING_1931, "España, en uso de su soberanía, y representada por las Cortes Constituyentes, decreta y sanciona esta Constitución."]);
+    expect(sections.flatMap((s) => s.blocks.flatMap((b) => b.lines))).not.toContain(c.closing);
     expect(sections.at(-1)!.blocks).toEqual([
-      { headings: [], lines: [lines[0]] },
-      { headings: [], lines: [lines[1], lines[2]] },
-      { headings: [], lines: [c.closing] },
+      { headings: [], lines: TRANSITORIAS_1931.slice(0, 2) },
+      { headings: [], lines: TRANSITORIAS_1931.slice(2) },
+      ...CLOSE_1931.map((line) => ({ headings: [], lines: [line] })),
     ]);
-    expect(() => module.sections1931(pages, c, { lines: lines.slice(0, 1) })).toThrow(/expected 2/);
+    expect(() => module.sections1931(pages, c, { ...gaceta, transitorias: gaceta.transitorias.slice(0, 2) })).toThrow(/expected 2/);
+    // The transcription's errata each match where they say, and its labels lack their stops as counted.
+    expect(module.ERRATA_1931.length).toBe(83);
+    expect(module.LABEL_STOPS_1931).toBe(40);
   });
 });

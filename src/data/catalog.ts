@@ -286,6 +286,30 @@ export const CATALOG: WorkMeta[] = [
     "bytes": 10525
   },
   {
+    "id": "cartas-de-relacion",
+    "title": "Cartas de relación",
+    "englishTitle": "Letters from Mexico",
+    "language": "es",
+    "author": "Hernán Cortés",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1519–1526",
+    "description": "Desde la carta de la Villa Rica de la Veracruz en 1519 hasta la expedición a las Hibueras, la conquista de México contada a Carlos V en cinco cartas.",
+    "passageCount": 2295,
+    "unitCount": 2295,
+    "bookCount": 5,
+    "books": [
+      "Primera carta de relación",
+      "Segunda carta de relación",
+      "Tercera carta de relación",
+      "Cuarta carta de relación",
+      "Quinta carta de relación"
+    ],
+    "file": "books/cartas-de-relacion.json",
+    "bytes": 943916
+  },
+  {
     "id": "bolivar",
     "title": "Cartas, discursos y proclamas",
     "englishTitle": "Letters, Speeches and Proclamations",
@@ -363,8 +387,8 @@ export const CATALOG: WorkMeta[] = [
       "text": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado (Constitución de 1978)",
       "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229"
     },
-    "passageCount": 1218,
-    "unitCount": 1223,
+    "passageCount": 1222,
+    "unitCount": 1227,
     "bookCount": 8,
     "books": [
       "Constitución de 1812",
@@ -377,7 +401,7 @@ export const CATALOG: WorkMeta[] = [
       "Constitución de 1978"
     ],
     "file": "books/constituciones-espanolas.json",
-    "bytes": 403068
+    "bytes": 404465
   },
   {
     "id": "crime-and-punishment",
@@ -682,6 +706,26 @@ export const CATALOG: WorkMeta[] = [
     ],
     "file": "books/el-si-de-las-ninas.json",
     "bytes": 107886
+  },
+  {
+    "id": "el-sombrero-de-tres-picos",
+    "title": "El sombrero de tres picos",
+    "englishTitle": "The Three-Cornered Hat",
+    "language": "es",
+    "author": "Pedro Antonio de Alarcón",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1874",
+    "description": "Desde el cabrero que contaba la historia en una cortijada hasta los esposos que vuelven a su molino, el Corregidor enamorado de la molinera señá Frasquita y la venganza del tío Lucas.",
+    "passageCount": 666,
+    "unitCount": 666,
+    "bookCount": 1,
+    "books": [
+      "El sombrero de tres picos"
+    ],
+    "file": "books/el-sombrero-de-tres-picos.json",
+    "bytes": 164164
   },
   {
     "id": "episodios-nacionales-primera-serie",
@@ -1226,22 +1270,83 @@ export const CATALOG: WorkMeta[] = [
     "language": "es",
     "author": "España",
     "category": "history-documents",
-    "isSeries": false,
+    "isSeries": true,
     "format": "prose",
     "yearLabel": "1882",
-    "description": "Desde el Real Decreto de 1882 que la aprueba hasta su disposición final, la ley del proceso penal español en su texto vigente, del sumario al juicio oral.",
+    "description": "Desde la Exposición de motivos de Alonso Martínez y el Real Decreto de 1882 que la aprueba hasta su disposición final, la ley del proceso penal español en su texto vigente, del sumario al juicio oral.",
     "credit": {
       "text": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado. Texto consolidado, de carácter meramente informativo; última actualización publicada el 09/04/2026",
       "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1882-6036"
     },
-    "passageCount": 1969,
-    "unitCount": 1969,
-    "bookCount": 1,
+    "passageCount": 2078,
+    "unitCount": 2078,
+    "bookCount": 2,
     "books": [
+      "Exposición de motivos",
       "Ley de Enjuiciamiento Criminal"
     ],
     "file": "books/ley-de-enjuiciamiento-criminal.json",
-    "bytes": 747822
+    "bytes": 788946
+  },
+  {
+    "id": "leyendas-becquer",
+    "title": "Leyendas",
+    "englishTitle": "Legends",
+    "language": "es",
+    "author": "Gustavo Adolfo Bécquer",
+    "category": "series-canons",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1858–1871",
+    "description": "Desde el mundo que los chiquillos de Brahma crean jugando hasta la estatua de una dama en el pórtico de una iglesia castellana, las veintiuna leyendas de las Obras de 1885.",
+    "passageCount": 1831,
+    "unitCount": 1831,
+    "bookCount": 21,
+    "books": [
+      "La creación",
+      "Maese Pérez el organista",
+      "Los ojos verdes",
+      "La ajorca de oro",
+      "El caudillo de las manos rojas",
+      "El rayo de luna",
+      "La cruz del diablo",
+      "Tres fechas",
+      "El Cristo de la calavera",
+      "La corza blanca",
+      "La rosa de pasión",
+      "Creed en Dios",
+      "La promesa",
+      "El beso",
+      "El monte de las ánimas",
+      "La cueva de la mora",
+      "El gnomo",
+      "El Miserere",
+      "¡Es raro!",
+      "Las hojas secas",
+      "La mujer de piedra"
+    ],
+    "file": "books/leyendas-becquer.json",
+    "bytes": 531561
+  },
+  {
+    "id": "libro-de-la-vida",
+    "title": "Libro de la vida",
+    "englishTitle": "The Book of Her Life",
+    "language": "es",
+    "author": "Santa Teresa de Jesús",
+    "category": "memoirs-letters",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1565",
+    "description": "Desde su niñez en Ávila y su entrada en la Encarnación hasta la fundación de San José, su vida y sus grados de oración contados por ella misma a sus confesores.",
+    "passageCount": 2073,
+    "unitCount": 2073,
+    "bookCount": 1,
+    "books": [
+      "Libro de la vida"
+    ],
+    "file": "books/libro-de-la-vida.json",
+    "bytes": 627292
   },
   {
     "id": "little-red-riding-hood",

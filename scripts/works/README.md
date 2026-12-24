@@ -600,6 +600,17 @@ Spanish works go in `scripts/works/es/` with `language: "es"`. They appear only 
     (18 verses in 12 chapters), and a passage must not end on a verse number with nothing after it. `empty` must name
     every such verse ("NUM 12:16") and no other, or usfmBible throws, as the English Bibles name the verses they leave out
     (`OMITTED_VERSES` in scripts/lib/canon.mjs).
+  - `_ocr.mjs`: the works read from scans (El sombrero de tres picos, the Cartas de
+    relación, the Libro de la vida, the Leyendas, and the Gacetas of 1931 and 1882 for the constitutions and the Ley de
+    Enjuiciamiento Criminal). scripts/ocr/ocr.py reads a scan with Surya, and scripts/ocr/correct.mjs corrects the text
+    against a second reading of the same scan and vendors it as `scripts/sources/<work id>/<name>-ocr.zip` (see
+    scripts/ocr/README.md). `ocrSources(file, sha256)` reads such a ZIP, fetching nothing, and throws unless it has the
+    SHA-256 the module pins, so that a rerun of the correction cannot change a book quietly. It gives `[{ source, text,
+    pages }]`, the sources in the ZIP's order, each page that gave text as `{ page, label, start, end }`: its 1-based PDF
+    page, its printed number or null, and its bounds in the text as a JavaScript string indexes it (end exclusive), by
+    which a module takes the pages a work spans. The text is corrected word by word and nothing more: the running heads,
+    note calls and misreadings the OCR kept are the module's to take out or put right, each change checked on the scan,
+    and so are the footnotes it ran into the text, which a ZIP may hold only where they are in the public domain.
   - `_prose-verse.mjs`: prose with verse and lines set in it (the poems sung or read in the Quijote, the couplets that
     close Patronio's exemplos, a letter's heading). A module gives a section as blocks, `proseBlock(text, before)` for a
     paragraph of running prose and `verseBlock(lines, before)` for verse, `before` what parts the block from the one

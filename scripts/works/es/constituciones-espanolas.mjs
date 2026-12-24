@@ -15,7 +15,12 @@
 //     rendered at a pinned revision (wsRendered in scripts/works/es/_wikisource.mjs, cached as
 //     .cache/web/es/ws/parse-<revid>.json). The pages are transcriptions with modern accents (no fué, á), typed
 //     without a scan (those of 1812, 1834 and 1837 carry Wikisource's "A transcribir" notice).
-//   - 1931: the same, its index page (the preamble and the closing line) and the ten pages of its títulos.
+//   - 1931: the same, its index page (the preamble and the closing line) and the ten pages of its títulos; and the
+//     Gaceta de Madrid that promulgated it, núm. 344 of 10 December 1931, pp. 1578–1588 (BOE's scan,
+//     https://www.boe.es/datos/pdfs/BOE//1931/344/A01578-01588.pdf), read by OCR and corrected against the PDF's
+//     own text layer (scripts/ocr/README.md), vendored as scripts/sources/constituciones-espanolas/gaceta-1931-ocr.zip
+//     (SHA-256 e03c9a808f89da757ef50a07ed37b5f16424f54c71ed06f312451d8ba957ee82, GACETA_1931) and read with
+//     ocrSources (scripts/works/es/_ocr.mjs), which checks the digest on every build.
 //   - 1978: BOE's open-data API (BOE-A-1978-31229, read with scripts/works/es/_boe.mjs, cached under
 //     .cache/web/es/boe/), each block in its original wording, as published in BOE núm. 311 of 29 December 1978
 //     (firstPublished: the version in force on the day it came into force; only arts. 13, 49, 69 and 135 were
@@ -31,10 +36,43 @@
 // the decree that promulgates it ends on it ('…decretan y sancionan la siguiente' / 'CONSTITUCIÓN DE LA MONARQUÍA
 // ESPAÑOLA'), stays as the line that ends the decree's sentence.
 //
-// The 1931 Constitution printed two Disposiciones transitorias, which the Wikisource transcription lacks: its book
-// is built without them for now. TRANSITORIAS_1931 is where they go once their text is read from the Gaceta de
-// Madrid of 10 December 1931; the book then has a section "Disposiciones transitorias" after Título IX, and the
-// closing line ('Palacio de las Cortes Constituyentes a 9 de Diciembre de 1931.') follows them.
+// The 1931 book takes from the Gaceta what the Wikisource transcription lacks (gaceta1931): the opening of the
+// promulgation, Julián Besteiro's 'Como Presidente de las Cortes Constituyentes, y en su nombre, declaro
+// solemnemente que éstas … han decretado y sancionado lo siguiente:', set before the preamble; the two Disposiciones
+// transitorias, a section of their own after Título IX; and the close of the promulgation, 'Por tanto,' / 'En
+// representación de las Cortes Constituyentes, mando a todos los españoles…' / 'Palacio de las Cortes Constituyentes
+// a nueve de Diciembre de mil novecientos treinta y uno.—El Presidente, Julián Besteiro.', which stands in for the
+// transcription's closing line ('…a 9 de Diciembre de 1931.'). Every word of these lines was read against the scan,
+// and the OCR's misreadings in them are put right (GACETA_1931.ocr: 'soleinnemente', 'obtu♥iese', 'protlamado', 'Per
+// tanto', '.-' for '.—'), as is one misprint of the Gaceta's ('las Cortes Constituyente'). They keep the Gaceta's
+// accents ('le fué encomendada', 'éstas'). Nothing else of the Gaceta's OCR is taken: its worn print in three columns
+// left some 25 words in 1,000 misread and lines run into the wrong column. GACETA_1931.ocr also takes out a comma the
+// correction set for a speck in art. 4 ('en leyes, especiales', where the print has 'leyes especiales'), the one stop
+// it changed wrongly: its other, art. 31's 'en su defecto, de', is the Gaceta's worn comma.
+//
+// The transcription of 1931 was read word for word against the Gaceta (its OCR, the PDF's text layer and, at every
+// difference, the scan), and its slips are put right (ERRATA_1931, each of which must match as often as it says):
+// words it changes ('fundamentos' for 'fundamento', 'dependiente' for 'dependientes', 'estarán' for 'están', 'notoria
+// o inminente' for 'notoria e inminente', 'accidentes' for 'accidente', 'sobre la adaptación' for 'sobre su
+// adaptación', 'máximo' for 'máximum', 'fuere' for 'fuese', 'legislativa' for 'legislativo', 'efectivamente' for
+// 'electivamente'), adds ('cuantos otros surjan', 'resolver
+// sobre la necesidad', the numbers 1. to 7. before the members of the Tribunal de Garantías Constitucionales in art.
+// 122) or drops ('de uno y de otro sexo', 'y protección', 'los treinta días siguientes'); 'art.' where the Gaceta
+// prints 'artículo' and the reverse, and 'Artículo' in capitals inside a sentence; capitals it lowers or raises
+// ('alcaldes', 'jefe del Estado', 'justicia', 'jurado', 'extranjero', 'Tribunal de garantías Constitucionales',
+// 'Tratados', 'Departamentos', 'Comisión Parlamentaria'); punctuation it drops or changes (the colons in 'bases:',
+// 'regulará:', 'siguientes:' and 'ante el Congreso:', commas, semicolons); the ordinals it drops in arts. 119 and 123;
+// compounds it parts ('político administrativos', 'político sociales' and 'económico-jurídica' for the Gaceta's
+// 'políticoadministrativos', 'político-sociales' and 'económicojurídica'); 'CAPITULO' for 'CAPÍTULO'; and its
+// paragraphs, seven of which it runs into the one before (in arts. 38, 47, 72, 80, 81, 82 and 96) and one of which it
+// parts (in art. 76). Its labels from art. 86 on lack the full stop that the Gaceta and its own earlier labels set
+// ('Artículo 86' for 'Artículo 86.'), which is put back (LABEL_STOPS_1931). Left as the transcription has them, and
+// as the other transcriptions do: its modern accents and spellings (África, Órdenes, periodo, atribuido, incluidos,
+// aquellos; sustituir, suscribir and injerencia for the Gaceta's substituir, subscribir and ingerencia), its
+// ordinals ('Artículo 2º.', '1ª.' for the Gaceta's '2.º', '1.ª'), the preamble the Gaceta sets in small capitals, and
+// the Gaceta's own misprints, which it puts right ('la facultan', 'afecte e intereses', 'valéndose', 'coresponde',
+// 'arrglo', 'en la condiciones', 'los período de escolaridad', 'al Congreso, de los Diputados', 'fuere parte.
+// registrados', a comma or no stop at all where an article or an item ends).
 //
 // Cleaning: the texts keep their spelling and punctuation, and only their typography is put right (each
 // constitution's `fixes` in PAGES, each of which must match exactly as often as it says): a missing space
@@ -69,7 +107,9 @@
 // 'Disposiciones transitorias', 'Disposición derogatoria' and 'Disposición final'). The promulgation and the
 // signatures close the last section.
 
+import { fileURLToPath } from "node:url";
 import { boeMetadata, boeText, firstPublished, parseBoeText } from "./_boe.mjs";
+import { ocrSources } from "./_ocr.mjs";
 import { PASSAGE_END, TITLE_LINE, boeLines, curlyQuotes, expiredBlocks, fold, groupArticles } from "./_statute.mjs";
 import { BREAK, pinned, renderedText, wsRenderedPages } from "./_wikisource.mjs";
 import { applyErrata } from "../ko/_ko-text.mjs";
@@ -281,14 +321,127 @@ export const PAGES = [
 ].map((c) => ({ ownCount: {}, drop: [], ...c, pages: c.pages.map(([revid, title, sha256]) => ({ revid, title, sha256 })) }));
 
 /**
- * The two Disposiciones transitorias of the 1931 Constitution, which the Wikisource transcription lacks (see the
- * header): null until their text is read from the Gaceta de Madrid of 10 December 1931. Then { source, lines }:
- * `source` names the printing they were read from, and `lines` are their paragraphs as printed, each disposición
- * opening with its ordinal ('Primera. …', 'Segunda. …'), without the heading DISPOSICIONES TRANSITORIAS (the
- * section's label). The book then gives them as its section "Disposiciones transitorias", after Título IX and
- * before the closing line.
+ * The Gaceta de Madrid that promulgated the 1931 Constitution (see the header): the vendored OCR ZIP, its SHA-256,
+ * the one source it holds, and the corrections to its OCR text, each read against the scan and each of which must
+ * match once: the OCR's misreadings in the lines the book takes and the correction's comma in art. 4 (see the header),
+ * in the order of the text, then the Gaceta's misprint.
  */
-export const TRANSITORIAS_1931 = null;
+export const GACETA_1931 = {
+  file: fileURLToPath(new URL("../../sources/constituciones-espanolas/gaceta-1931-ocr.zip", import.meta.url)),
+  sha256: "e03c9a808f89da757ef50a07ed37b5f16424f54c71ed06f312451d8ba957ee82",
+  source: "1931-344-A01578-01588",
+  ocr: [
+    ["las Cortes Conslituyente, y en su nombre, declaro soleinnemente", "las Cortes Constituyente, y en su nombre, declaro solemnemente"],
+    ["en leyes, especiales, a nadie", "en leyes especiales, a nadie"],
+    ["candidatos obtu\u2665iese la mayoría", "candidatos obtuviese la mayoría"],
+    ["será protlamado el que", "será proclamado el que"],
+    ["\nPer tanto,\n", "\nPor tanto,\n"],
+    ["treinta y uno .- El Presidente, Julián Besteiro.", "treinta y uno.—El Presidente, Julián Besteiro."],
+    ["las Cortes Constituyente, y en su nombre", "las Cortes Constituyentes, y en su nombre"],
+  ],
+};
+
+/**
+ * The slips of the 1931 transcription, put right from the Gaceta (see the header), applied to the título pages'
+ * lines joined by line breaks, each [from, to] or [from, to, count], in the order of the text.
+ */
+export const ERRATA_1931 = [
+  // Título preliminar and Título primero.
+  ["\nLos alcaldes serán designados", "\nLos Alcaldes serán designados"],
+  ["de sus fines político administrativos.", "de sus fines políticoadministrativos."],
+  ["entrarán los propios municipios", "entrarán los propios Municipios"],
+  ["un núcleo político administrativo,", "un núcleo políticoadministrativo,"],
+  ["lo establecido en el Artículo 12.", "lo establecido en el art. 12."],
+  ["la organización político administrativa", "la organización políticoadministrativa"],
+  ["de la región autónoma se requieren", "de la región autónoma, se requieren"],
+  ["el de los Tratados internacionales", "el de los tratados internacionales"],
+  ["a la región autónoma se reputarán", "a la región autónoma, se reputarán"],
+  ["establecido en este título.", "establecido en este Título."],
+  // Título II.
+  ["que residan en el extranjero.", "que residan en el Extranjero."],
+  ["ni modifiquen, su ciudadanía", "ni modifiquen su ciudadanía"],
+  // Título III.
+  ["CAPITULO PRIMERO", "CAPÍTULO PRIMERO"],
+  ["No podrán ser fundamentos de privilegio", "No podrán ser fundamento de privilegio"],
+  ["a las siguientes bases\n", "a las siguientes bases:\n"],
+  ["especial dependiente del Ministerio de justicia.", "especial dependientes del Ministerio de Justicia."],
+  ["civil ni política salvo", "civil ni política, salvo"],
+  ["infracción de este Artículo,", "infracción de este artículo,"],
+  ["delincuentes político sociales.", "delincuentes político-sociales."],
+  ["de ningún periódico sino", "de ningún periódico, sino"],
+  ["Los ciudadanos de uno y otro sexo", "Los ciudadanos de uno y de otro sexo"],
+  ["y sin armas. Una ley especial", "y sin armas.\nUna ley especial"],
+  ["Asociaciones estarán obligados", "Asociaciones están obligados"],
+  ["casos de notoria o inminente", "casos de notoria e inminente"],
+  ["CAPITULO II", "CAPÍTULO II"],
+  ["enfermos y ancianos, protección", "enfermos y ancianos, y protección"],
+  ["social regulará los casos", "social regulará: los casos"],
+  ["enfermedad, accidentes, paro", "enfermedad, accidente, paro"],
+  ["obrero español en el extranjero;", "obrero español en el Extranjero;"],
+  ["de cooperación, la relación económico-jurídica", "de cooperación; la relación económicojurídica"],
+  ["de comunicación. La República protegerá", "de comunicación.\nLa República protegerá"],
+  ["todos los centros de instrucción", "todos los Centros de instrucción"],
+  ["enseñanza en el extranjero y", "enseñanza en el Extranjero y"],
+  // Título IV.
+  ["de los decretos, así dictados, para enjuiciar sobre la adaptación", "de los decretos así dictados, para enjuiciar sobre su adaptación"],
+  ["compuesta, como máximo, de 21", "compuesta, como máximum, de 21"],
+  ["se refiere el art. 80 de esta", "se refiere el artículo 80 de esta"],
+  ["censura no fuere aprobado", "censura no fuese aprobado"],
+  ["una proposición de ley, siempre", "una proposición de ley siempre"],
+  // Título V.
+  ["es el jefe del Estado", "es el Jefe del Estado"],
+  ["Al Tribunal de garantías Constitucionales", "Al Tribunal de Garantías Constitucionales"],
+  ["y a la Constitución. Prestada esta promesa", "y a la Constitución.\nPrestada esta promesa"],
+  ["en el Artículo 68, y se celebrará dentro de los treinta siguientes", "en el artículo 68, y se celebrará dentro de los treinta días siguientes"],
+  ["los requisitos del Artículo siguiente", "los requisitos del artículo siguiente"],
+  ["medidas de orden legislativa,", "medidas de orden legislativo,"],
+  ["hayan sido adoptados.\nUna vez aprobados", "hayan sido adoptados. Una vez aprobados"],
+  ["de la Diputación permanente, podrá", "de la Diputación Permanente, podrá"],
+  ["defensa de la República. Los decretos así dictados", "defensa de la República.\nLos decretos así dictados"],
+  ["lo preceptuado en el art. 58.", "lo preceptuado en el artículo 58."],
+  ["de sesenta días. En el caso de segunda disolución", "de sesenta días.\nEn el caso de segunda disolución"],
+  ["examinar y resolver sobre la necesidad", "examinar y resolver la necesidad"],
+  ["expire su mandato. La iniciativa", "expire su mandato.\nLa iniciativa"],
+  // Título VI.
+  ["establecidas en el art. 70 para", "establecidas en el artículo 70 para"],
+  ["los diferentes Departamentos ministeriales", "los diferentes departamentos ministeriales"],
+  ["responden ante el Congreso solidariamente", "responden ante el Congreso: solidariamente"],
+  // Título VII.
+  ["La justicia se administra", "La Justicia se administra"],
+  ["la gratuidad de la justicia.", "la gratuidad de la Justicia."],
+  ["La Administración de justicia comprenderá", "La Administración de Justicia comprenderá"],
+  ["designado por el jefe del Estado", "designado por el Jefe del Estado"],
+  ["licenciado en Derecho. Le comprenderán", "licenciado en Derecho.\nLe comprenderán"],
+  ["sus facultades propias, las siguientes\n", "sus facultades propias, las siguientes:\n"],
+  ["la Comisión Parlamentaria de justicia,", "la Comisión parlamentaria de Justicia,", 2],
+  ["intervención de un jurado especial", "intervención de un Jurado especial"],
+  ["Cuando un Tribunal de justicia haya", "Cuando un Tribunal de Justicia haya"],
+  ["la institución del jurado,", "la institución del Jurado,"],
+  ["independencia que la Administración de justicia.", "independencia que la Administración de Justicia."],
+  // Título VIII.
+  ["la promulgación del jefe del Estado.", "la promulgación del Jefe del Estado."],
+  ["\n1. Otorgará a la Caja", "\n1ª. Otorgará a la Caja"],
+  ["\n2. Designará concreta", "\n2ª. Designará concreta"],
+  ["\n3. Fijará la Deuda", "\n3ª. Fijará la Deuda"],
+  ["resolución del Tribunal de garantías Constitucionales.", "resolución del Tribunal de Garantías Constitucionales."],
+  // Título IX.
+  ["legislativa y cuantos otros surjan", "legislativa y cuantos surjan"],
+  ["criminal del jefe del Estado,", "criminal del Jefe del Estado,"],
+  ["\n1. Un presidente designado", "\nUn presidente designado"],
+  ["\n2. El presidente del alto Cuerpo consultivo de la República a que se refiere el art. 93.", "\nEl presidente del alto Cuerpo consultivo de la República a que se refiere el artículo 93."],
+  ["\n3. El presidente del Tribunal de Cuentas", "\nEl presidente del Tribunal de Cuentas"],
+  ["\n4. Dos Diputados libremente", "\nDos Diputados libremente"],
+  ["\n5. Un representante por cada", "\nUn representante por cada"],
+  ["\n6. Dos miembros nombrados efectivamente", "\nDos miembros nombrados electivamente"],
+  ["\n7. Cuatro profesores", "\nCuatro profesores"],
+  ["\n1. El Ministerio fiscal.\n2. Los jueces y tribunales en el caso del art. 100.\n3. El Gobierno", "\n1º. El Ministerio Fiscal.\n2º. Los jueces y tribunales en el caso del artículo 100.\n3º. El Gobierno"],
+  ["\n4. Las Regiones españolas.\n5. Toda persona", "\n4º. Las Regiones españolas.\n5º. Toda persona"],
+  ["a que se refiere el art. 121.", "a que se refiere el artículo 121."],
+  ["reformarse o adicionarse, seguirá", "reformarse o adicionarse; seguirá"],
+];
+
+/** How many of the 1931 transcription's labels lack their full stop ('Artículo 86' to 'Artículo 125', see the header). */
+export const LABEL_STOPS_1931 = 40;
 
 /** The 1978 Constitution's sections, in order. */
 export const LABELS_1978 = [
@@ -467,50 +620,102 @@ export function wikisourceSections(lines, c) {
   return sections;
 }
 
+/** The text of the Gaceta of 1931, from its vendored OCR ZIP (ocrSources checks the digest). */
+function gacetaText() {
+  const sources = ocrSources(GACETA_1931.file, GACETA_1931.sha256);
+  if (sources.length !== 1 || sources[0].source !== GACETA_1931.source) throw new Error(`${ID}: the Gaceta's ZIP holds ${sources.map((s) => s.source).join(", ")}`);
+  return sources[0].text;
+}
+
 /**
- * The sections of the 1931 Constitution from its pages' lines, in PAGES order (the index page, then the títulos):
- * the preamble from the index page, a section per título page, its first two lines the título's number and name,
- * and the closing line, which ends the Título IX page and repeats the index page's. With TRANSITORIAS_1931, a
- * section "Disposiciones transitorias" before the closing line.
+ * What the 1931 book takes from the Gaceta (see the header), from its OCR text with GACETA_1931.ocr applied:
+ * { opening, transitorias, closing }. `opening` is the promulgation's first sentence, up to its 'lo siguiente:' (the
+ * rest of its paragraph is the preamble in small capitals, which the transcription gives); `transitorias` are the
+ * paragraphs under the heading 'Disposiciones transitorias' (its OCR sets a comma for its stop), up to 'Por tanto,';
+ * `closing` is 'Por tanto,' and the paragraphs after it, to the date and the President's signature. Throws unless
+ * each is found once and the disposiciones are the two the Gaceta prints.
  */
-export function sections1931(pages, c, transitorias = TRANSITORIAS_1931) {
+export function gaceta1931(text = gacetaText()) {
+  const where = `${ID} 1931: the Gaceta`;
+  const paragraphs = applyErrata(text, GACETA_1931.ocr, where)
+    .split(/\n{2,}/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+  const find = (test, what) => {
+    const found = paragraphs.flatMap((paragraph, i) => (test(paragraph) ? [i] : []));
+    if (found.length !== 1) throw new Error(`${where}: ${found.length} paragraphs ${what}, expected 1`);
+    return found[0];
+  };
+  const formula = paragraphs[find((p) => p.startsWith("Como Presidente de las Cortes Constituyentes, y en su nombre,"), "open the promulgation")];
+  const end = formula.indexOf(" lo siguiente: ");
+  if (end < 0 || !formula.slice(end).startsWith(" lo siguiente: ESPAÑA, EN USO DE SU SOBERANÍA")) throw new Error(`${where}: the promulgation does not run into the preamble`);
+  const opening = formula.slice(0, end + " lo siguiente:".length);
+  const heading = find((p) => /^Disposiciones transitorias[.,]$/.test(p), "head the Disposiciones transitorias");
+  const por = find((p) => p === "Por tanto,", "read 'Por tanto,'");
+  const date = find((p) => p.startsWith("Palacio de las Cortes Constituyentes a nueve de Diciembre"), "give the date");
+  if (!(heading < por && por < date) || !paragraphs[date].endsWith("—El Presidente, Julián Besteiro.")) throw new Error(`${where}: the close is not in order`);
+  const transitorias = paragraphs.slice(heading + 1, por);
+  if (!/^Primera\. \S/.test(transitorias[0]) || transitorias.filter((p) => /^(?:Primera|Segunda|Tercera)\. \S/.test(p)).length !== 2 || !/^Segunda\. \S/.test(transitorias.at(-1))) {
+    throw new Error(`${where}: the Disposiciones transitorias are not 'Primera.' and 'Segunda.'`);
+  }
+  return { opening, transitorias, closing: paragraphs.slice(por, date + 1) };
+}
+
+/**
+ * The sections of the 1931 Constitution from its pages' lines, in PAGES order (the index page, then the títulos),
+ * and what the book takes from the Gaceta (gaceta1931): the preamble, after the promulgation's opening; a section per
+ * título page, its first two lines the título's number and name, its lines put right with ERRATA_1931 and its labels
+ * given back their full stop; and the section "Disposiciones transitorias", a block per disposición, closed by the
+ * promulgation's close. The transcription's closing line, which ends the Título IX page and repeats the index page's,
+ * gives way to the Gaceta's.
+ */
+export function sections1931(pages, c, gaceta = gaceta1931()) {
   const where = `${ID} ${c.year}`;
-  const [index, ...titulos] = pages;
+  const [index, ...pageLines] = pages;
   const preamble = "España, en uso de su soberanía, y representada por las Cortes Constituyentes, decreta y sanciona esta Constitución.";
   if (index.filter((line) => line === preamble).length !== 1 || index.filter((line) => line === c.closing).length !== 1) {
     throw new Error(`${where}: the index page has not the preamble and the closing line once each`);
   }
-  const labels = transitorias ? [...c.labels, "Disposiciones transitorias"] : c.labels;
-  const sections = [{ label: labels[0], blocks: [{ headings: [], lines: [preamble] }] }];
+  // The título pages put right: their lines joined, a form feed between pages, so that an erratum stays on its page.
+  let stops = 0;
+  const titulos = applyErrata(pageLines.map((lines) => lines.join("\n")).join("\n\u000C\n"), ERRATA_1931, `${where} errata`)
+    .split("\n\u000C\n")
+    .map((page) =>
+      page.split("\n").map((line) => {
+        if (!/^Artículo \d+$/.test(line)) return line;
+        stops++;
+        return `${line}.`;
+      }),
+    );
+  if (stops !== LABEL_STOPS_1931) throw new Error(`${where}: ${stops} labels without a full stop, expected ${LABEL_STOPS_1931}`);
+  const labels = [...c.labels, "Disposiciones transitorias"];
+  const sections = [{ label: labels[0], blocks: [{ headings: [], lines: [gaceta.opening] }, { headings: [], lines: [preamble] }] }];
   const numbers = [];
   titulos.forEach((lines, i) => {
     const label = labels[i + 1];
     const [number, name, ...rest] = lines;
     if (lines.some((line) => headingOf(line))) throw new Error(`${where}: a heading on the page of ${label}`);
     if (fold(`${number} ${name}`) !== fold(label)) throw new Error(`${where}: the page is headed "${number} ${name}", labelled "${label}"`);
-    const last = i === titulos.length - 1;
     let items = rest;
-    if (last) {
+    if (i === titulos.length - 1) {
       if (rest.at(-1) !== c.closing) throw new Error(`${where}: the page of ${label} does not end on the closing line`);
       items = rest.slice(0, -1);
     }
-    const closing = last && !transitorias ? [c.closing] : [];
-    const { blocks, numbers: own } = sectionBlocks(items.map((text) => ({ text })), closing, `${where} ${label}`);
+    const { blocks, numbers: own } = sectionBlocks(items.map((text) => ({ text })), [], `${where} ${label}`);
     numbers.push(...own);
     sections.push({ label, blocks });
   });
   checkCount(numbers, c.articles, where);
-  if (transitorias) {
-    const blocks = [];
-    for (const line of transitorias.lines) {
-      if (/^(?:Primera|Segunda)\. +\S/.test(line)) blocks.push({ headings: [], lines: [line] });
-      else if (blocks.length) blocks.at(-1).lines.push(line);
-      else throw new Error(`${where}: the transitorias open with "${line.slice(0, 40)}", not with 'Primera.'`);
-    }
-    if (blocks.length !== 2) throw new Error(`${where}: ${blocks.length} disposiciones transitorias, expected 2`);
-    blocks.push({ headings: [], lines: [c.closing] });
-    sections.push({ label: labels.at(-1), blocks });
+  // A block per disposición, its second paragraph with it; then the promulgation's close, a block per line.
+  const blocks = [];
+  for (const line of gaceta.transitorias) {
+    if (/^(?:Primera|Segunda)\. \S/.test(line)) blocks.push({ headings: [], lines: [line] });
+    else if (blocks.length) blocks.at(-1).lines.push(line);
+    else throw new Error(`${where}: the transitorias open with "${line.slice(0, 40)}", not with 'Primera.'`);
   }
+  if (blocks.length !== 2) throw new Error(`${where}: ${blocks.length} disposiciones transitorias, expected 2`);
+  for (const line of gaceta.closing) blocks.push({ headings: [], lines: [line] });
+  sections.push({ label: labels.at(-1), blocks });
   if (sections.length !== labels.length) throw new Error(`${where}: ${sections.length} sections, expected ${labels.length}`);
   return sections;
 }

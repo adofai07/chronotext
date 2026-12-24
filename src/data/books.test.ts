@@ -62,6 +62,11 @@ const GENJI_MONOGATARI_CUT_LIMIT = await fromModule<number>("ja/genji-monogatari
  */
 const LECRIM_CUT_LIMIT = await fromModule<number>("es/ley-de-enjuiciamiento-criminal", "CUT_LIMIT");
 /**
+ * The share of the Ley de Enjuiciamiento Criminal's passages that may open in lower case, as its module gives it (see
+ * the test of passages that start mid-sentence).
+ */
+const LECRIM_START_LIMIT = await fromModule<number>("es/ley-de-enjuiciamiento-criminal", "START_LIMIT");
+/**
  * Works whose print opens quotations it seldom closes, so a passage may leave a 「 open, though every 」 in it still
  * closes a 「 before it (`node scripts/check-book.mjs <id> --unclosed-quotes`): 福翁自伝 opens reported speech with
  * 「 and seldom closes it (306 「, 14 」), as the 1899 book prints it.
@@ -610,30 +615,32 @@ describe("Spanish works", () => {
 
   it("lists the Spanish works, by category", () => {
     expect(SPANISH.map((w) => w.id).sort()).toEqual([
-      "azul", "bolivar", "constituciones-espanolas", "cuentos-de-amor-de-locura-y-de-muerte", "cuentos-de-la-selva", "diario-de-a-bordo",
-      "don-quijote", "dona-perfecta", "el-burlador-de-sevilla", "el-buscon", "el-coloquio-de-los-perros", "el-conde-lucanor",
-      "el-juguete-rabioso", "el-si-de-las-ninas", "episodios-nacionales-primera-serie", "fabulas-samaniego", "facundo", "fortunata-y-jacinta",
-      "fuenteovejuna", "historia-verdadera-de-la-conquista", "la-celestina", "la-edad-de-oro", "la-regenta", "la-vida-es-sueno", "la-voragine",
-      "lazarillo-de-tormes", "ley-de-enjuiciamiento-criminal", "los-cuatro-jinetes-del-apocalipsis", "los-pazos-de-ulloa", "luces-de-bohemia",
-      "maria", "martin-fierro", "naufragios", "niebla", "pepita-jimenez", "raton-perez", "reina-valera-1909", "respuesta-a-sor-filotea",
+      "azul", "bolivar", "cartas-de-relacion", "constituciones-espanolas", "cuentos-de-amor-de-locura-y-de-muerte", "cuentos-de-la-selva",
+      "diario-de-a-bordo", "don-quijote", "dona-perfecta", "el-burlador-de-sevilla", "el-buscon", "el-coloquio-de-los-perros",
+      "el-conde-lucanor", "el-juguete-rabioso", "el-si-de-las-ninas", "el-sombrero-de-tres-picos", "episodios-nacionales-primera-serie",
+      "fabulas-samaniego", "facundo", "fortunata-y-jacinta", "fuenteovejuna", "historia-verdadera-de-la-conquista", "la-celestina",
+      "la-edad-de-oro", "la-regenta", "la-vida-es-sueno", "la-voragine", "lazarillo-de-tormes", "ley-de-enjuiciamiento-criminal",
+      "leyendas-becquer", "libro-de-la-vida", "los-cuatro-jinetes-del-apocalipsis", "los-pazos-de-ulloa", "luces-de-bohemia", "maria",
+      "martin-fierro", "naufragios", "niebla", "pepita-jimenez", "raton-perez", "reina-valera-1909", "respuesta-a-sor-filotea",
       "rinconete-y-cortadillo", "tradiciones-peruanas",
     ]);
     expect(filterCatalog(SPANISH, "novels").map((w) => w.id).sort()).toEqual([
-      "don-quijote", "dona-perfecta", "el-buscon", "el-coloquio-de-los-perros", "el-juguete-rabioso", "fortunata-y-jacinta", "la-regenta",
-      "la-voragine", "lazarillo-de-tormes", "los-cuatro-jinetes-del-apocalipsis", "los-pazos-de-ulloa", "maria", "niebla", "pepita-jimenez",
-      "rinconete-y-cortadillo",
+      "don-quijote", "dona-perfecta", "el-buscon", "el-coloquio-de-los-perros", "el-juguete-rabioso", "el-sombrero-de-tres-picos",
+      "fortunata-y-jacinta", "la-regenta", "la-voragine", "lazarillo-de-tormes", "los-cuatro-jinetes-del-apocalipsis", "los-pazos-de-ulloa",
+      "maria", "niebla", "pepita-jimenez", "rinconete-y-cortadillo",
     ]);
     expect(filterCatalog(SPANISH, "series-canons").map((w) => w.id).sort()).toEqual([
-      "azul", "cuentos-de-amor-de-locura-y-de-muerte", "el-conde-lucanor", "episodios-nacionales-primera-serie", "reina-valera-1909",
-      "tradiciones-peruanas",
+      "azul", "cuentos-de-amor-de-locura-y-de-muerte", "el-conde-lucanor", "episodios-nacionales-primera-serie", "leyendas-becquer",
+      "reina-valera-1909", "tradiciones-peruanas",
     ]);
     expect(filterCatalog(SPANISH, "plays-epics").map((w) => w.id).sort()).toEqual([
       "el-burlador-de-sevilla", "el-si-de-las-ninas", "fuenteovejuna", "la-celestina", "la-vida-es-sueno", "luces-de-bohemia", "martin-fierro",
     ]);
     expect(filterCatalog(SPANISH, "fairy-tales-kids").map((w) => w.id).sort()).toEqual(["cuentos-de-la-selva", "fabulas-samaniego", "la-edad-de-oro", "raton-perez"]);
-    expect(filterCatalog(SPANISH, "memoirs-letters").map((w) => w.id).sort()).toEqual(["diario-de-a-bordo", "respuesta-a-sor-filotea"]);
+    expect(filterCatalog(SPANISH, "memoirs-letters").map((w) => w.id).sort()).toEqual(["diario-de-a-bordo", "libro-de-la-vida", "respuesta-a-sor-filotea"]);
     expect(filterCatalog(SPANISH, "history-documents").map((w) => w.id).sort()).toEqual([
-      "bolivar", "constituciones-espanolas", "facundo", "historia-verdadera-de-la-conquista", "ley-de-enjuiciamiento-criminal", "naufragios",
+      "bolivar", "cartas-de-relacion", "constituciones-espanolas", "facundo", "historia-verdadera-de-la-conquista",
+      "ley-de-enjuiciamiento-criminal", "naufragios",
     ]);
     // The Spanish short tales (SHORT_TALES): Ratón Pérez, and Sor Juana's letter, cut as one. No Spanish work is a
     // short work (SHORT_WORKS): every other one comes to more than 250 passages at the usual size.
@@ -1020,9 +1027,13 @@ describe("no cut-off sentences across the catalog", () => {
    * line (endsComplete), so every such cut counts here.
    */
   const CUT_LIMITS_ES: Record<string, number> = {
-    // A dozen of the law's sentences run past a card with no semicolon or colon to cut at (its module's CUT_LIMIT
-    // says which): 17 of 1,969 passages (0.86%).
+    // A dozen of the law's sentences run past a card with no semicolon or colon to cut at, and four of the Exposición
+    // de motivos' (its module's CUT_LIMIT says which): 21 of 2,078 passages (1.01%).
     "ley-de-enjuiciamiento-criminal": LECRIM_CUT_LIMIT,
+    // Cortés writes to the Emperor in periods that run on through commas, clause after clause: 62 of the letters'
+    // passages are cut at a comma in a sentence longer than a card, and three more end where the print does,
+    // without a stop: 65 of 2,295 (2.83%).
+    "cartas-de-relacion": 0.03,
     // Las Casas' extract runs the Admiral's days, and his words quoted in «», on in long sentences: 9 of 954
     // passages (0.94%).
     "diario-de-a-bordo": 0.01,
@@ -1108,14 +1119,23 @@ describe("no cut-off sentences across the catalog", () => {
       // Martí tells the children of Homer, the Indian ruins and the Annamese theatre in sentences of many clauses,
       // which run on after a colon in lower case as Spanish writes it: 39 of La Edad de Oro's 1,246 (3.1%).
       "la-edad-de-oro": 0.035,
-      // The law's cuts at a comma (CUT_LIMIT in its module) open the next passage in lower case too: 16 of its 1,969
-      // passages, besides the items of its lists.
-      "ley-de-enjuiciamiento-criminal": LECRIM_CUT_LIMIT,
+      // Alarcón's, Santa Teresa's and Bécquer's long periods: 7 of El sombrero de tres picos' 666 (1.05%), 13 of the
+      // Libro de la vida's 2,073 (0.63%), 23 of the Leyendas' 1,831 (1.26%).
+      "el-sombrero-de-tres-picos": 0.012,
+      "libro-de-la-vida": 0.007,
+      "leyendas-becquer": 0.015,
+      // The law's cuts at a comma (CUT_LIMIT in its module) open the next passage in lower case too, and so do the
+      // clauses of the Exposición de motivos' long sentences: 31 of its 2,078 passages (1.49%), 15 of them in the
+      // Exposición, besides the items of its lists (START_LIMIT in its module).
+      "ley-de-enjuiciamiento-criminal": LECRIM_START_LIMIT,
       // Cabeza de Vaca joins his sentences with "i" after a semicolon or colon, so 86 of Naufragios' 565 passages
       // (15%) open on one; and Bernal Díaz runs his on, chapter after chapter, through "; y" and "; é", so that the
-      // clauses groupCut cuts his long sentences at open 1,633 of the Historia verdadera's 4,816 (33.9%).
+      // clauses groupCut cuts his long sentences at open 1,633 of the Historia verdadera's 4,816 (33.9%). Cortés runs
+      // his clauses on through "; y" and "; é" in the same way, so they open 555 of the Cartas de relación's 2,295
+      // (24.2%).
       naufragios: 0.16,
       "historia-verdadera-de-la-conquista": 0.35,
+      "cartas-de-relacion": 0.25,
     };
     const limit = limits[id] ?? 0.003;
     const share = lower.length / unitCountOf(id);
