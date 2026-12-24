@@ -46,6 +46,8 @@ describe("Cuentos de la selva (cuentos-de-la-selva)", () => {
       "Desde la tortuga gigante que lleva a un cazador enfermo hasta la abeja haragana, los ocho cuentos de animales que Quiroga escribió para los niños.",
     );
     expect(work.credit).toBeUndefined();
+    // Marked proofread, but it keeps the scan's slips: the reader says the transcription was not checked against the print.
+    expect(work.caution).toBe("unproofread");
   });
 
   it("cites each story by its title, as it has no parts", () => {
@@ -63,7 +65,7 @@ describe("Cuentos de la selva (cuentos-de-la-selva)", () => {
   });
 
   it("puts right the scan's slips the text decides, and keeps the print's own ways", () => {
-    for (const fixed of ["Todos vivían muy tranquilos", "Entonces llamó al yacaré", "volaron hechos pedazos", "quedaron mudos de asombro", "el fin a que tienden nuestros", "se curó muy bien", "té con leche.", "—¿Qué es eso?", "Pedrito? —", "enroscándose ligero.—"]) {
+    for (const fixed of ["Todos vivían muy tranquilos", "Entonces llamó al yacaré", "volaron hechos pedazos", "quedaron mudos de asombro", "el fin a que tienden nuestros", "se curó muy bien", "té con leche.", "—¿Qué es eso?", "—¿Cómo dice?", "—¿Qué cosa?", "¿qué podía ser aquello?", "Pedrito? —", "enroscándose ligero.—"]) {
       expect(all, fixed).toContain(fixed);
     }
     for (const slip of ["vivíam", "llaió", "queduron", "tieden", "nuy", "leclhe", "tięnen", "·", "—-"]) expect(all, slip).not.toContain(slip);

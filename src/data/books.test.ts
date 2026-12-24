@@ -8,7 +8,7 @@ import { readerLength, scaled } from "../../scripts/lib/languages.mjs";
 import { PASSAGE_END as HANJUNGNOK_PASSAGE_END } from "../../scripts/works/ko/_endings.mjs";
 import { LOCALE_LANGUAGES, LOCALES, localeOf } from "../i18n/strings";
 import { filterCatalog, filterLanguage, formatCitation, searchCatalog } from "./index";
-import { LANGUAGE_LABELS, type CompactWork } from "./types";
+import { LANGUAGE_LABELS, type CautionReason, type CompactWork } from "./types";
 
 const BOOKS_DIR = new URL("../../public/books/", import.meta.url);
 /** The English catalog; works in other languages are checked on their own (see "other languages"). */
@@ -142,6 +142,22 @@ const SHORT_WORKS = new Set([
   "jigokuhen", "takekurabe", "sakura-no-mori-no-mankai-no-shita", "oku-no-hosomichi", "taketori-monogatari",
 ]);
 /**
+ * The works whose text may hold errors, by the reason their card's warning sign gives (`caution`, which the build
+ * takes from each work module, or from BUILT_IN_WORKS): the four Spanish works read from scans by OCR; the Ley de
+ * Enjuiciamiento Criminal, whose Exposición de motivos was read so from the Gaceta; the Supreme Court opinions, whose
+ * text the Caselaw Access Project made by OCR and did not proofread, and the two Japanese works built from the Diet's
+ * record, which NDL machine-read from page images for the sessions up to 1998; and the seven Spanish transcriptions
+ * that were not proofread against a printing and keep errors their modules record. A transcription merely typed in,
+ * with no error known to remain, carries none.
+ */
+const CAUTIONS: Record<string, CautionReason> = {
+  "el-sombrero-de-tres-picos": "ocr", "cartas-de-relacion": "ocr", "libro-de-la-vida": "ocr", "leyendas-becquer": "ocr",
+  "ley-de-enjuiciamiento-criminal": "ocr-part",
+  "supreme-court": "machine-read", "anpo-1960": "machine-read", "shisei-hoshin-enzetsu": "machine-read",
+  "la-vida-es-sueno": "unproofread", "el-juguete-rabioso": "unproofread", bolivar: "unproofread", "diario-de-a-bordo": "unproofread",
+  "rinconete-y-cortadillo": "unproofread", "cuentos-de-la-selva": "unproofread", "constituciones-espanolas": "unproofread",
+};
+/**
  * What Project Gutenberg's files add to a text: its name and site, and three asterisks (its *** START / *** END
  * markers, a row of asterisks), but not where they follow a letter or "de": there they stand for a name the print
  * suppresses ("el señor de M***", "la condesa de ***": María, the Episodios Nacionales). scripts/check-book.mjs has
@@ -269,6 +285,10 @@ describe("full-text catalog", () => {
       expect(work.credit!.text, work.id).toMatch(/\S/);
       if (work.credit!.url !== undefined) expect(work.credit!.url, work.id).toMatch(/^https:\/\/\S+$/);
     }
+  });
+
+  it("warns of errors on the works that may hold them (CAUTIONS), for their reason, and on no other", () => {
+    expect(Object.fromEntries(CATALOG.filter((w) => w.caution).map((w) => [w.id, w.caution]))).toEqual(CAUTIONS);
   });
 
   it("has a generated JSON file for every manifest entry and nothing else", () => {

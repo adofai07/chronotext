@@ -5,7 +5,7 @@
 // The boundary and placement reviews may later join neighbouring passages of a speech; the checks hold either way.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { CompactWork, WorkCredit } from "../types";
+import type { CautionReason, CompactWork, WorkCredit } from "../types";
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/shisei-hoshin-enzetsu.json", import.meta.url), "utf8")) as CompactWork;
 const texts = book.passages.map(([, , text]) => text);
@@ -17,7 +17,7 @@ const sectionIndex = (label: string) => book.sections.findIndex(([, l]) => l ===
 type Entry = { issueID: string; orders: number[]; pm: string; kind: string };
 type Speech = { date: string; era: string; label: string; paragraphs: string[] };
 type Module = {
-  default: { id: string; title: string; englishTitle: string; language: string; author: string; category: string; yearLabel: string; description: string; credit: WorkCredit };
+  default: { id: string; title: string; englishTitle: string; language: string; author: string; category: string; yearLabel: string; description: string; credit: WorkCredit; caution?: CautionReason };
   SPEECHES: Entry[];
   ERAS: [string, string][];
   speechOf: (meeting: unknown, entry: Entry) => Speech;
@@ -56,8 +56,9 @@ describe("歴代内閣総理大臣 施政方針演説 (shisei-hoshin-enzetsu)", 
     expect(book.passages.length).toBeLessThan(7500);
   });
 
-  it("gives its metadata in Japanese and credits its source", async () => {
-    const work = (await loadModule()).default;
+  it("gives its metadata in Japanese, credits its source and warns that most of the records were machine-read", async () => {
+    const module = await loadModule();
+    const work = module.default;
     expect(work.id).toBe("shisei-hoshin-enzetsu");
     expect(work.language).toBe("ja");
     expect(work.title).toBe("歴代内閣総理大臣 施政方針演説");
@@ -67,6 +68,10 @@ describe("歴代内閣総理大臣 施政方針演説 (shisei-hoshin-enzetsu)", 
     expect(work.yearLabel).toBe("1947–2026");
     expect(work.description).toBe("1947年の片山哲から2026年の高市早苗まで、歴代の内閣総理大臣が衆議院本会議で述べた施政方針演説92編。");
     expect(work.credit).toEqual({ text: "国会会議録検索システム（国立国会図書館）", url: "https://kokkai.ndl.go.jp/" });
+    // The library made the text of the records of the 1st to the 144th session (1947–1998) by reading the page images
+    // by machine: the sitting's issueID carries its session in its second to fourth digits.
+    expect(work.caution).toBe("machine-read");
+    expect(module.SPEECHES.filter(({ issueID }) => Number(issueID.slice(1, 4)) <= 144)).toHaveLength(64);
     for (const text of [work.title, work.author, work.description, work.credit.text, ...book.books, ...book.sections.map(([, label]) => label)]) {
       expect(text).not.toMatch(/[A-Za-z]/);
     }

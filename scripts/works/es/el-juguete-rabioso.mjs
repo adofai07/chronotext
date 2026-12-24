@@ -31,6 +31,8 @@
 // taimada paceneros, ra merc…" (a paragraph of chapter 4 where the scan's text recognition seems to have run two
 // lines together), and the spaces before some ellipses ("algún médico ... algún especialista"). The transcription
 // may keep other slips of this kind; it would need reading against the scan.
+// Caution: the scan pages are marked proofread ("Corregido"), but the slips they keep show they were not read against
+// the print, and this module mends only what the text itself decides: the reader is told (`caution: "unproofread"`).
 //
 // The songs and the verse Enrique reads (the rhyme of the children's ring, "Arroz con leche", the tango Lila's
 // lover sings), one line to a line, keep their lines (LINE, restored after grouping), and the paragraph after each
@@ -227,6 +229,7 @@ export default {
   category: "novels",
   yearLabel: "1926",
   description: "Desde el club de ladrones de la adolescencia de Silvio Astier hasta su traición al Rengo, la novela de un muchacho de Buenos Aires que quiere ser alguien.",
+  caution: "unproofread",
   books: [
     {
       title: TITLE,

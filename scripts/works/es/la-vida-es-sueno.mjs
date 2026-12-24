@@ -32,6 +32,9 @@
 // capital, and runs on after the line before ("Guardas desta torre, que entrar / aquí nos dejasteis" → one line); a
 // word the scan breaks with a hyphen at the end of the line before is whole again ("fingimien- / tos," →
 // "fingimientos,").
+// Caution: the jornadas' scan pages are all marked proofread ("Corregido", djvu pp. 9–80, in December 2026), but the
+// misreadings they keep show they were not read against the print, and this module has not read them so either: the
+// reader is told (`caution: "unproofread"`).
 //
 // Speakers: the print abbreviates them (ROS., CLAR., SEGIS.); each speech opens with the name the list of characters
 // gives, in capitals: ROSAURA, CLARIN, SEGISMUNDO, CLOTALDO, BASILIO, ASTOLFO, ESTRELLA; the soldiers and servants as
@@ -220,6 +223,7 @@ export default {
   format: "play",
   yearLabel: "1636",
   description: "Desde Rosaura perdida en los montes de Polonia hasta el perdón del príncipe que aprendió en sueños, la comedia entera en sus tres jornadas.",
+  caution: "unproofread",
   // Lines of verse stay on their own lines when passages are joined.
   joiner: "\n",
   books: [

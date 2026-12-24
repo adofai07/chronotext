@@ -21,6 +21,8 @@
 // checks the SHA-256 below; nothing is fetched. The work is complete: the printed pages 9 to 415 (PDF pages 11 to 827),
 // every one read, from the prologue ("Quisiera yo que como… me han mandado") to the letter's close and its date
 // ("Acabóse este libro en Junio, año de MDLXII.").
+// Caution: the words are the OCR's as corrected, and the text has not been proofread against the scan as a whole, so
+// a few may still be wrong, which the reader is told (`caution: "ocr"`).
 //
 // Left out, as not Teresa's (scripts/works/README.md: only the work itself): the title pages, the translation of a
 // letter from Pius IX's secretary and de la Fuente's PRÓLOGO before the text, his footnotes, and after it Báñez's note
@@ -287,6 +289,7 @@ export default {
   yearLabel: "1565",
   description:
     "Desde su niñez en Ávila y su entrada en la Encarnación hasta la fundación de San José, su vida y sus grados de oración contados por ella misma a sus confesores.",
+  caution: "ocr",
   books: [
     {
       title: TITLE,

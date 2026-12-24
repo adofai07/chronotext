@@ -12,10 +12,11 @@
 //   0/o, f/s), or Surya's word bears a mark the edition does not print (foreignMark), and the other reading's letter
 //   takes its place. Every edition prints the acute and the diaeresis on a vowel and the tilde on n; some print
 //   more (`marks` in WORKS), as their scans show: Sánchez's 1779 Cid the grave (à, è), the circumflex and ç, the
-//   1859 Sevilla Caballero the grave and the circumflex (echò, pariò, Tû), the 1821 Brevísima and the 1866 Cortés
-//   the grave and ç (matanças, Maçatlan). Any other mark is Surya's (å, ė, ą, Š), and so is a grave in the later
-//   prints, which set an acute where Surya now and then reads à. In the prints that set both, the other reading
-//   cannot say which a word has, since archive.org's text never reads a grave, so Surya's stays.
+//   1821 Brevísima of Filadelfia the grave and the circumflex (à vida, exâminar), the 1866 Cortés the grave and ç
+//   (matanças, Maçatlan). Any other mark is Surya's (å, ė, ą, Š), and so is a grave in the later prints, which set
+//   an acute where Surya now and then reads à (the 1874 Caballero's "diré á V.", p. 25). In the prints that set
+//   both, the other reading cannot say which a word has, since archive.org's text never reads a grave, so Surya's
+//   stays.
 // - The other form is common: FREQUENT_WORK times in the work as Surya read it (in all of its sources), or, for a
 //   confusion of letters, FREQUENT_CORPUS times in the Spanish books already built, but in the Cantar de mio Cid,
 //   whose Old Spanish the corpus does not speak (`corpus: false` in WORKS: its "imos" and "yemos" are a modern
@@ -82,8 +83,9 @@
 // allowed only where they are in the public domain, and the work module removes them. Each work names whose notes
 // its print sets beside its author's own (`notes` in WORKS), and --vendor writes no ZIP for a work that does not say,
 // nor for one whose notes are protected in Spain (protectedUntil): Urteaga's in the Comentarios Reales, until 2032.
-// Nor does it write one for a work held back (`hold` in WORKS) until a work module reads it. vendorRefusal decides;
-// a work named in --only and refused fails the run.
+// Nor does it write one for a work held back (`hold` in WORKS): one whose text, read against the scans on random
+// passages, kept more than about 2 wrong words, accents or marks in 1,000. vendorRefusal decides; a work named in
+// --only and refused fails the run.
 //
 // pdftotext is xpdf's 4.00, as Git for Windows ships it (C:\Program Files\Git\mingw64\bin\pdftotext.exe); PDFTOTEXT
 // names another. Its reading order decides what lines up, so another version may decide a few words differently.
@@ -182,8 +184,10 @@ const OTHER_MARKS = new Map([
 const archive = (name) => resolve(ROOT, ".cache/web/es/archive", name);
 const ia = (name) => resolve(ROOT, ".cache/ocr/dl/ia", name);
 
-// Held back from --vendor until a work module reads the ZIP, so that no ZIP sits in the repository unread and unpinned.
-const NO_MODULE = "no work module reads it yet";
+// Held back from --vendor: a work's text is shipped from OCR only where, read against the scans on random passages
+// (eight or more, located through the page index), it keeps about 2 wrong words, accents or marks in 1,000 or fewer
+// (README, "Correcting and vendoring"). The rate each work kept is noted at its entry.
+const BELOW_BAR = "its text did not reach the bar of about 2 wrong words in 1,000";
 
 /**
  * The works, their sources in reading order and each source's second reading: `djvu`, archive.org's OCR text of the
@@ -198,9 +202,8 @@ export const WORKS = [
     id: "diario-de-sesiones-1931",
     zip: "cortes-1931-ocr.zip",
     notes: [],
-    // Measured on random passages against the scans, it kept about 5 wrong words in 1,000 after every pass, against
-    // the bar of about 2 (README, "Correcting and vendoring"), so it is not shipped.
-    hold: "its text did not reach the bar of about 2 wrong words in 1,000",
+    // Measured on random passages against the scans, it kept about 5 wrong words in 1,000 after every pass.
+    hold: BELOW_BAR,
     sources: () =>
       readdirSync(resolve(OUT, "cortes"))
         .filter((name) => /^C-\d{4}-\d{5}$/.test(name))
@@ -217,12 +220,13 @@ export const WORKS = [
   },
   {
     id: "cuentos-y-poesias-populares-andaluces",
-    zip: "caballero-1859-ocr.zip",
-    marks: [GRAVE, CIRCUMFLEX],
-    // Its notes are Fernán Caballero's own, under her prefacio and the tales; José Joaquín de Mora's prólogo has none.
+    zip: "caballero-1874-ocr.zip",
+    // Its notes are Fernán Caballero's own, under her prefacio and the tales.
     notes: [],
-    hold: NO_MODULE,
-    sources: () => [{ dir: "books/cuentosypoesias00caba", djvu: ia("caballero_djvu.txt") }],
+    // 7 in 1,194 words on ten half pages: ";" read as ":", "va" and "Aver" left for "ya" and "Ayer", a note call
+    // ("requinto 1") and a speck read as a stop.
+    hold: BELOW_BAR,
+    sources: () => [{ dir: "books/cuentosypoesiasp00caba", djvu: ia("cuentosypoesiasp00caba_djvu.txt") }],
   },
   {
     id: "cartas-de-relacion",
@@ -240,15 +244,21 @@ export const WORKS = [
   {
     id: "don-juan-tenorio",
     zip: "rivadeneyra-1905-ocr.zip",
-    hold: NO_MODULE,
+    // Surya kept 44 in 1,000, and archive.org's text, tried as the base, 23 in some 610 words of verse and stage
+    // directions on eight passages, before any speaker label: it sets a page's labels in a block apart from the
+    // verse, and the scan cuts them at the gutter on the odd pages ("tt." for Butt., "ntellas." for Centellas).
+    hold: BELOW_BAR,
     sources: () => [{ dir: "books/donjuantenoriodr00zorr_0", djvu: archive("donjuantenoriodr00zorr_0_djvu.txt") }],
   },
   {
     id: "brevisima-relacion",
-    zip: "cadiz-1821-ocr.zip",
-    marks: [GRAVE, CEDILLA],
-    hold: NO_MODULE,
-    sources: () => [{ dir: "books/HFA901243", djvu: archive("HFA901243_djvu.txt") }],
+    zip: "filadelfia-1821-ocr.zip",
+    marks: [GRAVE, CIRCUMFLEX],
+    notes: [{ by: "the 1821 Filadelfia edition", published: 1821 }],
+    // 16 in some 1,170 words on ten half pages: "v" left for "y" beside another misreading, "pavio", "per",
+    // "Haman", "elaro" for navio, por, llaman, claro, stops for commas, small capitals ("Pasanox" for Pasaron).
+    hold: BELOW_BAR,
+    sources: () => [{ dir: "books/breverelaciondel00casa", djvu: ia("breverelaciondel00casa_djvu.txt") }],
   },
   {
     id: "cantar-de-mio-cid",
@@ -256,7 +266,10 @@ export const WORKS = [
     marks: [GRAVE, CIRCUMFLEX, CEDILLA],
     corpus: false,
     notes: [{ by: "Tomás Antonio Sánchez", died: 1802 }],
-    hold: NO_MODULE,
+    // 4 in some 1,100 words on ten half pages of the poem even with every page number, verse number, catchword,
+    // signature and "(" turnover taken out, from worn type ("Ducro", "pueiras", "milores" for Duero, puertas,
+    // miiores) and Sánchez's braces read as letters ("ÇEl").
+    hold: BELOW_BAR,
     sources: () => [{ dir: "books/colecciondepoesi01snuoft", djvu: archive("colecciondepoesi01snuoft_djvu.txt") }],
   },
   {
@@ -272,9 +285,12 @@ export const WORKS = [
   {
     id: "comentarios-reales",
     zip: "urteaga-1918-ocr.zip",
-    // Refused by vendorRefusal: ocr.py left some of Urteaga's footnotes in the text (paragraphs opening "(25) Acerca
-    // del diluvio…", and on vol. 1 p. 64 a note run into the body).
+    // Refused by vendorRefusal too: ocr.py left some of Urteaga's footnotes in the text (paragraphs opening "(25)
+    // Acerca del diluvio…", and on vol. 1 p. 64 a note run into the body).
     notes: [{ by: "Horacio H. Urteaga", died: 1952 }],
+    // 7 in 1,069 words of the body on eight passages, the leaked notes aside ("padie", "de!", "lucas", "brave" for
+    // padre, del, Incas, bravo, a lost drop capital), so the notes were never taken out.
+    hold: BELOW_BAR,
     sources: () =>
       ["01", "02", "03"].map((n) => ({ dir: `books/loscomentariosre${n}vega`, djvu: archive(`loscomentariosre${n}vega_djvu.txt`) })),
   },

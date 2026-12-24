@@ -1,4 +1,4 @@
-import { filterLanguage, type Language, type SourceCategory, type WorkMeta } from "../data";
+import { filterLanguage, type CautionReason, type Language, type SourceCategory, type WorkMeta } from "../data";
 import type { PuzzleCodeProblem } from "../utils/puzzleCode";
 
 /** Interface languages. Each shows only the works written in its languages (LOCALE_LANGUAGES). */
@@ -89,6 +89,14 @@ const en = {
   readWork: (title: string) => `Read ${title}`,
   playWork: (title: string) => `Play ${title}`,
   source: "Source",
+  // Why a work's text may hold errors, one sentence each: the label of the sign on its card, and the note under its
+  // source credit in the reader and the round.
+  cautions: {
+    ocr: "This text was read from scans by OCR and corrected, but not proofread: a few words may be wrong.",
+    "ocr-part": "Part of this text was read from scans by OCR: a few words in it may be wrong.",
+    "machine-read": "The source was itself machine-read from page images and may contain errors.",
+    unproofread: "This transcription has not been proofread against the printed edition and has known errors.",
+  } satisfies Record<CautionReason, string>,
   // Round
   changeBook: "Change book",
   nowSorting: "Now sorting",
@@ -215,6 +223,12 @@ const ko: Strings = {
   readWork: (title) => `${title} 읽기`,
   playWork: (title) => `${title} 시작`,
   source: "출처",
+  cautions: {
+    ocr: "스캔본을 OCR로 읽고 바로잡은 본문으로, 교정을 거치지 않아 몇몇 낱말이 틀렸을 수 있습니다.",
+    "ocr-part": "본문 일부는 스캔본을 OCR로 읽은 것이라 그 부분의 몇몇 낱말이 틀렸을 수 있습니다.",
+    "machine-read": "출처 자료 자체가 지면 이미지를 기계로 판독한 것이라 오류가 있을 수 있습니다.",
+    unproofread: "인쇄본과 대조해 교정하지 않은 입력본이라 오류가 남아 있습니다.",
+  },
   changeBook: "다른 작품",
   nowSorting: "지금 맞추는 작품",
   passagesStat: "구절",
@@ -331,6 +345,12 @@ const ja: Strings = {
   readWork: (title) => `『${title}』を読む`,
   playWork: (title) => `『${title}』で遊ぶ`,
   source: "出典",
+  cautions: {
+    ocr: "スキャン画像をOCRで読み取って修正した本文で、校正を経ていないため一部の語に誤りがあるかもしれません。",
+    "ocr-part": "本文の一部はスキャン画像をOCRで読み取ったもので、その部分の語に誤りがあるかもしれません。",
+    "machine-read": "出典の資料自体が紙面の画像を機械で読み取ったもので、誤りを含むことがあります。",
+    unproofread: "底本と照らし合わせる校正を経ていないテキストで、誤りが残っています。",
+  },
   changeBook: "作品を選び直す",
   nowSorting: "挑戦中の作品",
   passagesStat: "出題数",
@@ -447,6 +467,12 @@ const es: Strings = {
   readWork: (title) => `Leer ${title}`,
   playWork: (title) => `Jugar con ${title}`,
   source: "Fuente",
+  cautions: {
+    ocr: "Este texto se obtuvo por OCR a partir de escaneos y se corrigió, pero no se ha revisado a mano: puede haber alguna palabra errónea.",
+    "ocr-part": "Parte de este texto se obtuvo por OCR a partir de escaneos y puede contener alguna palabra errónea.",
+    "machine-read": "La propia fuente se obtuvo por lectura automática de imágenes de las páginas y puede contener errores.",
+    unproofread: "Esta transcripción no se ha cotejado con la edición impresa y todavía contiene errores.",
+  },
   changeBook: "Cambiar de obra",
   nowSorting: "Estás ordenando",
   passagesStat: "Pasajes",

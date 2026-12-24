@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookSelector } from "./components/BookSelector";
+import { CautionNote } from "./components/Caution";
 import { GameBoard } from "./components/GameBoard";
 import { Header } from "./components/Header";
 import { HintToolbar } from "./components/HintToolbar";
@@ -228,14 +229,7 @@ export default function App() {
                 <button type="button" className="micro flex items-center gap-2 text-muted hover:text-ink" onClick={goToSetup}>
                   <ArrowLeft size={14} strokeWidth={1.5} /> {t.changeBook}
                 </button>
-                <div lang={langTagOf(round.work)}>
-                  <p className="micro text-muted">{t.nowSorting}</p>
-                  <h1 className="display mt-2 text-[2.4rem] sm:text-[3rem]">{round.work.title}</h1>
-                  <p className="mt-2 text-sm text-muted">
-                    {round.work.author} · {round.work.yearLabel}
-                  </p>
-                  <SourceCredit credit={round.work.credit} className="mt-1" />
-                </div>
+                <RoundHeading work={round.work} />
                 <dl className="grid grid-cols-3 border-l border-t border-rule">
                   {[
                     [t.passagesStat, String(round.order.length).padStart(2, "0")],
@@ -283,6 +277,26 @@ export default function App() {
           </div>
         )}
       </main>
+    </div>
+  );
+}
+
+/**
+ * The work a round sorts, at the head of its sidebar: title, author and year, then its source credit and the note on
+ * its text's errors, if it has them. The sidebar shows them from the round's start to its result, so the results
+ * screen leaves them out.
+ */
+export function RoundHeading({ work }: { work: WorkMeta }) {
+  const { t } = useLocale();
+  return (
+    <div lang={langTagOf(work)}>
+      <p className="micro text-muted">{t.nowSorting}</p>
+      <h1 className="display mt-2 text-[2.4rem] sm:text-[3rem]">{work.title}</h1>
+      <p className="mt-2 text-sm text-muted">
+        {work.author} · {work.yearLabel}
+      </p>
+      <SourceCredit credit={work.credit} className="mt-1" />
+      <CautionNote caution={work.caution} className="mt-1" />
     </div>
   );
 }

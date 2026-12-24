@@ -205,9 +205,12 @@ describe("vendorRefusal", () => {
   });
 
   it("refuses a work whose notes are protected, one that does not name them, and one held back", () => {
+    // The Comentarios are held back for their text too; without that, Urteaga's notes alone keep them out until 2033.
     const comentarios = WORKS.find((w) => w.id === "comentarios-reales");
-    expect(vendorRefusal(comentarios, 2026)).toMatch(/Urteaga's until the end of 2032/);
-    expect(vendorRefusal(comentarios, 2033)).toBeNull();
+    expect(vendorRefusal(comentarios, 2026)).toMatch(/did not reach the bar/);
+    const notesOnly = { ...comentarios, hold: undefined };
+    expect(vendorRefusal(notesOnly, 2026)).toMatch(/Urteaga's until the end of 2032/);
+    expect(vendorRefusal(notesOnly, 2033)).toBeNull();
     expect(vendorRefusal({ id: "a" }, 2026)).toMatch(/not named/);
     expect(vendorRefusal({ id: "a", notes: [], hold: "no work module reads it yet" }, 2026)).toBe("no work module reads it yet");
     expect(vendorRefusal({ id: "a", notes: [{ by: "Vicente de la Fuente", died: 1889 }] }, 2026)).toBeNull();
@@ -215,6 +218,17 @@ describe("vendorRefusal", () => {
 
   it("names the notes of every work it may vendor", () => {
     for (const work of WORKS.filter((w) => !w.hold)) expect(Array.isArray(work.notes), work.id).toBe(true);
+  });
+
+  it("vendors only the works whose text reached the bar, as measured against the scans", () => {
+    expect(WORKS.filter((w) => !vendorRefusal(w, 2026)).map((w) => w.id)).toEqual([
+      "el-sombrero-de-tres-picos",
+      "cartas-de-relacion",
+      "libro-de-la-vida",
+      "leyendas-becquer",
+      "constituciones-espanolas",
+      "ley-de-enjuiciamiento-criminal",
+    ]);
   });
 });
 

@@ -68,6 +68,8 @@
 // day ('ejecucion', 'podian', 'ántes', 'ménos', 'miéntras', 'Córtes', 'fé', 'tésis', 'exámen'), with its own slips
 // ('somète', 'la sentencía', 'contentaran'), and without its italics ('absolucion de la instancia', 'in fraganti', 'non
 // bis in idem').
+// Caution: the Exposición, the work's first book, is the OCR's text as corrected, so the reader is told that a few
+// words in part of the work may be wrong (`caution: "ocr-part"`), though every line of it was read against the scan.
 //
 // Passages: each section is grouped by groupArticles (scripts/works/es/_statute.mjs), which cuts between articles
 // where it can, else before a paragraph, else between the items of a list, into passages near the Spanish budgets;
@@ -460,6 +462,7 @@ export default {
     text: "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado. Texto consolidado, de carácter meramente informativo; última actualización publicada el 09/04/2026",
     url: "https://www.boe.es/buscar/act.php?id=BOE-A-1882-6036",
   },
+  caution: "ocr-part",
   joiner: "\n",
   books: [
     ...exposicionBooks(),

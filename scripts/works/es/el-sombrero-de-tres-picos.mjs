@@ -8,6 +8,8 @@
 // scripts/sources/el-sombrero-de-tres-picos/alarcon-1885-ocr.zip, read with ocrSources (_ocr.mjs) and pinned by its
 // SHA-256 (SHA256 below). Read against the scans, Surya's words are nearly all right (about 1.5 wrong in 1,000); what
 // it gets wrong is the layout around the words, which this module puts right, every change checked on the page.
+// Caution: the words are the OCR's as corrected, and the text has not been proofread against the scan as a whole, so
+// a few may still be wrong, which the reader is told (`caution: "ocr"`).
 //
 // Scope: Alarcón's dedication (PDF p. 9: "Al señor D. José Salvador de Salvador dedicó esta obra P. A. de Alarcon"),
 // his "Prefacio del autor" with its date (pp. 23–29, "Pocos españoles…" to "Julio de 1874."), and chapters I to XXXVI,
@@ -551,6 +553,7 @@ export default {
   category: "novels",
   yearLabel: "1874",
   description: "Desde el cabrero que contaba la historia en una cortijada hasta los esposos que vuelven a su molino, el Corregidor enamorado de la molinera señá Frasquita y la venganza del tío Lucas.",
+  caution: "ocr",
   books: [
     {
       title: TITLE,

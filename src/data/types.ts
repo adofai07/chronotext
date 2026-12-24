@@ -36,6 +36,17 @@ export interface WorkCredit {
   url?: string;
 }
 
+/**
+ * Why a work's text may hold errors a reader should know of (see scripts/works/README.md), which the interface
+ * explains in its own language:
+ * - "ocr": read from scans by OCR and corrected, but not proofread by people, so a few words may be wrong;
+ * - "ocr-part": part of the text was read so (one constitution's provisions, a preface from a gazette);
+ * - "machine-read": the source the work is built from was itself machine-read from page images (NDL's 国会会議録);
+ * - "unproofread": a transcription not yet proofread against its printing, known to keep errors.
+ * The build refuses any other value.
+ */
+export type CautionReason = "ocr" | "ocr-part" | "machine-read" | "unproofread";
+
 export interface BookWork {
   id: string;
   /** In the work's own language and script ("Madame Bovary", "吾輩は猫である"). */
@@ -53,6 +64,8 @@ export interface BookWork {
   description: string;
   /** The source to credit, for texts whose licence asks for it. */
   credit?: WorkCredit;
+  /** Why the text may hold errors: its card shows a warning sign, and the reader and the round explain it. */
+  caution?: CautionReason;
   /** Text in Old Hangul (conjoining jamo): every passage is set in the Old Hangul font. */
   oldHangul?: boolean;
   /**

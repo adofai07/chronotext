@@ -687,6 +687,10 @@ const BUILT_IN_WORKS = [
     category: "history-documents",
     yearLabel: "1803–2010",
     description: "Twenty-four landmark cases from Marbury v. Madison to Citizens United, with their concurrences and dissents.",
+    // The Caselaw Access Project made its text by OCR of the U.S. Reports' scans and did not proofread it; the
+    // parser mends the slips it can tell ("Me." for "Mr.", scanning specks), but misread words remain ("tlie",
+    // "tbe"), so the reader is told the source was machine-read.
+    caution: "machine-read",
     books: [
       {
         title: "Supreme Court",
@@ -821,9 +825,16 @@ const BUILT_IN_WORKS = [
 ];
 
 /**
+ * The reasons a work's `caution` may give for errors in its text, as WorkMeta.caution in src/data/types.ts lists
+ * them: read from scans by OCR, wholly or in part; built from a source that was itself machine-read from page
+ * images; a transcription not proofread against its printing.
+ */
+const CAUTIONS = ["ocr", "ocr-part", "machine-read", "unproofread"];
+
+/**
  * Work modules: each file in scripts/works/<language>/ (scripts/works/en for English) default-exports
  * one work (or an array of works) in the same shape as above, plus `language`, an optional
- * `englishTitle` and `langTag`, `credit`, `oldHangul` and `smallHan` (see scripts/works/README.md). A
+ * `englishTitle` and `langTag`, `credit`, `caution`, `oldHangul` and `smallHan` (see scripts/works/README.md). A
  * book may bring its own `load(helpers)` and `units(raw, helpers)` (see SOURCE_HELPERS and unitsForBook)
  * instead of a built-in kind, and its own `language` when it is not in the work's.
  */
@@ -850,6 +861,11 @@ async function loadWorkModules() {
         if (credit !== undefined && (typeof credit?.text !== "string" || !credit.text.trim() || (credit.url !== undefined && !/^https:\/\/\S+$/.test(credit.url)))) {
           throw new Error(`scripts/works/${language}/${file}: credit must be { text, url? } with an https url`);
         }
+        // The interface explains each caution in its own words, so a reason it does not know would show a sign
+        // with nothing to say.
+        if (work.caution !== undefined && !CAUTIONS.includes(work.caution)) {
+          throw new Error(`scripts/works/${language}/${file}: caution must be one of ${CAUTIONS.map((reason) => `"${reason}"`).join(", ")}`);
+        }
         // A work is cut and merged by its language's budgets, and a book in another language by that
         // language's, so they must exist: without them, a work would quietly take the English ones.
         if (!Object.hasOwn(LANGUAGE_SCALE, work.language)) throw new Error(`scripts/works/${language}/${file}: the work has language "${work.language}", which has no budgets (LANGUAGE_SCALE)`);
@@ -863,6 +879,10 @@ async function loadWorkModules() {
 }
 
 const WORKS = [...BUILT_IN_WORKS.map((work) => ({ language: "en", ...work })), ...(await loadWorkModules())];
+// A built-in work may give a caution too (the Supreme Court opinions), checked as loadWorkModules checks a module's.
+for (const work of BUILT_IN_WORKS) {
+  if (work.caution !== undefined && !CAUTIONS.includes(work.caution)) throw new Error(`${work.id}: caution must be one of ${CAUTIONS.map((reason) => `"${reason}"`).join(", ")}`);
+}
 
 function memoir(id, title, author, yearLabel, description, gutenberg, prose) {
   return { id, title, author, category: "memoirs-letters", yearLabel, description, books: [{ title, gutenberg, kind: "prose", prose }] };
@@ -1320,6 +1340,7 @@ function manifestEntry(work, books, passageCount, unitCount, bytes, bookLanguage
     yearLabel: work.yearLabel,
     description: work.description,
     ...(work.credit ? { credit: work.credit } : {}),
+    ...(work.caution ? { caution: work.caution } : {}),
     ...(work.oldHangul ? { oldHangul: true } : {}),
     ...(work.smallHan ? { smallHan: true } : {}),
     passageCount,

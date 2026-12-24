@@ -15,6 +15,11 @@
 // Licence: statements in the Diet may be used freely (著作権法第40条第1項; the article excepts a collection of
 // one speaker's statements, and a committee's record is many speakers'), and the library asks for the source to
 // be shown: `credit`.
+// Caution: the library's help page (https://kokkai.ndl.go.jp/help.html, 2. 収録内容) says that the text of the
+// records of the 1st to the 144th session (1947–1998), which these 1960 sittings are among, was made by reading
+// the page images by machine, and may have characters wrong or left out
+// ('画像中の文字を機械的に読み取って生成したテキストデータについては、誤字・脱字が含まれている場合があります').
+// The errata below put right only the quotation marks, so the reader is told: `caution: "machine-read"`.
 //
 // Text: every speech of each sitting, in order, as the record gives it: its spelling, its numerals, and its notes
 // on the room ('〔「異議なし」と呼ぶ者あり〕', '（拍手）', '（笑声）', '〔発言する者、離席する者多く、議場騒然、聴取不能〕')
@@ -212,6 +217,7 @@ export default {
   yearLabel: "1960",
   description: "1960年2月13日の第1号から5月19日の第37号まで、新安保条約の承認をめぐる衆議院特別委員会の質疑と2日間の公聴会の全記録。",
   credit: { text: "国会会議録検索システム（国立国会図書館）", url: "https://kokkai.ndl.go.jp/" },
+  caution: "machine-read",
   joiner: "\n",
   books: [
     {

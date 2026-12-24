@@ -50,6 +50,7 @@ type Module = {
     yearLabel: string;
     description: string;
     credit?: { text: string; url?: string };
+    caution?: string;
     joiner: string;
     books: { title: string; load: (helpers: object) => Promise<unknown> }[];
   };
@@ -148,6 +149,8 @@ describe("Constitución Española (1978) y Constituciones Históricas (constituc
       "Desde el decreto que promulga la Constitución de Cádiz hasta las firmas de la de 1978, las ocho constituciones de la historia de España.",
     );
     expect(work.credit).toEqual({ text: "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado (Constitución de 1978)", url: "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229" });
+    // The 1812–1876 transcriptions have no scan behind them and keep a few misreadings: the reader is told so.
+    expect(work.caution).toBe("unproofread");
     expect(work.joiner).toBe("\n");
     expect(work.books.map((b) => b.title)).toEqual(BOOKS);
     expect(module.LABELS_1978).toEqual(LABELS_1978);

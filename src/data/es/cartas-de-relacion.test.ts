@@ -51,6 +51,8 @@ describe("Cartas de relación (cartas-de-relacion)", () => {
       "Desde la carta de la Villa Rica de la Veracruz en 1519 hasta la expedición a las Hibueras, la conquista de México contada a Carlos V en cinco cartas.",
     );
     expect(work.credit).toBeUndefined();
+    // Read from the scan by OCR and corrected, but not proofread as a whole: the reader says a few words may be wrong.
+    expect(work.caution).toBe("ocr");
     expect(work.books.map((b) => b.title)).toEqual(TITLES);
   });
 

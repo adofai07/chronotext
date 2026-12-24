@@ -10,6 +10,8 @@
 // words (224 from tomo I, 260 from tomo II); before it, on four sample pages of each volume, the corrected texts had
 // 1.1 (tomo I) and 2.3 (tomo II) words in a thousand wrong. The spelling is the print's (á, ó and é as words, fué,
 // dió, sér, oir, trasparente, monges).
+// Caution: the words are the OCR's as corrected, and the text has not been proofread against the scans as a whole, so
+// a few may still be wrong, which the reader is told (`caution: "ocr"`).
 // Bécquer died in 1870.
 //
 // Scope: the legends in the edition's order, one book each (LEYENDAS): the eleven of tomo I, from La creación to La
@@ -551,6 +553,7 @@ export default {
   // From El caudillo de las manos rojas (1858), the first published, to the first edition of the Obras (1871).
   yearLabel: "1858–1871",
   description: "Desde el mundo que los chiquillos de Brahma crean jugando hasta la estatua de una dama en el pórtico de una iglesia castellana, las veintiuna leyendas de las Obras de 1885.",
+  caution: "ocr",
   books: LEYENDAS.map(({ title }, t) => ({
     title,
     load: () => loadLeyendas(),

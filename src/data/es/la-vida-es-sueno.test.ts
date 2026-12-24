@@ -61,6 +61,8 @@ describe("La vida es sueño (la-vida-es-sueno)", () => {
     );
     // A public-domain text from Wikisource asks for no credit, as for the Japanese Wikisource works.
     expect(work.credit).toBeUndefined();
+    // Its scan pages, though marked proofread, keep the scan's misreadings: the reader says the transcription keeps errors.
+    expect(work.caution).toBe("unproofread");
     expect(work.books.map((b) => b.title)).toEqual(["La vida es sueño"]);
   });
 

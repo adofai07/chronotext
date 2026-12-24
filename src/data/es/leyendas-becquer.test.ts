@@ -58,6 +58,8 @@ describe("Leyendas (leyendas-becquer)", () => {
     );
     // A public-domain scan read by OCR asks for no credit.
     expect(work.credit).toBeUndefined();
+    // Read from the scans by OCR and corrected, but not proofread as a whole: the reader says a few words may be wrong.
+    expect(work.caution).toBe("ocr");
     expect(work.books.map((b) => b.title)).toEqual(TITLES);
   });
 

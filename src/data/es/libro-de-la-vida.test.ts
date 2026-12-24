@@ -48,6 +48,8 @@ describe("Libro de la vida (libro-de-la-vida)", () => {
       "Desde su niñez en Ávila y su entrada en la Encarnación hasta la fundación de San José, su vida y sus grados de oración contados por ella misma a sus confesores.",
     );
     expect(work.credit).toBeUndefined();
+    // Read from the scan by OCR and corrected, but not proofread as a whole: the reader says a few words may be wrong.
+    expect(work.caution).toBe("ocr");
     expect(work.books.map((b) => b.title)).toEqual(["Libro de la vida"]);
   });
 

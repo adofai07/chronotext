@@ -51,6 +51,8 @@ describe("El juguete rabioso (el-juguete-rabioso)", () => {
       "Desde el club de ladrones de la adolescencia de Silvio Astier hasta su traición al Rengo, la novela de un muchacho de Buenos Aires que quiere ser alguien.",
     );
     expect(work.credit).toBeUndefined();
+    // Its scan pages, though marked proofread, keep slips of the scan's text recognition: the reader says the transcription keeps errors.
+    expect(work.caution).toBe("unproofread");
   });
 
   it("has the four chapters, each by its number and title, in order", () => {

@@ -7,7 +7,7 @@
 // holds however many are merged unless it spans a cut inside a line.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { CompactWork, WorkCredit } from "../types";
+import type { CautionReason, CompactWork, WorkCredit } from "../types";
 
 const book = JSON.parse(readFileSync(new URL("../../../public/books/anpo-1960.json", import.meta.url), "utf8")) as CompactWork;
 const texts = book.passages.map(([, , text]) => text);
@@ -22,7 +22,7 @@ const passageWith = (needle: string) => {
 };
 
 type Module = {
-  default: { id: string; title: string; englishTitle: string; language: string; author: string; category: string; yearLabel: string; description: string; credit: WorkCredit; joiner: string };
+  default: { id: string; title: string; englishTitle: string; language: string; author: string; category: string; yearLabel: string; description: string; credit: WorkCredit; caution?: CautionReason; joiner: string };
   SITTINGS: string[];
   labelOf: (meeting: { date: string; issue: string; nameOfMeeting: string }) => string;
   sittingTurns: (meeting: unknown, issueID: string) => { turns: string[][]; slips: number };
@@ -60,7 +60,7 @@ describe("日米安全保障条約等特別委員会 会議録 (anpo-1960)", () 
     expect(book.passages.length).toBeLessThan(21000);
   });
 
-  it("gives its metadata in Japanese and credits its source", async () => {
+  it("gives its metadata in Japanese, credits its source and warns that the record was machine-read", async () => {
     const work = (await loadModule()).default;
     expect(work.id).toBe("anpo-1960");
     expect(work.language).toBe("ja");
@@ -71,6 +71,8 @@ describe("日米安全保障条約等特別委員会 会議録 (anpo-1960)", () 
     expect(work.yearLabel).toBe("1960");
     expect(work.description).toBe("1960年2月13日の第1号から5月19日の第37号まで、新安保条約の承認をめぐる衆議院特別委員会の質疑と2日間の公聴会の全記録。");
     expect(work.credit).toEqual({ text: "国会会議録検索システム（国立国会図書館）", url: "https://kokkai.ndl.go.jp/" });
+    // The library made the text of the records up to the 144th session (1998) by reading the page images by machine.
+    expect(work.caution).toBe("machine-read");
     // Turns stay on lines of their own when the build joins two passages.
     expect(work.joiner).toBe("\n");
     for (const text of [work.title, work.author, work.description, work.credit.text, ...book.books, ...book.sections.map(([, label]) => label)]) {

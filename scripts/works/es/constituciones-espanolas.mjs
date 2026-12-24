@@ -89,6 +89,11 @@
 // them against: 1812 art. 80 'en cl do mingo segundo'; 1834 art. 14 'Procurador a Cortés', art. 39 'deben dudar sus
 // poderes', art. 41 'de separarán'; 1845's decree 'los antiguos fueron y libertades'.
 //
+// Caution: the transcriptions of 1812 to 1876 have no scan to be read against, and keep the few misreadings listed
+// above, so the reader is told that the text was not checked against the print and keeps errors
+// (`caution: "unproofread"`). The 1931 lines taken from the Gaceta were read by OCR, but every word of them was
+// read against the scan.
+//
 // Passages: each section is grouped by groupArticles (scripts/works/es/_statute.mjs), which cuts between articles
 // where it can, else before a paragraph, else between the items of a list, into passages near the Spanish budgets;
 // every article, paragraph and heading starts a line, a heading stays with the line after it, and a line that
@@ -829,6 +834,7 @@ export default {
   description:
     "Desde el decreto que promulga la Constitución de Cádiz hasta las firmas de la de 1978, las ocho constituciones de la historia de España.",
   credit: { text: "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado (Constitución de 1978)", url: "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229" },
+  caution: "unproofread",
   joiner: "\n",
   books: [
     ...PAGES.map((c) => ({

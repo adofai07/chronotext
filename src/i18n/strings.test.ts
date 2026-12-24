@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, type WorkMeta } from "../data";
+import { CATALOG, type CautionReason, type WorkMeta } from "../data";
 import { LOCALE_LANGUAGES, LOCALES, STRINGS, localeOf, localesWithWorks } from "./strings";
 
 // The catalog's English and Korean works, alone and with a Japanese or a Spanish one, so these hold whatever else it holds.
@@ -111,6 +111,28 @@ describe("interface strings", () => {
     expect(STRINGS.es.workCount(0)).toBe("00 obras");
     expect(STRINGS.es.workCount(1)).toBe("01 obra");
     expect(STRINGS.es.workCount(12)).toBe("12 obras");
+  });
+
+  it("explains each caution in one sentence of every interface language", () => {
+    const reasons: CautionReason[] = ["ocr", "ocr-part", "machine-read", "unproofread"];
+    for (const { id } of LOCALES) {
+      const cautions = STRINGS[id].cautions;
+      expect(Object.keys(cautions), id).toEqual(reasons);
+      // Four reasons, four different things to say.
+      expect(new Set(Object.values(cautions)).size, id).toBe(reasons.length);
+      for (const reason of reasons) {
+        const note = cautions[reason];
+        // One sentence: a single full stop, at its end (Japanese's own, 。, in Japanese).
+        expect(note.endsWith(id === "ja" ? "。" : "."), `${id} ${reason}`).toBe(true);
+        expect(note.split(/[.!?。！？]/).length, `${id} ${reason}`).toBe(2);
+        // Text read from scans names the OCR that read it, a word every interface writes the same way.
+        if (reason === "ocr" || reason === "ocr-part") expect(note, `${id} ${reason}`).toContain("OCR");
+      }
+    }
+    expect(STRINGS.en.cautions.ocr).toBe("This text was read from scans by OCR and corrected, but not proofread: a few words may be wrong.");
+    expect(STRINGS.ko.cautions["ocr-part"]).toBe("본문 일부는 스캔본을 OCR로 읽은 것이라 그 부분의 몇몇 낱말이 틀렸을 수 있습니다.");
+    expect(STRINGS.ja.cautions["machine-read"]).toBe("出典の資料自体が紙面の画像を機械で読み取ったもので、誤りを含むことがあります。");
+    expect(STRINGS.es.cautions.unproofread).toBe("Esta transcripción no se ha cotejado con la edición impresa y todavía contiene errores.");
   });
 
   it("lists a round's positions as each language does", () => {

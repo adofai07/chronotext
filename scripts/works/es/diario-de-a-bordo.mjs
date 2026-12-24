@@ -33,6 +33,8 @@
 // Otherwise the text stays as the page has it, slips included ("por proa. que le estorbaba", "ni...esta isla", the full
 // stops lost inside a paragraph in "estarían dos leguas Amañaron todas las velas" and "perros que no ladraban La
 // tierra muy fértil", where no passage ends).
+// Caution: the page was typed straight in, not proofread from a scan, and this module mends only what the list above
+// says, leaving the page's other slips: the reader is told (`caution: "unproofread"`).
 //
 // Sections: the entries as the journal heads them ("Viernes, 3 de agosto", "Martes, 25 de diciembre, día de Navidad",
 // "Martes, 1 de enero de 1493"), and "Prólogo" for Las Casas' opening line and the prologue to the Monarchs before
@@ -165,6 +167,7 @@ export default {
   yearLabel: "1492–1493",
   description:
     "Desde el prólogo a los Reyes Católicos hasta la vuelta a Saltés el 15 de marzo de 1493, el diario del primer viaje de Colón en el extracto de Las Casas.",
+  caution: "unproofread",
   books: [
     {
       title: "Diario de a bordo",

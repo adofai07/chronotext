@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { WorkMeta } from "../data/types";
-import { STRINGS, type Locale } from "../i18n/strings";
+import { LOCALES, STRINGS, type Locale } from "../i18n/strings";
 import { BookSelector } from "./BookSelector";
 
 // The selector reads the interface language from its context, which only the provider sets; here each test picks it.
@@ -14,29 +14,30 @@ vi.mock("../i18n/locale", async () => {
 
 const MB = 1024 * 1024;
 
-/** The size a work's card writes for a work of `bytes`, as one locale renders it. */
-function sizeOnCard(locale: Locale, bytes: number): string {
+const WORK: WorkMeta = {
+  id: "a-work",
+  title: "A Work",
+  language: "en",
+  author: "An Author",
+  category: "novels",
+  isSeries: false,
+  yearLabel: "1900",
+  description: "A made-up work.",
+  format: "prose",
+  passageCount: 1200,
+  unitCount: 1200,
+  bookCount: 1,
+  books: ["A Work"],
+  file: "books/a-work.json",
+  bytes: 640 * 1024,
+};
+
+/** The selector, as one locale renders it for `works`. */
+function render(locale: Locale, works: WorkMeta[]): string {
   current.locale = locale;
-  const work: WorkMeta = {
-    id: "a-work",
-    title: "A Work",
-    language: "en",
-    author: "An Author",
-    category: "novels",
-    isSeries: false,
-    yearLabel: "1900",
-    description: "A made-up work.",
-    format: "prose",
-    passageCount: 1200,
-    unitCount: 1200,
-    bookCount: 1,
-    books: ["A Work"],
-    file: "books/a-work.json",
-    bytes,
-  };
-  const html = renderToStaticMarkup(
+  return renderToStaticMarkup(
     createElement(BookSelector, {
-      works: [work],
+      works,
       category: "all",
       onCategory: () => {},
       roundSize: 5,
@@ -49,7 +50,17 @@ function sizeOnCard(locale: Locale, bytes: number): string {
       error: null,
     }),
   );
-  return html.match(/<span class="opacity-70">([^<]*)<\/span>/)![1];
+}
+
+/** The size a work's card writes for a work of `bytes`, as one locale renders it. */
+function sizeOnCard(locale: Locale, bytes: number): string {
+  return render(locale, [{ ...WORK, bytes }]).match(/<span class="opacity-70">([^<]*)<\/span>/)![1];
+}
+
+/** Each work's card, by work id. */
+function cards(locale: Locale, works: WorkMeta[]): Map<string, string> {
+  const html = render(locale, works);
+  return new Map([...html.matchAll(/<li [^>]*>(.*?)<\/li>/g)].map(([card]) => [works.find((work) => card.includes(`>${work.title}</h3>`))!.id, card]));
 }
 
 describe("BookSelector", () => {
@@ -67,5 +78,22 @@ describe("BookSelector", () => {
   it("writes it in Spanish with a decimal comma", () => {
     expect(sizeOnCard("es", 1.2 * MB)).toBe("Texto íntegro · 1,2 MB");
     expect(sizeOnCard("es", 640 * 1024)).toBe("Texto íntegro · 640 KB");
+  });
+
+  it("marks the card of a work with a caution with a warning sign, named by the explanation in the interface's language", () => {
+    const scanned: WorkMeta = { ...WORK, id: "a-scanned-work", title: "A Scanned Work", caution: "ocr" };
+    for (const locale of LOCALES.map(({ id }) => id)) {
+      const shown = cards(locale, [WORK, scanned]);
+      const note = STRINGS[locale].cautions.ocr;
+      expect(shown.get("a-scanned-work"), locale).toContain(`<span role="img" aria-label="${note}" title="${note}" lang="${locale}"`);
+      expect(shown.get("a-scanned-work"), locale).toContain("lucide-triangle-alert");
+      // A work without one has no sign.
+      expect(shown.get("a-work"), locale).not.toContain('role="img"');
+      expect(shown.get("a-work"), locale).not.toContain("lucide-triangle-alert");
+    }
+    // Each reason names the sign with its own sentence.
+    for (const caution of ["ocr-part", "machine-read", "unproofread"] as const) {
+      expect(cards("en", [{ ...WORK, caution }]).get("a-work")).toContain(`aria-label="${STRINGS.en.cautions[caution]}"`);
+    }
   });
 });

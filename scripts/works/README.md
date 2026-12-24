@@ -40,6 +40,17 @@ Optional work fields:
 - `credit`: `{ text, url? }`, the source to credit when the text's licence asks for it (KOGL: 공공누리). The reader, the round
   and its results show it as a small "Source / 출처 / 出典" line, linked to `url` (https) in a new tab. `text` is in the
   interface language: `{ text: "대통령기록관 · 공공누리 제1유형", url: "https://www.pa.go.kr/…" }`. Without it nothing is shown.
+- `caution`: why the text may hold errors a reader should know of. The book selector marks the work's card with a small
+  warning sign, whose accessible name (and tooltip) is the explanation, and the reader and the round give the explanation
+  in one sentence of the interface language, under the source credit (`cautions` in src/i18n/strings.ts). Without it
+  nothing is shown. It is one of these, and the build throws on any other (a new reason needs its sentence in every
+  interface language, and its place in `CautionReason` in src/data/types.ts and `CAUTIONS` in scripts/build-books.mjs):
+  - `"ocr"`: the text was read from scans by OCR and corrected, but not proofread by people, so a few words may be wrong;
+  - `"ocr-part"`: part of the text was read so, such as one constitution's provisions or a preface taken from a gazette;
+  - `"machine-read"`: the source the work is built from was itself machine-read from page images and may hold errors
+    (NDL's 国会会議録; the Caselaw Access Project's text of the U.S. Reports, for the built-in Supreme Court opinions,
+    which give the field in BUILT_IN_WORKS);
+  - `"unproofread"`: a transcription that has not been proofread against its printing and is known to keep errors.
 - `oldHangul: true`: the text is in Old Hangul (conjoining jamo). Every passage is then set in the Old Hangul font, so old
   and modern syllables in one word match (see "Old Hangul" below).
 - `smallHan: true`: the source prints each Hanja in small type after its Hangul reading (월인천강지곡's 주음 layout,

@@ -40,6 +40,7 @@ type Module = {
     yearLabel: string;
     description: string;
     credit?: { text: string; url?: string };
+    caution?: string;
     joiner: string;
     books: { title: string; load: (helpers: object) => Promise<{ xml: string; metadata: Record<string, string> }> }[];
   };
@@ -131,6 +132,8 @@ describe("Ley de Enjuiciamiento Criminal (ley-de-enjuiciamiento-criminal)", () =
     // The credit's date is BOE's last update, which the module checks against the metadata.
     expect(module.UPDATED).toBe("20260409");
     expect(work.credit!.text).toContain(`${module.UPDATED.slice(6)}/${module.UPDATED.slice(4, 6)}/${module.UPDATED.slice(0, 4)}`);
+    // The Exposición de motivos was read from the Gaceta by OCR: the reader says a few words in part of the text may be wrong.
+    expect(work.caution).toBe("ocr-part");
     expect(work.joiner).toBe("\n");
     expect(work.books.map((b) => b.title)).toEqual(book.books);
     for (const field of [work.title, work.author, work.description, work.credit!.text, ...book.books, ...labels]) {

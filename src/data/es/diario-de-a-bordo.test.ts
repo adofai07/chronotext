@@ -46,6 +46,8 @@ describe("Diario de a bordo (diario-de-a-bordo)", () => {
     );
     // Like the other works from Wikisource, it carries no credit line.
     expect(work.credit).toBeUndefined();
+    // The page was typed in, not proofread from a scan, and keeps its slips: the reader says the transcription keeps errors.
+    expect(work.caution).toBe("unproofread");
     expect(work.books.map((b) => b.title)).toEqual(["Diario de a bordo"]);
   });
 

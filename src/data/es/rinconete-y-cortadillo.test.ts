@@ -49,6 +49,8 @@ describe("Rinconete y Cortadillo (rinconete-y-cortadillo)", () => {
     );
     // Like the Japanese works from Wikisource, it carries no credit line.
     expect(work.credit).toBeUndefined();
+    // The page was typed in from an unnamed edition, not proofread from a scan: the reader says the transcription keeps errors.
+    expect(work.caution).toBe("unproofread");
     expect(REVISION).toEqual({ revid: 1350452, title: "Rinconete y Cortadillo (1825)" });
   });
 

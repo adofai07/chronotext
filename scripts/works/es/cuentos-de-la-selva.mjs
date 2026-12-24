@@ -14,10 +14,13 @@
 // where the text itself decides the reading (ERRATA, each checked to occur as often as listed): words misread into
 // no word ("vivíam", "llaió", "queduron", "tieden", "nuy bien", "leclhe" and 23 more), a stray full stop ("volaron
 // hechos. pedazos") and a centred dot for one ("ligero·—"), a hyphen after a dash ("—-Somos los flamencos") or read
-// for the ¿ a question opens with ("—-Qué es eso?"), and a space before a question mark ("¿Dónde estará Pedrito ?
-// —"). The print's spacing around the dashes of dialogue ("—¡Despiértate!— le dijo.— Hay peligro.") is kept, and so
+// for the ¿ a question opens with ("—-Qué es eso?"), a ¡ read for that ¿ ("—¡Cómo dice?", checked on the scan of
+// the first edition, pp. 20 and 40), and a space before a question mark ("¿Dónde estará Pedrito ? —"). The print's spacing around the dashes of dialogue ("—¡Despiértate!— le dijo.— Hay peligro.") is kept, and so
 // are the parrot's syllables ("—¡Bu-en dí-a!"), the knocking ("—¡Tán - tán!"), the capitals the print sets without
 // accents ("¡ATENCION!", "al SURUBI") and "¡Ojala nunca lo hubiera hecho!", whose missing accent may be the print's.
+// Caution: the pages are marked proofread, but the slips they keep show they were not read against the print, and
+// this module mends only what the text itself decides or the scan shows: the reader is told
+// (`caution: "unproofread"`).
 //
 // Sections: a story has no parts of its own, so each is cited by its title, which the citation shows once.
 //
@@ -56,6 +59,9 @@ const ERRATA = [
   ["—-¡Con mucho gusto", "—¡Con mucho gusto", 1],
   ["—-Qué es eso?", "—¿Qué es eso?", 1],
   ["Pedrito ? —", "Pedrito? —", 1],
+  ["—¡Cómo dice?", "—¿Cómo dice?", 1],
+  ["—¡Qué cosa?", "—¿Qué cosa?", 1],
+  ["¡qué podía ser aquello?", "¿qué podía ser aquello?", 1],
   ["cer-ca áún!", "cer-ca aún!", 1],
   ["comprendían bíen", "comprendían bien", 1],
   ["rama más cerea del suelo", "rama más cerca del suelo", 1],
@@ -124,6 +130,7 @@ export default {
   author: "Horacio Quiroga",
   category: "fairy-tales-kids",
   yearLabel: "1918",
+  caution: "unproofread",
   description: "Desde la tortuga gigante que lleva a un cazador enfermo hasta la abeja haragana, los ocho cuentos de animales que Quiroga escribió para los niños.",
   books: STORIES.map(([title], s) => ({
     title,

@@ -46,6 +46,8 @@ describe("Cartas, discursos y proclamas (bolivar)", () => {
       "Desde el Manifiesto de Cartagena de 1812 hasta su última proclama de 1830, seis textos del Libertador, con la Carta de Jamaica y el Discurso de Angostura.",
     );
     expect(work.credit).toBeUndefined();
+    // Its pages were typed in, not proofread from a scan, and keep their slips: the reader says the transcription keeps errors.
+    expect(work.caution).toBe("unproofread");
     expect(work.books.map((b) => b.title)).toEqual(TITLES);
   });
 

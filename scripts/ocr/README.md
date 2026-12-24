@@ -133,8 +133,8 @@ their own text layer, which correct.mjs reads with pdftotext; there is nothing m
     $P scripts/ocr/ocr.py --out .cache/ocr/out/books --pages 13-122 .cache/ocr/dl/ia/loscomentariosre03vega.pdf
     $P scripts/ocr/ocr.py --out .cache/ocr/out/gazeta \
         .cache/ocr/dl/gazeta/1931-344-A01578-01588.pdf .cache/web/es/boe/gazeta/1882-260-A00803-00806.pdf
-    $P scripts/ocr/ocr.py --out .cache/ocr/out/books \
-        .cache/ocr/dl/ia/breverelaciondel00casa.pdf .cache/ocr/dl/ia/cuentosypoesiasp00caba.pdf
+    $P scripts/ocr/ocr.py --out .cache/ocr/out/books --pages 43-200 .cache/ocr/dl/ia/breverelaciondel00casa.pdf
+    $P scripts/ocr/ocr.py --out .cache/ocr/out/books --pages 9-18,21-304 .cache/ocr/dl/ia/cuentosypoesiasp00caba.pdf
 
 Each source goes to `OUT/<file name>/`. A run can be stopped at any point and started again with the same command: the
 pages already read are skipped, and the text is put together again from all of them. `--pages 5-8,12` reads and puts
@@ -148,8 +148,12 @@ personajes (p. 6) to the escena última (p. 126); the Brevísima of Cádiz from 
 of old words after it; in Bécquer's tomo I his Introducción (pp. 57–62) and the leyendas (pp. 65–346), and in tomo II
 the leyendas (pp. 13–198), not Desde mi celda after them; in the Comentarios, the Proemio and Libros I to III
 (tomo I, pp. 51–305), Libros IV to VIII (tomo II, pp. 15–414) and Libro IX (tomo III, pp. 13–122), not Urteaga's
-preámbulo, Riva-Agüero's elogio, the indexes or the Segunda parte. The two Gacetas, the Breve relación of Filadelfia
-and the 1874 Cuentos are read whole.
+preámbulo, Riva-Agüero's elogio, the indexes or the Segunda parte; the Breve relación of Filadelfia from the Argumento
+(p. 43) to the end of the "pedazo de una carta" Las Casas printed after the colophon (p. 200), not Servando Teresa de
+Mier's Discurso preliminar or the errata; the 1874 Cuentos from Fernán Caballero's prefacio (p. 9) to the last copla
+(p. 304), not the title pages, the índice (pp. 19–20) or the Library of Congress's binding label (p. 306). The two
+Gacetas are read whole. The 1859 Cuentos and the Brevísima of Cádiz were the copies read and corrected first; the 1874
+copy and the edition of Filadelfia were tried in their place, and correct.mjs now reads those.
 
 On the GPU above, a page of the Diario (two columns, about 130 lines) takes 11 to 14 s, a page of the other books 4 to
 9 s: 8 to 9 hours for the Diario and about 3 for the four books read first. The Tenorio, the Brevísima, the Cid,
@@ -186,11 +190,11 @@ The second readings:
 | ---------------------------- | ------------------------------------------------- | ------------------------------------------------ |
 | diario-de-sesiones-1931      | `cortes/C-*` (61 sessions)                        | the PDFs' text layer (no accents)                |
 | el-sombrero-de-tres-picos    | `books/elsombrerodetr00alar`                      | `.cache/ocr/dl/ia/sombrero_djvu.txt`             |
-| cuentos-y-poesias-populares-andaluces | `books/cuentosypoesias00caba`            | `.cache/ocr/dl/ia/caballero_djvu.txt`            |
+| cuentos-y-poesias-populares-andaluces | `books/cuentosypoesiasp00caba`           | `.cache/ocr/dl/ia/<id>_djvu.txt`                 |
 | cartas-de-relacion           | `books/cartasyrelacione00cort`                    | `.cache/ocr/dl/ia/cortes_djvu.txt`               |
 | libro-de-la-vida             | `books/vida-de-santa-teresa-1873`                 | `.cache/ocr/dl/ia/teresa_djvu.txt`               |
 | don-juan-tenorio             | `books/donjuantenoriodr00zorr_0`                  | `.cache/web/es/archive/<id>_djvu.txt`            |
-| brevisima-relacion           | `books/HFA901243`                                 | `.cache/web/es/archive/<id>_djvu.txt`            |
+| brevisima-relacion           | `books/breverelaciondel00casa`                    | `.cache/ocr/dl/ia/<id>_djvu.txt`                 |
 | cantar-de-mio-cid            | `books/colecciondepoesi01snuoft`                  | `.cache/web/es/archive/<id>_djvu.txt`            |
 | leyendas-becquer             | `books/obrasdegustavoab01bc`, `…02bc`             | `.cache/web/es/archive/<id>_djvu.txt`            |
 | comentarios-reales           | `books/loscomentariosre01vega`, `…02vega`, `…03vega` | `.cache/web/es/archive/<id>_djvu.txt`         |
@@ -224,15 +228,31 @@ corrected text, end exclusive). Work modules read them with `ocrSources(file, sh
 | `scripts/sources/constituciones-espanolas/gaceta-1931-ocr.zip`         | `e03c9a808f89da757ef50a07ed37b5f16424f54c71ed06f312451d8ba957ee82` |
 | `scripts/sources/ley-de-enjuiciamiento-criminal/gaceta-1882-ocr.zip`   | `c4af07756e196ce290325740a15faff0b41a99c2c932b47ef2171995f43ba2f6` |
 
-The other works are corrected but not vendored. The Tenorio, the Brevísima, the Cid and the Cuentos y poesías
-populares andaluces are held back until a work module reads them (`hold` in `WORKS`), so that no ZIP sits in the
-repository unread and unpinned; the Comentarios Reales are refused for their notes (below).
+The other works are corrected but not vendored: their OCR texts did not reach the bar, and they are held back
+(`hold` in `WORKS`), so neither their ZIPs nor work modules for them are in the repository. A work is shipped from
+OCR only where, read against the scans on passages drawn at random (eight or more, found through the page index), it
+keeps about 2 wrong words, accents or marks in 1,000 or fewer. Each was given one try:
 
-The Diario de Sesiones is corrected too, but its OCR text did not reach the bar, and it is not shipped: read against
-the scans after its work module's own passes (the accents, the ñ, the roll calls' J, the rule between the columns and
-the worn f put right), 24 passages drawn at random still had 5 wrong words, accents or marks in 1,050 words, about 5
-in 1,000, where a work is shipped from OCR only below about 2. So neither its ZIP nor a work module for it is in the
-repository.
+- The Diario de Sesiones, read after its work module's own passes (the accents, the ñ, the roll calls' J, the rule
+  between the columns and the worn f put right): 5 in 1,050 words on 24 passages, about 5 in 1,000.
+- The Cuentos y poesías populares andaluces, the 1874 copy, which reads the speaker names and headings the 1859 scan
+  garbled (in small capitals, which it sets now in capitals, now not: "CALIXTO." and "Calixto."): 7 in 1,194 words on
+  ten half pages, about 6 in 1,000. A semicolon read as a colon, "va" and "Aver" left for "ya" and "Ayer", where both
+  are words, a note call left in the text ("requinto 1") and a speck read as a stop. The notes ocr.py found are
+  Fernán Caballero's own.
+- The Brevísima, the edition of Filadelfia: 16 in some 1,170 words on ten half pages, about 14 in 1,000. Surya misreads
+  its type often ("pavio", "per", "Haman", "elaro" for navio, por, llaman, claro), and a "v" for "y" beside another
+  misreading is not lined up to be put right.
+- The Cid: 4 in some 1,100 words on ten half pages of the poem, about 4 in 1,000, even counting as removed every page
+  number, verse number, catchword, signature and "(" turnover (see below): Sánchez's worn type ("Ducro", "pueiras",
+  "milores" for Duero, puertas, miiores) and his braces read as letters ("ÇEl"). So the furniture was not taken out.
+- The Tenorio: archive.org's text, tried as the base in place of Surya's (44 in 1,000), kept 23 in some 610 words of
+  verse and stage directions on eight passages, about 38 in 1,000, before any speaker label. It sets a page's labels
+  in a block apart from the verse, and on the odd pages the scan cuts them at the gutter (p. 13 "tt." for Butt., p. 17
+  "ntellas." for Centellas), so no reading of this scan puts them right.
+- The Comentarios Reales: 7 in 1,069 words of the body on eight passages, Urteaga's leaked notes aside, about 7 in
+  1,000 ("padie", "de!", "lucas", "brave" for padre, del, Incas, bravo, and a drop capital lost). They are refused for
+  their notes as well (below), and since the body alone misses the bar, the notes were not taken out of the text.
 
 ### Footnotes
 
@@ -279,7 +299,7 @@ which rule a work out:
   as a lone "i" in the Cartas), and so do the notes ocr.py did not find (see [Footnotes](#footnotes)); in the Cid, page
   numbers, signature marks and catchwords, show-through read as words, and Sánchez's turned-over half-lines, set on
   the next line after "(", split their word ("pre( ciada", "arran(cada"); Urteaga's plate captions in the Comentarios.
-- Layout: in the 1905 Tenorio speaker names often stand apart from their lines or after them; in the 1931 Gaceta's
-  three columns some lines and words land in the wrong column.
+- Layout: in the 1905 Tenorio speaker names often stand apart from their lines or after them, and on the odd pages
+  the scan cuts them at the gutter; in the 1931 Gaceta's three columns some lines and words land in the wrong column.
 - Pictographs Surya put for marks it could not read (braces, decorated initials): U+1F000 and above, and the first
   letter of a chapter set as a drop capital is missing in the Comentarios ("ABIENDO" for "HABIENDO").

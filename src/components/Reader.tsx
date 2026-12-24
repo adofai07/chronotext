@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { langTagOf, type LoadedWork, type WorkMeta } from "../data";
 import { useLocale } from "../i18n/locale";
+import { CautionNote } from "./Caution";
 import { ContentsMenu } from "./ContentsMenu";
 import { PassageText } from "./SortableCard";
 import { SourceCredit } from "./SourceCredit";
@@ -116,6 +117,7 @@ export function Reader({ work, text, sectionIndex, onSection, focusPassage, onPl
               {work.author} · {work.yearLabel}
             </p>
             <SourceCredit credit={work.credit} className="mt-1" />
+            <CautionNote caution={work.caution} className="mt-1" />
           </div>
 
           <ContentsMenu sections={sections} sectionIndex={sectionIndex} onSection={onSection} />

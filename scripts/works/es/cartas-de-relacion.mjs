@@ -16,6 +16,8 @@
 // (scripts/works/es/_ocr.mjs), which checks the SHA-256 below; nothing is fetched. The five letters are complete:
 // Gayangos' pages 1–34, 51–157, 161–272, 273–323 and 395–492, PDF pages 59–92, 109–215, 219–330, 331–381 and 453–550,
 // every page read (the page index has no gap inside them).
+// Caution: the words are the OCR's as corrected, and the text has not been proofread against the scan as a whole, so
+// a few may still be wrong (the cleaning below measures how many), which the reader is told (`caution: "ocr"`).
 //
 // Taken: the five letters only (LETTERS). Left out, as not the work (scripts/works/README.md: only the work itself):
 // Gayangos' title page, introduction and index (INDICE DE MATERIAS), his heading over each letter ("Segunda
@@ -845,6 +847,7 @@ export default {
   yearLabel: "1519–1526",
   description:
     "Desde la carta de la Villa Rica de la Veracruz en 1519 hasta la expedición a las Hibueras, la conquista de México contada a Carlos V en cinco cartas.",
+  caution: "ocr",
   books: LETTERS.map((letter, i) => ({
     title: letter.title,
     load: () => ocrSources(SOURCE, SOURCE_SHA256),

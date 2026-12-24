@@ -14,6 +14,9 @@
 // which groupProse closes and reopens where a passage cuts them (the work's quoteStyle is "angle", though the straight
 // marks are more: each of those quotes a saying or an entry inside a sentence). The entry Monipodio has Rinconete write
 // in his book ("…Cortadillo, bajón"; y el día, mes y año…") closes a straight mark the page never opens, and is left so.
+// Caution: the page was typed in from an edition it does not name, not proofread from a scan, and the print's line-end
+// hyphens it kept and the mark it lost show that it was not read against a print since; this module, which changes
+// typography only, cannot settle its slips against one either. The reader is told (`caution: "unproofread"`).
 //
 // Verse and lines set apart: Wikisource sets each on a line of its own, the seguidillas of the Gananciosa and
 // Escalanta ("Por un sevillano, rufo a lo valón, / tengo socarrado todo el corazón."), Monipodio's lists ("MEMORIA DE
@@ -91,6 +94,7 @@ export default {
   category: "novels",
   yearLabel: "1613",
   description: "Desde el encuentro de dos muchachos en la venta del Molinillo hasta su entrada en la cofradía de Monipodio, la novela ejemplar de Rincón y Cortado.",
+  caution: "unproofread",
   books: [
     {
       title: TITLE,

@@ -70,6 +70,8 @@ describe("El sombrero de tres picos (el-sombrero-de-tres-picos)", () => {
     );
     // A text read from a public-domain scan asks for no credit.
     expect(work.credit).toBeUndefined();
+    // Read from the scan by OCR and corrected, but not proofread as a whole: the reader says a few words may be wrong.
+    expect(work.caution).toBe("ocr");
   });
 
   it("has the dedication, the prefacio and the 36 chapters, in order", () => {

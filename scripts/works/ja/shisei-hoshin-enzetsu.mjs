@@ -22,6 +22,12 @@
 // Licence: statements in the Diet may be used freely (著作権法第40条第1項; the article excepts a collection of
 // one speaker's statements, and this one gathers 32 speakers'), and the library asks for the source to be
 // shown: `credit`.
+// Caution: the library's help page (https://kokkai.ndl.go.jp/help.html, 2. 収録内容) says that the text of the
+// records of the 1st to the 144th session (1947–1998) was made by reading the page images by machine, and may have
+// characters wrong or left out
+// ('画像中の文字を機械的に読み取って生成したテキストデータについては、誤字・脱字が含まれている場合があります').
+// That is 64 of the 92 speeches, from 片山哲's of 1947 to 橋本龍太郎's of 1998-02-16, and the module mends none of
+// their words, so the reader is told: `caution: "machine-read"`.
 //
 // Text: the record as the library publishes it, with its spelling (國, 盡, つて in the 1940s and 1950s, as the
 // records print them), its numerals ('二〇二五年', 'Ｇ20') and its two slips (a stray ＾ in 1993, a ， in 1994).
@@ -224,6 +230,7 @@ export default {
   yearLabel: "1947–2026",
   description: "1947年の片山哲から2026年の高市早苗まで、歴代の内閣総理大臣が衆議院本会議で述べた施政方針演説92編。",
   credit: { text: "国会会議録検索システム（国立国会図書館）", url: "https://kokkai.ndl.go.jp/" },
+  caution: "machine-read",
   books: ERAS.map(([era]) => ({
     title: era,
     load: async (helpers) => (await loadSpeeches(helpers)).filter(({ speech }) => speech.era === era),

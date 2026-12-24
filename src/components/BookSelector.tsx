@@ -3,6 +3,7 @@ import { useState } from "react";
 import { filterCatalog, formatBytes, langTagOf, searchCatalog, type CategoryFilter, type SourceCategory, type WorkMeta } from "../data";
 import { useLocale } from "../i18n/locale";
 import { ROUND_SIZES } from "../utils/gameEngine";
+import { CautionSign } from "./Caution";
 
 interface BookSelectorProps {
   /** The works in the interface language. */
@@ -181,7 +182,9 @@ export function BookSelector({
               <li key={work.id} className="rule-b group relative flex flex-col gap-4 p-5 transition-colors hover:bg-surface sm:odd:border-r sm:odd:border-rule">
                 <div className="micro flex w-full items-center justify-between gap-2">
                   <span className="tnum">{String(index).padStart(2, "0")}</span>
-                  <span className="flex gap-1.5">
+                  <span className="flex items-center gap-1.5">
+                    {/* Above the Play button's overlay, so a pointer resting on the sign gets its explanation. */}
+                    <CautionSign caution={work.caution} className="relative z-10" />
                     {work.isSeries && <span className="border border-current px-1.5 py-0.5">{t.series}</span>}
                     <span className="border border-current px-1.5 py-0.5">{categoryLabel(work.category)}</span>
                   </span>

@@ -35,6 +35,8 @@
 // straight quotes become curly ones, the texts' only quotation marks, and the Discurso de Angostura's spaced points
 // (". . .?") close up. Slips of the pages stay ("fue, sin contradicción. la fatal adopción", "EL terremoto", "Señor.
 // ¡dichoso el ciudadano", "no solo., por no padecer").
+// Caution: the pages were typed straight in, not proofread from a scan, and this module, which changes typography
+// only, leaves their slips: the reader is told (`caution: "unproofread"`).
 //
 // Lines: the lines a text sets apart at its head and foot (an address, a salutation, a dateline, a signature) keep
 // their lines in the passage they open or close ("…libertad a todos. / Simón Bolívar / Cartagena de Indias, diciembre
@@ -238,6 +240,7 @@ export default {
   yearLabel: "1812–1830",
   description:
     "Desde el Manifiesto de Cartagena de 1812 hasta su última proclama de 1830, seis textos del Libertador, con la Carta de Jamaica y el Discurso de Angostura.",
+  caution: "unproofread",
   books: DOCUMENTS.map((doc) => ({
     title: doc.title,
     load: (helpers) => wsRendered(helpers, doc.revid, { title: doc.page }),
