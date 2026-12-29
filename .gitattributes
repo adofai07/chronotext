@@ -1,0 +1,2 @@
+# Vendored sources are pinned by SHA-256: their bytes must not change with the platform's line endings.
+scripts/sources/** -text
