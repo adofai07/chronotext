@@ -28,9 +28,20 @@ const RENDER_TAGS: Partial<Record<Language, string>> = { lzh: "ko" };
 /** The tag passages are rendered with, so each script gets its own font ("zh-Hant" → Noto Sans TC). */
 export const langTagOf = (work: Pick<WorkMeta, "language" | "langTag">): string => work.langTag ?? RENDER_TAGS[work.language] ?? work.language;
 
-/** Lower-case, accent-free form so "miserables" finds "Les Misérables". */
+/**
+ * Letters a reader types as two, or as another letter, in a search: "strasse" finds "Straße", "oeuvre" finds "Œuvre",
+ * "aesop" finds "Æsop", and the long s of an old print (ſ) is an s. NFD does not take them apart, since none of them
+ * is a letter with a mark on it.
+ */
+const SPELLED_OUT: Record<string, string> = { ß: "ss", œ: "oe", æ: "ae", ſ: "s" };
+
+/** Lower-case, accent-free form so "miserables" finds "Les Misérables" and "strasse" finds "Straße". */
 function fold(text: string): string {
-  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[ßœæſ]/g, (letter) => SPELLED_OUT[letter]);
 }
 
 /** Instant library search across titles, authors and the books inside a series. */

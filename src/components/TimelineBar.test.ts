@@ -68,4 +68,29 @@ describe("TimelineBar", () => {
     expect(render("es", 7.5, { showValue: true }).scale[1]).toBe("Al 8\u00A0%");
     expect(render("es", 30, { showScale: true })).toEqual({ label: "30\u00A0%", scale: ["0\u00A0%", "50\u00A0%", "100\u00A0%"] });
   });
+
+  it("writes them in German with a decimal comma and the % sign set apart by a no-break space", () => {
+    const { numberLocale } = STRINGS.de;
+    expect(formatPercent(45, numberLocale)).toBe("45\u00A0%");
+    expect(formatPosition(45.25, 1, numberLocale)).toBe("45,3");
+    expect(render("de", 45.25, { showValue: true, decimals: 1 })).toEqual({ label: "45\u00A0%", scale: ["0\u00A0%", "Bei 45,3\u00A0%", "100\u00A0%"] });
+    expect(render("de", 12.35, { showValue: true, decimals: 1 }).scale[1]).toBe("Bei 12,3\u00A0%");
+    expect(render("de", 7.5, { showValue: true }).scale[1]).toBe("Bei 8\u00A0%");
+    expect(render("de", 30, { showScale: true })).toEqual({ label: "30\u00A0%", scale: ["0\u00A0%", "50\u00A0%", "100\u00A0%"] });
+  });
+
+  it("writes them in French with a decimal comma and the % sign set apart as fr-FR's Intl sets it", () => {
+    // French typography has changed its spaces in Intl's data before (the thousands separator became a narrow no-break
+    // space), so the French percentages are Intl's own, and the bar's position, which its strings spell out, must match.
+    const { numberLocale } = STRINGS.fr;
+    const percent = (value: number, decimals = 0) =>
+      new Intl.NumberFormat("fr-FR", { style: "percent", minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value / 100);
+    expect(formatPercent(45, numberLocale)).toBe(percent(45));
+    expect(formatPosition(45.25, 1, numberLocale)).toBe("45,3");
+    expect(render("fr", 45.25, { showValue: true, decimals: 1 })).toEqual({ label: percent(45), scale: [percent(0), `À ${percent(45.3, 1)}`, percent(100)] });
+    // Rounded as the other languages round it: 12.35 is held as a hair under 12.35.
+    expect(render("fr", 12.35, { showValue: true, decimals: 1 }).scale[1]).toBe(`À ${percent(12.3, 1)}`);
+    expect(render("fr", 7.5, { showValue: true }).scale[1]).toBe(`À ${percent(8)}`);
+    expect(render("fr", 30, { showScale: true })).toEqual({ label: percent(30), scale: [percent(0), percent(50), percent(100)] });
+  });
 });

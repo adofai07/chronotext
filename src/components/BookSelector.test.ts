@@ -80,6 +80,13 @@ describe("BookSelector", () => {
     expect(sizeOnCard("es", 640 * 1024)).toBe("Texto íntegro · 640 KB");
   });
 
+  it("writes it in German and French with a decimal comma, and a four-digit size without a thousands separator", () => {
+    expect(sizeOnCard("de", 1.2 * MB)).toBe("Volltext · 1,2 MB");
+    expect(sizeOnCard("de", MB - 1)).toBe("Volltext · 1024 KB");
+    expect(sizeOnCard("fr", 1.2 * MB)).toBe("Texte intégral · 1,2 MB");
+    expect(sizeOnCard("fr", MB - 1)).toBe("Texte intégral · 1024 KB");
+  });
+
   it("marks the card of a work with a caution with a warning sign, named by the explanation in the interface's language", () => {
     const scanned: WorkMeta = { ...WORK, id: "a-scanned-work", title: "A Scanned Work", caution: "ocr" };
     for (const locale of LOCALES.map(({ id }) => id)) {

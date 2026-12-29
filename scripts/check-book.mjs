@@ -2,14 +2,17 @@
 // Checks one built book file against the corpus rules in src/data/books.test.ts, before the work is
 // in the catalog (e.g. while a work module is being written):
 //
-//   node scripts/check-book.mjs <id> [--lang=ko|lzh|ja|es] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--unclosed-quotes] [--old-hangul]
+//   node scripts/check-book.mjs <id> [--lang=ko|lzh|ja|es|de|fr] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--unclosed-quotes] [--old-hangul]
 //
 //   --lang    the work's language, which scales the character budgets (default en); a Japanese passage
 //             may also end with a closing 」 or 』 (「そうか」), and must not keep Aozora's notation; a Spanish
 //             one may also end with a closing » («¡Vamos!»), but on a comma only where its last line is a
 //             letter's closing line ("Queda de usted su afectísimo amigo,"), must pair its «» (a » that opens a
 //             paragraph of a quotation running over several reopens it), and must not keep Gutenberg's
-//             [Ilustración] and [Nota] or Wikisource's [[links]]
+//             [Ilustración] and [Nota] or Wikisource's [[links]]; a German one pairs „ with the “ (or ”) that
+//             closes it, its »« the other way round, and a French one its « » with their spaces, a guillemet de
+//             suite reopening a quotation (quotesUnpaired, curlyUnpaired), and must set its marks with French
+//             spacing throughout (spacingFault)
 //   --book-langs  each book's language, in order, for a work with a book in another language than its own
 //             (--book-langs=lzh,ko: the 漢文 해례본, then the 언해본): each book's passages are judged by its
 //             language's budgets, the length and median rules language by language; implied once the
@@ -18,8 +21,9 @@
 //   --tale    a short tale, as the corpus tests' SHORT_TALES: at least 18 passages as cut, the five stage
 //             sections (Beginning, Early, Middle, Late, Finale; with --lang=ja 冒頭, 序盤, 中盤, 終盤, 結末, or
 //             instead the story's own parts, at least two; with --lang=es Comienzo, Primera parte, Mitad, Última
-//             parte, Final), its first and last passages within 4% of the ends, and a median of at least 60
-//             characters
+//             parte, Final; with --lang=de Anfang, Erster Teil, Mitte, Letzter Teil, Schluss; with --lang=fr Début,
+//             Première partie, Milieu, Dernière partie, Fin), its first and last passages within 4% of the ends,
+//             and a median of at least 60 characters
 //   --short   a short work, as the corpus tests' SHORT_WORKS: at least 100 passages as cut (instead of more
 //             than 250), at least 3 sections, its first and last passages within 2% of the ends, and the length
 //             and median rules of its language
@@ -42,7 +46,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { endsComplete, markupFor, quotesUnpaired, taleStagesFor } from "./lib/corpus-rules.mjs";
+import { curlyUnpaired, endsComplete, markupFor, quotesUnpaired, spacingFault, taleStagesFor } from "./lib/corpus-rules.mjs";
 import { readerLength, scaled } from "./lib/languages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -58,7 +62,7 @@ const STAGES = taleStagesFor(lang);
 const ends = flag("ends") && new RegExp(flag("ends"), "u");
 const cutLimit = Number(flag("cut-limit") ?? 0.005);
 if (!id || id.startsWith("--")) {
-  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh|ja|es] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--unclosed-quotes] [--old-hangul]");
+  throw new Error("usage: node scripts/check-book.mjs <id> [--lang=ko|lzh|ja|es|de|fr] [--book-langs=lzh,ko] [--poems] [--tale] [--short] [--format=code] [--ends=<regex>] [--cut-limit=<fraction>] [--unclosed-quotes] [--old-hangul]");
 }
 const manifest = resolve(ROOT, "public/books/manifest.json");
 const listed = existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")).find((w) => w.id === id) : undefined;
@@ -102,15 +106,22 @@ for (const passage of work.passages) {
 }
 const languages = [...byLanguage.keys()];
 const long = languages.reduce((sum, language) => sum + byLanguage.get(language).filter((n) => n > chars(650, language)).length, 0);
-// A passage's own language may have marks of its own to pair (quotesUnpaired: «» in Spanish).
+// A passage's own language may have marks of its own to pair (quotesUnpaired: «» in Spanish and French, the guillemets
+// either way round in German), and German closes „ with “ (curlyUnpaired).
 const unbalanced = work.passages
   .map((passage) => [prose(passage[2]), languageOf(passage)])
-  .filter(([t, language]) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || corners(t) || count(t, /『/g) !== count(t, /』/g) || quotesUnpaired(t, language))
+  .filter(([t, language]) => curlyUnpaired(t, language) || count(t, /"/g) % 2 === 1 || corners(t) || count(t, /『/g) !== count(t, /』/g) || quotesUnpaired(t, language))
   .map(([t]) => t);
 // Where a passage may end and what markup it must not keep depend on its language (scripts/lib/corpus-rules.mjs).
 const complete = ends ? (t) => ends.test(t) : endsComplete;
 const cut = work.passages.map((passage) => [withoutCode(passage[2]).trim(), languageOf(passage)]).filter(([t, language]) => !complete(t, language)).map(([t]) => t);
 const marked = work.passages.filter((passage) => markupFor(languageOf(passage)).test(prose(passage[2]))).map(([, , t]) => t);
+// A French passage sets its marks with French spacing, as the corpus tests require (spacingFault); no other language has
+// such a rule, so the rule is shown only for a work with French passages.
+const unspaced = work.passages
+  .map((passage) => [passage[2], spacingFault(prose(passage[2]), languageOf(passage))])
+  .filter(([, fault]) => fault)
+  .map(([t, fault]) => `${JSON.stringify(fault.found)} → ${JSON.stringify(fault.expected)} in "${t.slice(0, 60)}…"`);
 const percents = work.passages.map(([, percent]) => percent);
 // A passage sits at its midpoint, so a short tale or work starts and ends a little further from 0 and 100.
 const edge = tale ? 4 : short ? 2 : 0.5;
@@ -149,6 +160,7 @@ const rules = [
   [`≤ ${+(cutLimit * 100).toFixed(2)}% ending mid-sentence`, fraction(cut), poems || fraction(cut) <= cutLimit, cut.map((t) => `…${t.slice(-50)}`)],
   ["no boilerplate", texts.filter((t) => BOILERPLATE.test(t)).length, !texts.some((t) => BOILERPLATE.test(t)), texts.filter((t) => BOILERPLATE.test(t))],
   ["no markup", marked.length, marked.length === 0, marked],
+  ...(languages.includes("fr") ? [["French spacing throughout", unspaced.length, unspaced.length === 0, unspaced]] : []),
   [`spans 0–${edge}% to ${100 - edge}–100%`, `${percents[0]}–${percents.at(-1)}`, percents[0] <= edge && percents.at(-1) >= 100 - edge && percents.every((p, i) => i === 0 || p >= percents[i - 1])],
   ["no verbatim repeats", texts.length - new Set(texts).size, new Set(texts).size === texts.length],
 ];

@@ -33,8 +33,18 @@ label in the language menu) and the marks the interface sources draw whatever th
 all the rest: the other works and every interface source (src, not tests). The sources' comments never reach a page, so
 they are left out. Hangul jamo are the Old Hangul font's, combining marks are drawn with their base letter, format
 controls not at all, and right-to-left scripts (a Hebrew or Arabic word in a PEP) by the system's fonts for them, as
-joining needs layout rules the subsets drop; none of them is looked for. It writes to src/assets/fonts, for Chrono
-Hanja (and the same with "kanji" for Chrono Kanji):
+joining needs layout rules the subsets drop; none of them is looked for.
+
+The works in Latin script (LATIN_LANGUAGES: English, Spanish, German, French and the rest) set their text in Allo, which
+has every letter of the modern languages but not those of medieval and early printed texts: the e with cedilla, r
+rotunda, Tironian et, yogh and the Latin abbreviation signs (ȩ ꝛ ⁊ ȝ ꝯ ꝑ), punctuation such as ‛ ‟ ⸗, and the small
+letters and other marks printed over a letter (combining U+0364–036F, U+1DC0–1DFF, and the double acute U+030B). Of
+those such a work uses, Chrono Hanja draws the ones Noto Sans KR's slices lack too (they have ― and ⁂) from Noto Sans
+before any other source, even where the full Noto Sans KR or Source Sans 3 has one, so that a medieval word takes all
+its rarer letters from one design, and from the one source with all of them. Those combining marks are looked for when
+such a work uses one, as Allo has none of them to draw over a letter; the corpus test src/data/latin-fonts.test.ts
+checks that every character of those works has a font. It writes to src/assets/fonts, for Chrono Hanja (and the same
+with "kanji" for Chrono Kanji):
 
 - hanja.woff2 (from Noto Sans KR), hanja-cjk.woff2 (Noto Sans CJK KR), hanja-latin.woff2 (Source Sans 3),
   hanja-sans.woff2 (Noto Sans), hanja-math.woff2 (Noto Sans Math), hanja-symbols.woff2 (Noto Sans Symbols) and
@@ -342,6 +352,32 @@ FALLBACKS = [
 JAMO = [(0x1100, 0x11FF), (0xA960, 0xA97F), (0xD7B0, 0xD7FF)]
 WEIGHTS = [100, 400, 700, 900]
 
+# The languages of the catalog (Language in src/data/types.ts) written in Latin script, whose works take the Latin
+# characters Allo lacks from Noto Sans first. src/data/latin-fonts.test.ts reads this list, LATIN_BLOCKS and
+# MEDIEVAL_MARKS from here (keep them literals), and checks that every language of the catalog is either in this list
+# or known to be in another script.
+LATIN_LANGUAGES = {"en", "fr", "de", "es", "it", "cs", "pl"}
+# The Latin characters such a work takes from Noto Sans first: the blocks of the script's letters and of its texts'
+# punctuation. Superscript digits and letterlike symbols (ⁿ ℌ) are math more than letters, and the ligatures of
+# Alphabetic Presentation Forms (ﬁ) typesetting, so they keep the sources' order.
+LATIN_BLOCKS = [
+    (0x00A0, 0x024F),  # Latin-1 Supplement, Latin Extended-A and B (ȩ ǣ ǫ ȝ Ʒ)
+    (0x0250, 0x02FF),  # IPA Extensions, Spacing Modifier Letters (the ʳ and ˡ of a French "1ᵉʳ" or "Mˡˡᵉ")
+    (0x1D00, 0x1DBF),  # Phonetic Extensions and their Supplement (ᵉ ᵐ ᵹ)
+    (0x1E00, 0x1EFF),  # Latin Extended Additional
+    (0x2000, 0x206F),  # General Punctuation (⁊ ‛ ‟)
+    (0x2C60, 0x2C7F),  # Latin Extended-C
+    (0x2E00, 0x2E7F),  # Supplemental Punctuation (⸗)
+    (0xA720, 0xA7FF),  # Latin Extended-D (ꝛ ꝯ ꝑ ꝓ ꝗ ꝙ ꝰ)
+    (0xAB30, 0xAB6F),  # Latin Extended-E
+]
+# The combining marks of medieval and early printed Latin that Allo lacks, which such a work's text keeps as its source
+# prints them (Old French and Middle High German texts): the double acute, the small letters printed over a letter
+# (U+0364–036F, the e, o and u over a vowel among them) and the Combining Diacritical Marks Supplement (U+1DC0–1DFF, the
+# r rotunda and s over a letter, the us and ur signs). Any other combining mark is drawn with its base letter, as in the
+# other works. They are written as code points here, as a mark alone in a comment would sit on the character before it.
+MEDIEVAL_MARKS = [(0x030B, 0x030B), (0x0364, 0x036F), (0x1DC0, 0x1DFF)]
+
 
 def download(file):
     """A file's bytes, downloaded once into .cache/web/fonts and hash-checked."""
@@ -385,15 +421,16 @@ def page_text(path):
 def stack_text(japanese):
     """The text set in the Japanese stack (the Japanese works and interface strings, and the marks every interface
     draws), or all the rest: the books and their catalog entries, and the interface sources (their comments left
-    out)."""
+    out). Each comes as (language, text): its work's language, or None for an interface source."""
     entries = json.loads((ROOT / "public/books/manifest.json").read_text(encoding="utf-8"))
     catalog = {entry["id"]: entry["language"] for entry in entries}
     for entry in entries:
         if (entry["language"] == "ja") == japanese:
-            yield from strings(entry)
+            yield from ((entry["language"], text) for text in strings(entry))
     for path in sorted((ROOT / "public/books").glob("*.json")):
-        if path.name != "manifest.json" and (language(path.stem, catalog) == "ja") == japanese:
-            yield from strings(json.loads(path.read_text(encoding="utf-8")))
+        work = language(path.stem, catalog) if path.name != "manifest.json" else None
+        if work and (work == "ja") == japanese:
+            yield from ((work, text) for text in strings(json.loads(path.read_text(encoding="utf-8"))))
     for path in [*(ROOT / "src").rglob("*.ts"), *(ROOT / "src").rglob("*.tsx"), ROOT / "index.html"]:
         if ".test." in path.name or path == CATALOG:
             continue
@@ -401,27 +438,37 @@ def stack_text(japanese):
         own = "".join(match.group() for match in JAPANESE_STRINGS.finditer(text)) if path == STRINGS else ""
         rest = JAPANESE_STRINGS.sub("", text) if path == STRINGS else text
         if japanese:
-            yield own
+            yield None, own
             # The components' own marks (the · between author and year, the … of a placeholder) show in Japanese too.
-            yield "".join(ch for ch in rest if unicodedata.category(ch)[0] in "PS")
+            yield None, "".join(ch for ch in rest if unicodedata.category(ch)[0] in "PS")
         else:
-            yield rest
+            yield None, rest
+
+
+def in_ranges(cp, ranges):
+    return any(lo <= cp <= hi for lo, hi in ranges)
 
 
 def used(fallback):
-    """The characters of the fallback's text that a font must draw: every non-ASCII one but the Hangul jamo, combining
-    marks (drawn in their base letter's font), format controls (drawn as nothing) and right-to-left letters and digits
+    """The characters of the fallback's text that a font must draw, and those of them that are the Latin of a work in
+    Latin script (LATIN_BLOCKS and MEDIEVAL_MARKS), which Noto Sans draws first. A font must draw every non-ASCII
+    character but the Hangul jamo, combining marks (drawn in their base letter's font, but for the medieval marks of a
+    Latin-script work, which Allo has none of), format controls (drawn as nothing) and right-to-left letters and digits
     (left to the system's fonts for their script: Arabic joining needs the layout rules a subset drops)."""
-    chars = set()
-    for text in stack_text(fallback.japanese):
+    chars, latin_text = set(), set()
+    for work, text in stack_text(fallback.japanese):
         chars.update(text)
-    return sorted(
+        if work in LATIN_LANGUAGES:
+            latin_text.update(text)
+    latin = {cp for cp in map(ord, latin_text) if in_ranges(cp, LATIN_BLOCKS) or in_ranges(cp, MEDIEVAL_MARKS)}
+    drawn = sorted(
         cp for cp in map(ord, chars)
         if cp > 0x7F
-        and unicodedata.category(chr(cp))[0] not in "MC"
+        and (unicodedata.category(chr(cp))[0] not in "MC" or (cp in latin and in_ranges(cp, MEDIEVAL_MARKS)))
         and unicodedata.bidirectional(chr(cp)) not in ("R", "AL", "AN")
-        and not any(lo <= cp <= hi for lo, hi in JAMO)
+        and not in_ranges(cp, JAMO)
     )
+    return drawn, latin
 
 
 def code_points(ranges):
@@ -527,19 +574,33 @@ def unicode_range(cps):
     return ", ".join(f"U+{lo:X}" if lo == hi else f"U+{lo:X}-{hi:X}" for lo, hi in runs)
 
 
+def choose_sources(fallback, wanted, latin):
+    """Each wanted character's source: the first of the fallback's sources that has it, Noto Sans first for the Latin
+    of a Latin-script work. Characters no source has are left out."""
+    cmaps = [(source, set(TTFont(io.BytesIO(download(source.font))).getBestCmap())) for source in fallback.sources]
+    latin_order = sorted(cmaps, key=lambda pair: pair[0] is not NOTO_SANS)
+    chosen = {}
+    for cp in wanted:
+        for source, cmap in latin_order if cp in latin else cmaps:
+            if cp in cmap:
+                chosen[cp] = source
+                break
+    return chosen
+
+
 def build(fallback):
     """Writes the fallback's subsets, its CSS and JSON, and their licence."""
     covered = web_fonts_cover(fallback)
-    wanted = [cp for cp in used(fallback) if cp not in covered]
+    drawn, latin = used(fallback)
+    wanted = [cp for cp in drawn if cp not in covered]
     print(f"{fallback.family}: {len(wanted):,} characters its text uses are in no web font before it")
+    chosen = choose_sources(fallback, wanted, latin)
     rules, characters, sources, shipped = [], {}, {}, []
     for source in fallback.sources:
         data = download(source.font)
         font = TTFont(io.BytesIO(data))
         full_order = font.getGlyphOrder()
-        cmap = font.getBestCmap()
-        chars = [cp for cp in wanted if cp in cmap]
-        wanted = [cp for cp in wanted if cp not in cmap]
+        chars = [cp for cp in wanted if chosen.get(cp) is source]
         file = fallback.file(source)
         out_path = OUT / file
         if not chars:
@@ -583,15 +644,16 @@ def build(fallback):
         )
         print(f"{out_path}: {len(out.getvalue()):,} bytes, {len(chars):,} characters from {source.family}; each shapes as in the full font at weights {', '.join(map(str, WEIGHTS))}")
     (OUT / f"{fallback.stem}.css").write_text(fallback.header + "\n".join(rules), encoding="utf-8", newline="\n")
-    meta = {"sources": sources, "characters": characters, "missing": "".join(map(chr, wanted))}
+    missing = [cp for cp in wanted if cp not in chosen]
+    meta = {"sources": sources, "characters": characters, "missing": "".join(map(chr, missing))}
     (OUT / f"{fallback.stem}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     # With no subset, there is no font to license.
     if shipped:
         (OUT / f"OFL-{fallback.stem}.txt").write_text(licence(shipped), encoding="utf-8", newline="\n")
     else:
         (OUT / f"OFL-{fallback.stem}.txt").unlink(missing_ok=True)
-    if wanted:
-        print(f"In no source ({len(wanted)}): {' '.join(f'{chr(cp)} U+{cp:04X}' for cp in wanted)}")
+    if missing:
+        print(f"In no source ({len(missing)}): {' '.join(f'{chr(cp)} U+{cp:04X}' for cp in missing)}")
 
 
 def main():

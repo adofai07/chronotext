@@ -87,6 +87,25 @@ describe("ResultsSummary", () => {
     });
   });
 
+  it("writes them in German with the % sign set apart by a no-break space", () => {
+    expect(render("de")).toEqual({
+      accuracy: "67\u00A0%",
+      range: "0–100\u00A0%",
+      positions: "Passagen der Runde bei 12\u00A0%, 46\u00A0% und 80\u00A0% des Werks",
+    });
+  });
+
+  it("writes them in French with the % sign set apart as fr-FR's Intl sets it", () => {
+    // The French percentages are Intl's own, as French typography has changed its spaces in Intl's data before.
+    const percent = (value: number) => new Intl.NumberFormat("fr-FR", { style: "percent" }).format(value / 100);
+    expect(render("fr")).toEqual({
+      accuracy: percent(67),
+      range: `0–${percent(100)}`,
+      positions: `Passages de la manche à ${percent(12)}, ${percent(46)} et ${percent(80)} de l’œuvre`,
+    });
+    expect(percent(67)).toMatch(/^67\s%$/u);
+  });
+
   it("leaves a credited work's source credit to the round's sidebar, so the results screen shows it once", () => {
     // The sidebar shows the credit under the work's title from the round's start to its result; a copy here would be a second.
     const credited: Round = { ...round, work: { ...work, credit: { text: "An Archive · CC BY 4.0", url: "https://example.org/archive" } } };

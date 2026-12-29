@@ -19,6 +19,7 @@ import { LANGUAGE_SCALE, joinerFor, scaled, withLanguage } from "./lib/languages
 import { MERGED_MAX, applyReviews, loadReviews } from "./lib/review.mjs";
 import { applyPlacements, loadPlacements } from "./lib/placement.mjs";
 import { containsBoilerplate, extractSubStory } from "./lib/gutenberg.mjs";
+import { gutenbergUrls } from "./lib/sources/gutenberg.mjs";
 import { taleStagesFor } from "./lib/corpus-rules.mjs";
 import { asGutenbergText, commissionChapterToText } from "./lib/html.mjs";
 import { PLAY_LINE_MAX, parseBible, parseBibleJson, parseLetters, parsePlay, parseProse, parseSpeeches, romanToInt, titleCase } from "./lib/parsers.mjs";
@@ -915,11 +916,15 @@ function fetchText(id) {
   return fetched.get(id);
 }
 
+/**
+ * Gutenberg ebook `id` as text, cached in .cache/gutenberg. Read from Gutenberg's mirror, as its robot policy asks of
+ * automated clients, not from www.gutenberg.org: the generated file, then the ftp tree's (gutenbergUrls in
+ * scripts/lib/sources/gutenberg.mjs, which says why the two are the main site's files).
+ */
 async function downloadText(id) {
   const cached = resolve(CACHE_DIR, `${id}.txt`);
   if (!refresh && existsSync(cached)) return readFileSync(cached, "utf8");
-  const urls = [`https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`, `https://www.gutenberg.org/files/${id}/${id}-0.txt`];
-  for (const url of urls) {
+  for (const url of gutenbergUrls(id)) {
     try {
       const response = await fetch(url, { headers: { "User-Agent": "chrono-text-build/1.0" } });
       if (!response.ok) continue;

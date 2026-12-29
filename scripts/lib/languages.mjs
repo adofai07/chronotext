@@ -13,9 +13,12 @@
  * either way: its words are longer (gender and number endings, verb endings that carry person and tense), and
  * it spells out with prepositions and articles what English packs into compounds (la casa de mi padre, my
  * father's house). 1.1, the low end, is a first estimate, to be checked against its built blocks as Korean's was.
+ * German (de) and French (fr) take a little more than English: measured on works and their English translations,
+ * German ran 1.02–1.03 times the English characters and French 0.99–1.14. 1.05 for both is a first estimate, to be
+ * checked against their built blocks as Korean's was.
  * Every character budget (passage targets, card caps, review merges) is multiplied by it.
  */
-export const LANGUAGE_SCALE = { en: 1, ko: 0.75, lzh: 0.25, ja: 0.5, es: 1.1 };
+export const LANGUAGE_SCALE = { en: 1, ko: 0.75, lzh: 0.25, ja: 0.5, es: 1.1, de: 1.05, fr: 1.05 };
 
 export const scaleFor = (lang = "en") => LANGUAGE_SCALE[lang] ?? 1;
 
@@ -27,7 +30,8 @@ export const scaled = (chars, lang = "en") => Math.round(chars * scaleFor(lang))
  * space between sentences (學而時習之，不亦說乎。有朋自遠方來，不亦樂乎。), so it joins with "", and so does
  * Japanese (吾輩は猫である。名前はまだ無い。). The paragraphs of a Japanese block run together the same way
  * (…と言った。「行こう」), since a space between them would be one that no Japanese text has. Every other language
- * joins with a space: English, Korean, and Spanish, whose sentences and paragraphs are set apart as English ones are.
+ * joins with a space: English, Korean, and Spanish, German and French, whose sentences and paragraphs are set apart as
+ * English ones are.
  */
 export const SENTENCE_JOINER = { lzh: "", ja: "" };
 

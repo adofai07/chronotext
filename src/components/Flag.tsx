@@ -70,12 +70,45 @@ const ROJIGUALDA: Drawing = {
   ),
 };
 
-const FLAGS: Record<Locale, Drawing> = { en: UNION_FLAG, ko: TAEGUKGI, ja: HINOMARU, es: ROJIGUALDA };
+/**
+ * The Bundesflagge as Article 22 of the Basic Law names it: three horizontal stripes of equal height, black, red and
+ * gold. The 1950 order on the German flags sets it at 3:5; it is drawn at 3:2 here, like every flag in the menu, which
+ * plain stripes take without losing anything.
+ */
+const BUNDESFLAGGE: Drawing = {
+  viewBox: "0 0 9 6",
+  draw: () => (
+    <>
+      <path d="M0,0h9v2h-9z" fill="#000" />
+      <path d="M0,2h9v2h-9z" fill="#dd0000" />
+      <path d="M0,4h9v2h-9z" fill="#ffce00" />
+    </>
+  ),
+};
+
+/**
+ * Le drapeau tricolore as Article 2 of the 1958 Constitution names it: three vertical bands of equal width, blue at the
+ * hoist, white and red, at 2:3 as the State flies it, in the blue and red of the State's own visual identity (bleu
+ * France, rouge Marianne).
+ */
+const TRICOLORE: Drawing = {
+  viewBox: "0 0 3 2",
+  draw: () => (
+    <>
+      <path d="M0,0h1v2h-1z" fill="#000091" />
+      <path d="M1,0h1v2h-1z" fill="#fff" />
+      <path d="M2,0h1v2h-1z" fill="#e1000f" />
+    </>
+  ),
+};
+
+const FLAGS: Record<Locale, Drawing> = { en: UNION_FLAG, ko: TAEGUKGI, ja: HINOMARU, es: ROJIGUALDA, de: BUNDESFLAGGE, fr: TRICOLORE };
 
 /**
  * The flag beside an interface language in the language menu: that of the country the language comes from, wherever
- * most of its speakers now live (the United Kingdom's for English, Spain's for Spanish). Drawn here because Windows
- * has no flag emoji (it shows the letters). Decorative: the language's name labels it.
+ * most of its speakers now live (the United Kingdom's for English, Spain's for Spanish, Germany's for German and
+ * France's for French). Drawn here because Windows has no flag emoji (it shows the letters). Decorative: the
+ * language's name labels it.
  */
 export function Flag({ locale }: { locale: Locale }) {
   const id = `flag${useId().replace(/[^\w-]/g, "")}`;

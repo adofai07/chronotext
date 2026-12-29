@@ -13,14 +13,16 @@ vi.mock("../i18n/locale", async () => {
 
 /**
  * Each language's label as the menu sets it (14px, semibold), measured in Chrome and rounded up: the Latin ones in
- * Allo, 한국어 in Noto Sans KR and 日本語 in Noto Sans JP. A language added to LOCALES needs its label measured here.
+ * Allo (at its optical size for 14px, with its kerning), 한국어 in Noto Sans KR and 日本語 in Noto Sans JP. A language
+ * added to LOCALES needs its label measured here. Deutsch (55.42px) and Français (56.06px) were measured in Allo 1.2.5
+ * in Chrome 159, which gave English and Español the widths below to within the rounding.
  */
-const LABEL_PX: Record<string, number> = { English: 48.6, 한국어: 38.7, 日本語: 42, Español: 52.7 };
+const LABEL_PX: Record<string, number> = { English: 48.6, 한국어: 38.7, 日本語: 42, Español: 52.7, Deutsch: 55.5, Français: 56.1 };
 
-/** What the toggle sets beside its label: its borders, px-2 on each side, the flag (1.35em), two gap-2 and the chevron. */
-const TOGGLE_PX = 2 + 2 * 8 + 18.9 + 8 + 8 + 16;
-/** What the current language's item sets beside its label: the menu's borders, px-2 on each side, the flag, two gap-2 and the check. */
-const ITEM_PX = 2 + 2 * 8 + 18.9 + 8 + 8 + 14;
+/** What the toggle sets beside its label: its borders, px-2 on each side, the flag (1.35em), two gap-1.5 and the chevron. */
+const TOGGLE_PX = 2 + 2 * 8 + 18.9 + 6 + 6 + 16;
+/** What the current language's item sets beside its label: the menu's borders, px-2 on each side, the flag, two gap-1.5 and the check. */
+const ITEM_PX = 2 + 2 * 8 + 18.9 + 6 + 6 + 14;
 /** Room left past the longest label, for other browsers' text rendering and the fallback font shown until Allo loads. */
 const SPARE_PX = 6;
 
@@ -40,8 +42,8 @@ describe("LanguageMenu", () => {
   it("sets the toggle in the sizes the room below is reckoned from", () => {
     const html = render("es");
     const toggle = /<button[^>]* class="([^"]*)"/.exec(html)![1].split(" ");
-    expect(toggle).toEqual(expect.arrayContaining(["gap-2", "border", "px-2", "text-sm", "font-semibold"]));
-    expect(html).toContain('<span class="flex min-w-0 items-center gap-2"><svg viewBox="0 0 30 20" aria-hidden="true" focusable="false" class="block h-[0.9em] w-[1.35em] shrink-0"');
+    expect(toggle).toEqual(expect.arrayContaining(["gap-1.5", "border", "px-2", "text-sm", "font-semibold"]));
+    expect(html).toContain('<span class="flex min-w-0 items-center gap-1.5"><svg viewBox="0 0 30 20" aria-hidden="true" focusable="false" class="block h-[0.9em] w-[1.35em] shrink-0"');
     expect(html).toMatch(/<svg [^>]*width="16" height="16"[^>]*class="lucide lucide-chevron-down /);
   });
 

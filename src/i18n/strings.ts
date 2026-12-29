@@ -2,13 +2,15 @@ import { filterLanguage, type CautionReason, type Language, type SourceCategory,
 import type { PuzzleCodeProblem } from "../utils/puzzleCode";
 
 /** Interface languages. Each shows only the works written in its languages (LOCALE_LANGUAGES). */
-export type Locale = "en" | "ko" | "ja" | "es";
+export type Locale = "en" | "ko" | "ja" | "es" | "de" | "fr";
 
 export const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
   { id: "en", label: "English" },
   { id: "ko", label: "한국어" },
   { id: "ja", label: "日本語" },
   { id: "es", label: "Español" },
+  { id: "de", label: "Deutsch" },
+  { id: "fr", label: "Français" },
 ];
 
 /**
@@ -20,6 +22,8 @@ export const LOCALE_LANGUAGES: Record<Locale, readonly Language[]> = {
   ko: ["ko", "lzh"],
   ja: ["ja"],
   es: ["es"],
+  de: ["de"],
+  fr: ["fr"],
 };
 
 /** The interface that shows works in `language` (undefined when none does). */
@@ -37,8 +41,12 @@ export function localesWithWorks(works: WorkMeta[]): typeof LOCALES {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Joins a list as Spanish does, with y before the last item ("12%, 45% y 80%"). */
-const spanishList = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}` : items.join(""));
+/**
+ * Joins a list as Spanish, German and French do, with commas and the language's `and` before the last item, and no
+ * comma before it ("12 %, 45 % y 80 %", "12 %, 45 % und 80 %").
+ */
+const joinList = (items: string[], and: string) =>
+  items.length > 1 ? `${items.slice(0, -1).join(", ")} ${and} ${items[items.length - 1]}` : items.join("");
 
 const en = {
   numberLocale: "en-US",
@@ -144,8 +152,8 @@ const en = {
   exactMatches: "Exact matches",
   orderAccuracy: "Order accuracy",
   whereInWork: "Where this round falls in",
-  // The positions come as a list, as each language joins them its own way (Japanese with an ideographic comma, Spanish
-  // with y before the last).
+  // The positions come as a list, as each language joins them its own way (Japanese with an ideographic comma, Spanish,
+  // German and French with their word for "and" before the last).
   roundPositions: (...percents: string[]) => `Round passages at ${percents.join(", ")} of the work`,
   newRound: "New round (same book)",
   readInContext: "Read in context — from the earliest passage",
@@ -518,7 +526,7 @@ const es: Strings = {
   exactMatches: "Posiciones exactas",
   orderAccuracy: "Precisión del orden",
   whereInWork: "Dónde cae esta ronda en",
-  roundPositions: (...percents) => `Pasajes de la ronda al ${spanishList(percents)} de la obra`,
+  roundPositions: (...percents) => `Pasajes de la ronda al ${joinList(percents, "y")} de la obra`,
   newRound: "Nueva ronda (misma obra)",
   readInContext: "Leer en contexto, desde el primer pasaje",
   backToLibrary: "Volver a la biblioteca",
@@ -544,4 +552,260 @@ const es: Strings = {
   },
 };
 
-export const STRINGS: Record<Locale, Strings> = { en, ko, ja, es };
+// German addresses the player as du, as German games do, and quotes with „…“.
+const de: Strings = {
+  numberLocale: "de-DE",
+  skipToContent: "Zum Inhalt springen",
+  home: "CHRONO // TEXT — zurück zur Werkauswahl",
+  tagline: ["Sätze und Verse", "in ihre Reihenfolge bringen"],
+  streak: "Serie",
+  best: "Rekord",
+  themeLabel: (theme) => (theme === "dark" ? "Hell" : "Dunkel"),
+  themeAction: (theme) => `Zum ${theme === "dark" ? "hellen" : "dunklen"} Modus wechseln`,
+  language: "Sprache",
+  setup: "Vorbereitung",
+  headline: ["Ordne", "den Text."],
+  intro:
+    "Wähle ein vollständiges gemeinfreies Werk: ein Buch, eine Reihe oder einen Kanon. Du bekommst 2 bis 6 Passagen von beliebigen Stellen seines vollständigen Textes. Bring sie in die Reihenfolge, in der sie dort stehen: Die früheste kommt auf Platz 01.",
+  categoryStep: "Kategorie",
+  roundSizeStep: "Passagen pro Runde",
+  roundSize: "Rundengröße",
+  filterByCategory: "Nach Kategorie filtern",
+  all: "Alle",
+  categories: {
+    novels: "Romane",
+    "series-canons": "Reihen & Kanons",
+    "plays-epics": "Dramen & Dichtung",
+    "fairy-tales-kids": "Märchen & Kinderbücher",
+    "memoirs-letters": "Memoiren & Briefe",
+    "history-documents": "Geschichte & Dokumente",
+  },
+  replayCode: "Spiel per Code wiederholen",
+  loadCodeForm: "Spielcode laden",
+  puzzleCode: "Spielcode",
+  load: "Laden",
+  catalog: "Katalog",
+  catalogRegion: "Bücher, Reihen und Kanons",
+  workCount: (n) => `${pad(n)} ${n === 1 ? "Werk" : "Werke"}`,
+  searchLabel: "Nach Titel oder Autor suchen",
+  searchPlaceholder: "Titel oder Autor suchen",
+  clearSearch: "Suche löschen",
+  // A category's name is a plural in the nominative ("Romane"), so it follows "in der Kategorie", where "in" alone would
+  // ask for the dative.
+  noMatch: (query, category) => {
+    const where = category ? ` in der Kategorie ${category}` : "";
+    return query ? `Kein Werk${where} passt zu „${query}“` : `Keine Werke${where}`;
+  },
+  series: "Reihe",
+  passages: (n) => `${n} Passagen`,
+  books: (n) => `${n} Bücher`,
+  fullText: (size) => `Volltext · ${size}`,
+  read: "Lesen",
+  readWork: (title) => `${title} lesen`,
+  playWork: (title) => `Runde mit ${title} starten`,
+  source: "Quelle",
+  cautions: {
+    ocr: "Dieser Text wurde per OCR aus Scans gewonnen und nachbearbeitet, aber nicht Korrektur gelesen: Einzelne Wörter können falsch sein.",
+    "ocr-part": "Ein Teil dieses Textes wurde per OCR aus Scans gewonnen: Einzelne Wörter darin können falsch sein.",
+    "machine-read": "Die Quelle selbst wurde maschinell aus Seitenbildern erfasst und kann Fehler enthalten.",
+    unproofread: "Diese Abschrift wurde nicht mit der gedruckten Ausgabe abgeglichen und enthält bekannte Fehler.",
+  },
+  changeBook: "Werk wechseln",
+  nowSorting: "Du ordnest gerade",
+  passagesStat: "Passagen",
+  poolStat: "Gesamt",
+  booksStat: "Bücher",
+  roundFooter: (category, series) => `${category} · Volltext · Passagen aus ${series ? "der ganzen Reihe" : "dem ganzen Werk"}`,
+  roundRegion: "Runde",
+  statusWrong: "Falsche Reihenfolge: Die Blöcke stehen jetzt an ihrem richtigen Platz.",
+  statusCorrect: "Richtige Reihenfolge.",
+  statusPlaying: "Zieh die Blöcke in die richtige Reihenfolge. 01 kommt zuerst.",
+  earliestLatest: "Früher ↑ · Später ↓",
+  trueOrder: "Tatsächliche Reihenfolge",
+  yourOrder: "Deine Reihenfolge, früheste Passage zuerst",
+  dragHelp: "Freie Blöcke lassen sich an jeder Stelle greifen und ziehen · Fixierte Blöcke bleiben an ihrem Platz",
+  checkOrder: "Reihenfolge prüfen",
+  exact: "Exakt",
+  yourSlot: (from, to) => `Dein Platz ${from} → ${to}`,
+  locked: "Fixiert",
+  lockedCard: "fixierte Karte",
+  draggableCard: "verschiebbare Karte",
+  position: (slot) => `Platz ${slot}`,
+  // German sets the % sign apart from the number, as DIN 5008 and de-DE's Intl do, with a no-break space.
+  throughWork: (percent) => `Bei ${percent}\u00A0% des Werks`,
+  through: (percent) => `Bei ${percent}\u00A0%`,
+  hints: "Tipps",
+  hintsUsed: "Genutzte Tipps",
+  streakBroken: "Serie gerissen (mit Tipps)",
+  hintsBreakStreak: "Tipps beenden die Serie",
+  revealLocation: "Fundstelle zeigen",
+  revealHelp: "Zeigt Buch und Kapitel einer Karte",
+  lockPosition: "Platz fixieren",
+  lockHelp: "Fixiert eine Karte an ihrem richtigen Platz",
+  puzzleCodeNote: "Für Fehlerberichte · spielt genau diese Runde nach",
+  copied: "Kopiert",
+  selectAndCopy: "Markieren und kopieren",
+  copy: "Kopieren",
+  result: "Ergebnis",
+  outcomes: {
+    win: { title: "Sieg", note: (streak) => `Fehlerfrei und ohne Tipps! Deine Serie steigt auf ${pad(streak)}.` },
+    assisted: { title: "Mit Tipps gelöst", note: () => "Richtige Reihenfolge, aber mit Hilfe. Deine Serie bleibt bei 00, bis du wieder ohne Tipps gewinnst." },
+    wrong: { title: "Falsche Reihenfolge", note: () => "Die Blöcke stehen jetzt in der richtigen Reihenfolge. Deine Serie fällt auf 00 zurück." },
+  },
+  exactMatches: "Exakte Treffer",
+  orderAccuracy: "Genauigkeit der Reihenfolge",
+  whereInWork: "Die Passagen dieser Runde in",
+  roundPositions: (...percents) => `Passagen der Runde bei ${joinList(percents, "und")} des Werks`,
+  newRound: "Neue Runde (gleiches Werk)",
+  readInContext: "Im Zusammenhang lesen, ab der frühesten Passage",
+  backToLibrary: "Zurück zur Bibliothek",
+  reading: "Lektüre",
+  positionInWork: "Stelle im Werk",
+  playRound: "Eine Runde spielen",
+  sectionNavigation: "Abschnittsnavigation",
+  keysTurnSections: "Mit ← → wechselst du den Abschnitt",
+  beginning: "Anfang",
+  theEnd: "Ende",
+  contents: "Inhalt",
+  booksHeading: "Bücher",
+  allBooks: "Alle Bücher",
+  loadTextFailed: "Dieser Text konnte nicht geladen werden.",
+  loadPuzzleFailed: "Dieses Spiel konnte nicht geladen werden.",
+  puzzleProblems: {
+    damaged: "Dieser Spielcode ist beschädigt oder falsch eingegeben.",
+    "not-a-code": "Das ist kein Spielcode von CHRONO // TEXT.",
+    "card-count": "Eine Runde braucht 2 bis 6 Passagen.",
+    "other-work": "Dieser Code gehört zu einem anderen Werk.",
+    "other-data": "Dieser Code wurde mit einer anderen Version der Werkdaten erstellt.",
+    "unknown-work": "Dieser Code gehört zu einem Werk, das nicht in diesem Katalog steht.",
+  },
+};
+
+// French addresses the player as vous, as French interfaces do. Its typography sets a narrow no-break space (U+202F)
+// before ; ! ? and inside « », and a no-break space (U+00A0) before : and %, so none of them is left at a line's start;
+// fr-FR's Intl puts the same no-break space before the % of the numbers it writes.
+const fr: Strings = {
+  numberLocale: "fr-FR",
+  skipToContent: "Aller au contenu",
+  home: "CHRONO // TEXT — retour au choix des œuvres",
+  tagline: ["Remettez phrases et vers", "dans leur ordre d’origine"],
+  streak: "Série",
+  best: "Record",
+  themeLabel: (theme) => (theme === "dark" ? "Clair" : "Sombre"),
+  themeAction: (theme) => `Passer en mode ${theme === "dark" ? "clair" : "sombre"}`,
+  language: "Langue",
+  setup: "Préparation",
+  headline: ["Ordonnez", "le texte."],
+  intro:
+    "Choisissez une œuvre complète du domaine public\u00A0: un livre, une série ou un canon. Vous recevrez de 2 à 6 passages tirés de l’ensemble de son texte intégral. Remettez-les dans l’ordre où ils apparaissent\u00A0: le premier va en position 01.",
+  categoryStep: "Catégorie",
+  roundSizeStep: "Passages par manche",
+  roundSize: "Taille de la manche",
+  filterByCategory: "Filtrer par catégorie",
+  all: "Toutes",
+  categories: {
+    novels: "Romans",
+    "series-canons": "Séries et canons",
+    "plays-epics": "Théâtre et poésie",
+    "fairy-tales-kids": "Contes et jeunesse",
+    "memoirs-letters": "Mémoires et correspondance",
+    "history-documents": "Histoire et documents",
+  },
+  replayCode: "Rejouer une partie avec son code",
+  loadCodeForm: "Charger un code de partie",
+  puzzleCode: "Code de partie",
+  load: "Charger",
+  catalog: "Catalogue",
+  catalogRegion: "Livres, séries et canons",
+  // French counts zero, like one, in the singular.
+  workCount: (n) => `${pad(n)} ${n < 2 ? "œuvre" : "œuvres"}`,
+  searchLabel: "Rechercher par titre ou par auteur",
+  searchPlaceholder: "Rechercher un titre ou un auteur",
+  clearSearch: "Effacer la recherche",
+  noMatch: (query, category) =>
+    `Aucune œuvre${query ? ` ne correspond à «\u202F${query}\u202F»` : ""}${category ? ` dans la catégorie ${category}` : ""}`,
+  series: "Série",
+  passages: (n) => `${n} passages`,
+  books: (n) => `${n} livres`,
+  fullText: (size) => `Texte intégral · ${size}`,
+  read: "Lire",
+  readWork: (title) => `Lire ${title}`,
+  playWork: (title) => `Jouer avec ${title}`,
+  source: "Source",
+  cautions: {
+    ocr: "Ce texte a été obtenu par OCR à partir de numérisations, puis corrigé, mais il n’a pas été relu\u00A0: quelques mots peuvent être erronés.",
+    "ocr-part": "Une partie de ce texte a été obtenue par OCR à partir de numérisations\u00A0: quelques mots peuvent y être erronés.",
+    "machine-read": "La source elle-même a été obtenue par lecture automatique d’images des pages et peut contenir des erreurs.",
+    unproofread: "Cette transcription n’a pas été collationnée avec l’édition imprimée et contient des erreurs connues.",
+  },
+  changeBook: "Changer d’œuvre",
+  nowSorting: "Œuvre en jeu",
+  passagesStat: "Passages",
+  poolStat: "Total",
+  booksStat: "Livres",
+  roundFooter: (category, series) => `${category} · Texte intégral · passages tirés de toute ${series ? "la série" : "l’œuvre"}`,
+  roundRegion: "Manche",
+  statusWrong: "Ordre incorrect\u00A0: les blocs ont rejoint leur place réelle.",
+  statusCorrect: "Ordre correct.",
+  statusPlaying: "Faites glisser les blocs pour les remettre en ordre. Le 01 est le premier.",
+  earliestLatest: "Avant ↑ · Après ↓",
+  trueOrder: "Ordre réel",
+  yourOrder: "Votre ordre, du premier au dernier",
+  dragHelp: "Saisissez un bloc libre n’importe où pour le déplacer · Les blocs verrouillés restent en place",
+  checkOrder: "Vérifier l’ordre",
+  exact: "Exact",
+  yourSlot: (from, to) => `Votre place ${from} → ${to}`,
+  locked: "Verrouillé",
+  lockedCard: "carte verrouillée",
+  draggableCard: "carte déplaçable",
+  position: (slot) => `Position ${slot}`,
+  throughWork: (percent) => `À ${percent}\u00A0% de l’œuvre`,
+  through: (percent) => `À ${percent}\u00A0%`,
+  hints: "Indices",
+  hintsUsed: "Indices utilisés",
+  streakBroken: "Série interrompue (avec indices)",
+  hintsBreakStreak: "Les indices interrompent la série",
+  revealLocation: "Révéler l’emplacement",
+  revealHelp: "Affiche le livre et le chapitre d’une carte",
+  lockPosition: "Verrouiller une position",
+  lockHelp: "Fixe une carte à sa vraie place",
+  puzzleCodeNote: "Pour signaler un problème · rejoue la partie à l’identique",
+  copied: "Copié",
+  selectAndCopy: "Sélectionner et copier",
+  copy: "Copier",
+  result: "Résultat",
+  outcomes: {
+    win: { title: "Victoire", note: (streak) => `Ordre parfait, sans indice\u202F! Votre série passe à ${pad(streak)}.` },
+    assisted: { title: "Résolu avec indices", note: () => "Ordre correct, mais avec de l’aide. Votre série reste à 00 jusqu’à votre prochaine victoire sans indice." },
+    wrong: { title: "Ordre incorrect", note: () => "Les blocs ont repris leur ordre réel. Votre série revient à 00." },
+  },
+  exactMatches: "Places exactes",
+  orderAccuracy: "Précision de l’ordre",
+  whereInWork: "Où se situe cette manche dans",
+  roundPositions: (...percents) => `Passages de la manche à ${joinList(percents, "et")} de l’œuvre`,
+  newRound: "Nouvelle manche (même œuvre)",
+  readInContext: "Lire en contexte, à partir du premier passage",
+  backToLibrary: "Retour à la bibliothèque",
+  reading: "Lecture",
+  positionInWork: "Position dans l’œuvre",
+  playRound: "Jouer une manche",
+  sectionNavigation: "Navigation entre les sections",
+  keysTurnSections: "Les touches ← → changent de section",
+  beginning: "Début",
+  theEnd: "Fin",
+  contents: "Sommaire",
+  booksHeading: "Livres",
+  allBooks: "Tous les livres",
+  loadTextFailed: "Impossible de charger ce texte.",
+  loadPuzzleFailed: "Impossible de charger cette partie.",
+  puzzleProblems: {
+    damaged: "Ce code de partie est endommagé ou mal saisi.",
+    "not-a-code": "Ce n’est pas un code de partie CHRONO // TEXT.",
+    "card-count": "Une partie compte de 2 à 6 passages.",
+    "other-work": "Ce code correspond à une autre œuvre.",
+    "other-data": "Ce code a été créé avec une autre version des données de l’œuvre.",
+    "unknown-work": "Ce code correspond à une œuvre absente de ce catalogue.",
+  },
+};
+
+export const STRINGS: Record<Locale, Strings> = { en, ko, ja, es, de, fr };

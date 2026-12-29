@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { samplePassages } from "../utils/gameEngine";
 import { CATALOG } from "./catalog";
 import { decodeSections, decodeWork } from "./decode";
-import { endsComplete, markupFor, quotesUnpaired, taleStagesFor } from "../../scripts/lib/corpus-rules.mjs";
+import { curlyUnpaired, endsComplete, markupFor, quotesUnpaired, spacingFault, taleStagesFor } from "../../scripts/lib/corpus-rules.mjs";
 import { readerLength, scaled } from "../../scripts/lib/languages.mjs";
 import { PASSAGE_END as HANJUNGNOK_PASSAGE_END } from "../../scripts/works/ko/_endings.mjs";
 import { LOCALE_LANGUAGES, LOCALES, localeOf } from "../i18n/strings";
@@ -360,6 +360,17 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
     });
   });
 
+  it("sets a French passage's marks with French spacing", () => {
+    // The sentence rules and the quotation checks read French marks by the spaces French sets at them, so a French work
+    // loaded without them would pass the other checks with its typography unset (spacingFault in
+    // scripts/lib/corpus-rules.mjs, which scripts/check-book.mjs applies too). Other languages have no such rule.
+    const faults = passages
+      .map((p, i) => [p, spacingFault(prose(p.text), languageOf(compact.passages[i][0]))] as const)
+      .filter(([, fault]) => fault !== null)
+      .map(([p, fault]) => `${p.id}: ${JSON.stringify(fault)}`);
+    expect(faults.slice(0, 3)).toEqual([]);
+  });
+
   it("is strictly ordered and spans ~0% to ~100%", () => {
     for (let i = 1; i < passages.length; i++) {
       expect(passages[i].orderIndex).toBe(passages[i - 1].orderIndex + 1);
@@ -376,11 +387,12 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
     const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
     // A work whose print seldom closes a 「 (UNCLOSED_QUOTES) may leave one open, but not close one it never opened.
     const corners = (t: string) => (UNCLOSED_QUOTES.has(id) ? closesUnopened(t) : count(t, /「/g) !== count(t, /」/g));
-    // A passage's own language may have marks of its own to pair: a Spanish one its «» (quotesUnpaired in
-    // scripts/lib/corpus-rules.mjs, which scripts/check-book.mjs applies too).
+    // A passage's own language may have marks of its own to pair: a Spanish one its «», a French one its « », a German
+    // one its guillemets either way round (quotesUnpaired in scripts/lib/corpus-rules.mjs, which scripts/check-book.mjs
+    // applies too); and a German one closes „ with “, where the others pair “ with ” (curlyUnpaired).
     const unbalanced = passages
       .map((p, i) => [prose(p.text), languageOf(compact.passages[i][0])] as const)
-      .filter(([t, language]) => count(t, /“/g) !== count(t, /”/g) || count(t, /"/g) % 2 === 1 || corners(t) || count(t, /『/g) !== count(t, /』/g) || quotesUnpaired(t, language))
+      .filter(([t, language]) => curlyUnpaired(t, language) || count(t, /"/g) % 2 === 1 || corners(t) || count(t, /『/g) !== count(t, /』/g) || quotesUnpaired(t, language))
       .map(([t]) => t);
     // The few that remain are faithful to the source (letters that reopen “ on every line, ditto marks).
     const share = unbalanced.length / meta.unitCount;

@@ -16,12 +16,35 @@ export function joinSuffix(first, second) {
 }
 
 /**
- * The opening mark each closing mark pairs with: Japanese 「」, 『』 and 〔〕 among them, the Spanish
- * «» and straight "" that a Spanish work closes and reopens where it cuts a quotation (a straight
- * mark opens a quotation as it closes one), and the () of an aside the Reina-Valera Bible runs over
- * several verses.
+ * The opening marks each closing mark pairs with, by language. Every language has the first set: Japanese 「」, 『』
+ * and 〔〕, the English “” and ‘’, the Spanish «» and straight "" that a Spanish work closes and reopens where it cuts
+ * a quotation (a straight mark opens a quotation as it closes one), and the () of an aside the Reina-Valera Bible runs
+ * over several verses. French adds ‹› and the no-break spaces it sets inside « » (a mark added with its space is
+ * reopened with it: "\u202F»" mirrors "«\u202F"). German closes „…“ and ‚…‘, and »…« and ›…‹ the other way round, and
+ * its prints may close „ with ” or ’, or quote as the Swiss and the French do, «…».
  */
-const REOPEN = { "”": "“", "’": "‘", "）": "（", "」": "「", "』": "『", "〕": "〔", "»": "«", '"': '"', ")": "(" };
+const REOPEN_ALL = { "”": ["“"], "’": ["‘"], "）": ["（"], "」": ["「"], "』": ["『"], "〕": ["〔"], "»": ["«"], '"': ['"'], ")": ["("] };
+export const REOPEN = {
+  default: REOPEN_ALL,
+  fr: { ...REOPEN_ALL, "›": ["‹"], "\u00A0": ["\u00A0"], "\u202F": ["\u202F"] },
+  de: { ...REOPEN_ALL, "“": ["„"], "‘": ["‚"], "«": ["»"], "‹": ["›"], "”": ["“", "„"], "’": ["‘", "‚"], "›": ["‹"] },
+};
+/**
+ * Every language's pairs at once, for a join that does not know its language (the reviews', see joinUnits). The marks
+ * are those a work recorded as added, closing ones in `closes` and opening ones in `opens`, so a mark that closes in
+ * one language and opens in another (« in German and in French) is read by the side it is on.
+ */
+const REOPEN_ANY = Object.values(REOPEN).reduce((all, table) => {
+  for (const [close, opens] of Object.entries(table)) all[close] = [...new Set([...(all[close] ?? []), ...opens])];
+  return all;
+}, {});
+
+/** True when `opens` reopens, mark by mark from the innermost, what `closes` closed, by `table`'s pairs. */
+const mirrors = (closes, opens, table) => {
+  const closing = [...closes].reverse();
+  const opening = [...opens];
+  return closing.length === opening.length && closing.every((mark, i) => table[mark]?.includes(opening[i]) ?? false);
+};
 
 /**
  * Joins two consecutive units into one, with what separated them where they were cut: the second
@@ -31,12 +54,14 @@ const REOPEN = { "”": "“", "’": "‘", "）": "（", "」": "「", "』": 
  * and lists the marks it added as `closes` and `opens` (scripts/works/lzh/_hdb-xml.mjs, a Japanese
  * work's speech cut across passages: 「…。」 | 「…」, or a Spanish one's: «…» | «…»); when the two
  * mirror each other, the join drops them, so the block reads as the source does. The block keeps the
- * first unit's `joinBefore` and the second unit's `closes`.
+ * first unit's `joinBefore` and the second unit's `closes`. The marks pair as the units' language pairs
+ * them (`lang`, else the first unit's own `lang`, a book in another language than its work's; REOPEN),
+ * or, where neither is known, as any language pairs them (REOPEN_ANY).
  */
-export function joinUnits(a, b, joiner) {
+export function joinUnits(a, b, joiner, lang = a.lang ?? b.lang) {
   const join = b.joinBefore ?? joiner;
-  const seam =
-    a.closes && b.opens === [...a.closes].reverse().map((mark) => REOPEN[mark]).join("") && a.text.endsWith(a.closes) && b.text.startsWith(b.opens);
+  const table = lang === undefined ? REOPEN_ANY : (REOPEN[lang] ?? REOPEN.default);
+  const seam = a.closes && b.opens !== undefined && mirrors(a.closes, b.opens, table) && a.text.endsWith(a.closes) && b.text.startsWith(b.opens);
   const text = seam ? `${a.text.slice(0, -a.closes.length)}${join}${b.text.slice(b.opens.length)}` : `${a.text}${join}${b.text}`;
   const { closes, ...rest } = a;
   return { ...rest, suffix: joinSuffix(a.suffix, b.suffix), text, ...(b.closes ? { closes: b.closes } : {}) };
@@ -51,11 +76,12 @@ export function joinUnits(a, b, joiner) {
  * section of the same book (a merged block keeps its first section); `sentences` are splitSentences
  * options for borrowing. `languages` gives the units of a book in another language (their `lang`, see
  * withLanguage in scripts/lib/languages.mjs) that language's budgets, { [lang]: { joiner, maxLength,
- * hardMax, sentences } }; such a unit is only ever joined to units of its own book. Units: { bookIndex,
- * section, suffix?, text, lang? }. Returns { units, merged, unresolved } — `unresolved` lists texts
- * still repeated.
+ * hardMax, sentences } }; such a unit is only ever joined to units of its own book. `lang` is the work's
+ * language, by which the marks a cut added pair (joinUnits), the language of `sentences` where it is not
+ * given. Units: { bookIndex, section, suffix?, text, lang? }. Returns { units, merged, unresolved } —
+ * `unresolved` lists texts still repeated.
  */
-export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = Infinity, scope = "section", sentences: sentenceOptions, languages = {} } = {}) {
+export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = Infinity, scope = "section", sentences: sentenceOptions, languages = {}, lang = sentenceOptions?.lang } = {}) {
   let list = units.map((u) => ({ ...u }));
   let merged = 0;
   for (let pass = 0; pass < 8; pass++) {
@@ -67,7 +93,7 @@ export function mergeRepeats(units, { joiner = " ", maxLength = 650, hardMax = I
     const sameSection = (a, b) => a && b && a.bookIndex === b.bookIndex && (scope === "book" || a.section === b.section);
     /** A unit's budgets: the work's, or its language's when its book is in another (`lang`). */
     const budget = (unit) => (unit.lang && languages[unit.lang]) || { joiner, maxLength, hardMax, sentences: sentenceOptions };
-    const join = (a, b) => joinUnits(a, b, joiner);
+    const join = (a, b) => joinUnits(a, b, joiner, a.lang ?? b.lang ?? lang);
     /** `unit` with `join` as its joinBefore, left out when it is the work's joiner (what a unit without one joins with). */
     const joinedBy = ({ joinBefore, ...unit }, join) => (join === joiner ? unit : { ...unit, joinBefore: join });
     /**

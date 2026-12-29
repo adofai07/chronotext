@@ -249,7 +249,10 @@ export function parseBible(raw) {
 // - a speaker heading is a line of its own in capitals, above the speech: "LADY MACBETH.", joint
 //   speakers ("MACBETH, LENNOX.", "DUKE and SENATORS."), once without its full stop (Othello's
 //   "SECOND SENATOR"); twice in Romeo and Juliet it opens the speech's first line ("ROMEO. Nurse,
-//   commend me…"), and a play may set a few in mixed case (`speakers`: Hamlet's "Both.", "All.");
+//   commend me…"), and a play may set a few in mixed case (`speakers`: Hamlet's "Both.", "All.").
+//   The names may be in any script's capitals and hold a hyphen ("JEAN-JACQUES."), follow an
+//   ordinal ("1. BÜRGER.", "2e GARDE.") and be followed by a direction in parentheses
+//   ("MEPHISTOPHELES (allein)."), which goes as the other directions do;
 // - a stage direction is a block of its own: set in by one space (" Enter Macbeth.", " [_Exeunt._]",
 //   over two lines or more), only bracketed directions ("[_Exit._]", "[_Cry within_: “Help! help!”]"),
 //   opening with Enter, Re-enter, Exit or Exeunt, or one of the play's own descriptions set flush
@@ -277,10 +280,26 @@ export function parseBible(raw) {
 
 const ACT_RE = /^ACT ([IVX]+)\.?\s*$/;
 const SCENE_RE = /^\s*SCENE ([IVX]+)\./;
-/** A speaker heading: names in capitals, joined by ", " or " and ", with or without a full stop. */
-const SPEAKER_RE = /^[A-Z][A-Z’']*(?:(?:, | and | )[A-Z][A-Z’']*)*\.?$/;
-/** A speaker heading that opens the speech's first line: "THIRD WATCH. Here is a Friar that trembles". */
-const INLINE_SPEAKER_RE = /^([A-Z][A-Z’']+(?:(?:, | and | )[A-Z][A-Z’']*)*)\. +(?=\S)/;
+/**
+ * One name of a speaker heading, in capitals: any script's (PÁRMENO, MÉPHISTOPHÉLÈS), with apostrophes and hyphens
+ * inside (JEAN-JACQUES) and the ß German prints have no capital for (GROßMUTTER).
+ */
+const NAME = "\\p{Lu}[\\p{Lu}\\p{M}ß’'-]*";
+/** An ordinal before the names: "1. BÜRGER", "2e GARDE", "1er SOLDAT". */
+const ORDINAL = "(?:\\d+(?:\\.|er|re|e) )?";
+/** What joins the names of those who speak together, or the words of one name: ", ", " and ", " und ", " et ", " ". */
+const JOIN = "(?:, | and | und | et | )";
+/** A stage direction in parentheses after the names, which goes as the play's other directions do: "(allein)". */
+const DIRECTION = " \\([^()\\n]*\\)";
+/** A speaker heading: names in capitals, as above, with or without a direction after them and a full stop. */
+const SPEAKER_RE = new RegExp(`^${ORDINAL}${NAME}(?:${JOIN}${NAME})*(?:${DIRECTION})?\\.?$`, "u");
+/**
+ * A speaker heading that opens the speech's first line: "THIRD WATCH. Here is a Friar that trembles", "MEPHISTOPHELES
+ * (allein). Habe nun…" (its direction followed by a full stop or holding one).
+ */
+const INLINE_SPEAKER_RE = new RegExp(`^(${ORDINAL}\\p{Lu}[\\p{Lu}\\p{M}ß’'-]+(?:${JOIN}${NAME})*)(?:${DIRECTION}\\.?|\\.) +(?=\\S)`, "u");
+/** The speaker a heading names: its names without the direction after them or the full stop. */
+const speakerOf = (heading) => heading.replace(/\.$/, "").replace(new RegExp(`${DIRECTION}\\.?$`, "u"), "");
 /** A direction's opening word; "Enter, sir, the castle." is Siward's line in Macbeth, not a direction. */
 const ENTRANCE_RE = /^(?:Enter|Re-enter|Exit|Exeunt)\b(?!,)/;
 /** A bracketed direction, also over lines: "[_Exit._]", "[_Pointing to Lear_.]", "[_to Edgar and Kent_]". */
@@ -337,7 +356,7 @@ export function parsePlay(raw, { id = "play", startAt, prologueLabel = "Prologue
     const heading = rest.length && /^\S/.test(first) ? (SPEAKER_RE.test(first.trim()) ? first.trim() : speakers?.test(first.trim()) ? first.trim().toUpperCase() : null) : null;
     const inline = /^\S/.test(first) ? INLINE_SPEAKER_RE.exec(first) : null;
     if (heading) {
-      speech = { speaker: heading.replace(/\.$/, ""), lines: [] };
+      speech = { speaker: speakerOf(heading), lines: [] };
       scene.speeches.push(speech);
       addLines(rest);
     } else if (inline) {
@@ -366,16 +385,23 @@ export function parsePlay(raw, { id = "play", startAt, prologueLabel = "Prologue
   return scenes.filter((s) => s.speeches.length > 0);
 }
 
-const SPEECH_RE = /^([A-Z][A-Z’' ]*[A-Z])\.\s*(.*)$/;
+/** A speech's opening line: its speaker in capitals (an ordinal before them, as above), then its text. */
+const SPEECH_RE = new RegExp(`^(${ORDINAL}\\p{Lu}[\\p{Lu}\\p{M}ß’' -]*[\\p{Lu}\\p{M}ß])\\.\\s*(.*)$`, "u");
+/** The same, where a direction in parentheses may follow the speaker: "MEPHISTOPHELES (allein). Habe nun…". */
+const SPEECH_DIRECTED_RE = new RegExp(`^(${ORDINAL}\\p{Lu}[\\p{Lu}\\p{M}ß’' -]*[\\p{Lu}\\p{M}ß])(?:${DIRECTION}\\.?|\\.)\\s*(.*)$`, "u");
 const DIRECTION_RE = /^(?:Enter|Exit|Exeunt|Re-enter|Flourish|Dies|Sennet|Alarum|Trumpets|Danish march|A march)\b/;
 
 /**
  * Parses a play with no acts or scenes into one run of speeches, as F. Storr's Sophocles is set on
  * Project Gutenberg (#31, the Oedipus trilogy): a speaker heading in capitals opens a speech, which
  * ends at the next blank line; lines outside a speech, and directions opening with Enter or Exit, are
- * skipped. Returns [{ label: "Play", speeches: [{ speaker, lines }] }].
+ * skipped. With `headingDirections`, a heading may hold a direction in parentheses after the speaker
+ * ("MEPHISTOPHELES (allein).", "CREON (to his guards)."), which goes as the other directions do. It is off
+ * by default, as the Oedipus trilogy is built: without it, Storr's three such headings, and the speeches
+ * under them, are skipped. Returns [{ label: "Play", speeches: [{ speaker, lines }] }].
  */
-export function parseSpeeches(raw, { footnoteNumbers = false } = {}) {
+export function parseSpeeches(raw, { footnoteNumbers = false, headingDirections = false } = {}) {
+  const heading = headingDirections ? SPEECH_DIRECTED_RE : SPEECH_RE;
   const scene = { label: "Play", speeches: [] };
   let speech = null;
   const endSpeech = () => {
@@ -387,7 +413,7 @@ export function parseSpeeches(raw, { footnoteNumbers = false } = {}) {
       endSpeech();
       continue;
     }
-    const speakerMatch = speech === null ? SPEECH_RE.exec(line) : null;
+    const speakerMatch = speech === null ? heading.exec(line) : null;
     if (speakerMatch) {
       speech = { speaker: speakerMatch[1], lines: [] };
       const rest = cleanInline(speakerMatch[2], { footnoteNumbers });

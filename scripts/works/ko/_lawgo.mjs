@@ -264,27 +264,37 @@ const FIRST_ITEM = /^(?:1|가)\.\s/;
  * longer than a card is cut into its sentences, and a sentence longer than a card after a clause's comma nearest
  * its middle (`splitSentences` is the language's, from the module's `units` helpers).
  *
+ * A statute in another language numbers its lists otherwise, so a module gives its own: `item`, what opens an item of
+ * a list (ITEM is the Korean '1.', '1의2.', '가.'; a German statute's '1.', 'a)', 'aa)', a French code's '1°', 'a)',
+ * 'I. –'), and `firstItem`, what opens the first item of one (FIRST_ITEM: '1.', '가.'; '1.', 'a)', 'aa)'; '1°', 'a)',
+ * 'I.'), which stays with what introduces it. Both are tested against a line's start. Where they are not given, the
+ * Korean ones serve, as they do for a Spanish statute's lines.
+ *
  * Returns units [{ text, joinBefore }]: a passage that starts a line follows the one before on a new line
  * (`joinBefore` "\n"), one that starts inside a line after a space.
  */
-export function groupStatute(blocks, { splitSentences, lang = "ko" } = {}) {
+export function groupStatute(blocks, { splitSentences, lang = "ko", item: itemRe = ITEM, firstItem: firstItemRe = FIRST_ITEM } = {}) {
+  // A global or sticky pattern remembers where it last matched, so testing one line after another would skip items.
+  for (const [name, re] of [["item", itemRe], ["firstItem", firstItemRe]]) {
+    if (!(re instanceof RegExp) || re.global || re.sticky) throw new Error(`groupStatute: ${name} must be a RegExp without the g or y flag`);
+  }
   const min = scaled(120, lang);
   const target = scaled(220, lang);
   const max = scaled(320, lang);
   const hardMax = scaled(650, lang);
   const longest = hardMax - 20;
 
-  /** The pieces of one line no longer than `longest`: its sentences, and a long sentence's clauses. */
-  const pieces = (line) => {
-    if (line.length <= longest) return [line];
-    return splitSentences(line).flatMap((sentence) => clauses(sentence.trim()));
+  /** The pieces of one line no longer than `room` (`longest`): its sentences, and a long sentence's clauses. */
+  const pieces = (line, room = longest) => {
+    if (line.length <= room) return [line];
+    return splitSentences(line).flatMap((sentence) => clauses(sentence.trim(), room));
   };
-  const clauses = (sentence) => {
-    if (sentence.length <= longest) return [sentence];
+  const clauses = (sentence, room) => {
+    if (sentence.length <= room) return [sentence];
     const commas = [...sentence.matchAll(/, (?=\S)/g)].map((m) => m.index + 1).filter((at) => at > 20 && sentence.length - at > 20);
     if (!commas.length) throw new Error(`groupStatute: a sentence of ${sentence.length} characters with no comma to cut at: "${sentence.slice(0, 60)}…"`);
     const at = commas.sort((a, b) => Math.abs(a - sentence.length / 2) - Math.abs(b - sentence.length / 2))[0];
-    return [...clauses(sentence.slice(0, at)), ...clauses(sentence.slice(at + 1))];
+    return [...clauses(sentence.slice(0, at), room), ...clauses(sentence.slice(at + 1), room)];
   };
 
   // Atoms, the lines and the pieces of long lines: { text, seam, cost, heading, item, ends, sentence }. `seam`
@@ -294,7 +304,15 @@ export function groupStatute(blocks, { splitSentences, lang = "ko" } = {}) {
   for (const block of blocks) {
     const lines = [...block.headings.map((text) => ({ text, heading: true })), ...block.lines.map((text) => ({ text, heading: false }))];
     lines.forEach((line, i) => {
-      const parts = pieces(line.text);
+      let parts = pieces(line.text);
+      // No cut follows a heading, so a block's headings share a passage with the first piece of its first line, which
+      // must leave them room: a German unit's heading carries its title ("§ 305 Einbeziehung Allgemeiner
+      // Geschäftsbedingungen in den Vertrag") under the headings of the law's structure it opens. A heading no longer
+      // than the 20 characters `longest` leaves (a Korean "제1조(목적)") never needs this.
+      if (i === block.headings.length && i > 0) {
+        const room = hardMax - block.headings.reduce((sum, heading) => sum + heading.length + 1, 0);
+        if (parts[0].length > room) parts = [...pieces(parts[0], room), ...parts.slice(1)];
+      }
       parts.forEach((text, k) => {
         const previous = atoms.at(-1);
         let cost;
@@ -305,10 +323,10 @@ export function groupStatute(blocks, { splitSentences, lang = "ko" } = {}) {
         else if (k > 0) cost = CUT_COST.sentence;
         else if (i === 0) cost = block.headings.length ? CUT_COST.chapter : CUT_COST.block;
         // A list stays with what introduces it ('… 다음과 같다.', '좌에 열거한 자는 …', or the item a sublist opens under).
-        else if (ITEM.test(line.text) && (!previous.item || FIRST_ITEM.test(line.text))) cost = CUT_COST.leadIn;
-        else if (ITEM.test(line.text)) cost = CUT_COST.item;
+        else if (itemRe.test(line.text) && (!previous.item || firstItemRe.test(line.text))) cost = CUT_COST.leadIn;
+        else if (itemRe.test(line.text)) cost = CUT_COST.item;
         else cost = CUT_COST.paragraph;
-        const item = ITEM.test(line.text);
+        const item = itemRe.test(line.text);
         const sentence = !line.heading && endsSentence(text, lang);
         const ends = sentence || (!line.heading && item && k === parts.length - 1);
         atoms.push({ text, seam: k > 0 ? " " : "\n", cost, heading: line.heading, item, ends, sentence });

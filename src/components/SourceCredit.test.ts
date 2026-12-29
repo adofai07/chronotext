@@ -52,4 +52,36 @@ describe("SourceCredit", () => {
       expect(label(render({ text: "Fuenteovejuna (Wikisource)" }, id)), id).toBe(STRINGS[id].source);
     }
   });
+
+  it("keeps the label on a credit that opens with a label word but no colon, which makes it the credit's own text", () => {
+    // French labels a credit "Source", as English does: a credit whose name opens with the word is still labelled.
+    for (const { id: locale } of LOCALES) {
+      for (const text of ["Source vive (revue), 1910", "Fuente Ovejuna (Wikisource)", "Quelle und Meyer, Leipzig"]) {
+        const html = render({ text, url: "https://example.org/" }, locale);
+        expect(label(html), `${locale} ${text}`).toBe(STRINGS[locale].source);
+        expect(html, `${locale} ${text}`).toContain(`>${text}</a>`);
+      }
+    }
+  });
+
+  it("knows a credit's own label with a qualifier, a plural or the space French sets before the colon", () => {
+    for (const { id } of LOCALES) {
+      for (const text of [
+        "Source\u00A0: Conseil constitutionnel",
+        "Source\u202F: DILA, LEGI",
+        "Source : DILA",
+        "Sources\u00A0: DILA, CONSTIT",
+        "Source des données\u00A0: DILA",
+        "Quelle: Deutsches Textarchiv",
+        "Quellen: Deutsches Textarchiv, TextGrid Repository",
+        "出典：青空文庫",
+      ]) {
+        expect(label(render({ text }, id)), `${id} ${text}`).toBeNull();
+      }
+      // A credit that names its source without a label of its own gets the interface's.
+      expect(label(render({ text: "Deutsches Textarchiv" }, id)), id).toBe(STRINGS[id].source);
+    }
+    expect(label(render({ text: "TextGrid Repository" }, "de"))).toBe("Quelle");
+    expect(label(render({ text: "Conseil constitutionnel" }, "fr"))).toBe("Source");
+  });
 });

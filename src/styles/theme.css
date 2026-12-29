@@ -27,6 +27,13 @@
   line-break: strict;
 }
 
+/* German writes compounds as one word (Reihenfolge, Kinderbücher, Abschnittsnavigation), too long for a phone's card
+   or a narrow column to take whole without leaving a wide gap at the line's end, or running past it; the browser
+   breaks them at their syllables instead, with a hyphen, as German print does. */
+:lang(de) {
+  hyphens: auto;
+}
+
 /* Allo for Latin alone, which the Japanese stack sets first. Allo also draws … — “ ” and other marks, which Japanese
    text takes from Noto Sans JP in its design and widths (a full-width, centred …), and § ± ¶ × ÷, which Noto Sans JP
    sets full width as Japanese text expects; this unicode-range leaves them out. It is the file of Allo's own upright

@@ -28,15 +28,16 @@ npm run build:books  # re-ingest the full texts (Project Gutenberg and the sourc
 
 | Path | What |
 | --- | --- |
-| `scripts/build-books.mjs` | Catalog config + ingestion: fetch Gutenberg text (cached in `.cache/gutenberg`), parse, chunk, write output |
-| `scripts/lib/` | `gutenberg.mjs` boilerplate/markup stripping · `parsers.mjs` prose/KJV/play structure · `sources.mjs` Book of Mormon, State of the Union, Spacelog transcript, PEP and court-opinion parsers · `chunker.mjs` sentence, verse and play-line grouping · `repeats.mjs` / `review.mjs` / `placement.mjs` repeat merging, boundary and placement reviews |
+| `scripts/build-books.mjs` | Catalog config + ingestion: fetch Gutenberg text from Gutenberg's mirror (cached in `.cache/gutenberg`), parse, chunk, write output |
+| `scripts/lib/` | `gutenberg.mjs` boilerplate/markup stripping · `parsers.mjs` prose/KJV/play structure · `sources.mjs` Book of Mormon, State of the Union, Spacelog transcript, PEP and court-opinion parsers · `chunker.mjs` sentence, verse and play-line grouping, by language · `corpus-rules.mjs` the corpus checks that depend on a language · `french-spacing.mjs` French typography's spaces · `repeats.mjs` / `review.mjs` / `placement.mjs` repeat merging, boundary and placement reviews |
+| `scripts/lib/sources/` | Source readers for the work modules of any language: pinned Gutenberg texts, Wikisource (es, fr, de, and de.wikisource's dump), vendored OCR texts, USFM Bibles, long sentences cut at their clauses, prose with verse set in it |
 | `public/books/<id>.json` | Generated compact full texts, lazy-loaded per work and cached in memory |
 | `src/data/catalog.ts` | Generated manifest (metadata, passage counts, file sizes) |
 | `src/data/decode.ts` | Compact JSON → `Passage[]` and reader sections |
 | `src/utils/gameEngine.ts` | Sampling, uniform shuffle, locked-slot reordering, hints, scoring, streaks |
 | `src/utils/puzzleCode.ts` | Spoiler-free puzzle codes |
 | `src/components/` | `Header`, `BookSelector`, `GameBoard`, `SortableCard`, `HintToolbar`, `PuzzleCode`, `TimelineBar`, `ResultsSummary`, `Reader` |
-| `src/i18n/` | Interface strings in English, Korean, Japanese and Spanish; the header's language menu picks one (a language is offered once it has works), and the catalog shows only works in that language |
+| `src/i18n/` | Interface strings in English, Korean, Japanese, Spanish, German and French; the header's language menu picks one (a language is offered once it has works), and the catalog shows only works in that language |
 | `src/styles/theme.css` | Swiss tokens, light/dark, Allo `ROND 0` with Noto Sans KR for Hangul (and Chrono Hanja, src/assets/fonts, for the Hanja it lacks), Japanese text in Noto Sans JP (and Chrono Kanji for the kanji it lacks) with Allo for its Latin, Fira Code for code, block colours (contrast-tested) |
 
 ## Puzzle codes
@@ -54,5 +55,6 @@ Add an entry to `WORKS` in `scripts/build-books.mjs` with its Gutenberg id(s) an
 - Several `books` make a series; `isSeries` and book numbers follow automatically.
 - Works in other languages are modules in `scripts/works/<language>/` (see `scripts/works/README.md`), and so are English works
   that need their own parsing (`scripts/works/en/`). Their metadata and citations are in that language, since they appear only in its interface.
+  Each language's conventions and source readers are described there, the German and French ones among them.
 
 Then run `npm run build:books` and `npm test`. The audit fails if boilerplate leaks, ordering breaks or coverage is thin. The boundary review then decides, at each new boundary between passages, whether the two neighbours become one block, and the placement review decides, for each passage, whether a reader who knows the work could place it by its own text, joining one that could not to the neighbour in its section that places it (a passage is never taken out of play). Their answers are cached in `.cache/review` and applied by the next `npm run build:books` (see `scripts/works/README.md`).

@@ -69,6 +69,85 @@ function endsWithAbbreviationEs(text, abbreviations) {
   return ES_ABBREVIATIONS.has(word.toLowerCase()) || abbreviations?.has(word.toLowerCase()) || /^\p{Lu}$/u.test(word) || /^(?:\p{L}\.)+\p{L}$/u.test(word);
 }
 
+// German (de) ends a sentence as English does, and the next one opens with a capital (Ä, Ö, Ü and the rest) or a digit,
+// behind any opening mark: the „ and ‚ of „…“ and ‚…‘, the » and › German sets its guillemets with (»…«), the « of a
+// print that quotes as the Swiss do («…»), the English marks, or the dash of a line of dialogue. Its closing marks are
+// those of each style: “ and ‘ (or the ‟ and ‛ some prints close „ and ‚ with), « and ‹, the Swiss » and ›, and the
+// English ones. A capital says less here than in English, since German capitalises every noun, so the full stops that
+// end no sentence before one are told apart in fullStopEndsNone (der 3. Teil, Friedrich II. von Preußen, z. B. Goethe).
+const DE_BOUNDARY = /([.!?]+|…|\.{3})(["'”’)\]“‘‟‛«‹»›]*)(\s+)(?=(?:["'“‘(\[„‚»›«‹]|[—–]\s?)*[\p{Lu}0-9])/gu;
+// French (fr) ends a sentence as English does, with » among the closing marks and the no-break space French sets before
+// it, so that « Viens ! » Il partit. is two sentences. The next opens with a capital (É, À, Ç …) or a digit, behind any «
+// and the space after it, the dash of a line of dialogue and its space (— Viens, dit-il. — Non.), or a guillemet de
+// suite, the » that carries a quotation on, with its no-break space (continuesAngle). As in Spanish, a ? or ! before a
+// lower-case word ends no sentence (Quoi ! vous partez ?). The closers take a no-break space before them only (U+00A0,
+// U+202F, which scripts/lib/french-spacing.mjs sets there), never a plain one: after a plain space a » is a guillemet
+// de suite opening what follows.
+const FR_BOUNDARY = /([.!?]+|…|\.{3})((?:[\u00A0\u202F]?["'”’»›)\]])*)(\s+)(?=(?:[«‹“"'‘(\[][\u00A0\u202F ]?|[—–][\u00A0\u202F ]?|»[\u00A0\u202F])*[\p{Lu}0-9])/gu;
+
+/**
+ * German and French words a full stop never ends a sentence after, in lower case. German: forms of address and titles
+ * (Hr., Hrn., Fr., Frl., Dr., Prof., St., Sr., Se., Ew.: Se. Majestät, Ew. Gnaden), the English ones a novel gives its
+ * English characters (Mr., Mrs., Messrs.: Fontane's "Mr. Nelson" in Frau Jenny Treibel), references (Nr., Bd., Abs.,
+ * Ziff., lit., vgl., bzw.), ca., geb., gest. and the old coins and weights (Thlr., Sgr., Pf., fl.). French: the forms of
+ * address (MM., Mme, Mlle, Mgr, Me, Mr., Dr.: written with a full stop in older prints), Saint (St., Ste), and
+ * references (cf., chap., al., pp.). Neither list holds etc., usw. or English words besides those forms of address: in
+ * German and French prints an etc. or usw. before a capital ends its sentence, its full stop serving as the sentence's.
+ */
+const DE_ABBREVIATIONS = new Set(["hr", "hrn", "fr", "frl", "dr", "prof", "st", "sr", "se", "ew", "mr", "mrs", "messrs", "nr", "bd", "abs", "ziff", "lit", "vgl", "bzw", "ca", "geb", "gest", "thlr", "sgr", "pf", "fl"]);
+const FR_ABBREVIATIONS = new Set(["mm", "mme", "mmes", "mlle", "mlles", "mgr", "mgrs", "me", "mr", "dr", "st", "sts", "ste", "stes", "cf", "chap", "al", "pp"]);
+/**
+ * Abbreviations that are also words, which end no sentence only before a figure or a Roman numeral (Art. 5, Kap. II,
+ * vol. III): a sentence may end on the German die Art and das Kap, or on the French l'art and le vol. German writes the
+ * months short in dates, and a year may follow (am 8. Aug. 1771), which a sentence may open with; before a capital the
+ * month's full stop ends its sentence as any other does (…am 8. Aug. Er schrieb…).
+ */
+const BEFORE_NUMBER = {
+  de: new Set(["art", "kap", "jan", "febr", "feb", "apr", "aug", "sept", "sep", "okt", "oct", "nov", "dez", "dec"]),
+  fr: new Set(["art", "vol"]),
+};
+/** A well-formed Roman numeral, so that a word in capitals (LID, CIVIL) is not taken for one. */
+const ROMAN = "(?=[IVXLCDM])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})";
+/** The number of a paragraph or an item, alone before its full stop: 3., 1er., II., a)., as ES_PARAGRAPH_NUMBER. */
+const PARAGRAPH_NUMBER = new RegExp(`^(?:\\d+(?:er|re|e)?|${ROMAN}|(?:\\p{L}|\\d+)\\))$`, "u");
+/** A name and the Roman numeral after it: Friedrich II, Friedrich Wilhelms IV, Louis XIV. */
+const NAME_NUMERAL = new RegExp(`\\p{Lu}\\p{Ll}+\\s+${ROMAN}$`, "u");
+
+/**
+ * True when the full stop after `before` (the sentence so far) ends no German or French sentence, though a capital or a
+ * digit opens `after`: an abbreviation of FR_ABBREVIATIONS or DE_ABBREVIATIONS, or of the module's `abbreviations`; one
+ * of BEFORE_NUMBER before a figure; an initial (J. W. Goethe, M. Bovary) or initials run together (z.B., S.M.); a
+ * single lower-case letter (German z. B., d. h., u. a., v. Chr.; French p. 12, t. II, c.-à-d.), but for the French
+ * words a and y (Il y en a. Mais…); or the number of a paragraph or an item, alone. German also writes an ordinal with
+ * a full stop: a number of one to three figures (am 3. Mai, der 2. Teil) or a Roman numeral after a name (Friedrich
+ * II. von Preußen) ends no sentence, though a year does (im Jahre 1774. Er…); u. s. w. ends one, as usw. does. A
+ * numeral after a name often ends its sentence all the same, its dot serving as the sentence's (Fontane's Wanderungen:
+ * …Lieblingssitz Friedrichs I. Nun ist das alte Schloß…), but the two sentences then only stay one, which a card
+ * holds, while a cut after a numeral that ends none (…nach Kaiser Heinrichs VII. Tode, ein neuer Kaiser…) would split
+ * a sentence where no check could see it. French writes no such dot, so Louis XIV. before a capital ends its sentence,
+ * and so does a lone I, V or X after a name (Charles V. Le roi…), which is no initial.
+ *
+ * A letter after an apostrophe is what is left of a word, not an abbreviation: German writes es and ein short in speech
+ * (Wie geht’s. Gut.; hingeh’n.), and French elides before a vowel, so a capital and its apostrophe (C’est, L’homme)
+ * are no Roman numeral either.
+ */
+function fullStopEndsNone(before, after, lang, abbreviations) {
+  const word = /(\p{L}[\p{L}.]*)$/u.exec(before)?.[1] ?? "";
+  const lower = word.toLowerCase();
+  if (abbreviations?.has(lower)) return true;
+  if (PARAGRAPH_NUMBER.test(before.trim())) return true;
+  if (lang === "de") {
+    if (/(?<!\d)\d{1,3}$/.test(before) || NAME_NUMERAL.test(before)) return true;
+    if (/(?:^|\P{L})u\.\s?s\.\s?w$/u.test(before)) return false;
+  }
+  if ((lang === "de" ? DE_ABBREVIATIONS : FR_ABBREVIATIONS).has(lower)) return true;
+  if (BEFORE_NUMBER[lang].has(lower)) return /^(?:\d|[IVXLC]+(?![\p{L}’'ʼ]))/u.test(after);
+  if (/^\p{Ll}$/u.test(word) && /[’'ʼ]\p{Ll}$/u.test(before)) return false;
+  if (/^\p{Ll}$/u.test(word)) return !(lang === "fr" && /^[ay]$/.test(word));
+  if (/^\p{Lu}$/u.test(word)) return !(lang === "fr" && /^[IVX]$/.test(word) && /\p{Lu}\p{Ll}+\s+[IVX]$/u.test(before));
+  return /^(?:\p{L}\.)+\p{L}$/u.test(word);
+}
+
 /**
  * The number of a paragraph or an item, which the full stop after it never makes a sentence of its own: a number
  * ("3."), an ordinal ("1.º.", "2º."), a Roman numeral ("II.") or a letter or number with its parenthesis ("a).").
@@ -85,12 +164,35 @@ const ES_PARAGRAPH_NUMBER = /^(?:\d+(?:\.?[ºª])?|(?=[IVXLCDM])M{0,3}(?:CM|CD|D
  * Nineteenth-century prints also set it right after the dash that opens a line of dialogue (—»Aquel cirrus negro…),
  * and may run such lines on after the sentence before with no space (—»¿Qué gato?—»¿O la gata?), as La Regenta
  * does. The corpus checks read «» by it too (quotesUnpaired in scripts/lib/corpus-rules.mjs).
+ *
+ * French (`lang` "fr") sets its guillemets de suite with a space after them (» Il faut…), so its rule is
+ * continuesAngleFr's.
  */
-export const continuesAngle = (text, i) => {
+export const continuesAngle = (text, i, lang = "es") => {
+  if (lang === "fr") return continuesAngleFr(text, i);
   if (text[i] !== "»" || !/[\p{L}\p{N}¿¡«“"‘(\[—–]/u.test(text[i + 1] ?? "")) return false;
   const opensLine = (at) => at === 0 || /\s/.test(text[at - 1]);
   return opensLine(i) || (/[—–]/.test(text[i - 1] ?? "") && (opensLine(i - 1) || /[.!?…]/.test(text[i - 2] ?? "")));
 };
+
+/** What a French guillemet de suite is set before, behind its space: a word, or a mark that opens one. */
+const FR_SUITE_BEFORE = /[\p{L}\p{N}«“"‘(\[—–]/u;
+
+/**
+ * True when the » at `i` in French `text` is a guillemet de suite rather than a closing mark: the » that carries a
+ * quotation on over several paragraphs (or lines of verse), set at the start of each with a space after it, plain or
+ * no-break (» Il faut…). Inside a passage, where paragraphs are joined with a plain space, it follows that space, and
+ * then its own space is the no-break one scripts/lib/french-spacing.mjs sets (» Il), since a closing » has a no-break
+ * space before it and a plain one, if any, after it (… fin » Il partit). So a » after a plain space and before a plain
+ * one closes a quotation in a text not yet given French spacing, as it would in one typed without it.
+ */
+function continuesAngleFr(text, i) {
+  if (text[i] !== "»") return false;
+  const space = /[ \u00A0\u202F]/.test(text[i + 1] ?? "");
+  const word = FR_SUITE_BEFORE.test(text[space ? i + 2 : i + 1] ?? "");
+  if (i === 0 || text[i - 1] === "\n") return word;
+  return text[i - 1] === " " && /[\u00A0\u202F]/.test(text[i + 1] ?? "") && word;
+}
 
 /**
  * How many dialogue incises are open at each index of a Spanish text (before the character there), counting only
@@ -196,8 +298,10 @@ export const proseOnly = (text) => text.replace(/\n```\n[\s\S]*?\n```/g, " ").re
  * `abbreviations` adds words that never end a sentence; `digitStarts: false` never starts one with
  * a digit (legal citations: "Ga. 1871", "Stat. 23"). With `codeSpans`, a sentence may open with a
  * `code span`, and code blocks stay whole at the end of the last sentence. `lang` is the text's
- * language ("ko" uses Korean rules, "lzh" classical Chinese ones, "ja" Japanese ones, "es" Spanish ones;
- * anything else, English). Spanish never ends a sentence inside a «» or “” quotation or a dialogue incise
+ * language ("ko" uses Korean rules, "lzh" classical Chinese ones, "ja" Japanese ones, "es" Spanish ones,
+ * "de" German ones and "fr" French ones, DE_BOUNDARY and FR_BOUNDARY with fullStopEndsNone; anything else,
+ * English). German and French end sentences inside a quotation as English does, and groupProse closes and
+ * reopens the quotation where a passage cuts it. Spanish never ends a sentence inside a «» or “” quotation or a dialogue incise
  * (—dijo él—) that closes later in the text, and cuts such a sentence longer than `wholeQuoteMax` characters
  * as Japanese does below. Japanese never ends a sentence inside a quotation that closes later in the text
  * (「行こう。早く。」と言った。 is one sentence), unless the sentence holding it would be longer than
@@ -218,7 +322,9 @@ export function splitSentences(text, { abbreviations, digitStarts = true, codeSp
   const korean = lang === "ko";
   const japanese = lang === "ja";
   const spanish = lang === "es";
-  const boundary = lang === "lzh" ? LZH_BOUNDARY : japanese ? JA_BOUNDARY : korean ? KO_BOUNDARY : spanish ? ES_BOUNDARY : codeSpans ? CODE_BOUNDARY : BOUNDARY;
+  const germanOrFrench = lang === "de" || lang === "fr";
+  const boundary =
+    lang === "lzh" ? LZH_BOUNDARY : japanese ? JA_BOUNDARY : korean ? KO_BOUNDARY : spanish ? ES_BOUNDARY : lang === "de" ? DE_BOUNDARY : lang === "fr" ? FR_BOUNDARY : codeSpans ? CODE_BOUNDARY : BOUNDARY;
   // With no room for a whole quotation, Japanese and Spanish cut inside quotations as the other languages do.
   const depths = wholeQuoteMax > 0 ? (japanese ? closedQuoteDepths(text) : spanish ? spanishDepths(text) : undefined) : undefined;
   const sentences = [];
@@ -264,6 +370,9 @@ export function splitSentences(text, { abbreviations, digitStarts = true, codeSp
         const before = text.slice(start, match.index);
         if (endsWithAbbreviationEs(before, abbreviations)) continue; // "Sr. D. Quijote", "pág. 12"
         if (ES_PARAGRAPH_NUMBER.test(before.trim())) continue; // "3. Para el conocimiento…", "II. De los jueces"
+      } else if (germanOrFrench) {
+        // "z. B. Goethe", "am 3. Mai", "M. Bovary", "Art. 5"; not "im Jahre 1774. Er", "Louis XIV. Il", "etc. Puis".
+        if (fullStopEndsNone(text.slice(start, match.index), text.slice(match.index + match[0].length), lang, abbreviations)) continue;
       } else {
         const word = /([A-Za-z][A-Za-z.]*)$/.exec(text.slice(start, match.index))?.[1] ?? "";
         if (ABBREVIATIONS.has(word.toLowerCase()) || abbreviations?.has(word.toLowerCase()) || /^[A-Z]$/.test(word) || /^(?:[A-Za-z]\.)+[A-Za-z]$/.test(word)) {
@@ -291,17 +400,67 @@ export function splitSentences(text, { abbreviations, digitStarts = true, codeSp
 
 // ── Quotation tracking ────────────────────────────────────────────────────────
 
-export const QUOTE_MARKS = { curly: ["“", "”"], straight: ['"', '"'], single: ["‘", "’"], corner: ["「", "」"], whiteCorner: ["『", "』"], angle: ["«", "»"] };
+/**
+ * The opening and closing mark of each quotation style, as the quotations are tracked. German quotes in „…“ (`low`,
+ * which its prints may also close with ”) and in »…« (`reversed`, the guillemets the other way round); French in « … »
+ * (`frenchAngle`), the Spanish «» with the spaces French sets inside them, which are tracked by the mark alone and
+ * added with it where a quotation is closed and reopened (addedQuoteMarks).
+ */
+export const QUOTE_MARKS = {
+  curly: ["“", "”"],
+  straight: ['"', '"'],
+  single: ["‘", "’"],
+  corner: ["「", "」"],
+  whiteCorner: ["『", "』"],
+  angle: ["«", "»"],
+  low: ["„", "“"],
+  reversed: ["»", "«"],
+  frenchAngle: ["«", "»"],
+};
+
+/**
+ * The marks groupProse adds where a passage closes a quotation of `style` and the next reopens it: QUOTE_MARKS', but
+ * that French guillemets come with the narrow no-break space French sets inside them («\u202F…\u202F»), as
+ * scripts/lib/french-spacing.mjs sets it in the text. A module that adds marks itself where it cuts (groupCut,
+ * groupBlocks) takes them from here too.
+ */
+export const addedQuoteMarks = (style) => (style === "frenchAngle" ? ["«\u202F", "\u202F»"] : QUOTE_MARKS[style]);
 
 /**
  * Picks a text's primary quotation style from whichever opening mark it uses most. The «» of Spanish open with « and
  * with each » that reopens a quotation in a new paragraph (continuesAngle), which in Gutenberg's Quijote outnumber the
  * « four to one; they come last, so a text with none of any mark keeps the curly style it always had.
+ *
+ * German and French styles come after them, so that they win only where their own marks are the most, which the
+ * other languages' texts do not have. German „…“ (`low`) opens with „, and the “ that closes it is no curly opening
+ * mark, so the curly count leaves out one “ for each „. German »…« (`reversed`) is told from «» by the closing «: set
+ * after a word or a mark and before a space or a mark (»Komm!« sagte er), where an opening « comes before a word; once
+ * the closing ones are the more, the » count is its quotations and the « are not counted as «». French « … »
+ * (`frenchAngle`) is told by the no-break space after the « (scripts/lib/french-spacing.mjs sets one in every French
+ * text): once spaced « are the more, the « and the guillemets de suite (continuesAngle with "fr") are its quotations,
+ * and the text is not read as German, though a « after an elision (qu'« elle ») stands after a mark as a closing one.
  */
 export function detectQuoteStyle(text) {
   const count = (re) => (text.match(re) ?? []).length;
   const reopened = [...text.matchAll(/»/g)].filter(({ index }) => continuesAngle(text, index)).length;
-  const counts = { curly: count(/“/g), straight: count(/"/g), single: count(/‘/g), corner: count(/「/g), whiteCorner: count(/『/g), angle: count(/«/g) + reopened };
+  const low = count(/„/g);
+  const curly = count(/“/g);
+  // `[^\s]` takes no no-break space either: JavaScript's \s holds U+00A0 and U+202F.
+  const french = count(/«[\u00A0\u202F]/g) > count(/«[^\s]/g);
+  // A French « with its space after an elision (qu'« elle ») is no closing mark, so a French text is never reversed.
+  const reversed = !french && count(/(?<=\S)«(?![\p{L}\p{N}\u00A0\u202F])/gu) > count(/«(?=[\p{L}\p{N}¿¡"“‘(\[—–])/gu);
+  const frenchReopened = french ? [...text.matchAll(/»/g)].filter(({ index }) => continuesAngle(text, index, "fr")).length : 0;
+  const counts = {
+    curly: low > 0 ? Math.max(0, curly - low) : curly,
+    straight: count(/"/g),
+    single: count(/‘/g),
+    corner: count(/「/g),
+    whiteCorner: count(/『/g),
+    angle: reversed || french ? 0 : count(/«/g) + reopened,
+    low,
+    reversed: reversed ? count(/»/g) : 0,
+    frenchAngle: french ? count(/«/g) + frenchReopened : 0,
+  };
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
 }
 
@@ -310,7 +469,8 @@ export function detectQuoteStyle(text) {
  * open after a space, bracket or dash and close otherwise; a single-style ’ only closes when it is
  * not an apostrophe inside or at the end of a word ("Hansel’s", "dwarfs’ house"). A Spanish » that
  * carries a quotation on into another paragraph (continuesAngle) opens it where none is open, and
- * leaves it open where one is.
+ * leaves it open where one is, and so does a French guillemet de suite in the `frenchAngle` style.
+ * German „ is closed by “, ” or ‟ (`low`), and » by « (`reversed`).
  */
 export function quoteDepthAfter(text, style, depth = 0) {
   return scanQuotes(text, style, depth).depth;
@@ -335,9 +495,12 @@ function scanQuotes(text, style, depth) {
     const ch = text[i];
     const prev = text[i - 1] ?? " ";
     const next = text[i + 1] ?? " ";
-    if (style === "curly" || style === "corner" || style === "whiteCorner") {
+    if (style === "curly" || style === "corner" || style === "whiteCorner" || style === "reversed") {
       if (ch === open) depth++;
       else if (ch === close) closeOne();
+    } else if (style === "low") {
+      if (ch === "„") depth++;
+      else if (ch === "“" || ch === "”" || ch === "‟") closeOne();
     } else if (style === "straight") {
       if (ch !== '"') continue;
       // Opens after a space or bracket; after a dash only when a word follows ("said—"Yes"),
@@ -345,9 +508,9 @@ function scanQuotes(text, style, depth) {
       const opens = i === 0 || /[\s(\[]/.test(prev) || (/[—-]/.test(prev) && /[\p{L}\p{N}]/u.test(next));
       if (opens) depth++;
       else closeOne();
-    } else if (style === "angle") {
+    } else if (style === "angle" || style === "frenchAngle") {
       if (ch === open) depth++;
-      else if (ch === close && continuesAngle(text, i)) depth = Math.max(depth, 1);
+      else if (ch === close && continuesAngle(text, i, style === "frenchAngle" ? "fr" : "es")) depth = Math.max(depth, 1);
       else if (ch === close) closeOne();
     } else {
       // ’ doubles as the apostrophe, so it only ever closes a quotation that is open.
@@ -364,15 +527,20 @@ const ENDS = /(?:[.!?…]|[—―])[\s'"’”」』〉》)\]*_]*$/;
 const LZH_ENDS = /(?:[.!?…。！？]|[—―])[\s'"’”」』〉》)\]*_]*$/;
 const JA_ENDS = /(?:[.!?…‥。！？‼⁇⁈⁉]|[—―]|[」』])[\s'"’”」』〉》)\]*_）〕】]*$/;
 const ES_ENDS = /(?:[.!?…]|[—―])[\s'"’”»)\]*_]*$/;
+const DE_ENDS = /(?:[.!?…]|[—―])[\s'"’”“‘‟‛«‹»›)\]*_]*$/;
+// \s holds the no-break spaces French sets before » (U+202F) as well.
+const FR_ENDS = /(?:[.!?…]|[—―])[\s'"’”»›)\]*_]*$/;
+const ENDS_BY_LANGUAGE = { ja: JA_ENDS, lzh: LZH_ENDS, es: ES_ENDS, de: DE_ENDS, fr: FR_ENDS };
 
 /**
  * True when text ends a sentence: terminal punctuation or a broken-off dash, optionally inside
  * closing quotes/brackets. A trailing colon, semicolon or comma means the sentence runs on.
  * Classical Chinese (`lang` "lzh") also ends one with the full-width 。！？, and Japanese ("ja") with those,
  * ‼ and the like, or a closing 」 or 』 with no mark before it (「そうか」). Spanish ("es") closes a sentence
- * with » too («¡Vamos!»).
+ * with » too («¡Vamos!»), German ("de") with its “ ‘ « ‹ as well („Komm!“, »Komm!«), and French ("fr") with »
+ * and the no-break space before it (« Viens ! »).
  */
-export const endsSentence = (text, lang = "en") => (lang === "ja" ? JA_ENDS : lang === "lzh" ? LZH_ENDS : lang === "es" ? ES_ENDS : ENDS).test(text.trim());
+export const endsSentence = (text, lang = "en") => (ENDS_BY_LANGUAGE[lang] ?? ENDS).test(text.trim());
 
 // Latin text at the end of a piece (a letter or digit, then only ASCII punctuation or closing quotes: "vivre.")
 // and at the start of one (opening punctuation, then a letter or digit). Full-width letters (こころ's Ｋ) are set
@@ -447,7 +615,11 @@ export function groupProse(paragraphs, options = {}) {
   const joint = (a, b) => joinerBetween(a, b, space);
   const japanese = lang === "ja";
   const prose = code ? proseOnly : (text) => text;
-  const [open, close] = QUOTE_MARKS[quoteStyle];
+  // The marks a quotation is tracked by, and those added where a passage closes and the next reopens it (with French's
+  // spaces inside: addedQuoteMarks); `marks` is the room the two take on a card.
+  const [open] = QUOTE_MARKS[quoteStyle];
+  const [addOpen, addClose] = addedQuoteMarks(quoteStyle);
+  const marks = addOpen.length + addClose.length;
   /** @type {Array<{ text: string, after: string, startsOpen: boolean, endsOpen: boolean }>} */
   const passages = [];
   let buffer = [];
@@ -466,10 +638,10 @@ export function groupProse(paragraphs, options = {}) {
    */
   const joinPassages = (a, b) => {
     const seam = a.after || joint(a.text, b.text);
-    return { text: `${a.text}${a.endsOpen ? close : ""}${seam}${b.startsOpen ? open : ""}${b.text}`, after: b.after, startsOpen: a.startsOpen, endsOpen: b.endsOpen };
+    return { text: `${a.text}${a.endsOpen ? addClose : ""}${seam}${b.startsOpen ? addOpen : ""}${b.text}`, after: b.after, startsOpen: a.startsOpen, endsOpen: b.endsOpen };
   };
   /** A passage's length on a card, with the quotation marks it is rendered with. */
-  const onCard = (passage) => passage.text.length + Number(passage.startsOpen) + Number(passage.endsOpen);
+  const onCard = (passage) => passage.text.length + (passage.startsOpen ? addOpen.length : 0) + (passage.endsOpen ? addClose.length : 0);
   /** Joins a fragment kept by `fragments` to the passage before it when the two fit on a card; says whether it did. */
   const joinBefore = (fragment) => {
     const previous = passages.at(-1);
@@ -500,7 +672,7 @@ export function groupProse(paragraphs, options = {}) {
       held = null;
     }
     // The cap includes any quotation marks added when the passage is rendered.
-    if (passage.text.length + Number(passage.startsOpen) + Number(passage.endsOpen) > hardMax) return void onDrop?.(passage.text);
+    if (onCard(passage) > hardMax) return void onDrop?.(passage.text);
     if (passage.text.length < minKeep) {
       // A section made of one tiny sentence (e.g. a one-line chapter) is still kept.
       if (final && passages.length === 0 && passage.text.length >= 10) return void passages.push(passage);
@@ -558,8 +730,8 @@ export function groupProse(paragraphs, options = {}) {
       const { depth: takenDepth, unmatched } = scanQuotes(prose(taken), quoteStyle, keptDepth);
       // Both must fit on a card with the marks added at the cut, which closes at most the one quotation, and the
       // end taken may close no other mark it does not open (『』, （）).
-      if (taken.length + joint(taken, next).length + next.length + 2 > hardMax) continue;
-      if (kept.length < minKeep || kept.length + Number(startsOpen) + Number(keptDepth > 0) > hardMax) continue;
+      if (taken.length + joint(taken, next).length + next.length + marks > hardMax) continue;
+      if (kept.length < minKeep || kept.length + (startsOpen ? addOpen.length : 0) + (keptDepth > 0 ? addClose.length : 0) > hardMax) continue;
       if (keptDepth > 1 || takenDepth !== 0 || unmatched !== 0 || !bracketsBalanced(taken, quoteStyle)) continue;
       buffer = rest;
       depthsBefore = depthsBefore.slice(0, rest.length);
@@ -580,12 +752,12 @@ export function groupProse(paragraphs, options = {}) {
     const runsOn = buffer.length > 0 && (!ends(buffer.at(-1)) || continuesSentence);
     // A sentence wrapped across paragraphs inside a quotation (a letter, a long speech) carries on
     // without a fresh opening mark: keep the passage and its quote state.
-    const carriesQuote = runsOn && depth > 0 && !paragraph.trimStart().startsWith(open) && length + joint(buffer.at(-1), paragraph).length + paragraph.length + 2 <= hardMax;
+    const carriesQuote = runsOn && depth > 0 && !paragraph.trimStart().startsWith(open) && length + joint(buffer.at(-1), paragraph).length + paragraph.length + marks <= hardMax;
     // A run-on that reopens the quotation (letters reopen “ on every paragraph: "…In haste" /
     // "“Yours ever," / "“JOHN SEWARD.”") closes it here and stays in the same passage.
-    const reopens = runsOn && depth > 0 && paragraph.trimStart().startsWith(open) && length + 1 + joint(buffer.at(-1), paragraph).length + paragraph.length + 2 <= hardMax;
+    const reopens = runsOn && depth > 0 && paragraph.trimStart().startsWith(open) && length + addClose.length + joint(buffer.at(-1), paragraph).length + paragraph.length + marks <= hardMax;
     if (reopens) {
-      buffer[buffer.length - 1] += close;
+      buffer[buffer.length - 1] += addClose;
       depth = 0;
     }
     if (!carriesQuote && !reopens && (depth > 0 || (length >= min && !runsOn))) flush();
@@ -601,7 +773,7 @@ export function groupProse(paragraphs, options = {}) {
       const full = buffer.length >= maxSentences || next > max;
       const canStretch = depth > 0 && next <= quoteMax && buffer.length < maxSentences + 2;
       const runOn = !ends(buffer.at(-1) ?? ".") || (i === 0 && continuesSentence);
-      const canFinish = buffer.length > 0 && runOn && next + 2 <= hardMax;
+      const canFinish = buffer.length > 0 && runOn && next + marks <= hardMax;
       if (buffer.length > 0 && full && !canStretch && !canFinish) {
         // A lead-in that cannot reach its continuation ("…did the following acts:") opens the next
         // passage instead of dangling at the end of this one, and so does a line of Japanese dialogue
@@ -609,7 +781,7 @@ export function groupProse(paragraphs, options = {}) {
         const leadIn = buffer.at(-1);
         const leadsIn = !ends(leadIn) || (japanese && i === 0 && continuesSentence && ends(buffer.at(-2) ?? "。"));
         // Not when the lead-in closes a quotation opened earlier: the passage left behind would end inside it.
-        const carry = depth === 0 && depthsBefore.at(-1) === 0 && buffer.length > 1 && leadsIn && leadIn.length + joint(leadIn, sentence).length + sentence.length + 2 <= hardMax;
+        const carry = depth === 0 && depthsBefore.at(-1) === 0 && buffer.length > 1 && leadsIn && leadIn.length + joint(leadIn, sentence).length + sentence.length + marks <= hardMax;
         // A Japanese line of speech that cannot go with its quotative, or a lead-in that is the quotative of the speech
         // before it (「…」 / などと源氏が言うと、 / 「…」), takes the end of the speech along instead (takeSpeechEnd),
         // so that the next passage does not open with the quotative. Failing that, a lead-in goes alone.
@@ -644,7 +816,7 @@ export function groupProse(paragraphs, options = {}) {
   flush(true);
   // A fragment still held back has no passage after it to open.
   if (held && !joinBefore(held)) onDrop?.(held.text);
-  return passages.map((p) => `${p.startsOpen ? open : ""}${p.text}${p.endsOpen ? close : ""}`);
+  return passages.map((p) => `${p.startsOpen ? addOpen : ""}${p.text}${p.endsOpen ? addClose : ""}`);
 }
 
 // ── Seams ─────────────────────────────────────────────────────────────────────
@@ -720,17 +892,43 @@ export function groupVerses(verses, options = {}) {
   return groups;
 }
 
-/** How many «» quotations are open after `text`, from `open` before it: each « opens one, and each » closes one. */
-const anglesAfter = (text, open) => [...text.matchAll(/[«»]/g)].reduce((depth, [mark]) => (mark === "«" ? depth + 1 : Math.max(0, depth - 1)), open);
+/**
+ * The guillemets a play passage reopens and closes a quotation with, by language: the Spanish «», the German »« the
+ * other way round, and the French « » with the narrow no-break space French sets inside them.
+ */
+const PLAY_GUILLEMETS = { es: ["«", "»"], de: ["»", "«"], fr: ["«\u202F", "\u202F»"] };
+
+/**
+ * How many guillemet quotations are open after `text`, from `open` before it, in `lang`: each opening mark (« in Spanish
+ * and French, » in German) opens one, and each closing mark closes one, except that a French guillemet de suite, which
+ * opens each line of a quotation that runs on (continuesAngle with "fr"), carries it on.
+ */
+function anglesAfter(text, open, lang = "es") {
+  const opening = lang === "de" ? "»" : "«";
+  let depth = open;
+  for (const { 0: mark, index } of text.matchAll(/[«»]/g)) {
+    if (mark === opening) depth++;
+    else if (lang === "fr" && continuesAngle(text, index, "fr")) depth = Math.max(depth, 1);
+    else depth = Math.max(0, depth - 1);
+  }
+  return depth;
+}
 
 /** The marks that balance a play passage's quotations, { reopen, close }, to set before and after it (see balanceQuotes). */
 function quoteBalance(text, lang, open) {
-  const opens = (text.match(/“/g) ?? []).length;
-  const closes = (text.match(/”/g) ?? []).length;
-  const reopen = closes > opens ? "“".repeat(closes - opens) : "";
-  const close = opens > closes ? "”".repeat(opens - closes) : "";
-  if (lang !== "es") return { reopen, close };
-  return { reopen: `${"«".repeat(open)}${reopen}`, close: `${close}${"»".repeat(anglesAfter(text, open))}` };
+  // German closes its „ with “ (or ” or ‟, as some prints do: the DTA's Emilia Galotti and Werther); the other
+  // languages pair “ with ”.
+  const german = lang === "de";
+  const opens = (text.match(german ? /„/g : /“/g) ?? []).length;
+  const closes = (text.match(german ? /[“”‟]/g : /”/g) ?? []).length;
+  const reopen = closes > opens ? (german ? "„" : "“").repeat(closes - opens) : "";
+  const close = opens > closes ? (german ? "“" : "”").repeat(opens - closes) : "";
+  const guillemets = PLAY_GUILLEMETS[lang];
+  if (!guillemets) return { reopen, close };
+  // A French passage whose first guillemet is a guillemet de suite reopens one quotation with it.
+  const first = lang === "fr" ? /[«»]/.exec(text) : null;
+  const reopened = first && first[0] === "»" && continuesAngle(text, first.index, "fr") ? Math.min(open, 1) : 0;
+  return { reopen: `${guillemets[0].repeat(open - reopened)}${reopen}`, close: `${close}${guillemets[1].repeat(anglesAfter(text, open, lang))}` };
 }
 
 /**
@@ -741,12 +939,21 @@ function quoteBalance(text, lang, open) {
  * open before the passage (read from the start of its scene, each « opening one and each » closing
  * one): the passage reopens them, and closes those still open at its end, outside the “”. A » that
  * carries a quotation on over several paragraphs, as Spanish prose sets one (continuesAngle), is read
- * as closing it.
+ * as closing it. German ("de") counts its „ against the “, ” and ‟ that close it, and reads its »« the
+ * other way round from the scene's start, as Spanish reads «»; French ("fr") reads its « » as Spanish
+ * does, but that a guillemet de suite opening a line carries the quotation on, and adds them with the
+ * narrow no-break space inside (PLAY_GUILLEMETS).
  */
 export function balanceQuotes(text, { lang = "en", open = 0 } = {}) {
   const { reopen, close } = quoteBalance(text, lang, open);
   return `${reopen}${text}${close}`;
 }
+
+/**
+ * The languages whose play lines each keep a line of their own (groupPlayLines): their verse opens a line in lower
+ * case wherever it carries a sentence on, and their modules give prose speeches as whole paragraphs.
+ */
+const LINES_KEPT = new Set(["es", "de", "fr"]);
 
 export const PLAY_DEFAULTS = { min: 120, max: 280, maxLines: 6, minKeep: 30, sentenceMax: 520, sentenceMaxLines: 12, proseWidth: Infinity };
 
@@ -772,7 +979,7 @@ function prosePieces(paragraph, width, lang) {
  * prose lines (starting lower-case) are joined to the previous line with a space, but in Spanish,
  * whose verse opens a line in lower case wherever it carries a sentence on ("¿Sabe el maestre que
  * estoy / en la villa?") and whose modules give prose as whole paragraphs, every line keeps its own
- * line. A line longer than `proseWidth` is a paragraph of prose (parsePlay joins a play's wrapped
+ * line, and so it does in German and French, whose modules give their plays the same way (LINES_KEPT). A line longer than `proseWidth` is a paragraph of prose (parsePlay joins a play's wrapped
  * prose into one line): it is cut into pieces about that long at its sentences and clauses
  * (prosePieces), grouped as lines are and joined with a space on the card, so a passage of prose
  * ends where a sentence does. Like verses, a
@@ -780,7 +987,8 @@ function prosePieces(paragraph, width, lang) {
  * `sentenceMaxLines` lines. A passage shorter than `minKeep` (a scene's last words, a short speech
  * before one too long to share its card) joins the one before it, or the one after it when it comes
  * first. When a passage carries on a quotation, the mark that balances it goes after the speaker's name
- * (balanceQuotes: in Spanish the «» too, read over the scene's lines before the passage).
+ * (balanceQuotes: in Spanish, German and French the guillemets too, read over the scene's lines before
+ * the passage).
  * `lang` scales the character budgets, all but `proseWidth`, which measures the source (see LANGUAGE_SCALE),
  * and sets where a line ends a sentence and where prose is cut (endsSentence, splitSentences).
  */
@@ -790,12 +998,15 @@ export function groupPlayLines(speeches, options = {}) {
   for (const key of ["min", "max", "minKeep", "sentenceMax"]) settings[key] = Math.round(settings[key] * scaleFor(lang));
   const { min, max, maxLines, minKeep, sentenceMax, sentenceMaxLines, proseWidth } = settings;
   const sentenceEnds = (line) => endsSentence(line, lang);
-  /** A line that opens in lower case runs on after the one before, as English prose wrapped in its lines does (see above). */
-  const runsOnByCase = (line) => lang !== "es" && /^[a-z]/.test(line);
+  /**
+   * A line that opens in lower case runs on after the one before, as English prose wrapped in its lines does (see
+   * above), but in Spanish, German and French, whose modules give prose as whole paragraphs.
+   */
+  const runsOnByCase = (line) => !LINES_KEPT.has(lang) && /^[a-z]/.test(line);
   const groups = [];
   let items = [];
   let length = 0;
-  /** How many «» quotations are open before the next line (see balanceQuotes). */
+  /** How many guillemet quotations are open before the next line (see balanceQuotes). */
   let angles = 0;
 
   const render = (lines) => {
@@ -845,7 +1056,7 @@ export function groupPlayLines(speeches, options = {}) {
         flush(last.speech === s && !sentenceEnds(last.line) ? lastPause() : items.length);
       }
       items.push({ speaker: speech.speaker, line, speech: s, runsOn, angles });
-      angles = anglesAfter(line, angles);
+      angles = anglesAfter(line, angles, lang);
       length += line.length + 1;
     }
   });

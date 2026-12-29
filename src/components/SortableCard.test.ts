@@ -47,4 +47,29 @@ describe("PassageText", () => {
     expect(speakers("A. Bien.\nEl Rey. Ya.\nREY: Ya.\nVIVA ESPAÑA.\nde nuevo.")).toEqual([]);
     expect(renderToStaticMarkup(createElement(PassageText, { text: "PÁRMENO. Sí.", format: "prose", className: "body" }))).not.toContain("font-extrabold");
   });
+
+  it("sets German and French speaker names apart: hyphens, ß, an ordinal before, und or et between, a direction after", () => {
+    const render = (text: string) => renderToStaticMarkup(createElement(PassageText, { text, format: "play", lang: "de", className: "body" }));
+    const speakers = (text: string) => [...render(text).matchAll(/font-extrabold">([^<]*)</g)].map(([, name]) => name);
+    // Speeches of Faust I as the DTA gives them (goethe_faust01_1808), in the layout a module renders them in; then
+    // made-up lines in the forms other German and French prints set their names in.
+    const lines = [
+      "MEPHISTOPHELES. Gebraucht der Zeit, sie geht so schnell von hinnen,",
+      "DRITTER BÜRGER. Herr Nachbar, ja! so laß ich’s auch geschehn,",
+      "CHOR DER ENGEL. Christ ist erstanden!",
+      "1. BÜRGER. Ein guter Tag.",
+      "GROßMUTTER. Komm herein.",
+      "FAUST und MEPHISTOPHELES. Fort!",
+      "JEAN-JACQUES. Bonjour.",
+      "2e GARDE. Halte-là\u202F!",
+      "MONSIEUR JOURDAIN et NICOLE. Ah\u202F!",
+      "MÉPHISTOPHÉLÈS. Voilà.",
+    ];
+    expect(speakers(lines.join("\n"))).toEqual(["MEPHISTOPHELES", "DRITTER BÜRGER", "CHOR DER ENGEL", "1. BÜRGER", "GROßMUTTER", "FAUST und MEPHISTOPHELES", "JEAN-JACQUES", "2e GARDE", "MONSIEUR JOURDAIN et NICOLE", "MÉPHISTOPHÉLÈS"]);
+    // A direction in parentheses after the name stays in the text, after the name set apart.
+    expect(render("ALTE (zu den Bürgermädchen). Ey! wie geputzt! das schöne junge Blut!")).toContain('<span class="micro mr-1.5 font-extrabold">ALTE</span>(zu den Bürgermädchen). Ey! wie geputzt!');
+    expect(speakers("ZWEYTER SCHÜLER (zum ersten.) Nicht so geschwind! dort hinten kommen zwey,")).toEqual(["ZWEYTER SCHÜLER"]);
+    // Not a name in mixed case before its direction, a direction with no text after it, a lone letter, or und between words in lower case.
+    expect(speakers("Mephistopheles (allein). Habe nun.\nFAUST (allein)\nA (leise). Ja.\nDas und jenes. Ja.")).toEqual([]);
+  });
 });
