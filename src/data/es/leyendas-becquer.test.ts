@@ -101,7 +101,8 @@ describe("Leyendas (leyendas-becquer)", () => {
     expect(all).toContain("en su nacimiento. Allí, trasparentes y sombrías sus aguas, parecen dormir sin que las turbe");
     expect(all).toContain("¡Adiós, hermana! —¡Adiós!... Silbó el aire");
     expect(passageWith("¡No os lo dije yo una y mil veces")).toContain("no os lo dije yo!... ¡Aquí hay busilis!");
-    expect(passageWith("Qué ha sido eso?")).toMatch(/^—¿Qué ha sido eso\? preguntaban/);
+    // A speech that opens a paragraph, which a review may join to the one before it.
+    expect(passageWith("Qué ha sido eso?")).toMatch(/(?:^|propios de la iglesia\. )—¿Qué ha sido eso\? preguntaban/);
     expect(all).toContain("¡Raimundo! ¡Gerardo! ¡Pedro!");
     expect(passageWith("Si yo tuviese una mujer")).toContain("—¡Si yo tuviese una mujer! Pero para tener una mujer");
     expect(all).toContain("dijo el rey á la pastorcita:—Pídeme lo que quieras");

@@ -42,7 +42,7 @@ const hairline = "color-mix(in srgb, currentColor 35%, transparent)";
 // LUCRECIA, MELIBEA) or a German und or French et (FAUST und MEPHISTOPHELES), an ordinal before it (1. BÜRGER, 2e
 // GARDE) or a number with its ordinal sign at the end (REGIDOR 1.º, SOLDADO 1º). A stage direction in parentheses may
 // follow the name (MEPHISTOPHELES (allein). Habe nun…): the name is set apart, and the direction stays in the text.
-const SPEAKER_RE = /^((?:\d+(?:\.|er|re|e) )?\p{Lu}[\p{Lu}\p{M}ß’', -]*(?:(?: und | et )\p{Lu}[\p{Lu}\p{M}ß’', -]*)*(?:\p{Lu}|\p{M}|ß|\d\.?º))(?:\. | (?=\([^()\n]*\)\.? ))/u;
+const SPEAKER_RE = /^((?:\d+(?:\.|er|re|e) )?\p{Lu}[\p{Lu}\p{M}ß’', -]*(?:(?: und | et )\p{Lu}[\p{Lu}\p{M}ß’', -]*)*(?:\p{Lu}|\p{M}|ß|\d\.?º))(?:\. | (?=\([^()\n]*\)(?:[.:](?: |$)| )))/u;
 // Code (PEPs): a fenced block "\n```\n…\n```" (odd parts after splitting) and `code spans`.
 const CODE_BLOCK_RE = /\n```\n([\s\S]*?)\n```[ \n]?/;
 const CODE_SPAN_RE = /`([^`\n]+)`/;

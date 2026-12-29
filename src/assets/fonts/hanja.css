@@ -25,7 +25,7 @@
   font-weight: 100 900;
   font-display: swap;
   src: url("./hanja-latin.woff2?no-inline") format("woff2");
-  unicode-range: U+3AC-3AF, U+3CC, U+1F04, U+1F08, U+1F21, U+1F24, U+1F30, U+1F44, U+1F48, U+1F72, U+1F76, U+1F78, U+1FD6, U+207F;
+  unicode-range: U+386, U+3AC-3AF, U+3CC-3CD, U+3D0, U+1F04, U+1F08, U+1F21, U+1F24, U+1F30, U+1F44, U+1F48, U+1F72, U+1F76, U+1F78, U+1FD6, U+207F;
 }
 
 @font-face {
@@ -34,7 +34,7 @@
   font-weight: 100 900;
   font-display: swap;
   src: url("./hanja-sans.woff2?no-inline") format("woff2");
-  unicode-range: U+1B4, U+2024, U+210C, U+2119, U+FFFD;
+  unicode-range: U+1B4, U+201F, U+2024, U+210C, U+2119, U+A75B, U+FFFD;
 }
 
 @font-face {

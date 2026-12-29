@@ -20,7 +20,9 @@
 // Sections: a story is cited by its title, or by its own parts where it has them: the four seasons of Una estación
 // de amor, numbered where the print numbers their parts ("Verano · 2": the part before II is 1), and the dated
 // entries of the diary in El perro rabioso ("Marzo 9", "8 p.m.", "Marzo 20 (6 a.m.)", the dash after a date left
-// out), the story's opening before them cited by its title. A scene break (the print's asterisks) ends a passage.
+// out), the story's opening before them cited by its title. A scene break (the print's asterisks) ends a passage, and
+// the passage after it is marked as opening after a hard break (`breakBefore`), which no merge crosses (reviewable in
+// scripts/lib/review.mjs).
 //
 // Grouping: each section, scene by scene, with groupCut (scripts/works/es/_long-sentences.mjs), which cuts a
 // sentence longer than a card at its clauses; a fragment too short for a card of its own joins the passage before
@@ -147,14 +149,14 @@ export const restoreSeams = (text, seams) => seams.reduce((t, [tail, head]) => t
 const scenes = (paragraphs) =>
   paragraphs.reduce((runs, p) => (p === BREAK ? runs.push([]) : runs.at(-1).push(p), runs), [[]]).filter((run) => run.length);
 
-/** One story's units, section by section and scene by scene; throws if any text is left out. */
+/** One story's units, section by section and scene by scene, each scene after the first after a hard break; throws if any text is left out. */
 export function storyUnits(story, helpers, quoteStyle) {
   const dropped = [];
   const units = story.sections.flatMap(({ label, paragraphs, seams }) =>
-    scenes(paragraphs).flatMap((scene) =>
+    scenes(paragraphs).flatMap((scene, s) =>
       helpers
         .renderUnits(groupCut(scene, helpers, { quoteStyle, fragments: "before", onDrop: (t) => dropped.push(t) }), (t) => restoreLines(restoreSeams(t, seams)))
-        .map((unit) => ({ section: label, ...unit })),
+        .map((unit, i) => ({ section: label, ...unit, ...(s > 0 && i === 0 ? { breakBefore: true } : {}) })),
     ),
   );
   if (dropped.length) throw new Error(`cuentos-de-amor-de-locura-y-de-muerte: ${story.title}: ${dropped.length} passage(s) left out, e.g. ${dropped[0].slice(0, 60)}`);

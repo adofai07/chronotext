@@ -42,8 +42,12 @@
 // prose speeches are grouped, each passage opening with its speaker's name and cut, where a speech is longer than a
 // card, at the end of a sentence where one will do; the Prólogo, the arguments and the verse with groupBlocks
 // (_prose-verse.mjs), which groups as groupProse does after cutting a sentence longer than a card at its clauses and
-// keeps the lines of verse. The module throws if any text is left out.
+// keeps the lines of verse. The module throws if any text is left out. A passage that carries on the speech the one
+// before it ends with names its speaker again; it records that name, what parted the two (a space inside a paragraph
+// of prose) and the marks the cut added (speechSeams, scripts/lib/repeats.mjs), so that a merge of the two reads as
+// one speech.
 
+import { speechSeams } from "../../lib/repeats.mjs";
 import { groupBlocks, proseBlock, verseBlock } from "./_prose-verse.mjs";
 import { pinned, renderedText, wsRendered } from "./_wikisource.mjs";
 
@@ -226,7 +230,8 @@ export function buildUnits(htmls, helpers) {
     const said = letters(speeches.flatMap(({ lines }) => lines).join(" "));
     const shown = letters(passages.map((text) => text.replace(/(^|\n)[A-ZÁÉÍÓÚÑ]+(?:,? [A-ZÁÉÍÓÚÑ]+)*\. /g, "$1")).join(" "));
     if (said !== shown) throw new Error(`${ID}: ${title}: the passages do not hold the speeches' text`);
-    return [...grouped([proseBlock(argument)], label), ...passages.map((text) => ({ section: label, text }))];
+    const seams = speechSeams(passages, speeches, { what: `${ID}: ${title}` });
+    return [...grouped([proseBlock(argument)], label), ...passages.map((text, i) => ({ section: label, text, ...seams[i] }))];
   });
 }
 

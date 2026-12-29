@@ -61,7 +61,8 @@ describe("Ratón Pérez (raton-perez)", () => {
   });
 
   it("opens before the reign of King Buby and closes at heaven's gates, without the dedication or the advertisements", () => {
-    expect(texts[0]).toBe("Entre la muerte del rey que rabió y el advenimiento al trono de la reina Mari-Castaña existe un largo y obscuro período en las crónicas, de que quedan pocas memorias.");
+    // Its first sentence, a passage as cut, which a review may join to the ones after it.
+    expect(texts[0]).toMatch(/^Entre la muerte del rey que rabió y el advenimiento al trono de la reina Mari-Castaña existe un largo y obscuro período en las crónicas, de que quedan pocas memorias\.(?:$| Consta, sin embargo, que floreció en aquella época un rey Buby I)/);
     expect(texts.at(-1)!.endsWith("le abrieron las puertas de par en par miles y miles de pobres Gilitos, de que había sido Rey, es decir, hermano mayor, acá en la tierra...")).toBe(true);
     for (const left of ["PRÍNCIPE DE ASTURIAS", "Hace cerca de veinte años", "Sembrad en los niños", "MARQUÉS DE MORA", "Precio", "RAZÓN Y FE", "Famosa tienda de ultramarinos", "ómnibus", "[imagen", "Ama á tu prójimo", "*"]) {
       expect(all, left).not.toContain(left);
@@ -77,13 +78,22 @@ describe("Ratón Pérez (raton-perez)", () => {
     for (const kept of ["obscuro", "fué", "Alarmóse la corte entera"]) expect(all, kept).toContain(kept);
   });
 
-  it("keeps the text clean: no markup, no marks of its own, NFC, a short tale's card", () => {
+  it("ends a passage at the row of asterisks that breaks the tale, which no review's merge crosses", () => {
+    // Buby goes to bed after the row (the module marks the passage after it, `breakBefore`).
+    const after = texts.findIndex((text) => text.startsWith("Acostóse aquella noche más temprano que de costumbre"));
+    expect(after).toBeGreaterThan(0);
+    expect(texts[after - 1].endsWith("todo el babero de encajes desde arriba hasta abajo.")).toBe(true);
+  });
+
+  it("keeps the text clean: no markup, no marks of its own, NFC, a card's length", () => {
     for (const text of texts) {
       expect(text, text).not.toMatch(markupFor("es"));
       expect(text, text).not.toMatch(/[_\uE000-\uF8FF\u0000-\u001F]|--|\[[A-Z]\]|^\s|\s$/);
       expect(text.normalize("NFC")).toBe(text);
       expect(text.length).toBeGreaterThanOrEqual(11);
-      expect(text.length).toBeLessThanOrEqual(528);
+      // Cut to a short tale's passages (at most 528 characters), which a review may join up to a card's length (650
+      // characters, scaled for Spanish: MERGED_MAX in scripts/lib/review.mjs).
+      expect(text.length).toBeLessThanOrEqual(715);
     }
   });
 

@@ -39,7 +39,8 @@
 // starts a new line.
 //
 // Sections: the chapters by their numbers in Arabic digits and their titles ("1. Los ladrones"); a scene break
-// (the print's ornaments) ends a passage.
+// (the print's ornaments) ends a passage, and the passage after it is marked as opening after a hard break
+// (`breakBefore`), which no merge crosses (reviewable in scripts/lib/review.mjs).
 //
 // Grouping: each chapter, scene by scene, with groupCut (scripts/works/es/_long-sentences.mjs), which cuts a sentence
 // longer than a card at its clauses, and after a comma where it has no ; or : to cut at (`commas`: the one such
@@ -204,16 +205,16 @@ export const restoreLines = (text) =>
 const scenes = (paragraphs) =>
   paragraphs.reduce((runs, p) => (p === BREAK ? runs.push([]) : runs.at(-1).push(p), runs), [[]]).filter((run) => run.length);
 
-/** The novel's units, chapter by chapter and scene by scene; throws if any text is left out. */
+/** The novel's units, chapter by chapter and scene by scene, each scene after the first after a hard break; throws if any text is left out. */
 export function buildUnits(pages, helpers) {
   const parsed = sections(pages);
   const quoteStyle = helpers.detectQuoteStyle(parsed.flatMap((s) => s.paragraphs).filter((p) => p !== BREAK).join(" "));
   const dropped = [];
   const units = parsed.flatMap(({ label, paragraphs }) =>
-    scenes(paragraphs).flatMap((scene) =>
+    scenes(paragraphs).flatMap((scene, s) =>
       helpers
         .renderUnits(groupCut(scene, helpers, { quoteStyle, commas: true, fragments: "before", onDrop: (t) => dropped.push(t) }), restoreLines)
-        .map((unit) => ({ section: label, ...unit })),
+        .map((unit, i) => ({ section: label, ...unit, ...(s > 0 && i === 0 ? { breakBefore: true } : {}) })),
     ),
   );
   if (dropped.length) throw new Error(`el-juguete-rabioso: ${dropped.length} passage(s) left out, e.g. ${dropped[0].slice(0, 60)}`);

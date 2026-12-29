@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { scaled } from "./languages.mjs";
-import { joinUnits } from "./repeats.mjs";
+import { joinUnits, joinable } from "./repeats.mjs";
 
 /** Bump when the review question changes, so cached answers to the old question are not reused. */
 export const REVIEW_VERSION = 2;
@@ -38,11 +38,20 @@ export function loadReviews(file) {
 export const mergedMax = (unit, maxMerged = MERGED_MAX) => (unit.lang ? scaled(MERGED_MAX, unit.lang) : maxMerged);
 
 /**
- * Two consecutive units the review looks at: same book and section, and short enough to join with what
- * separated them (`b.joinBefore`, else the work's joiner; see joinUnits).
+ * Two consecutive units the review looks at: same book and section, not parted by a hard break, and short enough to
+ * join with what separated them (`b.joinBefore`, else the work's joiner; see joinUnits). A module marks a hard break
+ * with `breakBefore: true` on the unit after it, where it ends a passage on purpose and no merge may undo that: a
+ * scene break, which its passages never cross. No merge crosses one: not the review's (applyReviews), the placement
+ * review's (applyPlacements in scripts/lib/placement.mjs) or a verbatim repeat's (mergeRepeats in
+ * scripts/lib/repeats.mjs). Nor does any merge join two units where the marks a cut added would stay inside the block
+ * (joinable in scripts/lib/repeats.mjs).
  */
 export const reviewable = (a, b, joiner = " ", maxMerged = MERGED_MAX) =>
-  a.bookIndex === b.bookIndex && a.section === b.section && a.text.length + (b.joinBefore ?? joiner).length + b.text.length <= mergedMax(a, maxMerged);
+  a.bookIndex === b.bookIndex &&
+  a.section === b.section &&
+  !b.breakBefore &&
+  joinable(a, b) &&
+  a.text.length + (b.joinBefore ?? joiner).length + b.text.length <= mergedMax(a, maxMerged);
 
 /**
  * Joins consecutive units wherever the cached review says "merge", as long as the growing block

@@ -124,11 +124,12 @@ describe("Fuenteovejuna (fuenteovejuna)", () => {
   it("ends every passage on a sentence but where a long speech is cut at a line or a speech breaks off, with its quotation marks paired", () => {
     // The Comendador's first sentence to the Maestre, on how he came to the maestrazgo, is longer than a card, so his
     // speech is cut where a line ends on a comma; and Frondoso's speech breaks off unpunctuated where the Regidor
-    // finishes the redondilla.
-    expect(texts.filter((text) => !endsComplete(text.trim(), "es")).map((text) => text.slice(-40))).toEqual([
-      "l pontífice santo\nPío segundo sus bulas,",
-      "enester;\nde eso no hay que entristeceros",
-    ]);
+    // finishes the redondilla. A review may join the two halves of the Comendador's speech again: it then reads as one,
+    // his name before it once (the next passage records the name it repeats; speechSeams in scripts/lib/repeats.mjs).
+    const cut = texts.filter((text) => !endsComplete(text.trim(), "es")).map((text) => text.slice(-40));
+    expect(["l pontífice santo\nPío segundo sus bulas,", "enester;\nde eso no hay que entristeceros"]).toEqual(expect.arrayContaining(cut));
+    expect(passageWith("Pío segundo sus bulas,")).toMatch(/Pío segundo sus bulas,(?:$|\ny después las suyas Paulo\n)/);
+    expect(texts.filter((text) => text.includes("\nCOMENDADOR. y después las suyas Paulo"))).toEqual([]);
     for (const text of texts) {
       expect(quotesUnpaired(text, "es"), text).toBe(false);
       expect(count(text, /“/g), text).toBe(count(text, /”/g));

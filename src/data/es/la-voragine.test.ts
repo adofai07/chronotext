@@ -74,8 +74,10 @@ describe("La vorágine (la-voragine)", () => {
   });
 
   it("keeps the letters' salutations and signatures, the songs and the cable on lines of their own", () => {
-    expect(passageWith("José Eustasio Rivera.")).toBe("Soy de S. S. muy atento servidor,\nJosé Eustasio Rivera.");
-    expect(passageWith("Corazón no seas caballo;")).toMatch(/cantaron a dúo:\nCorazón no seas caballo;\naprendé a tener vergüenza;\nal que te quiera, querelo,\ny al que no, no le hagás fuerza\.$/);
+    // The letter's closing and signature, on lines of their own where a review joins them to its last paragraph.
+    expect(passageWith("José Eustasio Rivera.")).toMatch(/(?:^|para adicionarlos a guisa de epílogo\.\n)Soy de S\. S\. muy atento servidor,\nJosé Eustasio Rivera\.$/);
+    // A song, the text after it a line below, where a review joins it to the song's passage.
+    expect(passageWith("Corazón no seas caballo;")).toMatch(/cantaron a dúo:\nCorazón no seas caballo;\naprendé a tener vergüenza;\nal que te quiera, querelo,\ny al que no, no le hagás fuerza\.(?:$|\nY la pala del remo en la onda)/);
     expect(passageWith("El domingo la vi en misa,")).toContain("el sábado el desengaño...\ny el domingo a buscar otra\nporque solo no me amaño.");
     expect(passageWith("Barrera»\nDelante de Clarita")).toContain("su desgraciado admirador,\nBarrera»\nDelante de Clarita me fue entregada esta carta.");
   });

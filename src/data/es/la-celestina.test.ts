@@ -147,11 +147,13 @@ describe("La Celestina (la-celestina)", () => {
   it("ends every passage on a sentence or a clause, but where a long sentence is cut at a comma or the source leaves a speech without its stop", () => {
     // Celestina's conjuro to Pluto (Auto III) and her account to Calisto of Melibea's anger (Auto VI) each run a
     // sentence longer than a card, which her speech is cut inside at a comma; and the source leaves another of her
-    // speeches to Calisto in Auto VI without its stop.
-    expect(texts.filter((text) => !endsComplete(text, "es")).map((text) => text.slice(-40))).toEqual([
-      "cosas negras del reyno de Stigie e Dite,",
-      "el fin de su razón e habla fue muy bueno",
-      "cessasse mi habla e me quitasse delante,",
-    ]);
+    // speeches to Calisto in Auto VI without its stop. A review may join a speech again where it was cut: it then reads
+    // on as one paragraph, her name before it once (the next passage records the name it repeats and the space it was
+    // cut at; speechSeams in scripts/lib/repeats.mjs).
+    const cut = texts.filter((text) => !endsComplete(text, "es")).map((text) => text.slice(-40));
+    expect(["cosas negras del reyno de Stigie e Dite,", "el fin de su razón e habla fue muy bueno", "cessasse mi habla e me quitasse delante,"]).toEqual(expect.arrayContaining(cut));
+    expect(cut).toContain("el fin de su razón e habla fue muy bueno");
+    expect(passageWith("cessasse mi habla e me quitasse delante,")).toMatch(/cessasse mi habla e me quitasse delante,(?:$| si no quería hazer a sus seruidores verdugos)/);
+    expect(texts.filter((text) => /\nCELESTINA\. (?:si no quería hazer|vengas sin tardança)/.test(text))).toEqual([]);
   });
 });

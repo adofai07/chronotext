@@ -25,8 +25,8 @@
 //   anecdote Estévanez tells in the third part opens its quoted dialogue with “ for «.
 // - The transcription modernised Fué to fue, and where the word opens a sentence it lost its capital three times
 //   ("la madrina. fue un error"): it is Fue again.
-// - The letter that opens the book keeps its salutation and its signature on lines of their own, and so do the
-//   lines of the Consul's cable in the Epílogo, Barrera's signature to his letter to Cova, and the songs the
+// - The letter that opens the book keeps its salutation, its closing and its signature on lines of their own, and so
+//   do the lines of the Consul's cable in the Epílogo, Barrera's signature to his letter to Cova, and the songs the
 //   transcription sets one line to a paragraph (SONGS: the copla sung outside Franco's house, the tonada to the
 //   tiple and its refrain in the first part, the Pipa's llorao in the second), each kept as one block of lines; the
 //   text after them starts a new line (LINE, restored after grouping).
@@ -136,9 +136,11 @@ export function sections(pages) {
       return [{ label, paragraphs: paragraphs.slice(0, 1) }];
     }
     if (label === "Prólogo") {
-      // The salutation and the signature on lines of their own.
-      if (paragraphs[0] !== "Señor Ministro:" || paragraphs.at(-1) !== "José Eustasio Rivera.") throw new Error("la-voragine: the Prólogo is not laid out as checked");
-      return [{ label, paragraphs: paragraphs.map((p, k) => (k === 1 || k === paragraphs.length - 1 ? LINE + p : p)) }];
+      // The salutation, the closing ("Soy de S. S. muy atento servidor,") and the signature on lines of their own.
+      if (paragraphs[0] !== "Señor Ministro:" || paragraphs.at(-2) !== "Soy de S. S. muy atento servidor," || paragraphs.at(-1) !== "José Eustasio Rivera.") {
+        throw new Error("la-voragine: the Prólogo is not laid out as checked");
+      }
+      return [{ label, paragraphs: paragraphs.map((p, k) => (k === 1 || k >= paragraphs.length - 2 ? LINE + p : p)) }];
     }
     if (label === "Epílogo") {
       // The Consul's cable, a line to each of its sentences.

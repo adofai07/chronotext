@@ -85,9 +85,18 @@ describe("El juguete rabioso (el-juguete-rabioso)", () => {
   });
 
   it("keeps the verse's lines", () => {
-    expect(passageWith("Maldito el día que te conocí")).toMatch(/con la melancolía de los borrachos:\nMaldito el día que te conocí\nay macarena, ay macarena\.$/);
-    expect(passageWith('"Arroz con leche')).toMatch(/^"Arroz con leche\nme quiero casar"\.\nLo miré oblicuamente/);
-    expect(passageWith("Tengo un bulín más")).toMatch(/cantaba:\nTengo un bulín más, "shofica",\nQue da las once antes de hora,\nY que yo se lo alquilé;\nY que yo se lo alquilé,\nPara que afile ella sola\.$/);
+    // The text after the verse starts a new line, and a review may join it to the verse's passage, or the verse to the
+    // passage before it.
+    expect(passageWith("Maldito el día que te conocí")).toMatch(/con la melancolía de los borrachos:\nMaldito el día que te conocí\nay macarena, ay macarena\.(?:$|\nLa soñolienta canción se quebró bruscamente\.)/);
+    expect(passageWith('"Arroz con leche')).toMatch(/(?:^|comenzó a cantar\.\n)"Arroz con leche\nme quiero casar"\.\nLo miré oblicuamente/);
+    expect(passageWith("Tengo un bulín más")).toMatch(/cantaba:\nTengo un bulín más, "shofica",\nQue da las once antes de hora,\nY que yo se lo alquilé;\nY que yo se lo alquilé,\nPara que afile ella sola\.(?:$|\n)/);
+  });
+
+  it("ends a passage at each scene break, which no review's merge crosses", () => {
+    // The first of the print's ornaments, after Silvio's friendship with Enrique (the module marks the passage after it,
+    // `breakBefore`).
+    expect(passageWith("Orestes y Pilades.").endsWith("nuestra amistad fué comparable a la de Orestes y Pilades.")).toBe(true);
+    expect(passageWith("¡Que nuevo mundo pintoresco descubrí").startsWith("¡Que nuevo mundo pintoresco descubrí")).toBe(true);
   });
 
   it("keeps the text clean: no markup, NFC, a card's length", () => {

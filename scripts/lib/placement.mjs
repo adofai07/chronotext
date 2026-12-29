@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { MERGED_MAX, mergedMax } from "./review.mjs";
-import { joinUnits } from "./repeats.mjs";
+import { joinUnits, joinable } from "./repeats.mjs";
 
 /** Bump when the placement question changes, so cached answers to the old question are not reused. */
 export const PLACEMENT_VERSION = 1;
@@ -39,11 +39,15 @@ export function loadPlacements(file) {
   return placements;
 }
 
-const sameSection = (a, b) => a !== undefined && b !== undefined && a.bookIndex === b.bookIndex && a.section === b.section;
+/**
+ * Whether `b`, the unit after `a`, is its neighbour: in the same book and section, and not after a hard break (`b`'s
+ * `breakBefore`, see reviewable in scripts/lib/review.mjs), which ends a neighbourhood as a section's end does.
+ */
+const sameSection = (a, b) => a !== undefined && b !== undefined && a.bookIndex === b.bookIndex && a.section === b.section && !b.breakBefore;
 
 /**
- * Each unit with the texts of its neighbours in the same book and section ("" where there is none), as the
- * placement review is shown them: [{ unit, previous, next }].
+ * Each unit with the texts of its neighbours in the same book and section, on its side of any hard break ("" where
+ * there is none), as the placement review is shown them: [{ unit, previous, next }].
  */
 export const placementContexts = (units) =>
   units.map((unit, i) => ({
@@ -54,10 +58,12 @@ export const placementContexts = (units) =>
 
 /**
  * Joins each passage the cached answers call unplaceable to the neighbour they name ("previous" or "next"),
- * when that neighbour is in the same book and section and the joined block still fits on a card (MERGED_MAX
+ * when that neighbour is in the same book and section, on the same side of any hard break (placementContexts), and
+ * the joined block still fits on a card (MERGED_MAX
  * for the work, `maxMerged`; for a book in another language, its own: mergedMax). Merges put back the seam
- * the cut took out and drop the marks added at a cut quotation (joinUnits). An answer of "none", or one
- * that cannot be applied, leaves the passage as it is, still in play.
+ * the cut took out and drop the marks added at a cut quotation (joinUnits), and none is made where marks a cut added
+ * would stay inside the block (joinable in scripts/lib/repeats.mjs). An answer of "none", or one that cannot be
+ * applied, leaves the passage as it is, still in play.
  *
  * The answers are read left to right for the passages as they stand, and a passage takes part in at most
  * one merge a round: one that asks to join a block already merged this round waits. A merge changes what
@@ -81,7 +87,7 @@ export function applyPlacements(units, title, placements, { joiner = " ", maxMer
       const answer = answerFor(contexts[i]);
       const join = answer?.placeable === false ? answer.join : undefined;
       const block = out.at(-1);
-      if (join === "previous" && sameSection(list[i - 1], unit) && !lastMerged) {
+      if (join === "previous" && sameSection(list[i - 1], unit) && joinable(block, unit) && !lastMerged) {
         const joined = joinUnits(block, unit, joiner);
         if (joined.text.length <= mergedMax(block, maxMerged)) {
           out[out.length - 1] = joined;
@@ -91,7 +97,7 @@ export function applyPlacements(units, title, placements, { joiner = " ", maxMer
           continue;
         }
       }
-      if (join === "next" && sameSection(unit, list[i + 1])) {
+      if (join === "next" && sameSection(unit, list[i + 1]) && joinable(unit, list[i + 1])) {
         const joined = joinUnits(unit, list[i + 1], joiner);
         if (joined.text.length <= mergedMax(unit, maxMerged)) {
           out.push(joined);

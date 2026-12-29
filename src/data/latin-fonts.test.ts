@@ -225,7 +225,8 @@ describe("works in Latin script", () => {
       });
       expect(missing.map(label).join(", "), work.id).toBe("");
     }
-  });
+    // Reading every Latin-script book takes a few seconds, more under the full suite.
+  }, 60_000);
 
   it("take the Latin that Allo and Noto Sans KR's slices lack from Noto Sans, so a medieval word keeps one design", () => {
     // Noto Sans draws every character of these blocks as of Unicode 13; a later one it lacked would come from another

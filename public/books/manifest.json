@@ -57,6 +57,26 @@
     "bytes": 377310
   },
   {
+    "id": "a-rebours",
+    "title": "À rebours",
+    "englishTitle": "Against Nature",
+    "language": "fr",
+    "author": "Joris-Karl Huysmans",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1884",
+    "description": "Retiré à Fontenay, le duc Jean des Esseintes, dernier rejeton d'une race épuisée, se compose une vie d'artifices, de livres, de parfums et de pierreries, jusqu'à ce que la maladie le rende à Paris.",
+    "passageCount": 1407,
+    "unitCount": 1407,
+    "bookCount": 1,
+    "books": [
+      "À rebours"
+    ],
+    "file": "books/a-rebours.json",
+    "bytes": 470088
+  },
+  {
     "id": "a-tale-of-two-cities",
     "title": "A Tale of Two Cities",
     "language": "en",
@@ -220,7 +240,7 @@
     "format": "prose",
     "yearLabel": "1888 / 1890",
     "description": "Desde El Rey Burgués hasta los Medallones de Leconte de Lisle a Díaz Mirón, los cuentos y versos con que Darío abrió el modernismo.",
-    "passageCount": 609,
+    "passageCount": 543,
     "unitCount": 613,
     "bookCount": 16,
     "books": [
@@ -242,7 +262,7 @@
       "Medallones"
     ],
     "file": "books/azul.json",
-    "bytes": 155217
+    "bytes": 154492
   },
   {
     "id": "bambi",
@@ -283,6 +303,26 @@
     "bytes": 10525
   },
   {
+    "id": "bouvard-et-pecuchet",
+    "title": "Bouvard et Pécuchet",
+    "englishTitle": "Bouvard and Pécuchet",
+    "language": "fr",
+    "author": "Gustave Flaubert",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1881",
+    "description": "Deux copistes parisiens, Bouvard et Pécuchet, retirés à Chavignolles grâce à un héritage, essaient tour à tour l'agriculture, la chimie, l'histoire, la politique, l'amour et la religion, et échouent en tout.",
+    "passageCount": 2595,
+    "unitCount": 2595,
+    "bookCount": 1,
+    "books": [
+      "Bouvard et Pécuchet"
+    ],
+    "file": "books/bouvard-et-pecuchet.json",
+    "bytes": 604662
+  },
+  {
     "id": "cartas-de-relacion",
     "title": "Cartas de relación",
     "englishTitle": "Letters from Mexico",
@@ -294,7 +334,7 @@
     "yearLabel": "1519–1526",
     "description": "Desde la carta de la Villa Rica de la Veracruz en 1519 hasta la expedición a las Hibueras, la conquista de México contada a Carlos V en cinco cartas.",
     "caution": "ocr",
-    "passageCount": 2295,
+    "passageCount": 2119,
     "unitCount": 2295,
     "bookCount": 5,
     "books": [
@@ -305,7 +345,7 @@
       "Quinta carta de relación"
     ],
     "file": "books/cartas-de-relacion.json",
-    "bytes": 943916
+    "bytes": 942045
   },
   {
     "id": "bolivar",
@@ -319,7 +359,7 @@
     "yearLabel": "1812–1830",
     "description": "Desde el Manifiesto de Cartagena de 1812 hasta su última proclama de 1830, seis textos del Libertador, con la Carta de Jamaica y el Discurso de Angostura.",
     "caution": "unproofread",
-    "passageCount": 606,
+    "passageCount": 489,
     "unitCount": 606,
     "bookCount": 6,
     "books": [
@@ -331,7 +371,7 @@
       "Última proclama"
     ],
     "file": "books/bolivar.json",
-    "bytes": 173211
+    "bytes": 171956
   },
   {
     "id": "cinderella",
@@ -387,7 +427,7 @@
       "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229"
     },
     "caution": "unproofread",
-    "passageCount": 1222,
+    "passageCount": 1160,
     "unitCount": 1227,
     "bookCount": 8,
     "books": [
@@ -401,7 +441,43 @@
       "Constitución de 1978"
     ],
     "file": "books/constituciones-espanolas.json",
-    "bytes": 404465
+    "bytes": 403806
+  },
+  {
+    "id": "contes-de-la-becasse",
+    "title": "Contes de la bécasse",
+    "englishTitle": "Tales of the Woodcock",
+    "language": "fr",
+    "author": "Guy de Maupassant",
+    "category": "series-canons",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1883",
+    "description": "Des histoires que le vieux baron des Ravots fait conter à ses amis devant une tête de bécasse jusqu'à l'aventure de Walter Schnaffs, les dix-sept contes du recueil, avec La Peur, Aux Champs et La Rempailleuse.",
+    "passageCount": 907,
+    "unitCount": 907,
+    "bookCount": 17,
+    "books": [
+      "La Bécasse",
+      "Ce cochon de Morin",
+      "La Folle",
+      "Pierrot",
+      "Menuet",
+      "La Peur",
+      "Farce normande",
+      "Les Sabots",
+      "La Rempailleuse",
+      "En mer",
+      "Un Normand",
+      "Le Testament",
+      "Aux Champs",
+      "Un Coq chanta",
+      "Un Fils",
+      "Saint-Antoine",
+      "L'Aventure de Walter Schnaffs"
+    ],
+    "file": "books/contes-de-la-becasse.json",
+    "bytes": 222947
   },
   {
     "id": "crime-and-punishment",
@@ -433,7 +509,7 @@
     "format": "prose",
     "yearLabel": "1917",
     "description": "Desde Una estación de amor hasta La meningitis y su sombra, los dieciocho cuentos de Quiroga, con La gallina degollada y El almohadón de pluma.",
-    "passageCount": 1344,
+    "passageCount": 1047,
     "unitCount": 1344,
     "bookCount": 18,
     "books": [
@@ -457,7 +533,7 @@
       "La meningitis y su sombra"
     ],
     "file": "books/cuentos-de-amor-de-locura-y-de-muerte.json",
-    "bytes": 315176
+    "bytes": 311813
   },
   {
     "id": "cuentos-de-la-selva",
@@ -471,7 +547,7 @@
     "yearLabel": "1918",
     "description": "Desde la tortuga gigante que lleva a un cazador enfermo hasta la abeja haragana, los ocho cuentos de animales que Quiroga escribió para los niños.",
     "caution": "unproofread",
-    "passageCount": 449,
+    "passageCount": 363,
     "unitCount": 449,
     "bookCount": 8,
     "books": [
@@ -485,7 +561,7 @@
       "La abeja haragana"
     ],
     "file": "books/cuentos-de-la-selva.json",
-    "bytes": 106138
+    "bytes": 105222
   },
   {
     "id": "daddy-long-legs",
@@ -507,6 +583,123 @@
     "bytes": 210151
   },
   {
+    "id": "dantons-tod",
+    "title": "Dantons Tod",
+    "englishTitle": "Danton's Death",
+    "language": "de",
+    "author": "Georg Büchner",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1835 / 1879",
+    "description": "Von Danton zu Julies Füßen neben dem Spieltisch bis zu Luciles „Es lebe der König!“ an der Guillotine, das Drama der Schreckensherrschaft in den drei Akten der Ausgabe von Karl Emil Franzos.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/buechner_werke_1879"
+    },
+    "passageCount": 517,
+    "unitCount": 517,
+    "bookCount": 1,
+    "books": [
+      "Dantons Tod"
+    ],
+    "file": "books/dantons-tod.json",
+    "bytes": 138835
+  },
+  {
+    "id": "de-la-terre-a-la-lune",
+    "title": "De la Terre à la Lune et Autour de la Lune",
+    "englishTitle": "From the Earth to the Moon and Around the Moon",
+    "language": "fr",
+    "author": "Jules Verne",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1865 / 1870",
+    "description": "Du projet du Gun-Club de Baltimore jusqu'au retour des trois voyageurs dans le Pacifique, le boulet tiré de Floride vers la Lune avec Barbicane, Nicholl et Michel Ardan à son bord.",
+    "passageCount": 2912,
+    "unitCount": 2912,
+    "bookCount": 2,
+    "books": [
+      "De la Terre à la Lune",
+      "Autour de la Lune"
+    ],
+    "file": "books/de-la-terre-a-la-lune.json",
+    "bytes": 745898
+  },
+  {
+    "id": "der-biberpelz",
+    "title": "Der Biberpelz",
+    "englishTitle": "The Beaver Coat",
+    "language": "de",
+    "author": "Gerhart Hauptmann",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1893",
+    "description": "Von der Winternacht, in der die Waschfrau Wolff mit einem Rehbock im Sack heimkommt, bis zu Amtsvorsteher von Wehrhahns Urteil, sie sei eine ehrliche Haut, die Diebskomödie in ihren vier Akten.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/hauptmann_biberpelz_1893"
+    },
+    "passageCount": 546,
+    "unitCount": 546,
+    "bookCount": 1,
+    "books": [
+      "Der Biberpelz"
+    ],
+    "file": "books/der-biberpelz.json",
+    "bytes": 124127
+  },
+  {
+    "id": "der-gestiefelte-kater",
+    "title": "Der gestiefelte Kater",
+    "englishTitle": "Puss in Boots",
+    "language": "de",
+    "author": "Ludwig Tieck",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1812",
+    "description": "Vom Parterre, das ein Kindermärchen auf seinem Theater nicht dulden will, bis zum Dichter, der dem undankbaren Jahrhundert die Bühne überlässt, das Märchenspiel mit Prolog, Zwischenakten und Epilog.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/tieck_phantasus02_1812"
+    },
+    "passageCount": 442,
+    "unitCount": 442,
+    "bookCount": 1,
+    "books": [
+      "Der gestiefelte Kater"
+    ],
+    "file": "books/der-gestiefelte-kater.json",
+    "bytes": 117043
+  },
+  {
+    "id": "der-zerbrochne-krug",
+    "title": "Der zerbrochne Krug",
+    "englishTitle": "The Broken Jug",
+    "language": "de",
+    "author": "Heinrich von Kleist",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1811",
+    "description": "Vom Dorfrichter Adam, der sich am Morgen die Wunden verbindet, über den Prozess um den Krug, den er selbst zerbrochen hat, bis zu Frau Marthes Entschluss, vor das Gericht in Utrecht zu gehen, das Lustspiel in seinen dreizehn Auftritten.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/kleist_krug_1811"
+    },
+    "passageCount": 429,
+    "unitCount": 429,
+    "bookCount": 1,
+    "books": [
+      "Der zerbrochne Krug"
+    ],
+    "file": "books/der-zerbrochne-krug.json",
+    "bytes": 106893
+  },
+  {
     "id": "diario-de-a-bordo",
     "title": "Diario de a bordo",
     "englishTitle": "The Journal of Christopher Columbus",
@@ -518,14 +711,62 @@
     "yearLabel": "1492–1493",
     "description": "Desde el prólogo a los Reyes Católicos hasta la vuelta a Saltés el 15 de marzo de 1493, el diario del primer viaje de Colón en el extracto de Las Casas.",
     "caution": "unproofread",
-    "passageCount": 954,
+    "passageCount": 863,
     "unitCount": 954,
     "bookCount": 1,
     "books": [
       "Diario de a bordo"
     ],
     "file": "books/diario-de-a-bordo.json",
-    "bytes": 305440
+    "bytes": 304333
+  },
+  {
+    "id": "die-raeuber",
+    "title": "Die Räuber",
+    "englishTitle": "The Robbers",
+    "language": "de",
+    "author": "Friedrich Schiller",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1781",
+    "description": "Von Franz’ falschem Brief an den alten Moor bis zu Karls Entschluss, sich selbst dem Gericht zu stellen, das Schauspiel in seinen fünf Akten, mit Schillers Vorrede.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/schiller_raeuber_1781"
+    },
+    "passageCount": 876,
+    "unitCount": 876,
+    "bookCount": 1,
+    "books": [
+      "Die Räuber"
+    ],
+    "file": "books/die-raeuber.json",
+    "bytes": 259392
+  },
+  {
+    "id": "die-weber",
+    "title": "Die Weber",
+    "englishTitle": "The Weavers",
+    "language": "de",
+    "author": "Gerhart Hauptmann",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1892",
+    "description": "Von der Lohnauszahlung in Dreißigers Kontor in Peterswaldau bis zum Tod des alten Hilse an seinem Webstuhl, das Schauspiel aus den vierziger Jahren in seinen fünf Akten.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/hauptmann_weber_1892"
+    },
+    "passageCount": 670,
+    "unitCount": 670,
+    "bookCount": 1,
+    "books": [
+      "Die Weber"
+    ],
+    "file": "books/die-weber.json",
+    "bytes": 172861
   },
   {
     "id": "don-quijote",
@@ -538,14 +779,14 @@
     "format": "prose",
     "yearLabel": "1605 / 1615",
     "description": "Desde el hidalgo que perdió el juicio leyendo libros de caballerías hasta su muerte, ya Alonso Quijano el Bueno, las dos partes de la historia.",
-    "passageCount": 6681,
+    "passageCount": 5640,
     "unitCount": 6681,
     "bookCount": 1,
     "books": [
       "Don Quijote de la Mancha"
     ],
     "file": "books/don-quijote.json",
-    "bytes": 2203109
+    "bytes": 2190629
   },
   {
     "id": "don-quixote",
@@ -577,14 +818,14 @@
     "format": "prose",
     "yearLabel": "1876",
     "description": "Desde la llegada de Pepe Rey a Villahorrenda hasta las cartas que cuentan su muerte, la guerra que le hacen su tía y Orbajosa por casarse con Rosarito.",
-    "passageCount": 1609,
+    "passageCount": 1198,
     "unitCount": 1609,
     "bookCount": 1,
     "books": [
       "Doña Perfecta"
     ],
     "file": "books/dona-perfecta.json",
-    "bytes": 409443
+    "bytes": 404737
   },
   {
     "id": "dracula",
@@ -616,14 +857,14 @@
     "format": "play",
     "yearLabel": "1630",
     "description": "Desde la burla de don Juan a la duquesa Isabela en Nápoles hasta la cena con la estatua del comendador, la comedia entera en sus tres jornadas.",
-    "passageCount": 474,
+    "passageCount": 401,
     "unitCount": 476,
     "bookCount": 1,
     "books": [
       "El burlador de Sevilla y convidado de piedra"
     ],
     "file": "books/el-burlador-de-sevilla.json",
-    "bytes": 100298
+    "bytes": 99536
   },
   {
     "id": "el-coloquio-de-los-perros",
@@ -636,14 +877,14 @@
     "format": "prose",
     "yearLabel": "1613",
     "description": "Desde la noche en que Cipión y Berganza se descubren capaces de hablar hasta el alba que interrumpe su coloquio, la última de las novelas ejemplares.",
-    "passageCount": 364,
+    "passageCount": 319,
     "unitCount": 364,
     "bookCount": 1,
     "books": [
       "El coloquio de los perros"
     ],
     "file": "books/el-coloquio-de-los-perros.json",
-    "bytes": 133709
+    "bytes": 133185
   },
   {
     "id": "el-conde-lucanor",
@@ -656,7 +897,7 @@
     "format": "prose",
     "yearLabel": "c. 1335",
     "description": "Desde el exemplo del rey que probó a su privado hasta el tratado de la quinta parte, los cuentos y proverbios con que Patronio aconseja al conde Lucanor.",
-    "passageCount": 1447,
+    "passageCount": 1278,
     "unitCount": 1451,
     "bookCount": 5,
     "books": [
@@ -667,7 +908,7 @@
       "Quinta parte"
     ],
     "file": "books/el-conde-lucanor.json",
-    "bytes": 428404
+    "bytes": 426459
   },
   {
     "id": "el-juguete-rabioso",
@@ -681,14 +922,14 @@
     "yearLabel": "1926",
     "description": "Desde el club de ladrones de la adolescencia de Silvio Astier hasta su traición al Rengo, la novela de un muchacho de Buenos Aires que quiere ser alguien.",
     "caution": "unproofread",
-    "passageCount": 1127,
+    "passageCount": 827,
     "unitCount": 1127,
     "bookCount": 1,
     "books": [
       "El juguete rabioso"
     ],
     "file": "books/el-juguete-rabioso.json",
-    "bytes": 254165
+    "bytes": 250960
   },
   {
     "id": "el-si-de-las-ninas",
@@ -701,14 +942,14 @@
     "format": "play",
     "yearLabel": "1806",
     "description": "Desde la impaciencia de don Diego en la posada de Alcalá hasta su bendición a doña Francisca y don Carlos, la comedia entera en sus tres actos.",
-    "passageCount": 430,
+    "passageCount": 346,
     "unitCount": 430,
     "bookCount": 1,
     "books": [
       "El sí de las niñas"
     ],
     "file": "books/el-si-de-las-ninas.json",
-    "bytes": 107886
+    "bytes": 107029
   },
   {
     "id": "el-sombrero-de-tres-picos",
@@ -722,14 +963,38 @@
     "yearLabel": "1874",
     "description": "Desde el cabrero que contaba la historia en una cortijada hasta los esposos que vuelven a su molino, el Corregidor enamorado de la molinera señá Frasquita y la venganza del tío Lucas.",
     "caution": "ocr",
-    "passageCount": 666,
+    "passageCount": 481,
     "unitCount": 666,
     "bookCount": 1,
     "books": [
       "El sombrero de tres picos"
     ],
     "file": "books/el-sombrero-de-tres-picos.json",
-    "bytes": 164164
+    "bytes": 161995
+  },
+  {
+    "id": "emilia-galotti",
+    "title": "Emilia Galotti",
+    "englishTitle": "Emilia Galotti",
+    "language": "de",
+    "author": "Gotthold Ephraim Lessing",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1772",
+    "description": "Von den Bittschriften auf dem Arbeitstisch des Prinzen bis zu Emilias Tod von der Hand ihres Vaters, das Trauerspiel in seinen fünf Aufzügen.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/lessing_emilia_1772"
+    },
+    "passageCount": 552,
+    "unitCount": 552,
+    "bookCount": 1,
+    "books": [
+      "Emilia Galotti"
+    ],
+    "file": "books/emilia-galotti.json",
+    "bytes": 136162
   },
   {
     "id": "episodios-nacionales-primera-serie",
@@ -742,7 +1007,7 @@
     "format": "prose",
     "yearLabel": "1873–1875",
     "description": "Desde la niñez de Gabriel Araceli en Cádiz y Trafalgar hasta la batalla de los Arapiles, los diez primeros Episodios Nacionales, la guerra de 1805 a 1812.",
-    "passageCount": 16270,
+    "passageCount": 11813,
     "unitCount": 16270,
     "bookCount": 10,
     "books": [
@@ -758,7 +1023,27 @@
       "La batalla de los Arapiles"
     ],
     "file": "books/episodios-nacionales-primera-serie.json",
-    "bytes": 4280400
+    "bytes": 4225241
+  },
+  {
+    "id": "eugenie-grandet",
+    "title": "Eugénie Grandet",
+    "englishTitle": "Eugénie Grandet",
+    "language": "fr",
+    "author": "Honoré de Balzac",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1833",
+    "description": "À Saumur, la fille de l'avare Grandet, l'ancien tonnelier devenu millionnaire, donne son cœur et son or à son cousin Charles, qui part chercher fortune aux Indes.",
+    "passageCount": 1589,
+    "unitCount": 1589,
+    "bookCount": 1,
+    "books": [
+      "Eugénie Grandet"
+    ],
+    "file": "books/eugenie-grandet.json",
+    "bytes": 407411
   },
   {
     "id": "fabulas-samaniego",
@@ -771,7 +1056,7 @@
     "format": "prose",
     "yearLabel": "1781–1784",
     "description": "Desde la dedicatoria a los alumnos del Seminario Vascongado hasta la fábula del Elefante y los demás animales, las 157 fábulas de sus nueve libros.",
-    "passageCount": 858,
+    "passageCount": 727,
     "unitCount": 858,
     "bookCount": 9,
     "books": [
@@ -786,7 +1071,7 @@
       "Libro nono"
     ],
     "file": "books/fabulas-samaniego.json",
-    "bytes": 173481
+    "bytes": 172011
   },
   {
     "id": "facundo",
@@ -799,14 +1084,39 @@
     "format": "prose",
     "yearLabel": "1845",
     "description": "Desde la pampa, el rastreador y el gaucho malo hasta Rosas y los documentos del apéndice, la vida de Facundo Quiroga como cifra de civilización y barbarie.",
-    "passageCount": 2016,
+    "passageCount": 1659,
     "unitCount": 2016,
     "bookCount": 1,
     "books": [
       "Facundo"
     ],
     "file": "books/facundo.json",
-    "bytes": 598830
+    "bytes": 594805
+  },
+  {
+    "id": "faust",
+    "title": "Faust",
+    "englishTitle": "Faust",
+    "language": "de",
+    "author": "Johann Wolfgang von Goethe",
+    "category": "plays-epics",
+    "isSeries": true,
+    "format": "play",
+    "yearLabel": "1808 / 1832",
+    "description": "Von der Zueignung und der Wette im Himmel über Gretchen, die Walpurgisnacht, den Kaiserhof und Helena bis zum Chorus mysticus in den Bergschluchten, die Tragödie in ihren beiden Teilen.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/goethe_faust01_1808"
+    },
+    "passageCount": 1991,
+    "unitCount": 1991,
+    "bookCount": 2,
+    "books": [
+      "Der Tragödie erster Teil",
+      "Der Tragödie zweiter Teil"
+    ],
+    "file": "books/faust.json",
+    "bytes": 524944
   },
   {
     "id": "fortunata-y-jacinta",
@@ -819,14 +1129,14 @@
     "format": "prose",
     "yearLabel": "1886–1887",
     "description": "Desde las primeras noticias de Juanito Santa Cruz hasta Maxi Rubín camino de Leganés, las dos historias de casadas en el Madrid de la Restauración.",
-    "passageCount": 8882,
+    "passageCount": 6541,
     "unitCount": 8882,
     "bookCount": 1,
     "books": [
       "Fortunata y Jacinta"
     ],
     "file": "books/fortunata-y-jacinta.json",
-    "bytes": 2415015
+    "bytes": 2386418
   },
   {
     "id": "frankenstein",
@@ -858,14 +1168,58 @@
     "format": "play",
     "yearLabel": "1619",
     "description": "Desde la llegada del Comendador a la villa hasta el perdón de los Reyes Católicos a todo el pueblo, la comedia entera en sus tres actos.",
-    "passageCount": 375,
+    "passageCount": 326,
     "unitCount": 375,
     "bookCount": 1,
     "books": [
       "Fuenteovejuna"
     ],
     "file": "books/fuenteovejuna.json",
-    "bytes": 83384
+    "bytes": 82798
+  },
+  {
+    "id": "gobseck",
+    "title": "Gobseck",
+    "englishTitle": "Gobseck",
+    "language": "fr",
+    "author": "Honoré de Balzac",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1830",
+    "description": "Un soir chez la vicomtesse de Grandlieu, l'avoué Derville raconte la vie de l'usurier Gobseck et la ruine de la comtesse de Restaud, pour plaider la cause du jeune Ernest qu'aime Camille.",
+    "passageCount": 487,
+    "unitCount": 487,
+    "bookCount": 1,
+    "books": [
+      "Gobseck"
+    ],
+    "file": "books/gobseck.json",
+    "bytes": 131701
+  },
+  {
+    "id": "goetz-von-berlichingen",
+    "title": "Götz von Berlichingen mit der eisernen Hand",
+    "englishTitle": "Götz von Berlichingen with the Iron Hand",
+    "language": "de",
+    "author": "Johann Wolfgang von Goethe",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1773",
+    "description": "Von den Bauern in der Herberge zu Schwarzenberg bis zum Tod des Ritters im Gärtchen am Turm, das Schauspiel in seiner ersten, ungemilderten Fassung und seinen fünf Akten.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/goethe_goetz_1773"
+    },
+    "passageCount": 743,
+    "unitCount": 743,
+    "bookCount": 1,
+    "books": [
+      "Götz von Berlichingen mit der eisernen Hand"
+    ],
+    "file": "books/goetz-von-berlichingen.json",
+    "bytes": 180244
   },
   {
     "id": "great-expectations",
@@ -954,14 +1308,14 @@
     "format": "prose",
     "yearLabel": "1626",
     "description": "Desde la niñez de Pablos en Segovia, hijo de un barbero ladrón y de una hechicera, hasta su huida a las Indias, la vida de un buscón.",
-    "passageCount": 897,
+    "passageCount": 724,
     "unitCount": 897,
     "bookCount": 1,
     "books": [
       "Historia de la vida del Buscón"
     ],
     "file": "books/el-buscon.json",
-    "bytes": 247730
+    "bytes": 245799
   },
   {
     "id": "historia-verdadera-de-la-conquista",
@@ -974,14 +1328,58 @@
     "format": "prose",
     "yearLabel": "1632",
     "description": "Desde su salida de Castilla en 1514 hasta su vejez en Guatemala, la conquista de México contada por uno de los soldados de Cortés.",
-    "passageCount": 4816,
+    "passageCount": 4612,
     "unitCount": 4816,
     "bookCount": 1,
     "books": [
       "Historia verdadera de la conquista de la Nueva España"
     ],
     "file": "books/historia-verdadera-de-la-conquista.json",
-    "bytes": 2107011
+    "bytes": 2104529
+  },
+  {
+    "id": "illusions-perdues",
+    "title": "Illusions perdues",
+    "englishTitle": "Lost Illusions",
+    "language": "fr",
+    "author": "Honoré de Balzac",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1837–1843",
+    "description": "Le jeune poète Lucien de Rubempré quitte Angoulême pour Paris, où le journalisme et la librairie le corrompent, tandis que son ami l'imprimeur David Séchard s'épuise à inventer un papier nouveau.",
+    "passageCount": 5537,
+    "unitCount": 5537,
+    "bookCount": 1,
+    "books": [
+      "Illusions perdues"
+    ],
+    "file": "books/illusions-perdues.json",
+    "bytes": 1455746
+  },
+  {
+    "id": "iphigenie-auf-tauris",
+    "title": "Iphigenie auf Tauris",
+    "englishTitle": "Iphigenia in Tauris",
+    "language": "de",
+    "author": "Johann Wolfgang von Goethe",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1787",
+    "description": "Von Iphigenies Klage im Hain vor Dianas Tempel bis zu Thoas’ „Lebt wohl!“, das Schauspiel von der Priesterin, die ihren Bruder Orest mit der Wahrheit statt mit List rettet, in seinen fünf Aufzügen.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/goethe_iphigenie_1787"
+    },
+    "passageCount": 325,
+    "unitCount": 325,
+    "bookCount": 1,
+    "books": [
+      "Iphigenie auf Tauris"
+    ],
+    "file": "books/iphigenie-auf-tauris.json",
+    "bytes": 101290
   },
   {
     "id": "jack-and-the-beanstalk",
@@ -1022,6 +1420,60 @@
     "bytes": 1059243
   },
   {
+    "id": "jean-christophe",
+    "title": "Jean-Christophe",
+    "englishTitle": "Jean-Christophe",
+    "language": "fr",
+    "author": "Romain Rolland",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1904–1912",
+    "description": "Du berceau rhénan où il naît au bord du fleuve jusqu'à sa mort à Paris, la vie du musicien Jean-Christophe Krafft, ses révoltes, ses amitiés et ses amours, en dix livres.",
+    "caution": "unproofread",
+    "passageCount": 14062,
+    "unitCount": 14062,
+    "bookCount": 10,
+    "books": [
+      "L'Aube",
+      "Le Matin",
+      "L'Adolescent",
+      "La Révolte",
+      "La Foire sur la Place",
+      "Antoinette",
+      "Dans la Maison",
+      "Les Amies",
+      "Le Buisson Ardent",
+      "La Nouvelle Journée"
+    ],
+    "file": "books/jean-christophe.json",
+    "bytes": 3590813
+  },
+  {
+    "id": "kabale-und-liebe",
+    "title": "Kabale und Liebe",
+    "englishTitle": "Intrigue and Love",
+    "language": "de",
+    "author": "Friedrich Schiller",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1784",
+    "description": "Von Millers Entschluss, dem Major sein Haus zu verbieten, über Wurms erzwungenen Brief bis zu Ferdinands und Louises Tod, das bürgerliche Trauerspiel in seinen fünf Akten.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/schiller_kabale_1784"
+    },
+    "passageCount": 694,
+    "unitCount": 694,
+    "bookCount": 1,
+    "books": [
+      "Kabale und Liebe"
+    ],
+    "file": "books/kabale-und-liebe.json",
+    "bytes": 185943
+  },
+  {
     "id": "king-lear",
     "title": "King Lear",
     "language": "en",
@@ -1041,6 +1493,26 @@
     "bytes": 155810
   },
   {
+    "id": "l-education-sentimentale",
+    "title": "L'Éducation sentimentale",
+    "englishTitle": "Sentimental Education",
+    "language": "fr",
+    "author": "Gustave Flaubert",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1869",
+    "description": "De 1840 au coup d'État de 1851, Frédéric Moreau aime en vain Mme Arnoux, entre Rosanette, Mme Dambreuse, ses amis Deslauriers et Sénécal et la révolution de 1848.",
+    "passageCount": 4002,
+    "unitCount": 4002,
+    "bookCount": 1,
+    "books": [
+      "L'Éducation sentimentale"
+    ],
+    "file": "books/l-education-sentimentale.json",
+    "bytes": 966016
+  },
+  {
     "id": "la-celestina",
     "title": "La Celestina",
     "englishTitle": "Celestina",
@@ -1051,14 +1523,34 @@
     "format": "play",
     "yearLabel": "1499 / 1502",
     "description": "Desde el encuentro de Calisto y Melibea en la huerta hasta el llanto de Pleberio por su hija, la tragicomedia de los amantes y de la vieja Celestina.",
-    "passageCount": 1428,
+    "passageCount": 1240,
     "unitCount": 1428,
     "bookCount": 1,
     "books": [
       "La Celestina"
     ],
     "file": "books/la-celestina.json",
-    "bytes": 404773
+    "bytes": 402090
+  },
+  {
+    "id": "la-cousine-bette",
+    "title": "La Cousine Bette",
+    "englishTitle": "Cousin Bette",
+    "language": "fr",
+    "author": "Honoré de Balzac",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1846",
+    "description": "Dans le Paris de la monarchie de Juillet, Lisbeth Fischer, la parente pauvre des Hulot, se venge de sa famille en livrant le baron, libertin sans frein, à la rapace Valérie Marneffe.",
+    "passageCount": 3729,
+    "unitCount": 3729,
+    "bookCount": 1,
+    "books": [
+      "La Cousine Bette"
+    ],
+    "file": "books/la-cousine-bette.json",
+    "bytes": 958510
   },
   {
     "id": "la-edad-de-oro",
@@ -1071,7 +1563,7 @@
     "format": "prose",
     "yearLabel": "1889",
     "description": "Desde la carta a los niños que abre el primer número hasta La última página del cuarto, la revista entera que Martí escribió para los niños de América.",
-    "passageCount": 1246,
+    "passageCount": 1136,
     "unitCount": 1246,
     "bookCount": 4,
     "books": [
@@ -1081,7 +1573,55 @@
       "Número 4"
     ],
     "file": "books/la-edad-de-oro.json",
-    "bytes": 375276
+    "bytes": 374017
+  },
+  {
+    "id": "la-maison-tellier",
+    "title": "La Maison Tellier",
+    "englishTitle": "Madame Tellier's Establishment",
+    "language": "fr",
+    "author": "Guy de Maupassant",
+    "category": "series-canons",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1881",
+    "description": "De la maison de Fécamp dont les filles s'en vont à une première communion jusqu'à la Grenouillère de La Femme de Paul, les neuf nouvelles du recueil, avec Histoire d'une fille de ferme et Une partie de campagne.",
+    "passageCount": 1162,
+    "unitCount": 1162,
+    "bookCount": 9,
+    "books": [
+      "La Maison Tellier",
+      "Les Tombales",
+      "Sur l'eau",
+      "Histoire d'une fille de ferme",
+      "En famille",
+      "Le Papa de Simon",
+      "Une partie de campagne",
+      "Au printemps",
+      "La Femme de Paul"
+    ],
+    "file": "books/la-maison-tellier.json",
+    "bytes": 298775
+  },
+  {
+    "id": "la-peau-de-chagrin",
+    "title": "La Peau de chagrin",
+    "englishTitle": "The Wild Ass's Skin",
+    "language": "fr",
+    "author": "Honoré de Balzac",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1831",
+    "description": "Ruiné et prêt à se jeter dans la Seine, Raphaël de Valentin reçoit d'un antiquaire une peau d'onagre qui exauce tous ses désirs, mais rétrécit à chacun d'eux avec les jours qui lui restent à vivre.",
+    "passageCount": 2184,
+    "unitCount": 2184,
+    "bookCount": 1,
+    "books": [
+      "La Peau de chagrin"
+    ],
+    "file": "books/la-peau-de-chagrin.json",
+    "bytes": 593091
   },
   {
     "id": "la-regenta",
@@ -1094,14 +1634,14 @@
     "format": "prose",
     "yearLabel": "1884–1885",
     "description": "Desde la siesta de la heroica ciudad de Vetusta hasta el beso de Celedonio en la catedral, la historia de Ana Ozores entre el Magistral y Álvaro Mesía.",
-    "passageCount": 6979,
+    "passageCount": 5559,
     "unitCount": 6979,
     "bookCount": 1,
     "books": [
       "La Regenta"
     ],
     "file": "books/la-regenta.json",
-    "bytes": 1885074
+    "bytes": 1868836
   },
   {
     "id": "reina-valera-1909",
@@ -1114,7 +1654,7 @@
     "format": "verse",
     "yearLabel": "1909",
     "description": "Desde el Génesis hasta el Apocalipsis, los 66 libros del Antiguo y el Nuevo Testamento en la traducción de Reina y Valera, revisión de 1909.",
-    "passageCount": 19224,
+    "passageCount": 18532,
     "unitCount": 19236,
     "bookCount": 66,
     "books": [
@@ -1186,7 +1726,7 @@
       "Apocalipsis"
     ],
     "file": "books/reina-valera-1909.json",
-    "bytes": 4340330
+    "bytes": 4328806
   },
   {
     "id": "lazarillo-de-tormes",
@@ -1199,14 +1739,14 @@
     "format": "prose",
     "yearLabel": "1554",
     "description": "Desde el nacimiento de Lázaro en el río Tormes y su aprendizaje con el ciego hasta su boda en Toledo, ya pregonero, la vida de un mozo de muchos amos.",
-    "passageCount": 353,
+    "passageCount": 288,
     "unitCount": 353,
     "bookCount": 1,
     "books": [
       "La vida de Lazarillo de Tormes"
     ],
     "file": "books/lazarillo-de-tormes.json",
-    "bytes": 103478
+    "bytes": 102789
   },
   {
     "id": "la-vida-es-sueno",
@@ -1220,14 +1760,14 @@
     "yearLabel": "1636",
     "description": "Desde Rosaura perdida en los montes de Polonia hasta el perdón del príncipe que aprendió en sueños, la comedia entera en sus tres jornadas.",
     "caution": "unproofread",
-    "passageCount": 401,
+    "passageCount": 316,
     "unitCount": 401,
     "bookCount": 1,
     "books": [
       "La vida es sueño"
     ],
     "file": "books/la-vida-es-sueno.json",
-    "bytes": 107209
+    "bytes": 105688
   },
   {
     "id": "la-voragine",
@@ -1240,14 +1780,158 @@
     "format": "prose",
     "yearLabel": "1924",
     "description": "Desde la fuga de Arturo Cova con Alicia por los llanos de Casanare hasta el último cable del cónsul, la selva y las caucherías que devoran a los hombres.",
-    "passageCount": 2161,
+    "passageCount": 1605,
     "unitCount": 2161,
     "bookCount": 1,
     "books": [
       "La vorágine"
     ],
     "file": "books/la-voragine.json",
-    "bytes": 523758
+    "bytes": 517238
+  },
+  {
+    "id": "le-colonel-chabert",
+    "title": "Le Colonel Chabert",
+    "englishTitle": "Colonel Chabert",
+    "language": "fr",
+    "author": "Honoré de Balzac",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1832",
+    "description": "Laissé pour mort à Eylau, le colonel Chabert revient dans le Paris de la Restauration réclamer à l'avoué Derville son nom, sa fortune et sa femme, devenue la comtesse Ferraud.",
+    "passageCount": 580,
+    "unitCount": 580,
+    "bookCount": 1,
+    "books": [
+      "Le Colonel Chabert"
+    ],
+    "file": "books/le-colonel-chabert.json",
+    "bytes": 150803
+  },
+  {
+    "id": "le-cousin-pons",
+    "title": "Le Cousin Pons",
+    "englishTitle": "Cousin Pons",
+    "language": "fr",
+    "author": "Honoré de Balzac",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1847",
+    "description": "Vieux musicien gourmand et collectionneur, le bonhomme Pons, que ses riches cousins chassent de leur table, meurt dépouillé de ses trésors par la portière Cibot et les gens d'affaires, sous les yeux de son ami Schmucke.",
+    "passageCount": 2664,
+    "unitCount": 2664,
+    "bookCount": 1,
+    "books": [
+      "Le Cousin Pons"
+    ],
+    "file": "books/le-cousin-pons.json",
+    "bytes": 689947
+  },
+  {
+    "id": "le-dernier-jour-d-un-condamne",
+    "title": "Le Dernier Jour d'un condamné",
+    "englishTitle": "The Last Day of a Condemned Man",
+    "language": "fr",
+    "author": "Victor Hugo",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1829",
+    "description": "De Bicêtre à la place de Grève, les dernières semaines puis les dernières heures d'un condamné à mort, écrites de sa main jusqu'à l'heure de l'exécution.",
+    "passageCount": 877,
+    "unitCount": 877,
+    "bookCount": 1,
+    "books": [
+      "Le Dernier Jour d'un condamné"
+    ],
+    "file": "books/le-dernier-jour-d-un-condamne.json",
+    "bytes": 217759
+  },
+  {
+    "id": "le-horla",
+    "title": "Le Horla",
+    "englishTitle": "The Horla",
+    "language": "fr",
+    "author": "Guy de Maupassant",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1887",
+    "description": "Du 8 mai au 10 septembre, le journal d'un homme qui sent rôder dans sa maison au bord de la Seine un être invisible qui boit son eau et lui prend sa volonté, jusqu'à l'incendie où il croit le tuer.",
+    "passageCount": 239,
+    "unitCount": 239,
+    "bookCount": 1,
+    "books": [
+      "Le Horla"
+    ],
+    "file": "books/le-horla.json",
+    "bytes": 58226
+  },
+  {
+    "id": "le-pere-goriot",
+    "title": "Le Père Goriot",
+    "englishTitle": "Father Goriot",
+    "language": "fr",
+    "author": "Honoré de Balzac",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1835",
+    "description": "À la pension Vauquer, l'étudiant Eugène de Rastignac voit le vieux Goriot se ruiner pour ses deux filles, tandis que Vautrin lui enseigne comment on parvient dans le monde.",
+    "passageCount": 2284,
+    "unitCount": 2284,
+    "bookCount": 1,
+    "books": [
+      "Le Père Goriot"
+    ],
+    "file": "books/le-pere-goriot.json",
+    "bytes": 577075
+  },
+  {
+    "id": "le-tour-du-monde-en-quatre-vingts-jours",
+    "title": "Le Tour du monde en quatre-vingts jours",
+    "englishTitle": "Around the World in Eighty Days",
+    "language": "fr",
+    "author": "Jules Verne",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1873",
+    "description": "Du pari conclu au Reform-Club jusqu'au retour à Londres, le voyage de Phileas Fogg et de Passepartout autour du monde en quatre-vingts jours, poursuivis par l'inspecteur Fix.",
+    "passageCount": 1907,
+    "unitCount": 1907,
+    "bookCount": 1,
+    "books": [
+      "Le Tour du monde en quatre-vingts jours"
+    ],
+    "file": "books/le-tour-du-monde-en-quatre-vingts-jours.json",
+    "bytes": 457291
+  },
+  {
+    "id": "leonce-und-lena",
+    "title": "Leonce und Lena",
+    "englishTitle": "Leonce and Lena",
+    "language": "de",
+    "author": "Georg Büchner",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1850 / 1879",
+    "description": "Von Prinz Leonce, der sich im Garten langweilt, bis zu Valerios Dekret, das im Reich Popo die Arbeit unter Strafe stellt, das Lustspiel in seinen drei Akten.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/buechner_werke_1879"
+    },
+    "passageCount": 247,
+    "unitCount": 247,
+    "bookCount": 1,
+    "books": [
+      "Leonce und Lena"
+    ],
+    "file": "books/leonce-und-lena.json",
+    "bytes": 65073
   },
   {
     "id": "les-miserables",
@@ -1269,6 +1953,26 @@
     "bytes": 3241311
   },
   {
+    "id": "les-travailleurs-de-la-mer",
+    "title": "Les Travailleurs de la mer",
+    "englishTitle": "The Toilers of the Sea",
+    "language": "fr",
+    "author": "Victor Hugo",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1866",
+    "description": "De l'archipel de la Manche au rocher des Douvres, Gilliatt arrache à la mer la machine de la Durande pour gagner la main de Déruchette.",
+    "passageCount": 3864,
+    "unitCount": 3864,
+    "bookCount": 1,
+    "books": [
+      "Les Travailleurs de la mer"
+    ],
+    "file": "books/les-travailleurs-de-la-mer.json",
+    "bytes": 945144
+  },
+  {
     "id": "ley-de-enjuiciamiento-criminal",
     "title": "Ley de Enjuiciamiento Criminal",
     "englishTitle": "Criminal Procedure Act",
@@ -1284,7 +1988,7 @@
       "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1882-6036"
     },
     "caution": "ocr-part",
-    "passageCount": 2078,
+    "passageCount": 1907,
     "unitCount": 2078,
     "bookCount": 2,
     "books": [
@@ -1292,7 +1996,7 @@
       "Ley de Enjuiciamiento Criminal"
     ],
     "file": "books/ley-de-enjuiciamiento-criminal.json",
-    "bytes": 788946
+    "bytes": 787167
   },
   {
     "id": "leyendas-becquer",
@@ -1306,7 +2010,7 @@
     "yearLabel": "1858–1871",
     "description": "Desde el mundo que los chiquillos de Brahma crean jugando hasta la estatua de una dama en el pórtico de una iglesia castellana, las veintiuna leyendas de las Obras de 1885.",
     "caution": "ocr",
-    "passageCount": 1831,
+    "passageCount": 1471,
     "unitCount": 1831,
     "bookCount": 21,
     "books": [
@@ -1333,7 +2037,7 @@
       "La mujer de piedra"
     ],
     "file": "books/leyendas-becquer.json",
-    "bytes": 531561
+    "bytes": 527103
   },
   {
     "id": "libro-de-la-vida",
@@ -1347,14 +2051,14 @@
     "yearLabel": "1565",
     "description": "Desde su niñez en Ávila y su entrada en la Encarnación hasta la fundación de San José, su vida y sus grados de oración contados por ella misma a sus confesores.",
     "caution": "ocr",
-    "passageCount": 2073,
+    "passageCount": 1689,
     "unitCount": 2073,
     "bookCount": 1,
     "books": [
       "Libro de la vida"
     ],
     "file": "books/libro-de-la-vida.json",
-    "bytes": 627292
+    "bytes": 622851
   },
   {
     "id": "little-red-riding-hood",
@@ -1405,14 +2109,14 @@
     "format": "prose",
     "yearLabel": "1916",
     "description": "Desde la cita de Julio Desnoyers en la Capilla Expiatoria hasta su tumba en los campos del Marne, la Gran Guerra vista por una familia franco-argentina.",
-    "passageCount": 3243,
+    "passageCount": 2506,
     "unitCount": 3243,
     "bookCount": 1,
     "books": [
       "Los cuatro jinetes del Apocalipsis"
     ],
     "file": "books/los-cuatro-jinetes-del-apocalipsis.json",
-    "bytes": 856167
+    "bytes": 848167
   },
   {
     "id": "los-pazos-de-ulloa",
@@ -1425,14 +2129,14 @@
     "format": "prose",
     "yearLabel": "1886",
     "description": "Desde la llegada del capellán Julián a los Pazos hasta su vuelta, diez años después, ante el nicho de Nucha, la ruina de la casa de Ulloa y de su señor.",
-    "passageCount": 1944,
+    "passageCount": 1498,
     "unitCount": 1944,
     "bookCount": 1,
     "books": [
       "Los pazos de Ulloa"
     ],
     "file": "books/los-pazos-de-ulloa.json",
-    "bytes": 527942
+    "bytes": 522854
   },
   {
     "id": "luces-de-bohemia",
@@ -1445,14 +2149,14 @@
     "format": "play",
     "yearLabel": "1920 / 1924",
     "description": "Desde la buhardilla de Max Estrella, poeta ciego, hasta la taberna de Pica Lagartos tras su muerte, el esperpento entero en sus quince escenas.",
-    "passageCount": 528,
+    "passageCount": 440,
     "unitCount": 528,
     "bookCount": 1,
     "books": [
       "Luces de bohemia"
     ],
     "file": "books/luces-de-bohemia.json",
-    "bytes": 126516
+    "bytes": 125643
   },
   {
     "id": "macbeth",
@@ -1474,6 +2178,26 @@
     "bytes": 104230
   },
   {
+    "id": "madame-bovary",
+    "title": "Madame Bovary",
+    "englishTitle": "Madame Bovary",
+    "language": "fr",
+    "author": "Gustave Flaubert",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1857",
+    "description": "Mariée à Charles Bovary, médecin de campagne à Tostes puis à Yonville, Emma rêve de la vie des romans, se donne à Rodolphe puis à Léon, s'endette auprès de Lheureux et s'empoisonne à l'arsenic.",
+    "passageCount": 2941,
+    "unitCount": 2941,
+    "bookCount": 1,
+    "books": [
+      "Madame Bovary"
+    ],
+    "file": "books/madame-bovary.json",
+    "bytes": 743813
+  },
+  {
     "id": "maria",
     "title": "María",
     "englishTitle": "María",
@@ -1484,14 +2208,38 @@
     "format": "prose",
     "yearLabel": "1867",
     "description": "Desde el regreso de Efraín a la hacienda del valle del Cauca hasta la despedida ante la tumba de María, la novela romántica de la América hispana.",
-    "passageCount": 2205,
+    "passageCount": 1627,
     "unitCount": 2205,
     "bookCount": 1,
     "books": [
       "María"
     ],
     "file": "books/maria.json",
-    "bytes": 544256
+    "bytes": 537486
+  },
+  {
+    "id": "maria-stuart",
+    "title": "Maria Stuart",
+    "englishTitle": "Mary Stuart",
+    "language": "de",
+    "author": "Friedrich Schiller",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1801",
+    "description": "Vom Streit um Marias Schmuck im Schloss zu Fotheringhay über die Begegnung der beiden Königinnen bis zu Elisabeth, die nach der Hinrichtung allein zurückbleibt, das Trauerspiel in seinen fünf Aufzügen.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/schiller_stuart_1801"
+    },
+    "passageCount": 720,
+    "unitCount": 720,
+    "bookCount": 1,
+    "books": [
+      "Maria Stuart"
+    ],
+    "file": "books/maria-stuart.json",
+    "bytes": 199811
   },
   {
     "id": "martin-fierro",
@@ -1504,7 +2252,7 @@
     "format": "prose",
     "yearLabel": "1872 / 1879",
     "description": "Desde «Aquí me pongo a cantar» hasta los consejos a sus hijos y el adiós del cantor, El gaucho Martín Fierro y La vuelta de Martín Fierro enteros.",
-    "passageCount": 1155,
+    "passageCount": 1095,
     "unitCount": 1155,
     "bookCount": 2,
     "books": [
@@ -1512,7 +2260,31 @@
       "La vuelta de Martín Fierro"
     ],
     "file": "books/martin-fierro.json",
-    "bytes": 209802
+    "bytes": 209281
+  },
+  {
+    "id": "minna-von-barnhelm",
+    "title": "Minna von Barnhelm",
+    "englishTitle": "Minna von Barnhelm",
+    "language": "de",
+    "author": "Gotthold Ephraim Lessing",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1767",
+    "description": "Von Justs Traum vom Wirt, der seinen Herrn aus dem Zimmer gesetzt hat, bis zu Werners Verlobung mit Franciska, das Lustspiel vom Soldatenglück in seinen fünf Aufzügen.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/lessing_minna_1767"
+    },
+    "passageCount": 668,
+    "unitCount": 668,
+    "bookCount": 1,
+    "books": [
+      "Minna von Barnhelm"
+    ],
+    "file": "books/minna-von-barnhelm.json",
+    "bytes": 167654
   },
   {
     "id": "moby-dick",
@@ -1553,6 +2325,30 @@
     "bytes": 768157
   },
   {
+    "id": "nathan-der-weise",
+    "title": "Nathan der Weise",
+    "englishTitle": "Nathan the Wise",
+    "language": "de",
+    "author": "Gotthold Ephraim Lessing",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1779",
+    "description": "Von Nathans Heimkehr nach dem Brand seines Hauses über die Ringparabel bis zur Umarmung der wiedergefundenen Geschwister, das dramatische Gedicht in seinen fünf Aufzügen.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/lessing_nathan_1779"
+    },
+    "passageCount": 731,
+    "unitCount": 731,
+    "bookCount": 1,
+    "books": [
+      "Nathan der Weise"
+    ],
+    "file": "books/nathan-der-weise.json",
+    "bytes": 199005
+  },
+  {
     "id": "naufragios",
     "title": "Naufragios",
     "englishTitle": "Shipwrecks",
@@ -1563,14 +2359,14 @@
     "format": "prose",
     "yearLabel": "1542",
     "description": "Desde la salida de la armada de Narváez en 1527 hasta la vuelta a España, el naufragio en la Florida y ocho años a pie hasta la Nueva España.",
-    "passageCount": 565,
+    "passageCount": 505,
     "unitCount": 565,
     "bookCount": 1,
     "books": [
       "Naufragios"
     ],
     "file": "books/naufragios.json",
-    "bytes": 211854
+    "bytes": 211162
   },
   {
     "id": "niebla",
@@ -1583,14 +2379,34 @@
     "format": "prose",
     "yearLabel": "1914",
     "description": "Desde el prólogo de Víctor Goti hasta la oración fúnebre del perro Orfeo, la nivola de Augusto Pérez, el personaje que se rebela contra su autor.",
-    "passageCount": 1446,
+    "passageCount": 958,
     "unitCount": 1446,
     "bookCount": 1,
     "books": [
       "Niebla"
     ],
     "file": "books/niebla.json",
-    "bytes": 347280
+    "bytes": 341657
+  },
+  {
+    "id": "notre-dame-de-paris",
+    "title": "Notre-Dame de Paris",
+    "englishTitle": "The Hunchback of Notre-Dame",
+    "language": "fr",
+    "author": "Victor Hugo",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1831",
+    "description": "Du jour des Rois de 1482 au gibet de Montfaucon, la Esmeralda entre Claude Frollo, Phœbus et Quasimodo, le sonneur bossu de Notre-Dame.",
+    "passageCount": 4367,
+    "unitCount": 4367,
+    "bookCount": 1,
+    "books": [
+      "Notre-Dame de Paris"
+    ],
+    "file": "books/notre-dame-de-paris.json",
+    "bytes": 1120344
   },
   {
     "id": "oliver-twist",
@@ -1679,14 +2495,14 @@
     "format": "prose",
     "yearLabel": "1874",
     "description": "Desde las cartas del seminarista Luis de Vargas a su tío el deán hasta las de su padre en el epílogo, su amor por la joven viuda Pepita Jiménez.",
-    "passageCount": 1226,
+    "passageCount": 996,
     "unitCount": 1226,
     "bookCount": 1,
     "books": [
       "Pepita Jiménez"
     ],
     "file": "books/pepita-jimenez.json",
-    "bytes": 333712
+    "bytes": 331114
   },
   {
     "id": "peter-pan",
@@ -2187,14 +3003,14 @@
     "format": "prose",
     "yearLabel": "1894",
     "description": "Desde el primer diente que se le cae al rey Buby hasta su oración por los Gilitos pobres, el cuento de su viaje nocturno con Ratón Pérez.",
-    "passageCount": 122,
+    "passageCount": 93,
     "unitCount": 122,
     "bookCount": 1,
     "books": [
       "Ratón Pérez"
     ],
     "file": "books/raton-perez.json",
-    "bytes": 23664
+    "bytes": 23357
   },
   {
     "id": "respuesta-a-sor-filotea",
@@ -2207,14 +3023,14 @@
     "format": "prose",
     "yearLabel": "1691",
     "description": "Desde la disculpa por su largo silencio hasta la firma de 1691, la carta en que sor Juana cuenta su vida de estudiosa y defiende el saber de las mujeres.",
-    "passageCount": 323,
+    "passageCount": 250,
     "unitCount": 323,
     "bookCount": 1,
     "books": [
       "Respuesta a sor Filotea de la Cruz"
     ],
     "file": "books/respuesta-a-sor-filotea.json",
-    "bytes": 82109
+    "bytes": 81321
   },
   {
     "id": "rinconete-y-cortadillo",
@@ -2228,14 +3044,14 @@
     "yearLabel": "1613",
     "description": "Desde el encuentro de dos muchachos en la venta del Molinillo hasta su entrada en la cofradía de Monipodio, la novela ejemplar de Rincón y Cortado.",
     "caution": "unproofread",
-    "passageCount": 267,
+    "passageCount": 220,
     "unitCount": 267,
     "bookCount": 1,
     "books": [
       "Rinconete y Cortadillo"
     ],
     "file": "books/rinconete-y-cortadillo.json",
-    "bytes": 81091
+    "bytes": 80586
   },
   {
     "id": "robinson-crusoe",
@@ -2293,6 +3109,26 @@
     ],
     "file": "books/rumpelstiltskin.json",
     "bytes": 6390
+  },
+  {
+    "id": "salammbo",
+    "title": "Salammbô",
+    "englishTitle": "Salammbô",
+    "language": "fr",
+    "author": "Gustave Flaubert",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1862",
+    "description": "Après la première guerre punique, les mercenaires que Carthage ne paie pas se soulèvent, et le Libyen Matho, épris de Salammbô, fille d'Hamilcar, lui vole le voile sacré de Tanit.",
+    "passageCount": 2579,
+    "unitCount": 2579,
+    "bookCount": 1,
+    "books": [
+      "Salammbô"
+    ],
+    "file": "books/salammbo.json",
+    "bytes": 669853
   },
   {
     "id": "sense-and-sensibility",
@@ -2372,6 +3208,26 @@
     ],
     "file": "books/snow-white.json",
     "bytes": 13205
+  },
+  {
+    "id": "splendeurs-et-miseres-des-courtisanes",
+    "title": "Splendeurs et misères des courtisanes",
+    "englishTitle": "The Splendors and Miseries of Courtesans",
+    "language": "fr",
+    "author": "Honoré de Balzac",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1838–1847",
+    "description": "Sous la soutane de l'abbé Carlos Herrera, le forçat Vautrin pousse Lucien de Rubempré vers un grand mariage, en vendant au baron de Nucingen la courtisane Esther, qui aime Lucien.",
+    "passageCount": 4640,
+    "unitCount": 4640,
+    "bookCount": 1,
+    "books": [
+      "Splendeurs et misères des courtisanes"
+    ],
+    "file": "books/splendeurs-et-miseres-des-courtisanes.json",
+    "bytes": 1201054
   },
   {
     "id": "jekyll-and-hyde",
@@ -3434,7 +4290,7 @@
     "format": "prose",
     "yearLabel": "1872–1910",
     "description": "Desde el sermón del padre Samamé en Huacho hasta Gethsemaní, cincuenta y una tradiciones del Perú virreinal y republicano en la selección de 1918.",
-    "passageCount": 2022,
+    "passageCount": 1661,
     "unitCount": 2022,
     "bookCount": 51,
     "books": [
@@ -3491,7 +4347,7 @@
       "Gethsemaní"
     ],
     "file": "books/tradiciones-peruanas.json",
-    "bytes": 537876
+    "bytes": 533554
   },
   {
     "id": "treasure-island",
@@ -3511,6 +4367,28 @@
     ],
     "file": "books/treasure-island.json",
     "bytes": 379831
+  },
+  {
+    "id": "trois-contes",
+    "title": "Trois Contes",
+    "englishTitle": "Three Tales",
+    "language": "fr",
+    "author": "Gustave Flaubert",
+    "category": "series-canons",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1877",
+    "description": "La servante Félicité et son perroquet Loulou, Julien le chasseur maudit qui tue ses parents puis porte le lépreux, et Hérodias qui obtient la tête de Iaokanann par la danse de Salomé.",
+    "passageCount": 802,
+    "unitCount": 802,
+    "bookCount": 3,
+    "books": [
+      "Un cœur simple",
+      "La Légende de saint Julien l'Hospitalier",
+      "Hérodias"
+    ],
+    "file": "books/trois-contes.json",
+    "bytes": 201325
   },
   {
     "id": "twenty-thousand-leagues",
@@ -3634,6 +4512,26 @@
     "bytes": 2141110
   },
   {
+    "id": "vingt-mille-lieues-sous-les-mers",
+    "title": "Vingt mille lieues sous les mers",
+    "englishTitle": "Twenty Thousand Leagues Under the Seas",
+    "language": "fr",
+    "author": "Jules Verne",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1869–1870",
+    "description": "De la chasse au prétendu narwal jusqu'au Maelstrom, le professeur Aronnax, Conseil et Ned Land prisonniers du capitaine Nemo à bord du Nautilus, autour du monde sous les mers.",
+    "passageCount": 3780,
+    "unitCount": 3780,
+    "bookCount": 1,
+    "books": [
+      "Vingt mille lieues sous les mers"
+    ],
+    "file": "books/vingt-mille-lieues-sous-les-mers.json",
+    "bytes": 948788
+  },
+  {
     "id": "war-and-peace",
     "title": "War and Peace",
     "language": "en",
@@ -3651,6 +4549,30 @@
     ],
     "file": "books/war-and-peace.json",
     "bytes": 3366451
+  },
+  {
+    "id": "wilhelm-tell",
+    "title": "Wilhelm Tell",
+    "englishTitle": "William Tell",
+    "language": "de",
+    "author": "Friedrich Schiller",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1804",
+    "description": "Vom Lied des Fischerknaben am Vierwaldstättersee über den Rütlischwur und den Apfelschuss bis zu Rudenz’ Wort, das seine Knechte frei erklärt, das Schauspiel in seinen fünf Aufzügen.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/schiller_tell_1804"
+    },
+    "passageCount": 623,
+    "unitCount": 623,
+    "bookCount": 1,
+    "books": [
+      "Wilhelm Tell"
+    ],
+    "file": "books/wilhelm-tell.json",
+    "bytes": 166645
   },
   {
     "id": "winnie-the-pooh",
@@ -3671,6 +4593,30 @@
     ],
     "file": "books/winnie-the-pooh.json",
     "bytes": 278707
+  },
+  {
+    "id": "woyzeck",
+    "title": "Woyzeck",
+    "englishTitle": "Woyzeck",
+    "language": "de",
+    "author": "Georg Büchner",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1879",
+    "description": "Vom Hauptmann, den Wozzeck rasiert, bis zum Secirsaal, das Trauerspiel-Fragment in den sechsundzwanzig Szenen, in denen Karl Emil Franzos es 1879 als „Wozzeck“ herausgab.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/buechner_werke_1879"
+    },
+    "passageCount": 217,
+    "unitCount": 217,
+    "bookCount": 1,
+    "books": [
+      "Woyzeck"
+    ],
+    "file": "books/woyzeck.json",
+    "bytes": 49092
   },
   {
     "id": "wuthering-heights",
@@ -3899,7 +4845,7 @@
       "text": "국가법령정보센터(법제처)",
       "url": "https://www.law.go.kr"
     },
-    "passageCount": 879,
+    "passageCount": 860,
     "unitCount": 879,
     "bookCount": 27,
     "books": [
@@ -3932,7 +4878,7 @@
       "2021. 1. 26. 중대재해 처벌 등에 관한 법률 (법률 제17907호)"
     ],
     "file": "books/landmark-laws.json",
-    "bytes": 506527
+    "bytes": 506323
   },
   {
     "id": "constitution-history",
@@ -3945,14 +4891,14 @@
     "format": "prose",
     "yearLabel": "1948–1987",
     "description": "1948년 제헌 헌법의 전문부터 1987년 제9차 개정 헌법의 부칙까지, 제헌 헌법 전체와 아홉 차례의 개정이 바꾸거나 새로 넣은 조문.",
-    "passageCount": 416,
+    "passageCount": 404,
     "unitCount": 416,
     "bookCount": 1,
     "books": [
       "대한민국 헌법 변천사"
     ],
     "file": "books/constitution-history.json",
-    "bytes": 207722
+    "bytes": 207604
   },
   {
     "id": "maui-taeja",
@@ -4031,7 +4977,7 @@
       "text": "국사편찬위원회 한국사데이터베이스 원문, 공공누리 제1유형",
       "url": "https://www.data.go.kr/data/15053635/fileData.do"
     },
-    "passageCount": 2808,
+    "passageCount": 2809,
     "unitCount": 3308,
     "bookCount": 4,
     "books": [
@@ -4041,7 +4987,7 @@
       "열전"
     ],
     "file": "books/samguk-sagi.json",
-    "bytes": 573463
+    "bytes": 573477
   },
   {
     "id": "samguk-yusa",
@@ -4483,14 +5429,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/002240/card61619.html"
     },
-    "passageCount": 125,
+    "passageCount": 114,
     "unitCount": 125,
     "bookCount": 1,
     "books": [
       "おくのほそ道"
     ],
     "file": "books/oku-no-hosomichi.json",
-    "bytes": 36609
+    "bytes": 36476
   },
   {
     "id": "kokoro",
@@ -4507,14 +5453,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000148/card773.html"
     },
-    "passageCount": 1471,
+    "passageCount": 1161,
     "unitCount": 1471,
     "bookCount": 1,
     "books": [
       "こころ"
     ],
     "file": "books/kokoro.json",
-    "bytes": 502594
+    "bytes": 498679
   },
   {
     "id": "gongitsune",
@@ -4531,14 +5477,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000121/card628.html"
     },
-    "passageCount": 98,
+    "passageCount": 75,
     "unitCount": 98,
     "bookCount": 1,
     "books": [
       "ごん狐"
     ],
     "file": "books/gongitsune.json",
-    "bytes": 15632
+    "bytes": 15365
   },
   {
     "id": "sero-hiki-no-goshu",
@@ -4555,14 +5501,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000081/card470.html"
     },
-    "passageCount": 214,
+    "passageCount": 146,
     "unitCount": 214,
     "bookCount": 1,
     "books": [
       "セロ弾きのゴーシュ"
     ],
     "file": "books/sero-hiki-no-goshu.json",
-    "bytes": 37583
+    "bytes": 36784
   },
   {
     "id": "takekurabe",
@@ -4579,14 +5525,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000064/card56041.html"
     },
-    "passageCount": 236,
+    "passageCount": 173,
     "unitCount": 236,
     "bookCount": 1,
     "books": [
       "たけくらべ"
     ],
     "file": "books/takekurabe.json",
-    "bytes": 88843
+    "bytes": 88066
   },
   {
     "id": "dogura-magura",
@@ -4603,14 +5549,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000096/card2093.html"
     },
-    "passageCount": 3647,
+    "passageCount": 2760,
     "unitCount": 3647,
     "bookCount": 1,
     "books": [
       "ドグラ・マグラ"
     ],
     "file": "books/dogura-magura.json",
-    "bytes": 1313770
+    "bytes": 1302995
   },
   {
     "id": "sanshiro",
@@ -4627,14 +5573,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000148/card794.html"
     },
-    "passageCount": 1798,
+    "passageCount": 1269,
     "unitCount": 1798,
     "bookCount": 1,
     "books": [
       "三四郎"
     ],
     "file": "books/sanshiro.json",
-    "bytes": 528197
+    "bytes": 521909
   },
   {
     "id": "sangokushi",
@@ -4651,7 +5597,7 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001562/card52409.html"
     },
-    "passageCount": 16646,
+    "passageCount": 12269,
     "unitCount": 16646,
     "bookCount": 12,
     "books": [
@@ -4669,7 +5615,7 @@
       "篇外余録"
     ],
     "file": "books/sangokushi.json",
-    "bytes": 5101105
+    "bytes": 5043054
   },
   {
     "id": "ningen-shikkaku",
@@ -4686,14 +5632,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000035/card301.html"
     },
-    "passageCount": 616,
+    "passageCount": 508,
     "unitCount": 616,
     "bookCount": 1,
     "books": [
       "人間失格"
     ],
     "file": "books/ningen-shikkaku.json",
-    "bytes": 225219
+    "bytes": 223950
   },
   {
     "id": "ningen-isu",
@@ -4710,14 +5656,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001779/card56648.html"
     },
-    "passageCount": 240,
+    "passageCount": 135,
     "unitCount": 240,
     "bookCount": 1,
     "books": [
       "人間椅子"
     ],
     "file": "books/ningen-isu.json",
-    "bytes": 47456
+    "bytes": 46226
   },
   {
     "id": "kogoyaku-seisho",
@@ -4730,7 +5676,7 @@
     "format": "verse",
     "yearLabel": "1954–1955",
     "description": "創世記からヨハネの黙示録まで、日本聖書協会の口語訳（新約1954年・旧約1955年）による旧新約聖書66巻の全文。",
-    "passageCount": 20574,
+    "passageCount": 19002,
     "unitCount": 20635,
     "bookCount": 66,
     "books": [
@@ -4802,7 +5748,7 @@
       "ヨハネの黙示録"
     ],
     "file": "books/kogoyaku-seisho.json",
-    "bytes": 5767030
+    "bytes": 5733297
   },
   {
     "id": "kojiki-monogatari",
@@ -4819,14 +5765,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000107/card1530.html"
     },
-    "passageCount": 824,
+    "passageCount": 720,
     "unitCount": 824,
     "bookCount": 1,
     "books": [
       "古事記物語"
     ],
     "file": "books/kojiki-monogatari.json",
-    "bytes": 298178
+    "bytes": 296922
   },
   {
     "id": "wagahai-wa-neko-de-aru",
@@ -4843,14 +5789,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000148/card789.html"
     },
-    "passageCount": 2799,
+    "passageCount": 2231,
     "unitCount": 2799,
     "bookCount": 1,
     "books": [
       "吾輩は猫である"
     ],
     "file": "books/wagahai-wa-neko-de-aru.json",
-    "bytes": 988994
+    "bytes": 982224
   },
   {
     "id": "jigokuhen",
@@ -4867,14 +5813,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card60.html"
     },
-    "passageCount": 227,
+    "passageCount": 200,
     "unitCount": 227,
     "bookCount": 1,
     "books": [
       "地獄変"
     ],
     "file": "books/jigokuhen.json",
-    "bytes": 81583
+    "bytes": 81246
   },
   {
     "id": "botchan",
@@ -4891,14 +5837,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000148/card752.html"
     },
-    "passageCount": 810,
+    "passageCount": 686,
     "unitCount": 810,
     "bookCount": 1,
     "books": [
       "坊っちゃん"
     ],
     "file": "books/botchan.json",
-    "bytes": 274477
+    "bytes": 273029
   },
   {
     "id": "meoto-zenzai",
@@ -4915,14 +5861,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000040/card545.html"
     },
-    "passageCount": 265,
+    "passageCount": 235,
     "unitCount": 265,
     "bookCount": 1,
     "books": [
       "夫婦善哉"
     ],
     "file": "books/meoto-zenzai.json",
-    "bytes": 94946
+    "bytes": 94584
   },
   {
     "id": "sangetsuki",
@@ -4939,14 +5885,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000119/card624.html"
     },
-    "passageCount": 113,
+    "passageCount": 74,
     "unitCount": 113,
     "bookCount": 1,
     "books": [
       "山月記"
     ],
     "file": "books/sangetsuki.json",
-    "bytes": 18830
+    "bytes": 18376
   },
   {
     "id": "sansho-dayu",
@@ -4963,14 +5909,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000129/card689.html"
     },
-    "passageCount": 381,
+    "passageCount": 247,
     "unitCount": 381,
     "bookCount": 1,
     "books": [
       "山椒大夫"
     ],
     "file": "books/sansho-dayu.json",
-    "bytes": 70031
+    "bytes": 68456
   },
   {
     "id": "heike-monogatari",
@@ -4987,14 +5933,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001529/card60756.html"
     },
-    "passageCount": 3012,
+    "passageCount": 2451,
     "unitCount": 3012,
     "bookCount": 1,
     "books": [
       "平家物語"
     ],
     "file": "books/heike-monogatari.json",
-    "bytes": 1072732
+    "bytes": 1065388
   },
   {
     "id": "kaijin-nijumenso",
@@ -5011,14 +5957,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001779/card57228.html"
     },
-    "passageCount": 1106,
+    "passageCount": 860,
     "unitCount": 1106,
     "bookCount": 1,
     "books": [
       "怪人二十面相"
     ],
     "file": "books/kaijin-nijumenso.json",
-    "bytes": 340029
+    "bytes": 336986
   },
   {
     "id": "tebukuro-wo-kai-ni",
@@ -5035,14 +5981,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000121/card637.html"
     },
-    "passageCount": 58,
+    "passageCount": 51,
     "unitCount": 58,
     "bookCount": 1,
     "books": [
       "手袋を買いに"
     ],
     "file": "books/tebukuro-wo-kai-ni.json",
-    "bytes": 11321
+    "bytes": 11237
   },
   {
     "id": "oshie-to-tabisuru-otoko",
@@ -5059,14 +6005,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001779/card56645.html"
     },
-    "passageCount": 230,
+    "passageCount": 160,
     "unitCount": 230,
     "bookCount": 1,
     "books": [
       "押絵と旅する男"
     ],
     "file": "books/oshie-to-tabisuru-otoko.json",
-    "bytes": 54917
+    "bytes": 54100
   },
   {
     "id": "horoki",
@@ -5083,7 +6029,7 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000291/card1813.html"
     },
-    "passageCount": 2617,
+    "passageCount": 2224,
     "unitCount": 2617,
     "bookCount": 3,
     "books": [
@@ -5092,7 +6038,7 @@
       "第三部"
     ],
     "file": "books/horoki.json",
-    "bytes": 771052
+    "bytes": 766146
   },
   {
     "id": "shayo",
@@ -5109,14 +6055,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000035/card1565.html"
     },
-    "passageCount": 822,
+    "passageCount": 660,
     "unitCount": 822,
     "bookCount": 1,
     "books": [
       "斜陽"
     ],
     "file": "books/shayo.json",
-    "bytes": 276739
+    "bytes": 274849
   },
   {
     "id": "anpo-1960",
@@ -5134,14 +6080,14 @@
       "url": "https://kokkai.ndl.go.jp/"
     },
     "caution": "machine-read",
-    "passageCount": 20766,
+    "passageCount": 15779,
     "unitCount": 20823,
     "bookCount": 1,
     "books": [
       "日米安全保障条約等特別委員会 会議録"
     ],
     "file": "books/anpo-1960.json",
-    "bytes": 7775328
+    "bytes": 7715660
   },
   {
     "id": "shunkinsho",
@@ -5158,14 +6104,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001383/card56866.html"
     },
-    "passageCount": 288,
+    "passageCount": 270,
     "unitCount": 288,
     "bookCount": 1,
     "books": [
       "春琴抄"
     ],
     "file": "books/shunkinsho.json",
-    "bytes": 142380
+    "bytes": 142168
   },
   {
     "id": "sakura-no-mori-no-mankai-no-shita",
@@ -5182,14 +6128,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001095/card42618.html"
     },
-    "passageCount": 180,
+    "passageCount": 144,
     "unitCount": 180,
     "bookCount": 1,
     "books": [
       "桜の森の満開の下"
     ],
     "file": "books/sakura-no-mori-no-mankai-no-shita.json",
-    "bytes": 52096
+    "bytes": 51667
   },
   {
     "id": "remon",
@@ -5206,14 +6152,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000074/card424.html"
     },
-    "passageCount": 91,
+    "passageCount": 51,
     "unitCount": 91,
     "bookCount": 1,
     "books": [
       "檸檬"
     ],
     "file": "books/remon.json",
-    "bytes": 15996
+    "bytes": 15519
   },
   {
     "id": "shisei-hoshin-enzetsu",
@@ -5231,7 +6177,7 @@
       "url": "https://kokkai.ndl.go.jp/"
     },
     "caution": "machine-read",
-    "passageCount": 7247,
+    "passageCount": 6406,
     "unitCount": 7251,
     "bookCount": 3,
     "books": [
@@ -5240,7 +6186,7 @@
       "令和"
     ],
     "file": "books/shisei-hoshin-enzetsu.json",
-    "bytes": 2439479
+    "bytes": 2428867
   },
   {
     "id": "kappa",
@@ -5257,14 +6203,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card69.html"
     },
-    "passageCount": 365,
+    "passageCount": 269,
     "unitCount": 365,
     "bookCount": 1,
     "books": [
       "河童"
     ],
     "file": "books/kappa.json",
-    "bytes": 115947
+    "bytes": 114784
   },
   {
     "id": "chumon-no-oi-ryoriten",
@@ -5281,14 +6227,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000081/card43754.html"
     },
-    "passageCount": 105,
+    "passageCount": 62,
     "unitCount": 108,
     "bookCount": 1,
     "books": [
       "注文の多い料理店"
     ],
     "file": "books/chumon-no-oi-ryoriten.json",
-    "bytes": 17557
+    "bytes": 17053
   },
   {
     "id": "genji-monogatari",
@@ -5305,14 +6251,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000052/card5016.html"
     },
-    "passageCount": 8733,
+    "passageCount": 7486,
     "unitCount": 8733,
     "bookCount": 1,
     "books": [
       "源氏物語"
     ],
     "file": "books/genji-monogatari.json",
-    "bytes": 3499462
+    "bytes": 3484172
   },
   {
     "id": "hakai",
@@ -5329,14 +6275,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000158/card1502.html"
     },
-    "passageCount": 1817,
+    "passageCount": 1503,
     "unitCount": 1817,
     "bookCount": 1,
     "books": [
       "破戒"
     ],
     "file": "books/hakai.json",
-    "bytes": 628442
+    "bytes": 624434
   },
   {
     "id": "fukuo-jiden",
@@ -5353,14 +6299,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000296/card1864.html"
     },
-    "passageCount": 1630,
+    "passageCount": 1380,
     "unitCount": 1630,
     "bookCount": 1,
     "books": [
       "福翁自伝"
     ],
     "file": "books/fukuo-jiden.json",
-    "bytes": 655697
+    "bytes": 652391
   },
   {
     "id": "taketori-monogatari",
@@ -5373,14 +6319,14 @@
     "format": "prose",
     "yearLabel": "9–10世紀",
     "description": "竹取の翁がかぐや姫を竹の中に見つける話から、五人の貴公子と帝の求婚を経て、月へ帰った姫の不死の薬を富士の山で焼くまで、現存する日本最古の物語。",
-    "passageCount": 153,
+    "passageCount": 133,
     "unitCount": 153,
     "bookCount": 1,
     "books": [
       "竹取物語"
     ],
     "file": "books/taketori-monogatari.json",
-    "bytes": 58233
+    "bytes": 58010
   },
   {
     "id": "rashomon",
@@ -5397,14 +6343,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card127.html"
     },
-    "passageCount": 99,
+    "passageCount": 74,
     "unitCount": 99,
     "bookCount": 1,
     "books": [
       "羅生門"
     ],
     "file": "books/rashomon.json",
-    "bytes": 18298
+    "bytes": 18007
   },
   {
     "id": "maihime",
@@ -5421,14 +6367,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000129/card58126.html"
     },
-    "passageCount": 246,
+    "passageCount": 188,
     "unitCount": 246,
     "bookCount": 1,
     "books": [
       "舞姫"
     ],
     "file": "books/maihime.json",
-    "bytes": 51412
+    "bytes": 50733
   },
   {
     "id": "yabu-no-naka",
@@ -5445,14 +6391,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card179.html"
     },
-    "passageCount": 161,
+    "passageCount": 113,
     "unitCount": 161,
     "bookCount": 1,
     "books": [
       "藪の中"
     ],
     "file": "books/yabu-no-naka.json",
-    "bytes": 27229
+    "bytes": 26664
   },
   {
     "id": "kumo-no-ito",
@@ -5469,14 +6415,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card92.html"
     },
-    "passageCount": 46,
+    "passageCount": 36,
     "unitCount": 46,
     "bookCount": 1,
     "books": [
       "蜘蛛の糸"
     ],
     "file": "books/kumo-no-ito.json",
-    "bytes": 9191
+    "bytes": 9079
   },
   {
     "id": "kanikosen",
@@ -5493,14 +6439,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000156/card1465.html"
     },
-    "passageCount": 625,
+    "passageCount": 466,
     "unitCount": 625,
     "bookCount": 1,
     "books": [
       "蟹工船"
     ],
     "file": "books/kanikosen.json",
-    "bytes": 190324
+    "bytes": 188447
   },
   {
     "id": "akai-rosoku-to-ningyo",
@@ -5517,14 +6463,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001475/card51005.html"
     },
-    "passageCount": 120,
+    "passageCount": 83,
     "unitCount": 120,
     "bookCount": 1,
     "books": [
       "赤い蝋燭と人魚"
     ],
     "file": "books/akai-rosoku-to-ningyo.json",
-    "bytes": 22672
+    "bytes": 22235
   },
   {
     "id": "hashire-merosu",
@@ -5541,14 +6487,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000035/card1567.html"
     },
-    "passageCount": 201,
+    "passageCount": 143,
     "unitCount": 201,
     "bookCount": 1,
     "books": [
       "走れメロス"
     ],
     "file": "books/hashire-merosu.json",
-    "bytes": 31871
+    "bytes": 31199
   },
   {
     "id": "tono-monogatari",
@@ -5565,14 +6511,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001566/card52504.html"
     },
-    "passageCount": 364,
+    "passageCount": 276,
     "unitCount": 364,
     "bookCount": 1,
     "books": [
       "遠野物語"
     ],
     "file": "books/tono-monogatari.json",
-    "bytes": 109891
+    "bytes": 108774
   },
   {
     "id": "ginga-tetsudo-no-yoru",
@@ -5589,14 +6535,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000081/card456.html"
     },
-    "passageCount": 355,
+    "passageCount": 299,
     "unitCount": 355,
     "bookCount": 1,
     "books": [
       "銀河鉄道の夜"
     ],
     "file": "books/ginga-tetsudo-no-yoru.json",
-    "bytes": 119106
+    "bytes": 118451
   },
   {
     "id": "inei-raisan",
@@ -5613,14 +6559,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001383/card56642.html"
     },
-    "passageCount": 251,
+    "passageCount": 223,
     "unitCount": 251,
     "bookCount": 1,
     "books": [
       "陰翳礼讃"
     ],
     "file": "books/inei-raisan.json",
-    "bytes": 95663
+    "bytes": 95329
   },
   {
     "id": "kaze-no-matasaburo",
@@ -5637,14 +6583,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000081/card462.html"
     },
-    "passageCount": 310,
+    "passageCount": 273,
     "unitCount": 310,
     "bookCount": 1,
     "books": [
       "風の又三郎"
     ],
     "file": "books/kaze-no-matasaburo.json",
-    "bytes": 93881
+    "bytes": 93445
   },
   {
     "id": "kaze-tachinu",
@@ -5661,14 +6607,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001030/card4803.html"
     },
-    "passageCount": 499,
+    "passageCount": 363,
     "unitCount": 499,
     "bookCount": 1,
     "books": [
       "風立ちぬ"
     ],
     "file": "books/kaze-tachinu.json",
-    "bytes": 169250
+    "bytes": 167668
   },
   {
     "id": "takasebune",
@@ -5685,14 +6631,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000129/card45245.html"
     },
-    "passageCount": 112,
+    "passageCount": 82,
     "unitCount": 112,
     "bookCount": 1,
     "books": [
       "高瀬舟"
     ],
     "file": "books/takasebune.json",
-    "bytes": 27588
+    "bytes": 27241
   },
   {
     "id": "koya-hijiri",
@@ -5709,14 +6655,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000050/card521.html"
     },
-    "passageCount": 351,
+    "passageCount": 284,
     "unitCount": 351,
     "bookCount": 1,
     "books": [
       "高野聖"
     ],
     "file": "books/koya-hijiri.json",
-    "bytes": 111813
+    "bytes": 110974
   },
   {
     "id": "hana",
@@ -5733,13 +6679,13 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card42.html"
     },
-    "passageCount": 110,
+    "passageCount": 87,
     "unitCount": 110,
     "bookCount": 1,
     "books": [
       "鼻"
     ],
     "file": "books/hana.json",
-    "bytes": 18601
+    "bytes": 18332
   }
 ]

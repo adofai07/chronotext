@@ -45,12 +45,15 @@
 // scene, two to six of a speech or a short exchange of several, each speech opening with its speaker's name, and
 // keeps going to the end of the speaker's sentence. The speeches quoted in «» run over several lines, and where a
 // passage cuts one, groupPlayLines closes it and reopens it after the next passage's first speaker's name, as it does
-// with “”. Nothing is left out.
+// with “”. Nothing is left out. A passage that carries on the speech the one before it ends with names its speaker
+// again; it records that name, what parted the two and the marks the cut added (speechSeams, scripts/lib/repeats.mjs),
+// so that a merge of the two reads as one speech.
 //
 // Sections: one for each scene, labelled with the jornada as the print names it and the scene's number in Roman
 // figures, as most of its headings print it ("ESCENA PRIMERA" → "escena I"): "Jornada primera, escena I" to
 // "Jornada tercera, escena XIV".
 
+import { speechSeams } from "../../lib/repeats.mjs";
 import { BREAK, pinned, renderedText, wsRenderedPages } from "./_wikisource.mjs";
 
 /** The jornadas: their pages at pinned revisions, the digests of their paragraphs as rendered, and their scenes. */
@@ -231,7 +234,11 @@ export default {
       title: "La vida es sueño",
       load: (helpers) => wsRenderedPages(helpers, JORNADAS.map(({ revid, title }) => [revid, title])),
       units: (pages, { groupPlayLines }) =>
-        playScenes(pages).flatMap((scene) => groupPlayLines(scene.speeches).map((passage) => ({ section: scene.label, text: passage }))),
+        playScenes(pages).flatMap((scene) => {
+          const passages = groupPlayLines(scene.speeches);
+          const seams = speechSeams(passages, scene.speeches, { what: `la-vida-es-sueno: ${scene.label}` });
+          return passages.map((passage, i) => ({ section: scene.label, text: passage, ...seams[i] }));
+        }),
     },
   ],
 };

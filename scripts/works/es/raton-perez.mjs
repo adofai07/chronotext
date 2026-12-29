@@ -14,7 +14,8 @@
 // publisher's advertisements at the end (El Marqués de Mora, Boy), the two footnotes ("[A] Famosa tienda de
 // ultramarinos…", "[B] Especie de ómnibus…") with their calls, the pictures ("[imagen]", "[imagen: Ama á tu
 // prójimo]") and the row of asterisks with which the print breaks the tale once, as Buby goes to bed (the passages on
-// either side of it are grouped apart). The italics lose their marks, and Distributed Proofreaders' -- is set as the
+// either side of it are grouped apart, and the one after it is marked as opening after a hard break, `breakBefore`,
+// which no merge crosses: reviewable in scripts/lib/review.mjs). The italics lose their marks, and Distributed Proofreaders' -- is set as the
 // dash it stands for ("--Mamá..." → "—Mamá...").
 //
 // Passages: at the usual size the tale would come to only 89 passages, so it is grouped as the built-in short
@@ -86,10 +87,11 @@ export default {
       load: (helpers) => gutenbergText(helpers, GUTENBERG, SHA256),
       units: (text, { groupProse }) => {
         const dropped = [];
-        const passages = taleParts(text).flatMap((paragraphs) => groupProse(paragraphs, { ...TALE_CHUNKS, onDrop: (t) => dropped.push(t) }));
+        const [before, after] = taleParts(text).map((paragraphs) => groupProse(paragraphs, { ...TALE_CHUNKS, onDrop: (t) => dropped.push(t) }));
         // No sentence is longer than the profile's longest passage, and every fragment finds a neighbour.
         if (dropped.length) throw new Error(`raton-perez: groupProse left out ${dropped.length} passage(s), e.g. "${dropped[0].slice(0, 40)}"`);
-        return passages.map((passage, i) => ({ section: stageOf(i, passages.length), text: passage }));
+        const passages = [...before, ...after];
+        return passages.map((passage, i) => ({ section: stageOf(i, passages.length), text: passage, ...(i === before.length ? { breakBefore: true } : {}) }));
       },
     },
   ],

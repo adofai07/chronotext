@@ -23,10 +23,12 @@ const sectionText = (index: number) =>
     .join("\n");
 /** What is compared with the source: no blanks, and no quotation marks (a passage cut inside a quotation closes and reopens it). */
 const letters = (text: string) => text.replace(/[\s“”«»]/g, "");
+/** Passages as cut, before any review: 109 of the Exposición and 1,969 of the law. */
+const AS_CUT = 2078;
 
 type Block = { headings: string[]; lines: string[] };
 type Section = { label: string; blocks: Block[] };
-type Unit = { section: string; text: string };
+type Unit = { section: string; text: string; joinBefore?: string; opens?: string; closes?: string };
 type Exposicion = { file: string; sha256: string; source: string; first: string; last: string; closing: string[]; paragraphs: number; ocr: [string, string][] };
 type Helpers = { lang: string; splitSentences: unknown; groupProse: unknown; detectQuoteStyle: unknown };
 type Module = {
@@ -68,6 +70,26 @@ const { detectQuoteStyle, groupProse, splitSentences } = await importScript<{
   groupProse: (paragraphs: string[], options: Options) => string[];
   splitSentences: (text: string, options: Options) => string[];
 }>("lib/chunker.mjs");
+const { joinUnits } = await importScript<{ joinUnits: (a: Unit, b: Unit, joiner: string, lang?: string) => Unit }>("lib/repeats.mjs");
+/**
+ * True when `passages` are the module's `units` in order, some neighbours joined as the reviews join them, with what
+ * the cut took out between them (a line break, the work's joiner, or the unit's own `joinBefore`; joinUnits).
+ */
+const joinedFrom = (units: Unit[], passages: string[]) => {
+  let at = 0;
+  const runs = passages.every((text) => {
+    let block: Unit | undefined = units[at];
+    for (let end = at + 1; block && block.text.length <= text.length; end++) {
+      if (block.text === text) {
+        at = end;
+        return true;
+      }
+      block = end < units.length && units[end].section === block.section ? joinUnits(block, units[end], "\n", "es") : undefined;
+    }
+    return false;
+  });
+  return runs && at === units.length;
+};
 /** The units helpers a Spanish work module gets from the build (chunkHelpers in scripts/build-books.mjs). */
 const helpers: Helpers = {
   lang: "es",
@@ -194,18 +216,20 @@ describe("Ley de Enjuiciamiento Criminal (ley-de-enjuiciamiento-criminal)", () =
   it("ends passages where a sentence ends, but for the Real Decreto's signature and sentences longer than a card", async () => {
     const { PASSAGE_END, CUT_LIMIT } = await loadModule();
     const open = texts.filter((text) => !PASSAGE_END.test(text));
+    // A share of the passages as cut, as the corpus tests count it: the reviews' merges only lower the count.
     expect(CUT_LIMIT).toBe(0.011);
-    expect(open.length / texts.length).toBeLessThanOrEqual(CUT_LIMIT);
+    expect(open.length / AS_CUT).toBeLessThanOrEqual(CUT_LIMIT);
     expect(open.filter((text) => text.endsWith("MANUEL ALONSO MARTÍNEZ"))).toHaveLength(1);
-    // The rest end on a comma, where a sentence longer than a card is cut: four of them in the Exposición.
+    // The rest end on a comma, where a sentence longer than a card is cut: four of them in the Exposición as cut (a
+    // review may join one to the passage after it).
     for (const text of open.filter((text) => !text.endsWith("MANUEL ALONSO MARTÍNEZ"))) expect(text).toMatch(/,$/);
-    expect(book.passages.filter(([section, , text]) => section === 0 && !PASSAGE_END.test(text))).toHaveLength(4);
+    expect(book.passages.filter(([section, , text]) => section === 0 && !PASSAGE_END.test(text)).length).toBeLessThanOrEqual(4);
     // A passage after such a cut, or after a cut at the semicolon or colon of a long sentence, opens in lower case,
     // as an item of a lettered list does, which opens a line of the law.
     const { START_LIMIT } = await loadModule();
     const lower = texts.filter((text) => /^\p{Ll}/u.test(text) && !/^\p{Ll}\) /u.test(text));
     expect(START_LIMIT).toBe(0.016);
-    expect(lower.length / texts.length).toBeLessThanOrEqual(START_LIMIT);
+    expect(lower.length / AS_CUT).toBeLessThanOrEqual(START_LIMIT);
     // Nor does one end on the number that opens a paragraph or an item ("3.", "2.º.", "II.", "a)."), which PASSAGE_END
     // would take for a full stop: it goes with the paragraph after it, where splitSentences (scripts/lib/chunker.mjs)
     // leaves it.
@@ -241,7 +265,7 @@ describe("Ley de Enjuiciamiento Criminal (ley-de-enjuiciamiento-criminal)", () =
     expect(letters(exposicion)).toBe(letters(paragraphs.join("")));
     const [first] = module.exposicionBooks();
     expect(first.title).toBe("Exposición de motivos");
-    expect(first.units(first.load(), helpers).map((unit) => unit.text)).toEqual(texts.slice(0, book.passages.filter(([section]) => section === 0).length));
+    expect(joinedFrom(first.units(first.load(), helpers), texts.slice(0, book.passages.filter(([section]) => section === 0).length))).toBe(true);
     // The lines the OCR ran across two columns are set back in their places (a passage may end inside one), and its
     // misreadings are gone.
     expect(letters(exposicion)).toContain(letters("una Corporacion que está á la cabeza de la Magistratura española"));
@@ -293,7 +317,7 @@ describe.skipIf(!cached)("ley-de-enjuiciamiento-criminal against the cached BOE 
   it("cuts again the passages the law would repeat word for word, so each is unique and fits on a card", async () => {
     const { module, xml, metadata } = await source();
     const units = module.lawUnits(module.checkedSections(xml, metadata), helpers);
-    expect(units.map((unit) => unit.text)).toEqual(texts.slice(book.passages.filter(([section]) => section === 0).length));
+    expect(joinedFrom(units, texts.slice(book.passages.filter(([section]) => section === 0).length))).toBe(true);
     // The law gives the same paragraph to several articles: the one on telling victims of a sobreseimiento twice.
     expect(all.match(/En los casos de muerte o desaparición ocasionada por un delito, el auto de sobreseimiento será comunicado/g)).toHaveLength(2);
   });

@@ -36,10 +36,13 @@
 // does not start a sentence in lower case ("¿Sabe el maestre que estoy / en la villa?"), and in Spanish
 // groupPlayLines keeps such a line on a line of its own, as it does every line. The songs and coplas quoted in «» run
 // over several lines, and where a passage cuts one, groupPlayLines closes it and reopens it after the next passage's
-// first speaker's name, as it does with “”. Nothing is left out.
+// first speaker's name, as it does with “”. Nothing is left out. A passage that carries on the speech the one before
+// it ends with names its speaker again; it records that name, what parted the two and the marks the cut added
+// (speechSeams, scripts/lib/repeats.mjs), so that a merge of the two reads as one speech.
 //
 // Sections: the acts, "Acto primero", "Acto segundo" and "Acto tercero"; the play has no scenes.
 
+import { speechSeams } from "../../lib/repeats.mjs";
 import { gutenbergText } from "./_gutenberg.mjs";
 
 const GUTENBERG = 60198;
@@ -179,7 +182,11 @@ export default {
       title: "Fuenteovejuna",
       load: (helpers) => gutenbergText(helpers, GUTENBERG, SHA256),
       units: (text, { groupPlayLines }) =>
-        parseActs(text).flatMap((act) => groupPlayLines(act.speeches).map((passage) => ({ section: act.label, text: passage }))),
+        parseActs(text).flatMap((act) => {
+          const passages = groupPlayLines(act.speeches);
+          const seams = speechSeams(passages, act.speeches, { what: `fuenteovejuna: ${act.label}` });
+          return passages.map((passage, i) => ({ section: act.label, text: passage, ...seams[i] }));
+        }),
     },
   ],
 };

@@ -88,10 +88,11 @@ describe("Los cuatro jinetes del Apocalipsis (los-cuatro-jinetes-del-apocalipsis
   });
 
   it("keeps the French songs' lines", () => {
-    expect(passageWith("La République nous appelle")).toBe(
-      "La République nous appelle,\nSachons vaincre ou sachons périr;\nUn français doit vivre pour elle,\nPour elle un français doit mourir.",
+    // A song opens a line of its own, where a review joins it to the passage before it, the one that names it.
+    expect(passageWith("La République nous appelle")).toMatch(
+      /(?:^|resonaban en las calles al mismo tiempo que la Marsellesa\.\n)La République nous appelle,\nSachons vaincre ou sachons périr;\nUn français doit vivre pour elle,\nPour elle un français doit mourir\.$/,
     );
-    expect(passageWith("C'est l'Alsace et la Lorraine")).toMatch(/un verdadero canto de guerra:\nC'est l'Alsace et la Lorraine,\nC'est l'Alsace qu'il nous faut\.\nOh, oh, oh, oh\.$/);
+    expect(passageWith("C'est l'Alsace et la Lorraine")).toMatch(/un verdadero canto de guerra:\nC'est l'Alsace et la Lorraine,\nC'est l'Alsace qu'il nous faut\.\nOh, oh, oh, oh\.(?:$|\n)/);
   });
 
   it("keeps the text clean, in the print's spelling: no markup, NFC, a card's length", () => {

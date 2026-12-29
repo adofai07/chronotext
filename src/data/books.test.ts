@@ -67,6 +67,27 @@ const LECRIM_CUT_LIMIT = await fromModule<number>("es/ley-de-enjuiciamiento-crim
  */
 const LECRIM_START_LIMIT = await fromModule<number>("es/ley-de-enjuiciamiento-criminal", "START_LIMIT");
 /**
+ * German plays that end more of their passages inside a sentence than the 0.5% the rest may, as a share of their
+ * passages as cut, each by the limit its module gives (`CUT_LIMIT`; see the cut-off test). A play keeps a speech's
+ * lines and its speaker's sentences whole up to a card, so these are the periods longer than one, cut at a comma, and
+ * the speeches and directions the print itself ends without a stop.
+ */
+const CUT_LIMITS_DE: Record<string, number> = {
+  // Franz's and Spiegelberg's periods: seven cut at a comma, and two speeches the print ends with no stop (Daniel's
+  // "…hielt euch Tod", Moor's "…komm mir zu Hülfe, Dieberey,"): 9 of Die Räuber's 876 passages (1.03%).
+  "die-raeuber": await fromModule<number>("de/die-raeuber", "CUT_LIMIT"),
+  // Five lines of the letters Wurm dictates and Miller reads out, which the print closes with the quotation mark alone,
+  // two sentences cut at a comma, and a speech of Miller's that the print ends on a comma: 8 of Kabale und Liebe's 694
+  // (1.15%).
+  "kabale-und-liebe": await fromModule<number>("de/kabale-und-liebe", "CUT_LIMIT"),
+  // Two scenes end on a direction the print gives no stop ("(Ab)", "(Sie gehen ab)"), and the Convent's decree that
+  // Fouquier reads out is one sentence, cut at a comma: 3 of Dantons Tod's 517 (0.58%).
+  "dantons-tod": await fromModule<number>("de/dantons-tod", "CUT_LIMIT"),
+  // The last scene opens on a direction the print gives no stop, and Valerio's announcement of the two automata is one
+  // sentence, cut at a comma: 2 of Leonce und Lena's 247 (0.81%).
+  "leonce-und-lena": await fromModule<number>("de/leonce-und-lena", "CUT_LIMIT"),
+};
+/**
  * Works whose print opens quotations it seldom closes, so a passage may leave a 「 open, though every 」 in it still
  * closes a 「 before it (`node scripts/check-book.mjs <id> --unclosed-quotes`): 福翁自伝 opens reported speech with
  * 「 and seldom closes it (306 「, 14 」), as the 1899 book prints it.
@@ -132,7 +153,8 @@ const SHORT_TALES = new Set([
  * Short works: whole works shorter than the 250 passages a full text has, kept apart because their own units are
  * the natural passages (one 장 of 용비어천가 with its 漢詩, one 其 of 월인천강지곡, an article of 훈민정음) and
  * bundling them would make the order of their books a fixed rule, or because, cut at the usual size, they come to
- * fewer: short Japanese works with parts of their own (地獄変, たけくらべ, 桜の森の満開の下, おくのほそ道, 竹取物語).
+ * fewer: short Japanese works with parts of their own (地獄変, たけくらべ, 桜の森の満開の下, おくのほそ道, 竹取物語),
+ * Büchner's Leonce und Lena and Woyzeck, in their scenes, and Maupassant's Le Horla, in the dated entries of its diary.
  * Each has at least 100 passages as cut and 3 sections, its first and last passages within 2% of the ends (a
  * passage is up to 1% of such a work), and the length and median rules of its language
  * (`node scripts/check-book.mjs <id> --short`).
@@ -140,6 +162,7 @@ const SHORT_TALES = new Set([
 const SHORT_WORKS = new Set([
   "yongbieocheonga", "worincheongangjigok", "hunminjeongeum",
   "jigokuhen", "takekurabe", "sakura-no-mori-no-mankai-no-shita", "oku-no-hosomichi", "taketori-monogatari",
+  "leonce-und-lena", "woyzeck", "le-horla",
 ]);
 /**
  * The works whose text may hold errors, by the reason their card's warning sign gives (`caution`, which the build
@@ -147,8 +170,8 @@ const SHORT_WORKS = new Set([
  * Enjuiciamiento Criminal, whose Exposición de motivos was read so from the Gaceta; the Supreme Court opinions, whose
  * text the Caselaw Access Project made by OCR and did not proofread, and the two Japanese works built from the Diet's
  * record, which NDL machine-read from page images for the sessions up to 1998; and the seven Spanish transcriptions
- * that were not proofread against a printing and keep errors their modules record. A transcription merely typed in,
- * with no error known to remain, carries none.
+ * and the French Jean-Christophe that were not proofread against a printing and keep errors their modules record. A
+ * transcription merely typed in, with no error known to remain, carries none.
  */
 const CAUTIONS: Record<string, CautionReason> = {
   "el-sombrero-de-tres-picos": "ocr", "cartas-de-relacion": "ocr", "libro-de-la-vida": "ocr", "leyendas-becquer": "ocr",
@@ -156,6 +179,7 @@ const CAUTIONS: Record<string, CautionReason> = {
   "supreme-court": "machine-read", "anpo-1960": "machine-read", "shisei-hoshin-enzetsu": "machine-read",
   "la-vida-es-sueno": "unproofread", "el-juguete-rabioso": "unproofread", bolivar: "unproofread", "diario-de-a-bordo": "unproofread",
   "rinconete-y-cortadillo": "unproofread", "cuentos-de-la-selva": "unproofread", "constituciones-espanolas": "unproofread",
+  "jean-christophe": "unproofread",
 };
 /**
  * What Project Gutenberg's files add to a text: its name and site, and three asterisks (its *** START / *** END
@@ -692,6 +716,90 @@ describe("Spanish works", () => {
   });
 });
 
+describe("German works", () => {
+  const GERMAN = CATALOG.filter((w) => w.language === "de");
+  /**
+   * Shown only in the German interface, so metadata and citations are German, checked as the Spanish ones are: no
+   * other script is left in them, nor the English words the build's own kinds label sections with, and a description
+   * reads as German. The prints of the 18th and 19th centuries spell Act and Scene as English does ("Erster Act, 2.
+   * Scene: Eine Gasse", "Fünfter Act, Grablegung"), so those two count only as the build writes them, before a numeral
+   * ("Act I, Scene II").
+   */
+  const OTHER_SCRIPTS = /[\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+  const ENGLISH_LABELS = /\b(?:Chapter|Book|Part|Volume|Letter|Prologue|Epilogue|Beginning|Early|Middle|Late|Finale)\b|\b(?:Act|Scene) (?:[IVXLC]+|\d+)\b/;
+
+  it("lists the German works, by category", () => {
+    expect(GERMAN.map((w) => w.id).sort()).toEqual([
+      "dantons-tod", "der-biberpelz", "der-gestiefelte-kater", "der-zerbrochne-krug", "die-raeuber", "die-weber", "emilia-galotti",
+      "faust", "goetz-von-berlichingen", "iphigenie-auf-tauris", "kabale-und-liebe", "leonce-und-lena", "maria-stuart",
+      "minna-von-barnhelm", "nathan-der-weise", "wilhelm-tell", "woyzeck",
+    ]);
+    // So far every German work is a play.
+    expect(filterCatalog(GERMAN, "plays-epics")).toHaveLength(GERMAN.length);
+    // The German short works (SHORT_WORKS): Büchner's Leonce und Lena and Woyzeck, in their scenes. No German work is
+    // a short tale (SHORT_TALES).
+    expect(GERMAN.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual(["leonce-und-lena", "woyzeck"]);
+    expect(GERMAN.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id)).toEqual([]);
+  });
+
+  it.each(GERMAN.map((w) => [w.id, w] as const))("%s: metadata and citations are in German", (id, work) => {
+    const labels = read(id).sections.map(([, label]) => label);
+    for (const field of [work.title, work.author, work.description, ...work.books, ...labels]) expect(field, id).not.toMatch(OTHER_SCRIPTS);
+    for (const field of [...work.books, ...labels]) expect(field, id).not.toMatch(ENGLISH_LABELS);
+    for (const field of [work.title, work.author, work.description]) expect(field, id).toMatch(/\p{Script=Latin}/u);
+    // A description is a German sentence: it has German's articles and prepositions, and none of English's.
+    expect(work.description, id).toMatch(/\b(?:der|die|das|den|dem|des|und|von|vom|zum|zur|im|mit|bis)\b/);
+    expect(work.description, id).not.toMatch(/\b(?:the|and|of|with)\b/i);
+    expect(work.englishTitle, id).toMatch(/\p{L}/u);
+  });
+});
+
+describe("French works", () => {
+  const FRENCH = CATALOG.filter((w) => w.language === "fr");
+  /**
+   * Shown only in the French interface, so metadata and citations are French, checked as the Spanish ones are. French
+   * shares Volume, Prologue, Épilogue and Finale with English, and an older print sets a capital without its accent (the
+   * "A Sicca" of Salammbô), so those are not looked for, and Act and Scene only as the build writes them, before a
+   * numeral ("Act I, Scene II", where French cites "Acte I, scène 2").
+   */
+  const OTHER_SCRIPTS = /[\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+  const ENGLISH_LABELS = /\b(?:Chapter|Book|Part|Letter|Beginning|Early|Middle|Late)\b|\b(?:Act|Scene) (?:[IVXLC]+|\d+)\b/;
+
+  it("lists the French works, by category", () => {
+    expect(FRENCH.map((w) => w.id).sort()).toEqual([
+      "a-rebours", "bouvard-et-pecuchet", "contes-de-la-becasse", "de-la-terre-a-la-lune", "eugenie-grandet", "gobseck",
+      "illusions-perdues", "jean-christophe", "l-education-sentimentale", "la-cousine-bette", "la-maison-tellier",
+      "la-peau-de-chagrin", "le-colonel-chabert", "le-cousin-pons", "le-dernier-jour-d-un-condamne", "le-horla", "le-pere-goriot",
+      "le-tour-du-monde-en-quatre-vingts-jours", "les-travailleurs-de-la-mer", "madame-bovary", "notre-dame-de-paris", "salammbo",
+      "splendeurs-et-miseres-des-courtisanes", "trois-contes", "vingt-mille-lieues-sous-les-mers",
+    ]);
+    expect(filterCatalog(FRENCH, "novels").map((w) => w.id).sort()).toEqual([
+      "a-rebours", "bouvard-et-pecuchet", "de-la-terre-a-la-lune", "eugenie-grandet", "gobseck", "illusions-perdues",
+      "jean-christophe", "l-education-sentimentale", "la-cousine-bette", "la-peau-de-chagrin", "le-colonel-chabert", "le-cousin-pons",
+      "le-dernier-jour-d-un-condamne", "le-horla", "le-pere-goriot", "le-tour-du-monde-en-quatre-vingts-jours",
+      "les-travailleurs-de-la-mer", "madame-bovary", "notre-dame-de-paris", "salammbo", "splendeurs-et-miseres-des-courtisanes",
+      "vingt-mille-lieues-sous-les-mers",
+    ]);
+    // Story collections sit with the series, as the Spanish ones do.
+    expect(filterCatalog(FRENCH, "series-canons").map((w) => w.id).sort()).toEqual(["contes-de-la-becasse", "la-maison-tellier", "trois-contes"]);
+    // The French short works (SHORT_WORKS): Le Horla, in the dated entries of its diary. No French work is a short tale
+    // (SHORT_TALES).
+    expect(FRENCH.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id)).toEqual(["le-horla"]);
+    expect(FRENCH.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id)).toEqual([]);
+  });
+
+  it.each(FRENCH.map((w) => [w.id, w] as const))("%s: metadata and citations are in French", (id, work) => {
+    const labels = read(id).sections.map(([, label]) => label);
+    for (const field of [work.title, work.author, work.description, ...work.books, ...labels]) expect(field, id).not.toMatch(OTHER_SCRIPTS);
+    for (const field of [...work.books, ...labels]) expect(field, id).not.toMatch(ENGLISH_LABELS);
+    for (const field of [work.title, work.author, work.description]) expect(field, id).toMatch(/\p{Script=Latin}/u);
+    // A description is a French sentence: it has French's articles and prepositions, and none of English's.
+    expect(work.description, id).toMatch(/\b(?:de|du|des|le|la|les|et|en|au|aux|un|une)\b/);
+    expect(work.description, id).not.toMatch(/\b(?:the|and|of|with)\b/i);
+    expect(work.englishTitle, id).toMatch(/\p{L}/u);
+  });
+});
+
 describe("Old Hangul works", () => {
   /** What src/assets/fonts/old-hangul.woff2 covers, written beside it by scripts/fonts/old-hangul.py. */
   const font = JSON.parse(readFileSync(new URL("../assets/fonts/old-hangul.json", import.meta.url), "utf8")) as { characters: string };
@@ -1102,8 +1210,9 @@ describe("no cut-off sentences across the catalog", () => {
     // character's thoughts on clause after clause: the cuts at a comma in its sentences longer than a
     // card, with a few lead-ins whose speech did not fit and the tanka it sets without a mark, end 56 of
     // its 8,733 passages as cut mid-sentence (0.64%), under its own module's limit too. Some Spanish works cut more
-    // of their long sentences at a comma than the rest may (CUT_LIMITS_ES).
-    const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : id === "fukuo-jiden" ? FUKUO_JIDEN_CUT_LIMIT : id === "genji-monogatari" ? GENJI_MONOGATARI_CUT_LIMIT : (CUT_LIMITS_ES[id] ?? 0.005);
+    // of their long sentences at a comma than the rest may (CUT_LIMITS_ES), and so do four German plays, whose prints
+    // also end a few speeches without a stop (CUT_LIMITS_DE).
+    const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : id === "fukuo-jiden" ? FUKUO_JIDEN_CUT_LIMIT : id === "genji-monogatari" ? GENJI_MONOGATARI_CUT_LIMIT : (CUT_LIMITS_ES[id] ?? CUT_LIMITS_DE[id] ?? 0.005);
     const share = cut.length / unitCountOf(id);
     expect(share, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
   });
@@ -1168,6 +1277,24 @@ describe("no cut-off sentences across the catalog", () => {
       naufragios: 0.16,
       "historia-verdadera-de-la-conquista": 0.35,
       "cartas-de-relacion": 0.25,
+      // French works whose sentences longer than a card groupCut (scripts/lib/sources/long-sentences.mjs) cuts at their
+      // clauses, as it cuts the Spanish ones, so the next passage opens on the clause in lower case; each limit is a
+      // little over its share as cut. Huysmans runs des Esseintes' reviews of his Latin and modern authors, his
+      // perfumes and his books on through semicolons: 71 of À rebours' 1,407 passages (5.0%).
+      "a-rebours": 0.055,
+      // Hugo's descriptions run on through semicolons and commas, of Paris above all (16 of the cuts fall in "Paris à
+      // vol d'oiseau"), and of the Channel Islands and the sea: 34 of Notre-Dame de Paris' 4,367 (0.78%), 39 of Les
+      // Travailleurs de la mer's 3,864 (1.01%); and the Préface of Le Dernier Jour d'un condamné pleads in periods of
+      // the same kind: 4 of its 877 (0.46%).
+      "notre-dame-de-paris": 0.008,
+      "les-travailleurs-de-la-mer": 0.011,
+      "le-dernier-jour-d-un-condamne": 0.005,
+      // Aronnax lists the shells of the Nautilus's collection and the fishes it passes in sentences of many commas: 23
+      // of Vingt mille lieues sous les mers' 3,780 (0.61%).
+      "vingt-mille-lieues-sous-les-mers": 0.007,
+      // Godeschal's dictated requête is one sentence of some 1,100 characters with no semicolon or colon, cut twice at
+      // a comma: 2 of Le Colonel Chabert's 580 (0.34%).
+      "le-colonel-chabert": 0.004,
     };
     const limit = limits[id] ?? 0.003;
     const share = lower.length / unitCountOf(id);

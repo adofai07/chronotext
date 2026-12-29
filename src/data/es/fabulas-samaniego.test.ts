@@ -45,6 +45,21 @@ const passageWith = (needle: string) => {
 /** The passages of the fable labelled `label`, in order. */
 const fable = (label: string) => book.passages.filter(([section]) => book.sections[section][1] === label).map(([, , text]) => text);
 
+/** True when `passages` are `asCut` in order, some neighbours joined into one with a line break between them (a review's merge). */
+const joinedFrom = (asCut: string[], passages: string[]) => {
+  let at = 0;
+  const runs = passages.every((text) => {
+    for (let end = at + 1; end <= asCut.length; end++) {
+      if (asCut.slice(at, end).join("\n") === text) {
+        at = end;
+        return true;
+      }
+    }
+    return false;
+  });
+  return runs && at === asCut.length;
+};
+
 describe("Fábulas (fabulas-samaniego)", () => {
   it("is the nine books", () => {
     expect(book.id).toBe("fabulas-samaniego");
@@ -96,14 +111,16 @@ describe("Fábulas (fabulas-samaniego)", () => {
   });
 
   it("keeps each fable's lines, its moral and the dedications, and no passage runs from one fable into the next", () => {
-    expect(fable("2. La Cigarra y la Hormiga")).toEqual([
+    // A fable's passages as cut; a review may join neighbours, a line break between them, as the fable's lines run on.
+    const cigarra = [
       "Cantando la Cigarra,\nPasó el verano entero\nSin hacer provisiones\nAllá para el invierno.\nLos fríos la obligaron\nÁ guardar el silencio,\nY á acogerse al abrigo\nDe su estrecho aposento.",
       "Vióse desproveída\nDel preciso sustento,\nSin mosca, sin gusano,\nSin trigo, sin centeno.",
       "Habitaba la Hormiga\nAllí tabique en medio,\nY con mil expresiones\nDe atención y respeto\nLa dijo:—Doña Hormiga,\nPues que en vuestros graneros\nSobran las provisiones\nPara vuestro alimento,\nPrestad alguna cosa\nCon que viva este invierno\nEsta triste Cigarra,\nQue alegre en otro tiempo,\nNunca conoció el daño,\nNunca supo temerlo.",
       "No dudéis en prestarme,\nQue fielmente prometo\nPagaros con ganancias,\nPor el nombre que tengo.—\nLa codiciosa Hormiga\nRespondió con denuedo,\nOcultando á la espalda\nLas llaves del granero:\n—¡Yo prestar lo que gano\nCon un trabajo inmenso!",
       "Díme pues, holgazana,\n¿Qué has hecho en el buen tiempo?\n—Yo, dijo la Cigarra,\nÁ todo pasajero\nCantaba alegremente\nSin cesar ni un momento.",
       "—¡Hola! ¿conque cantabas\nCuando yo andaba al remo?\nPues ahora que yo como,\nBaila ¡pese á tu cuerpo!",
-    ]);
+    ];
+    expect(joinedFrom(cigarra, fable("2. La Cigarra y la Hormiga"))).toBe(true);
     expect(fable("6. El León vencido por el Hombre")).toEqual([
       "Cierto artífice pintó\nUna lucha, en que valiente,\nUn Hombre tan solamente\nÁ un horrible León venció.\nOtro León que el cuadro vió,\nSin preguntar por su autor,\nEn tono despreciador\nDijo: Bien se deja ver\nQue es pintar como querer;\nY no fué león el pintor.",
     ]);

@@ -69,6 +69,8 @@ describe("PassageText", () => {
     // A direction in parentheses after the name stays in the text, after the name set apart.
     expect(render("ALTE (zu den Bürgermädchen). Ey! wie geputzt! das schöne junge Blut!")).toContain('<span class="micro mr-1.5 font-extrabold">ALTE</span>(zu den Bürgermädchen). Ey! wie geputzt!');
     expect(speakers("ZWEYTER SCHÜLER (zum ersten.) Nicht so geschwind! dort hinten kommen zwey,")).toEqual(["ZWEYTER SCHÜLER"]);
+    // A direction followed by a colon, and a speech that is only a direction.
+    expect(speakers("ROSALIE (singt): Ach, wie ist es möglich dann.\nJÄGER (spuckt aus).")).toEqual(["ROSALIE", "JÄGER"]);
     // Not a name in mixed case before its direction, a direction with no text after it, a lone letter, or und between words in lower case.
     expect(speakers("Mephistopheles (allein). Habe nun.\nFAUST (allein)\nA (leise). Ja.\nDas und jenes. Ja.")).toEqual([]);
   });

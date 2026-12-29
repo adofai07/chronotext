@@ -27,7 +27,8 @@
 // azul; Robert's letter in La muerte de la emperatriz de la China, set indented, keeps its paragraphs on lines of
 // their own; the text after either starts a new line. Each is a block for groupBlocks (scripts/works/es/
 // _prose-verse.mjs), which groups them with groupCut and gives each passage back its line breaks. A scene break (the
-// print's asterisks, between the movements of a tale or a poem) ends a passage.
+// print's asterisks, between the movements of a tale or a poem) ends a passage, and the passage after it is marked as
+// opening after a hard break (`breakBefore`), which no merge crosses (reviewable in scripts/lib/review.mjs).
 //
 // Sections: a tale is cited by its title, which the citation shows once; En Chile's pictures and the Medallones by
 // the print's numbers and their titles ("8. Un retrato de Watteu", as the print spells it); the poems of El año
@@ -189,13 +190,17 @@ export function pieces(text) {
 const scenes = (items) =>
   items.reduce((runs, item) => (item === BREAK ? runs.push([]) : runs.at(-1).push(item), runs), [[]]).filter((run) => run.length);
 
-/** One book's units, section by section and scene by scene; groupBlocks throws if any text is left out. */
+/**
+ * One book's units, section by section and scene by scene, each scene after the first after a hard break; groupBlocks
+ * throws if any text is left out.
+ */
 export function pieceUnits({ book, sections }, helpers, quoteStyle) {
   return sections.flatMap(({ label, items }) =>
-    scenes(items).flatMap((run) =>
-      groupBlocks(run.map((block, i) => (i === 0 ? { ...block, before: " " } : block)), helpers, { what: `azul: ${book}, ${label}`, quoteStyle, fragments: "before" }).map((unit) => ({
+    scenes(items).flatMap((run, s) =>
+      groupBlocks(run.map((block, i) => (i === 0 ? { ...block, before: " " } : block)), helpers, { what: `azul: ${book}, ${label}`, quoteStyle, fragments: "before" }).map((unit, i) => ({
         section: label,
         ...unit,
+        ...(s > 0 && i === 0 ? { breakBefore: true } : {}),
       })),
     ),
   );

@@ -137,12 +137,13 @@ describe("La vida es sueño (la-vida-es-sueno)", () => {
   it("ends every passage on a sentence but where a long speech is cut at a line or a speech breaks off, with its quotation marks paired", () => {
     // Clotaldo's sentence to Segismundo in Jornada II, Escena III is longer than a card, so his speech is cut where a
     // line ends on a comma; Estrella's greeting in Escena V ends on a comma in the transcription, and Rosaura's speech
-    // in Jornada III, Escena VIII unpunctuated.
-    expect(texts.filter((text) => !endsComplete(text.trim(), "es")).map((text) => text.slice(-30))).toEqual([
-      "ido\nA la inclemencia del hado,",
-      "nte\nPor siglos, y no por años,",
-      "ro, cuanto\nVa de dar á recibir",
-    ]);
+    // in Jornada III, Escena VIII unpunctuated. A review may join Clotaldo's speech again where it was cut: it then
+    // reads as one, his name before it once (the next passage records the name it repeats; speechSeams in
+    // scripts/lib/repeats.mjs).
+    const cut = texts.filter((text) => !endsComplete(text.trim(), "es")).map((text) => text.slice(-30));
+    expect(["ido\nA la inclemencia del hado,", "nte\nPor siglos, y no por años,", "ro, cuanto\nVa de dar á recibir"]).toEqual(expect.arrayContaining(cut));
+    expect(passageWith("A la inclemencia del hado,")).toMatch(/A la inclemencia del hado,(?:$|\nQue mil tragedias consiente\n)/);
+    expect(texts.filter((text) => text.includes("\nCLOTALDO. Que mil tragedias consiente"))).toEqual([]);
     for (const text of texts) {
       expect(quotesUnpaired(text, "es"), text).toBe(false);
       expect(count(text, /“/g), text).toBe(count(text, /”/g));
@@ -154,7 +155,8 @@ describe("La vida es sueño (la-vida-es-sueno)", () => {
     const { playScenes } = await load<Module>("../../../scripts/works/es/la-vida-es-sueno.mjs");
     const pages = PAGES.map((page) => ({ html: (JSON.parse(readFileSync(page, "utf8")) as { parse: { text: string } }).parse.text }));
     const speeches = playScenes(pages).flatMap((scene) => scene.speeches);
-    // Each passage names the speaker of each speech it holds, and of the speech it opens inside.
+    // Each passage names the speaker of each speech it holds, and of the speech it opens inside (once, where a review
+    // joined a speech cut across two passages).
     const words = all.replace(new RegExp(`(^|\\n)(?:${SPEAKERS.join("|")})\\. `, "g"), "$1");
     expect(bare(words)).toBe(bare(speeches.flatMap((speech) => speech.lines).join("")));
   });

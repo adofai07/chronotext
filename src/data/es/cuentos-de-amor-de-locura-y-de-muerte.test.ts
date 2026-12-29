@@ -86,9 +86,20 @@ describe("Cuentos de amor de locura y de muerte (cuentos-de-amor-de-locura-y-de-
   });
 
   it("keeps the letters and notes the stories quote on lines of their own", () => {
-    expect(passageWith("Octavio: Lidia está bastante enferma")).toMatch(/recibió una esquela:\n"Octavio: Lidia está bastante enferma, y sólo su presencia podría calmarla\.\nMaría S\. de Arrizabalaga\."$/);
-    expect(passageWith("Luis María Funes.")).toMatch(/^Muy suyo\nLuis María Funes\.\nAquí ha comenzado mi sorpresa\./);
-    expect(passageWith("Delirio de nuevo.")).toMatch(/del bendito Ayestarain:\nDelirio de nuevo\. Venga en seguida\.$/);
+    // The text after a note starts a new line, where a review joins it to the note's passage.
+    expect(passageWith("Octavio: Lidia está bastante enferma")).toMatch(
+      /recibió una esquela:\n"Octavio: Lidia está bastante enferma, y sólo su presencia podría calmarla\.\nMaría S\. de Arrizabalaga\."(?:$|\nEra una treta, no tenía duda\.)/,
+    );
+    // Funes's card runs "…iré a verlo antes. Muy suyo" on one line of the print, its signature on the next.
+    expect(passageWith("Luis María Funes.")).toMatch(/(?:^|Si tengo tiempo iré a verlo antes\. )Muy suyo\nLuis María Funes\.\nAquí ha comenzado mi sorpresa\./);
+    expect(passageWith("Delirio de nuevo.")).toMatch(/del bendito Ayestarain:\nDelirio de nuevo\. Venga en seguida\.(?:$|\n)/);
+  });
+
+  it("ends a passage at each scene break, which no review's merge crosses", () => {
+    // Padilla's story of Inés ends, and the frame takes up again after the print's asterisks (the module marks the
+    // passage after them, `breakBefore`).
+    expect(passageWith("—¡Es demasiado tarde!").endsWith("—No, no...—me respondió.—¡Es demasiado tarde!")).toBe(true);
+    expect(passageWith("Padilla se detuvo.").startsWith("Padilla se detuvo.")).toBe(true);
   });
 
   it("keeps the text clean, in the print's spelling: no markup, NFC, a card's length", () => {

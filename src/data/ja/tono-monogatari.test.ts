@@ -72,8 +72,12 @@ describe("遠野物語 (tono-monogatari)", () => {
   });
 
   it("sets the song of tale 119 verse by verse, under the headings of its parts", () => {
-    const song = section("119").slice(1);
-    expect(section("119")[0]).toBe("遠野郷の獅子踊に古くより用いたる歌の曲あり。村により人によりて少しずつの相異あれど、自分の聞きたるは次のごとし。百年あまり以前の筆写なり。");
+    // The prose that opens the tale, a passage as cut, which a review may join to the song's first part, the part's
+    // heading on the line below it.
+    const intro = "遠野郷の獅子踊に古くより用いたる歌の曲あり。村により人によりて少しずつの相異あれど、自分の聞きたるは次のごとし。百年あまり以前の筆写なり。";
+    const [first, ...rest] = section("119");
+    expect(first === intro || first.startsWith(`${intro}\n${SONG[0]}\n`)).toBe(true);
+    const song = first === intro ? rest : [first.slice(intro.length + 1), ...rest];
     expect(song.map((text) => text.split("\n")[0]).filter((line) => !line.startsWith("一\u3000"))).toEqual(SONG);
     for (const text of song) for (const line of text.split("\n")) expect(SONG.includes(line) || line.startsWith("一\u3000"), line).toBe(true);
     expect(song[0]).toBe("橋ほめ\n一\u3000まゐり来て此橋を見申せや、いかなもをざは蹈みそめたやら、わだるがくかいざるもの\n一\u3000此御馬場を見申せや、杉原七里大門まで");

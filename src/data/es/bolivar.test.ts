@@ -71,7 +71,8 @@ describe("Cartas, discursos y proclamas (bolivar)", () => {
     expect(of("Carta de Jamaica")[0].startsWith("CONTESTACIÓN DE UN AMERICANO MERIDIONAL A UN CABALLERO DE ESTA ISLA\nKingston, 6 de septiembre de 1815.\nMe apresuro a contestar")).toBe(true);
     expect(of("Carta de Jamaica").at(-1)!.endsWith("capaz de ilustrar a Vd. en la materia.\nSoy de Vd. &. &. &.")).toBe(true);
     expect(of("Discurso de Angostura")[0].startsWith("Señor. ¡dichoso el ciudadano")).toBe(true);
-    expect(of("Discurso de Angostura").at(-1)).toBe("Señor, empezad vuestras funciones: yo he terminado las mías.");
+    // Its last sentence, a passage as cut, which a review may join to the petition before it.
+    expect(of("Discurso de Angostura").at(-1)).toMatch(/(?:^|la igualdad y la libertad\. )Señor, empezad vuestras funciones: yo he terminado las mías\.$/);
     expect(of("Discurso en Bolivia")[0].startsWith("¡Legisladores! Al ofreceros el Proyecto de Constitución para Bolivia")).toBe(true);
     expect(of("Discurso en Bolivia").at(-1)!.endsWith("en la calma que ha dejado la tempestad de la Guerra.\nLima, 25 de mayo de 1826.")).toBe(true);
     expect(of("Última proclama")[0].startsWith("SIMON BOLIVAR\nLibertador presidente, etc., etc., etc.\n¡Colombianos!\nHabéis presenciado mis esfuerzos")).toBe(true);

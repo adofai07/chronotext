@@ -139,9 +139,10 @@ describe("La Santa Biblia, Reina-Valera 1909 (reina-valera-1909)", () => {
     // A passage ends on a verse, and where a sentence runs on over more verses than a card holds, on a verse that ends
     // on a comma: the lists of towns, families and forebears (Josué 15, Esdras 10, Nehemías 7 and 10, the genealogy of
     // San Lucas 3) and the long periods of 2 Reyes 17, Ezequiel 36, Hechos 15 and Efesios 1; and in the Benedictus
-    // (San Lucas 1:67–74), one sentence over thirteen verses, on a verse with no mark. 12 of 19,224.
-    const cut = passages.filter((p) => !endsComplete(p.text.trim(), "es")).map((p) => `${p.chapter}${p.from}–${p.to}`);
-    expect(cut).toEqual([
+    // (San Lucas 1:67–74), one sentence over thirteen verses, on a verse with no mark. 12 of 19,224 as cut; a review may
+    // join such a passage to the one before it, which ends it on the same verse, or to the one after, which ends it
+    // where the sentence does (Nehemías 7:46–53 and 10:14–21 are so joined).
+    const asCut = [
       "Josué 15:20–27",
       "2 Reyes 17:7–10",
       "Esdras 10:33–40",
@@ -154,7 +155,10 @@ describe("La Santa Biblia, Reina-Valera 1909 (reina-valera-1909)", () => {
       "Hechos 15:22–25",
       "Efesios 1:3–9",
       "Efesios 1:15–20",
-    ]);
+    ];
+    const ends = (range: string) => range.replace(/\d+–(?=\d+$)/, "");
+    const cut = passages.filter((p) => !endsComplete(p.text.trim(), "es")).map((p) => `${p.chapter}${p.to}`);
+    expect(asCut.map(ends)).toEqual(expect.arrayContaining(cut));
     expect(new Set(texts).size).toBe(texts.length);
   });
 });

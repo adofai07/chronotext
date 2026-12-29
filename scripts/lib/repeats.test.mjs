@@ -1,8 +1,11 @@
 // Tests for the quotation marks joinUnits (scripts/lib/repeats.mjs) drops where two units a work cut inside a
-// quotation are joined again, by language. The joins themselves are tested in ingest.test.mjs.
+// quotation are joined again, by language; for what a play's passages record so that a merge reads a speech cut across
+// two of them as one (speechSeams); and for the hard breaks no verbatim repeat's merge crosses. The joins themselves are
+// tested in ingest.test.mjs.
 
 import { describe, expect, it } from "vitest";
-import { REOPEN, joinUnits, mergeRepeats } from "./repeats.mjs";
+import { groupPlayLines } from "./chunker.mjs";
+import { REOPEN, joinUnits, joinable, mergeRepeats, speechSeams } from "./repeats.mjs";
 
 const unit = (text, extra = {}) => ({ bookIndex: 0, section: "1", text, ...extra });
 
@@ -51,5 +54,125 @@ describe("joinUnits by language", () => {
     expect(merged("de")).toEqual(["»Nimmermehr, sprach er.«", "Der Rabe. »Nimmermehr!«"]);
     expect(merged("es")[0]).toBe("»Nimmermehr,« »sprach er.«");
     expect(mergeRepeats(units, { maxLength: 300, sentences: { lang: "es" }, lang: "de" }).units[0].text).toBe("»Nimmermehr, sprach er.«");
+  });
+});
+
+describe("a play's speech cut across passages", () => {
+  // The Comendador's speech in Fuenteovejuna, Act I, cut where a line ends on a comma.
+  const comendador = [
+    "Gran maestre don Rodrigo", "Téllez Girón, que a tan alto", "lugar os trajo el valor", "de aquel vuestro padre claro,", "que, de ocho años, en vos",
+    "renunció su maestrazgo,", "que después por más seguro", "juraron y confirmaron", "reyes y comendadores,", "dando el pontífice santo",
+    "Pío segundo sus bulas,", "y después las suyas Paulo", "para que don Juan Pacheco,", "gran maestre de Santiago,", "fuese vuestro coadjutor.",
+  ];
+  const speeches = [
+    { speaker: "COMENDADOR", lines: comendador },
+    { speaker: "MAESTRE", lines: ["Decid que ya lo estoy, ya."] },
+    // Two speeches of one speaker in a row (a stage direction between them): the second keeps its name.
+    { speaker: "MAESTRE", lines: ["¡Vitoria por los reyes de Castilla!"] },
+  ];
+  const units = (passages, list) => speechSeams(passages, list).map((seams, i) => unit(passages[i], seams));
+
+  it("records the speaker's name a cut set again, and joinUnits drops it", () => {
+    const passages = groupPlayLines(speeches, { lang: "es" });
+    expect(passages).toHaveLength(2);
+    expect(passages[1].startsWith("COMENDADOR. y después las suyas Paulo\n")).toBe(true);
+    const [a, b] = units(passages, speeches);
+    expect(a).toEqual(unit(passages[0]));
+    expect(b).toEqual(unit(passages[1], { speaker: "COMENDADOR. ", joinBefore: "\n" }));
+    const joined = joinUnits(a, b, "\n").text;
+    expect(joined).toContain("Pío segundo sus bulas,\ny después las suyas Paulo\n");
+    expect(joined.match(/COMENDADOR\. /g)).toHaveLength(1);
+    expect(joined.endsWith("coadjutor.\nMAESTRE. Decid que ya lo estoy, ya.\nMAESTRE. ¡Vitoria por los reyes de Castilla!")).toBe(true);
+    // Without the record the name stays, as it did before.
+    expect(joinUnits(unit(passages[0]), unit(passages[1]), "\n").text).toContain("bulas,\nCOMENDADOR. y después");
+  });
+
+  it("puts back the space a speech in prose was cut at, and drops the marks a quotation cut across passages took", () => {
+    const sentence = (n) => `Esta es la frase ${n} de un parlamento muy largo, que sigue y sigue sin cesar, con muchas palabras de relleno`;
+    const prose = [{ speaker: "CELESTINA", lines: [`${[1, 2, 3, 4, 5, 6].map(sentence).join(", ")}.`] }];
+    const passages = groupPlayLines(prose, { lang: "es", proseWidth: 120 });
+    expect(passages.length).toBeGreaterThan(1);
+    const pieces = units(passages, prose);
+    expect(pieces.slice(1).every((piece) => piece.speaker === "CELESTINA. " && piece.joinBefore === " ")).toBe(true);
+    expect(pieces.reduce((block, next) => joinUnits(block, next, "\n")).text).toBe(`CELESTINA. ${prose[0].lines[0]}`);
+    // A song quoted in «» over two passages: closed at the end of the first and reopened after the name.
+    const song = [{ speaker: "MÚSICOS", lines: ["«Al val de Fuente Ovejuna", "la niña en cabellos baja;", "el caballero la sigue", "de la cruz de Calatrava.", "Entre las ramas se esconde,", "de vergonzosa y turbada;", "fingiendo que no le ha visto,", "pone delante las ramas.", "¿Para qué te ascondes,", "niña gallarda?", "Que mis linces deseos", "paredes pasan.»"] }];
+    const verses = groupPlayLines(song, { lang: "es" });
+    const [first, second] = units(verses, song);
+    expect([first.closes, second.opens, second.speaker]).toEqual(["»", "«", "MÚSICOS. "]);
+    expect(joinUnits(first, second, "\n").text).toBe(`MÚSICOS. ${song[0].lines.join("\n")}`);
+  });
+
+  it("runs on, with a space, a line the language's plays run on after the line before", () => {
+    // groupPlayLines runs an English line that opens in lower case on after the one before it (runsOn).
+    const lines = [
+      "Now is the winter of our discontent", "made glorious summer by this sun of York;", "And all the clouds that lour'd upon our house", "in the deep bosom of the ocean buried,",
+      "Now are our brows bound with victorious wreaths,", "our bruised arms hung up for monuments,", "Our stern alarums changed to merry meetings,", "our dreadful marches to delightful measures,",
+      "Grim-visaged war hath smooth'd his wrinkled front,", "and now, instead of mounting barded steeds", "To fright the souls of fearful adversaries,", "he capers nimbly in a lady's chamber",
+      "To the lascivious pleasing of a lute,", "and all of this is but a long sentence for the test,", "Which runs and runs and never seems to end,", "until at last it stops right here.",
+    ];
+    const gloucester = [{ speaker: "GLOUCESTER", lines }];
+    const passages = groupPlayLines(gloucester, { lang: "en" });
+    const seams = speechSeams(passages, gloucester, { runsOn: (line) => /^[a-z]/.test(line) });
+    expect(seams.map((seam) => seam.joinBefore)).toEqual([undefined, "\n", " "]);
+    const whole = groupPlayLines(gloucester, { lang: "en", max: 2000, maxLines: 20, sentenceMax: 2000, sentenceMaxLines: 20 });
+    expect(passages.map((text, i) => unit(text, seams[i])).reduce((block, next) => joinUnits(block, next, "\n")).text).toBe(whole[0]);
+  });
+
+  it("takes a speech with no words, in a passage of its own or after another speech", () => {
+    // Woyzeck's last scene ends on the doctor's row of dashes, which holds no letter to read the passage by.
+    const dashes = "— — — — — — — —";
+    const scene = [
+      { speaker: "RICHTER", lines: ["Ein guter Mord, ein ächter Mord, ein schöner Mord."] },
+      { speaker: "ARZT", lines: [dashes] },
+    ];
+    expect(speechSeams(["RICHTER. Ein guter Mord, ein ächter Mord, ein schöner Mord.", `ARZT. ${dashes}`], scene)).toEqual([{}, {}]);
+    expect(speechSeams([`RICHTER. Ein guter Mord, ein ächter Mord, ein schöner Mord.\nARZT. ${dashes}`], scene)).toEqual([{}]);
+    expect(speechSeams([`ARZT. ${dashes}\nRICHTER. Ein guter Mord, ein ächter Mord, ein schöner Mord.`], [...scene].reverse())).toEqual([{}]);
+    // A mark the cut added at the passage's end, after the row, is read as one.
+    expect(speechSeams([`RICHTER. „Ein guter Mord.\nARZT. ${dashes}“`], [{ speaker: "RICHTER", lines: ["„Ein guter Mord."] }, scene[1]])).toEqual([{ closes: "“" }]);
+    expect(() => speechSeams([`ARZT. — —`], [scene[1]])).toThrow(/holds no words/);
+  });
+
+  it("throws where the passages do not hold the speeches", () => {
+    const passages = groupPlayLines(speeches, { lang: "es" });
+    expect(() => speechSeams(passages, speeches.slice(0, 2))).toThrow(/does not follow MAESTRE's speech/);
+    expect(() => speechSeams([passages[0].replace("Rodrigo", "Diego"), passages[1]], speeches)).toThrow(/does not follow COMENDADOR's speech/);
+    expect(() => speechSeams(passages.slice(0, 1), speeches)).toThrow(/leaves speeches out/);
+  });
+});
+
+describe("a hard break", () => {
+  it("is never crossed by a verbatim repeat's merge", () => {
+    const refrain = "¡Oh, amada mía! Es el dulce\ntiempo de la primavera.";
+    const units = [
+      unit("Amada, ven. El gran bosque\nes nuestro templo."),
+      unit(refrain, { joinBefore: "\n" }),
+      unit("Mira: en tus ojos los míos:\nda al viento la cabellera.", { breakBefore: true }),
+      unit("Yo voy a decirte rimas,\ntú vas a escuchar risueña.", { breakBefore: true }),
+      unit(refrain, { joinBefore: "\n" }),
+    ];
+    const merged = mergeRepeats(units, { maxLength: 300, sentences: { lang: "es" } }).units.map((u) => u.text);
+    expect(merged).toEqual([`Amada, ven. El gran bosque\nes nuestro templo.\n${refrain}`, units[2].text, `${units[3].text}\n${refrain}`]);
+    // Unmarked, the first refrain could join the movement after it.
+    const open = mergeRepeats(units.map(({ breakBefore, ...rest }) => rest), { maxLength: 300, sentences: { lang: "es" } }).units;
+    expect(open).toHaveLength(3);
+  });
+});
+
+describe("marks a cut added", () => {
+  it("are never left inside a block by a verbatim repeat's merge", () => {
+    const unit = (text, extra = {}) => ({ bookIndex: 0, section: "1", text, ...extra });
+    // The repeated line could join either neighbour; the one after it reopens a quotation the line never closed.
+    const units = [unit("Il partit."), unit("Encore."), unit("«\u202FEncore\u202F», dit-il.", { opens: "«\u202F" }), unit("Encore.")];
+    const { units: out } = mergeRepeats(units, { lang: "fr" });
+    expect(out.map((u) => u.text)).toEqual(["Il partit. Encore.", "«\u202FEncore\u202F», dit-il. Encore."]);
+  });
+
+  it("reopen only what the unit before closed with marks of its own (joinable)", () => {
+    expect(joinable({ text: "a" }, { text: "b" })).toBe(true);
+    expect(joinable({ text: "„a“", closes: "“" }, { text: "„b“", opens: "„" })).toBe(true);
+    expect(joinable({ text: "a" }, { text: "„b“", opens: "„" })).toBe(false);
+    expect(joinable({ text: "FAUST. a" }, { text: "FAUST. „b“", opens: "„", speaker: "FAUST. " })).toBe(false);
   });
 });

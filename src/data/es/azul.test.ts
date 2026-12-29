@@ -91,6 +91,15 @@ describe("Azul... (azul)", () => {
     expect(all).not.toContain("Hong Kon»");
   });
 
+  it("ends a passage at each scene break, which no review's merge crosses", () => {
+    // El Rey Burgués is told in short movements between the print's asterisks: the poet's plea opens one (the module
+    // marks the passage after a break, `breakBefore`).
+    expect(passageWith("—Habla y comerás. Comenzó:").endsWith("—Habla y comerás. Comenzó:")).toBe(true);
+    expect(passageWith("Señor, ha tiempo que yo canto el verbo del porvenir").startsWith("Señor, ha tiempo que yo canto el verbo del porvenir")).toBe(true);
+    // Autumnal's last movement, its first line a line of its own.
+    expect(passageWith("¡Oh; nunca,").startsWith("¡Oh; nunca,\nPiérides, diréis las sacras dichas")).toBe(true);
+  });
+
   it("keeps the text clean, in the print's spelling: no markup, NFC, a card's length", () => {
     for (const text of texts) {
       expect(text, text).not.toMatch(markupFor("es"));
