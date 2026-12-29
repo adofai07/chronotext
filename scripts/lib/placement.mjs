@@ -24,11 +24,14 @@ export const PLACEMENT_ROUNDS = 8;
 export const placementKey = (title, previous, text, next) =>
   createHash("sha1").update(JSON.stringify([PLACEMENT_VERSION, title, previous, text, next])).digest("hex");
 
-/** Reads the placement cache (JSON lines of { key, placeable, join, reason, … }) into a Map by key. */
+/**
+ * Reads the placement cache (JSON lines of { key, placeable, join, reason, … }) into a Map by key. As for
+ * loadReviews, the text after the last newline may be a line still being written, and is left for the next read.
+ */
 export function loadPlacements(file) {
   const placements = new Map();
   if (!existsSync(file)) return placements;
-  for (const line of readFileSync(file, "utf8").split("\n")) {
+  for (const line of readFileSync(file, "utf8").split("\n").slice(0, -1)) {
     if (!line) continue;
     const { key, placeable, join, reason } = JSON.parse(line);
     placements.set(key, { placeable, join, reason });

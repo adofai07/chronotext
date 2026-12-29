@@ -14,11 +14,15 @@ export const MERGED_MAX = 650;
 
 export const reviewKey = (title, a, b) => createHash("sha1").update(`${REVIEW_VERSION}\n${title}\n${a}\n${b}`).digest("hex");
 
-/** Reads the review cache (JSON lines of { key, decision, reason, … }) into a Map by key. */
+/**
+ * Reads the review cache (JSON lines of { key, decision, reason, … }) into a Map by key. Answers are appended
+ * while a review runs, so the text after the last newline may be a line still being written: it is left for
+ * the next read.
+ */
 export function loadReviews(file) {
   const reviews = new Map();
   if (!existsSync(file)) return reviews;
-  for (const line of readFileSync(file, "utf8").split("\n")) {
+  for (const line of readFileSync(file, "utf8").split("\n").slice(0, -1)) {
     if (!line) continue;
     const { key, decision, reason } = JSON.parse(line);
     reviews.set(key, { decision, reason });

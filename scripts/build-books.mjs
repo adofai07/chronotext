@@ -29,10 +29,13 @@ const CACHE_DIR = resolve(ROOT, ".cache/gutenberg");
 const WEB_CACHE_DIR = resolve(ROOT, ".cache/web");
 const OUT_DIR = resolve(ROOT, "public/books");
 const REVIEW_UNITS = resolve(ROOT, ".cache/review/units");
-const reviews = loadReviews(resolve(ROOT, ".cache/review/boundaries.jsonl"));
+// The review answers the build applies. REVIEW_ANSWERS_DIR points it at a copy instead, so that two builds compared
+// with each other (before and after a change to the code) apply the same answers while a review is still adding some.
+const REVIEW_ANSWERS = process.env.REVIEW_ANSWERS_DIR ? resolve(process.env.REVIEW_ANSWERS_DIR) : resolve(ROOT, ".cache/review");
+const reviews = loadReviews(resolve(REVIEW_ANSWERS, "boundaries.jsonl"));
 const reviewStats = { merged: 0, missing: 0 };
 const PLACEMENT_UNITS = resolve(ROOT, ".cache/review/placement-units");
-const placements = loadPlacements(resolve(ROOT, ".cache/review/placements.jsonl"));
+const placements = loadPlacements(resolve(REVIEW_ANSWERS, "placements.jsonl"));
 const placementStats = { merged: 0, missing: 0 };
 const CATALOG_FILE = resolve(ROOT, "src/data/catalog.ts");
 const MANIFEST_FILE = resolve(OUT_DIR, "manifest.json");
