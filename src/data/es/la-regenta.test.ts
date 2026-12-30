@@ -91,4 +91,17 @@ describe("La Regenta (la-regenta)", () => {
     ]);
     expect(texts.filter((text) => quotesUnpaired(text, "es") || count(text, /“/g) !== count(text, /”/g))).toEqual([]);
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["poco de envidia.", "Vida excelente."], // Tomo II · 27
+      ["vegetar al sol.", "Y sin embargo hay"], // Tomo II · 27
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

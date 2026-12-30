@@ -354,4 +354,17 @@ describe("김유정 단편선", () => {
     // 따라지: the landlady's reply, whose opening mark the page lost, stays with the words it answers.
     expect(texts.some((t) => t.includes('"내 시방 죽는 몸이오. 가만있수." "글쎄 죽는 건 죽는 거고 방세는 방세가 아니오.'))).toBe(true);
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["서서 기다리고 있었다.", "나뭇잎에서 빗방울은"], // 소낙비
+      ["가분가분 내리달렸다.", "춘호는 아직도 분이"], // 소낙비
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

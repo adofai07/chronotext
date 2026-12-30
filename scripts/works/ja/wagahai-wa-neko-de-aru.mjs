@@ -33,6 +33,7 @@
 // Sections: the eleven chapters, 一 to 十一, cited by their numbers in Arabic digits ("9").
 
 import { scaled } from "../../lib/languages.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { isBreak, loadAozora, parseAozora, splitScenes } from "./_aozora.mjs";
 
 const ZIP = "https://www.aozora.gr.jp/cards/000148/files/789_ruby_5639.zip";
@@ -118,7 +119,8 @@ export function buildUnits(text, { groupProse, renderUnits, detectQuoteStyle }, 
     if (paragraphs.some(isBreak)) throw new Error(`wagahai-wa-neko-de-aru: chapter ${label} has a page break`);
     const prepared = prepare(paragraphs, cutsUsed);
     const quoteStyle = detectQuoteStyle(prepared.join(""));
-    return splitScenes(prepared).flatMap((scene) => {
+    // Scene by scene; the first passage of each scene after the first opens after a hard break (byScene).
+    return byScene(splitScenes(prepared), (scene) => {
       const passages = groupProse(scene, { quoteStyle, fragments: "before", onDrop: (dropped) => report.dropped.push(dropped) });
       return renderUnits(passages, render).map((unit) => ({ section: label, ...unit }));
     });

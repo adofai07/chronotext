@@ -13,7 +13,7 @@
 //
 // Sections: the thirteen chapters, 一 to 十三, cited by their numbers in Arabic digits ("4").
 
-import { groupScenes, loadAozora, parseAozora } from "./_aozora.mjs";
+import { groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 
 const ZIP = "https://www.aozora.gr.jp/cards/000148/files/794_ruby_4237.zip";
 const SHA256 = "0720d24fed2aa7a5e4a8c54344262f63f0a7770ad2729546d2c155eea4cbd7ba";
@@ -24,7 +24,7 @@ export function buildUnits(text, { groupProse }, report = { dropped: [] }) {
   const labels = sections.map((section) => section.path.join(" / "));
   if (labels.join() !== Array.from({ length: 13 }, (_, i) => i + 1).join()) throw new Error(`sanshiro: unexpected chapters ${labels.join(", ")}`);
   return sections.flatMap(({ label, paragraphs }) =>
-    groupScenes(groupProse, paragraphs, { onDrop: (dropped) => report.dropped.push(dropped) }).map((passage) => ({ section: label, text: passage })),
+    groupSceneUnits(groupProse, paragraphs, { onDrop: (dropped) => report.dropped.push(dropped) }).map((unit) => ({ section: label, ...unit })),
   );
 }
 

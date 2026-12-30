@@ -20,7 +20,7 @@ type Module = { default: Record<string, unknown> & { books: { title: string }[] 
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/71773.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 2184;
+const AS_CUT = 2187;
 /** The passages as cut that end inside a sentence: Balzac's longest periods, cut at a comma. */
 const CUT = 1;
 /** The novel's first passage and its last, as cut. */
@@ -111,7 +111,7 @@ describe("La Peau de chagrin (la-peau-de-chagrin)", () => {
     expect(passageWith("Assise à ta porte")).toMatch(/^«\u202F\.\.\.\. Assise à ta porte\.\.\.\. attendu\.\.\.\./);
     expect(all).toContain("ce que tu....\u202F»");
     // The letter in another type, marked =X= by the transcribers.
-    expect(passageWith("entassé des X sous des Aa—gG,")).not.toContain("=");
+    expect(passageWith("entassé des X sous des Aa−gG,")).not.toContain("=");
   });
 
   it("keeps the text clean, in the printing's spelling: no markup, NFC, a card's length", () => {

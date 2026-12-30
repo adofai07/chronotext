@@ -4,7 +4,7 @@
 // Every suite builds its texts here: nothing is read from the cache or the network.
 
 import { describe, expect, it } from "vitest";
-import { groupProse, splitSentences } from "../../lib/chunker.mjs";
+import { detectQuoteStyle, groupProse, renderUnits, splitSentences } from "../../lib/chunker.mjs";
 import { BREAK, INDENTED, SET_OFF, parseAozora } from "./_aozora.mjs";
 import {
   HIDDEN,
@@ -16,6 +16,7 @@ import {
   cutBefore,
   cutLong,
   cutSentence,
+  groupSection,
   hide,
   itemParagraphs,
   joinRunOns,
@@ -82,6 +83,24 @@ describe("markRanges, setLines and renderLines", () => {
   });
   it("joins a speech to the paragraph whose quotative says it, as groupProse reads one", () => {
     expect(joinRunOns(["（ご馳走は人参ばかりじゃ。）", "などと笑った。", "「待て」", "ところが誰も来ない。"])).toEqual(["（ご馳走は人参ばかりじゃ。）などと笑った。", "「待て」", "ところが誰も来ない。"]);
+  });
+});
+
+describe("groupSection", () => {
+  /** The helpers a Japanese work's `units` gets. */
+  const helpers = {
+    groupProse: (paragraphs, options) => groupProse(paragraphs, { lang: "ja", ...options }),
+    renderUnits: (passages, render) => renderUnits(passages, render, ""),
+    splitSentences: (text, options) => splitSentences(text, { lang: "ja", ...options }),
+    detectQuoteStyle,
+  };
+  it("groups scene by scene, the first passage of each scene after the first opening after a hard break", () => {
+    const [a, b, c, d] = [sentence(30), sentence(30), sentence(30), sentence(30)];
+    const units = groupSection([a, b, BREAK, c, d, BREAK, BREAK], helpers);
+    expect(units.map((unit) => [unit.text, Boolean(unit.breakBefore)])).toEqual([
+      [`${a}${b}`, false],
+      [`${c}${d}`, true],
+    ]);
   });
 });
 

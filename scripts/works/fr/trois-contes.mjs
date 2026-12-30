@@ -14,11 +14,12 @@
 // était très lourde, ils la portaient alternativement.". Left out: the title page and the closing "FIN".
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go, and their "--" is the dash the print sets
-// (—), run together with its words as they run it; French spacing is set on every paragraph as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :), in place of
-// the transcription's unspaced marks. The transcription spells out the ligatures the print sets (and its HTML file too,
-// so they cannot be taken from there): each word written with "oe" or "ae" is given back its œ or æ (LIGATURES), as the
-// 1877 printing sets every one of them (checked on its scan, archive.org troiscontesuncu00flaugoog: "cœur", "œil",
+// (—); French spacing is set on every paragraph as it is read (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F
+// before ; ! ? » and after «, U+00A0 before :, and a space on each side of a dash, U+00A0 after one that opens a line
+// or follows punctuation), in place of the transcription's unspaced marks and of the dashes it runs together with the
+// words on either side. The transcription spells out the ligatures the print sets (and its HTML file too, so they
+// cannot be taken from there): each word written with "oe" or "ae" is given back its œ or æ (LIGATURES), as the 1877
+// printing sets every one of them (checked on its scan, archive.org troiscontesuncu00flaugoog: "cœur", "œil",
 // "Machærous", "Mira-Cœti"…), and "Mannaeï", one of the print's two spellings of the name (with "Mannaëi"), stays as it
 // is. The print opens each paragraph of a quotation that runs over several with a «, in the old way, and in Hérodias
 // each reply of an exchange it sets as one quotation with a dash and a « ("— « Et pour toi !"): such a mark becomes the

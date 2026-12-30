@@ -67,10 +67,17 @@ const LECRIM_CUT_LIMIT = await fromModule<number>("es/ley-de-enjuiciamiento-crim
  */
 const LECRIM_START_LIMIT = await fromModule<number>("es/ley-de-enjuiciamiento-criminal", "START_LIMIT");
 /**
- * German plays that end more of their passages inside a sentence than the 0.5% the rest may, as a share of their
+ * The shares of the Essais' and the Chroniques' passages that may open in lower case, as their modules give them (see
+ * the test of passages that start mid-sentence).
+ */
+const ESSAIS_START_LIMIT = await fromModule<number>("fr/essais-montaigne", "START_LIMIT");
+const CHRONIQUES_START_LIMIT = await fromModule<number>("fr/chroniques-froissart", "START_LIMIT");
+/**
+ * German works that end more of their passages inside a sentence than the 0.5% the rest may, as a share of their
  * passages as cut, each by the limit its module gives (`CUT_LIMIT`; see the cut-off test). A play keeps a speech's
- * lines and its speaker's sentences whole up to a card, so these are the periods longer than one, cut at a comma, and
- * the speeches and directions the print itself ends without a stop.
+ * lines and its speaker's sentences whole up to a card, so in the plays these are the periods longer than one, cut at a
+ * comma, and the speeches and directions the print itself ends without a stop; in the prose works, the periods longer
+ * than a card with no ; or : to cut them at, cut at a comma (or at the virgule an older print sets for one).
  */
 const CUT_LIMITS_DE: Record<string, number> = {
   // Franz's and Spiegelberg's periods: seven cut at a comma, and two speeches the print ends with no stop (Daniel's
@@ -86,6 +93,25 @@ const CUT_LIMITS_DE: Record<string, number> = {
   // The last scene opens on a direction the print gives no stop, and Valerio's announcement of the two automata is one
   // sentence, cut at a comma: 2 of Leonce und Lena's 247 (0.81%).
   "leonce-und-lena": await fromModule<number>("de/leonce-und-lena", "CUT_LIMIT"),
+  // The storm in the mountains on Lenz's first pages is one sentence, a third of a page from one semicolon to the next,
+  // cut at a comma: 1 of its 196 (0.51%).
+  lenz: await fromModule<number>("de/lenz", "CUT_LIMIT"),
+  // Jean Paul's periods run to a page and more with no ; or : in them, and the print breaks chapter 6 off in
+  // mid-sentence, the argument of chapter 7 going on with it: 31 of Flegeljahre's 3,502 (0.89%).
+  flegeljahre: await fromModule<number>("de/flegeljahre", "CUT_LIMIT"),
+  // The 1669 print runs its periods on for half a page with only virgules between their clauses, so 85 passages end
+  // after a virgule where one is cut, and two where the print leaves a sentence without its stop: 87 of the
+  // Simplicissimus' 2,980 (2.92%).
+  simplicissimus: await fromModule<number>("de/simplicissimus", "CUT_LIMIT"),
+};
+/**
+ * French works that end more of their passages inside a sentence than the 0.5% the rest may, by the limit its module
+ * gives (`CUT_LIMIT`; see the cut-off test): Froissart lists the knights of a host or a party through commas
+ * ("…messires Jehans de Biaucamp, li sires de Felleton, …"), and his periods longer than a card are cut after a comma
+ * where no ; or : will do: 59 of the Chroniques' 10,389 passages (0.57%).
+ */
+const CUT_LIMITS_FR: Record<string, number> = {
+  "chroniques-froissart": await fromModule<number>("fr/chroniques-froissart", "CUT_LIMIT"),
 };
 /**
  * Works whose print opens quotations it seldom closes, so a passage may leave a 「 open, though every 」 in it still
@@ -136,9 +162,10 @@ const SIXTH_WAVE = [
  * sections are the five stages of the story (Beginning … Finale); so are a Japanese story's when it has no parts of
  * its own, in Japanese (冒頭 … 結末: TALE_STAGES in scripts/lib/corpus-rules.mjs), and one with parts keeps them
  * (蜘蛛の糸, ごん狐, 赤い蝋燭と人魚, 藪の中's testimonies); and so are a Spanish tale's, in Spanish (Comienzo …
- * Final). Sor Juana's letter to the bishop is no tale, but it has no parts either and is cut as one. The Little
- * Mermaid and Sor Juana's letter are long enough for the rules of the rest too (336 and 323 passages), and keep the
- * stages of a tale.
+ * Final), and a German one's, in German (Anfang … Schluss). Sor Juana's letter to the bishop is no tale, but it has no
+ * parts either and is cut as one. The Little Mermaid and Sor Juana's letter are long enough for the rules of the rest
+ * too (336 and 323 passages), and keep the stages of a tale. Büchner's Lenz, a story of some 9,000 words with no parts
+ * of its own, keeps the stages of a tale but is cut at the usual size, into 196 passages.
  */
 const SHORT_TALES = new Set([
   "jack-and-the-beanstalk", "hansel-and-gretel", "cinderella", "snow-white", "peter-rabbit", "three-little-pigs",
@@ -148,21 +175,22 @@ const SHORT_TALES = new Set([
   "oshie-to-tabisuru-otoko", "sero-hiki-no-goshu", "chumon-no-oi-ryoriten", "tebukuro-wo-kai-ni",
   "kumo-no-ito", "gongitsune", "akai-rosoku-to-ningyo", "yabu-no-naka",
   "raton-perez", "respuesta-a-sor-filotea",
+  "lenz",
 ]);
 /**
  * Short works: whole works shorter than the 250 passages a full text has, kept apart because their own units are
  * the natural passages (one 장 of 용비어천가 with its 漢詩, one 其 of 월인천강지곡, an article of 훈민정음) and
  * bundling them would make the order of their books a fixed rule, or because, cut at the usual size, they come to
  * fewer: short Japanese works with parts of their own (地獄変, たけくらべ, 桜の森の満開の下, おくのほそ道, 竹取物語),
- * Büchner's Leonce und Lena and Woyzeck, in their scenes, and Maupassant's Le Horla, in the dated entries of its diary.
- * Each has at least 100 passages as cut and 3 sections, its first and last passages within 2% of the ends (a
- * passage is up to 1% of such a work), and the length and median rules of its language
- * (`node scripts/check-book.mjs <id> --short`).
+ * Büchner's Leonce und Lena and Woyzeck, in their scenes, Maupassant's Le Horla, in the dated entries of its diary,
+ * and Rimbaud's Une saison en enfer, in its nine pieces. Each has at least 100 passages as cut and 3 sections, its
+ * first and last passages within 2% of the ends (a passage is up to 1% of such a work), and the length and median
+ * rules of its language (`node scripts/check-book.mjs <id> --short`).
  */
 const SHORT_WORKS = new Set([
   "yongbieocheonga", "worincheongangjigok", "hunminjeongeum",
   "jigokuhen", "takekurabe", "sakura-no-mori-no-mankai-no-shita", "oku-no-hosomichi", "taketori-monogatari",
-  "leonce-und-lena", "woyzeck", "le-horla",
+  "leonce-und-lena", "woyzeck", "le-horla", "une-saison-en-enfer",
 ]);
 /**
  * The works whose text may hold errors, by the reason their card's warning sign gives (`caution`, which the build
@@ -170,8 +198,9 @@ const SHORT_WORKS = new Set([
  * Enjuiciamiento Criminal, whose Exposición de motivos was read so from the Gaceta; the Supreme Court opinions, whose
  * text the Caselaw Access Project made by OCR and did not proofread, and the two Japanese works built from the Diet's
  * record, which NDL machine-read from page images for the sessions up to 1998; and the seven Spanish transcriptions
- * and the French Jean-Christophe that were not proofread against a printing and keep errors their modules record. A
- * transcription merely typed in, with no error known to remain, carries none.
+ * and the French Jean-Christophe, Le Grand Meaulnes and Le Fantôme de l'Opéra, which were never proofread against a
+ * printing and were measured against one, as their modules record. A transcription merely typed in, with no error
+ * known to remain, carries none.
  */
 const CAUTIONS: Record<string, CautionReason> = {
   "el-sombrero-de-tres-picos": "ocr", "cartas-de-relacion": "ocr", "libro-de-la-vida": "ocr", "leyendas-becquer": "ocr",
@@ -179,15 +208,19 @@ const CAUTIONS: Record<string, CautionReason> = {
   "supreme-court": "machine-read", "anpo-1960": "machine-read", "shisei-hoshin-enzetsu": "machine-read",
   "la-vida-es-sueno": "unproofread", "el-juguete-rabioso": "unproofread", bolivar: "unproofread", "diario-de-a-bordo": "unproofread",
   "rinconete-y-cortadillo": "unproofread", "cuentos-de-la-selva": "unproofread", "constituciones-espanolas": "unproofread",
-  "jean-christophe": "unproofread",
+  "jean-christophe": "unproofread", "le-grand-meaulnes": "unproofread", "le-fantome-de-l-opera": "unproofread",
 };
 /**
  * What Project Gutenberg's files add to a text: its name and site, and three asterisks (its *** START / *** END
- * markers, a row of asterisks), but not where they follow a letter or "de": there they stand for a name the print
- * suppresses ("el señor de M***", "la condesa de ***": María, the Episodios Nacionales). scripts/check-book.mjs has
- * the same rule.
+ * markers, a row of asterisks), but not where they stand in a sentence for a name the print suppresses: after a
+ * letter or a word and its space ("el señor de M***", "la condesa de ***": María, the Episodios Nacionales; "Frau von
+ * ***", "der *** Kirche", "Mme ***", "mon cher ***"), after "M. " ("chez M. ***"), after an opening quotation mark or
+ * bracket ("„*** hätte"), between commas as one addressed ("Je ne sais, ***, quel"), as more asterisks than three ("in
+ * **** von"), or before a closing guillemet, as a letter's signature ("Votre très dévouée,\n*** »": the Goncourt
+ * Journal). A Gutenberg marker or row opens its line, or follows a stop, and none closes a quotation.
+ * scripts/check-book.mjs has the same rule.
  */
-const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|(?<!\p{L}|\bde )\*\*\*/iu;
+const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|(?<!\p{L} ?|\bM\. |[„«‚‹(][ \u202F]?|, |\*)\*\*\*(?![ \u202F]*»)/iu;
 /** PEPs name code (__init__, {name}, <stdint.h>), so only leftover reStructuredText counts there. */
 const PEP_MARKUP = /\[Illustration|\[Footnote|&(nbsp|amp|quot|lt|gt|#\d+);|``|:[a-z]+:`|`_/;
 /** PEP passages carry code ("\n```\n…\n```" blocks and `spans`); prose checks look past it. */
@@ -328,8 +361,14 @@ describe("full-text catalog", () => {
 
 describe("boilerplate", () => {
   it("takes Gutenberg's asterisks for boilerplate, but not those that stand for a name the print suppresses", () => {
-    expect(["*** START: FULL LICENSE ***", "***", "*****", "Fin del capítulo.\n***\nCapítulo II"].filter((text) => !BOILERPLATE.test(text))).toEqual([]);
+    expect(["*** START: FULL LICENSE ***", "***", "*****", "Fin del capítulo.\n***\nCapítulo II", "Fin. *** Chapitre II"].filter((text) => !BOILERPLATE.test(text))).toEqual([]);
     expect(["—¡Opa! —dijo el señor de M***—, madruga usted", "las arias del piano de U***:", "la condesa de ***, persona discreta", "Saliendo a la llanura de *** después"].filter((text) => BOILERPLATE.test(text))).toEqual([]);
+    // German and French prints suppress names in the same way: after a word, "M. ", „ or a comma, in a longer row, or
+    // as a signature before the » that closes a letter.
+    expect([
+      "Er war ein Fürst ***, wie man sagte", "„In der *** Kirche,“", "„*** hätte bald", "Man ist in **** von allem", "saßen ***sche Dragoner",
+      "Il s'appelle madame ***. Je ne", "chez M. ***, seigneur", "Je ne sais, ***, quel mal", "Votre très dévouée,\n***\u202F»",
+    ].filter((text) => BOILERPLATE.test(text))).toEqual([]);
   });
 });
 
@@ -730,16 +769,34 @@ describe("German works", () => {
 
   it("lists the German works, by category", () => {
     expect(GERMAN.map((w) => w.id).sort()).toEqual([
+      "aus-dem-leben-eines-taugenichts", "bunte-steine", "dantons-tod", "der-biberpelz", "der-geisterseher", "der-gestiefelte-kater",
+      "der-nachsommer", "der-sandmann", "der-schimmelreiter", "der-zerbrochne-krug", "dichtung-und-wahrheit", "die-elixiere-des-teufels",
+      "die-leiden-des-jungen-werthers", "die-raeuber", "die-schwarze-spinne", "die-wahlverwandtschaften", "die-weber", "emilia-galotti",
+      "faust", "flegeljahre", "gespraeche-mit-goethe", "goetz-von-berlichingen", "heinrich-von-ofterdingen", "immensee",
+      "iphigenie-auf-tauris", "kabale-und-liebe", "lenz", "leonce-und-lena", "maria-stuart", "minna-von-barnhelm",
+      "mozart-auf-der-reise-nach-prag", "nathan-der-weise", "simplicissimus", "undine", "wilhelm-meisters-lehrjahre", "wilhelm-tell",
+      "woyzeck",
+    ]);
+    expect(filterCatalog(GERMAN, "plays-epics").map((w) => w.id).sort()).toEqual([
       "dantons-tod", "der-biberpelz", "der-gestiefelte-kater", "der-zerbrochne-krug", "die-raeuber", "die-weber", "emilia-galotti",
       "faust", "goetz-von-berlichingen", "iphigenie-auf-tauris", "kabale-und-liebe", "leonce-und-lena", "maria-stuart",
       "minna-von-barnhelm", "nathan-der-weise", "wilhelm-tell", "woyzeck",
     ]);
-    // So far every German work is a play.
-    expect(filterCatalog(GERMAN, "plays-epics")).toHaveLength(GERMAN.length);
-    // The German short works (SHORT_WORKS): Büchner's Leonce und Lena and Woyzeck, in their scenes. No German work is
-    // a short tale (SHORT_TALES).
+    // Novels with the shorter stories (Novellen, Erzählungen, Märchen), as the French and Spanish ones sit.
+    expect(filterCatalog(GERMAN, "novels").map((w) => w.id).sort()).toEqual([
+      "aus-dem-leben-eines-taugenichts", "der-geisterseher", "der-nachsommer", "der-sandmann", "der-schimmelreiter",
+      "die-elixiere-des-teufels", "die-leiden-des-jungen-werthers", "die-schwarze-spinne", "die-wahlverwandtschaften", "flegeljahre",
+      "heinrich-von-ofterdingen", "immensee", "lenz", "mozart-auf-der-reise-nach-prag", "simplicissimus", "undine",
+      "wilhelm-meisters-lehrjahre",
+    ]);
+    // A collection of stories sits with the series, as the French and Spanish ones do.
+    expect(filterCatalog(GERMAN, "series-canons").map((w) => w.id)).toEqual(["bunte-steine"]);
+    expect(filterCatalog(GERMAN, "memoirs-letters").map((w) => w.id).sort()).toEqual(["dichtung-und-wahrheit", "gespraeche-mit-goethe"]);
+    expect([...filterCatalog(GERMAN, "fairy-tales-kids"), ...filterCatalog(GERMAN, "history-documents")]).toEqual([]);
+    // The German short works (SHORT_WORKS): Büchner's Leonce und Lena and Woyzeck, in their scenes. The German short
+    // tale (SHORT_TALES): Büchner's Lenz, which has no parts of its own.
     expect(GERMAN.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual(["leonce-und-lena", "woyzeck"]);
-    expect(GERMAN.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id)).toEqual([]);
+    expect(GERMAN.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id)).toEqual(["lenz"]);
   });
 
   it.each(GERMAN.map((w) => [w.id, w] as const))("%s: metadata and citations are in German", (id, work) => {
@@ -751,6 +808,16 @@ describe("German works", () => {
     expect(work.description, id).toMatch(/\b(?:der|die|das|den|dem|des|und|von|vom|zum|zur|im|mit|bis)\b/);
     expect(work.description, id).not.toMatch(/\b(?:the|and|of|with)\b/i);
     expect(work.englishTitle, id).toMatch(/\p{L}/u);
+  });
+
+  /**
+   * The hyphen _dta.mjs keeps, with its space, where "noch" or "wie" opens the line after one, as a word left for the
+   * next to finish keeps it ("weder Ost- noch West-Indien"), parts no single word a print breaks there ("den- noch" for
+   * "dennoch", "gleich- wie", "so- wie": wordsAtBreaks in scripts/works/de/_line-breaks.mjs).
+   */
+  it.each(GERMAN.map((w) => [w.id] as const))("%s: a single word broken before noch or wie at a line's end is one word", (id) => {
+    const texts = read(id).passages.map(([, , text]) => text);
+    expect(texts.filter((text) => /(?<![\p{L}\p{M}])(?:[Dd]an|[Dd]en|[Jj]eden|[Gg]leich|[Ss]o)- (?:noch|wie)(?![\p{L}\p{M}])/u.test(text)), id).toEqual([]);
   });
 });
 
@@ -767,24 +834,40 @@ describe("French works", () => {
 
   it("lists the French works, by category", () => {
     expect(FRENCH.map((w) => w.id).sort()).toEqual([
-      "a-rebours", "bouvard-et-pecuchet", "contes-de-la-becasse", "de-la-terre-a-la-lune", "eugenie-grandet", "gobseck",
-      "illusions-perdues", "jean-christophe", "l-education-sentimentale", "la-cousine-bette", "la-maison-tellier",
-      "la-peau-de-chagrin", "le-colonel-chabert", "le-cousin-pons", "le-dernier-jour-d-un-condamne", "le-horla", "le-pere-goriot",
-      "le-tour-du-monde-en-quatre-vingts-jours", "les-travailleurs-de-la-mer", "madame-bovary", "notre-dame-de-paris", "salammbo",
-      "splendeurs-et-miseres-des-courtisanes", "trois-contes", "vingt-mille-lieues-sous-les-mers",
+      "a-rebours", "bouvard-et-pecuchet", "chroniques-froissart", "contes-cruels", "contes-de-la-becasse", "de-la-democratie-en-amerique",
+      "de-la-terre-a-la-lune", "essais-montaigne", "eugenie-grandet", "fables-la-fontaine", "gobseck", "illusions-perdues",
+      "jacques-le-fataliste", "jean-christophe", "journal-de-delacroix", "journal-des-goncourt", "l-ancien-regime-et-la-revolution",
+      "l-education-sentimentale", "l-homme-qui-rit", "l-ile-des-pingouins", "l-immoraliste", "la-cousine-bette", "la-guerre-des-boutons",
+      "la-maison-tellier", "la-peau-de-chagrin", "la-petite-fadette", "la-princesse-de-cleves", "la-religieuse", "la-verite-en-marche",
+      "le-colonel-chabert", "le-cousin-pons", "le-dernier-jour-d-un-condamne", "le-fantome-de-l-opera", "le-grand-meaulnes", "le-horla",
+      "le-pere-goriot", "le-roman-de-tristan-et-iseut", "le-tour-du-monde-en-quatre-vingts-jours", "les-reveries-du-promeneur-solitaire",
+      "les-travailleurs-de-la-mer", "lettres-persanes", "madame-bovary", "notre-dame-de-paris", "salammbo",
+      "splendeurs-et-miseres-des-courtisanes", "tartarin-de-tarascon", "traite-elementaire-de-chimie", "trois-contes",
+      "une-saison-en-enfer", "vingt-mille-lieues-sous-les-mers",
     ]);
     expect(filterCatalog(FRENCH, "novels").map((w) => w.id).sort()).toEqual([
       "a-rebours", "bouvard-et-pecuchet", "de-la-terre-a-la-lune", "eugenie-grandet", "gobseck", "illusions-perdues",
-      "jean-christophe", "l-education-sentimentale", "la-cousine-bette", "la-peau-de-chagrin", "le-colonel-chabert", "le-cousin-pons",
-      "le-dernier-jour-d-un-condamne", "le-horla", "le-pere-goriot", "le-tour-du-monde-en-quatre-vingts-jours",
-      "les-travailleurs-de-la-mer", "madame-bovary", "notre-dame-de-paris", "salammbo", "splendeurs-et-miseres-des-courtisanes",
-      "vingt-mille-lieues-sous-les-mers",
+      "jacques-le-fataliste", "jean-christophe", "l-education-sentimentale", "l-homme-qui-rit", "l-ile-des-pingouins", "l-immoraliste",
+      "la-cousine-bette", "la-guerre-des-boutons", "la-peau-de-chagrin", "la-petite-fadette", "la-princesse-de-cleves", "la-religieuse",
+      "le-colonel-chabert", "le-cousin-pons", "le-dernier-jour-d-un-condamne", "le-fantome-de-l-opera", "le-grand-meaulnes", "le-horla",
+      "le-pere-goriot", "le-roman-de-tristan-et-iseut", "le-tour-du-monde-en-quatre-vingts-jours", "les-travailleurs-de-la-mer",
+      "lettres-persanes", "madame-bovary", "notre-dame-de-paris", "salammbo", "splendeurs-et-miseres-des-courtisanes",
+      "tartarin-de-tarascon", "vingt-mille-lieues-sous-les-mers",
     ]);
     // Story collections sit with the series, as the Spanish ones do.
-    expect(filterCatalog(FRENCH, "series-canons").map((w) => w.id).sort()).toEqual(["contes-de-la-becasse", "la-maison-tellier", "trois-contes"]);
-    // The French short works (SHORT_WORKS): Le Horla, in the dated entries of its diary. No French work is a short tale
-    // (SHORT_TALES).
-    expect(FRENCH.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id)).toEqual(["le-horla"]);
+    expect(filterCatalog(FRENCH, "series-canons").map((w) => w.id).sort()).toEqual(["contes-cruels", "contes-de-la-becasse", "la-maison-tellier", "trois-contes"]);
+    expect(filterCatalog(FRENCH, "plays-epics").map((w) => w.id)).toEqual(["une-saison-en-enfer"]);
+    expect(filterCatalog(FRENCH, "fairy-tales-kids").map((w) => w.id)).toEqual(["fables-la-fontaine"]);
+    expect(filterCatalog(FRENCH, "memoirs-letters").map((w) => w.id).sort()).toEqual([
+      "essais-montaigne", "journal-de-delacroix", "journal-des-goncourt", "les-reveries-du-promeneur-solitaire",
+    ]);
+    expect(filterCatalog(FRENCH, "history-documents").map((w) => w.id).sort()).toEqual([
+      "chroniques-froissart", "de-la-democratie-en-amerique", "l-ancien-regime-et-la-revolution", "la-verite-en-marche",
+      "traite-elementaire-de-chimie",
+    ]);
+    // The French short works (SHORT_WORKS): Le Horla, in the dated entries of its diary, and Une saison en enfer, in
+    // its nine pieces. No French work is a short tale (SHORT_TALES).
+    expect(FRENCH.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual(["le-horla", "une-saison-en-enfer"]);
     expect(FRENCH.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id)).toEqual([]);
   });
 
@@ -1211,8 +1294,9 @@ describe("no cut-off sentences across the catalog", () => {
     // card, with a few lead-ins whose speech did not fit and the tanka it sets without a mark, end 56 of
     // its 8,733 passages as cut mid-sentence (0.64%), under its own module's limit too. Some Spanish works cut more
     // of their long sentences at a comma than the rest may (CUT_LIMITS_ES), and so do four German plays, whose prints
-    // also end a few speeches without a stop (CUT_LIMITS_DE).
-    const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : id === "fukuo-jiden" ? FUKUO_JIDEN_CUT_LIMIT : id === "genji-monogatari" ? GENJI_MONOGATARI_CUT_LIMIT : (CUT_LIMITS_ES[id] ?? CUT_LIMITS_DE[id] ?? 0.005);
+    // also end a few speeches without a stop, three German prose works (CUT_LIMITS_DE) and Froissart's Chroniques
+    // (CUT_LIMITS_FR).
+    const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : id === "fukuo-jiden" ? FUKUO_JIDEN_CUT_LIMIT : id === "genji-monogatari" ? GENJI_MONOGATARI_CUT_LIMIT : (CUT_LIMITS_ES[id] ?? CUT_LIMITS_DE[id] ?? CUT_LIMITS_FR[id] ?? 0.005);
     const share = cut.length / unitCountOf(id);
     expect(share, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
   });
@@ -1280,21 +1364,57 @@ describe("no cut-off sentences across the catalog", () => {
       // French works whose sentences longer than a card groupCut (scripts/lib/sources/long-sentences.mjs) cuts at their
       // clauses, as it cuts the Spanish ones, so the next passage opens on the clause in lower case; each limit is a
       // little over its share as cut. Huysmans runs des Esseintes' reviews of his Latin and modern authors, his
-      // perfumes and his books on through semicolons: 71 of À rebours' 1,407 passages (5.0%).
+      // perfumes and his books on through semicolons: 71 of À rebours' 1,414 passages (5.0%).
       "a-rebours": 0.055,
       // Hugo's descriptions run on through semicolons and commas, of Paris above all (16 of the cuts fall in "Paris à
-      // vol d'oiseau"), and of the Channel Islands and the sea: 34 of Notre-Dame de Paris' 4,367 (0.78%), 39 of Les
-      // Travailleurs de la mer's 3,864 (1.01%); and the Préface of Le Dernier Jour d'un condamné pleads in periods of
-      // the same kind: 4 of its 877 (0.46%).
+      // vol d'oiseau"), of the Channel Islands, the sea and England: 32 of Notre-Dame de Paris' 4,417 (0.72%), 38 of
+      // Les Travailleurs de la mer's 3,880 (0.98%), 30 of L'Homme qui rit's 5,464 (0.55%); and the Préface of Le
+      // Dernier Jour d'un condamné pleads in periods of the same kind: 4 of its 877 (0.46%).
       "notre-dame-de-paris": 0.008,
       "les-travailleurs-de-la-mer": 0.011,
+      "l-homme-qui-rit": 0.006,
       "le-dernier-jour-d-un-condamne": 0.005,
-      // Aronnax lists the shells of the Nautilus's collection and the fishes it passes in sentences of many commas: 23
-      // of Vingt mille lieues sous les mers' 3,780 (0.61%).
+      // Aronnax lists the shells of the Nautilus's collection and the fishes it passes in sentences of many commas: 22
+      // of Vingt mille lieues sous les mers' 3,784 (0.58%).
       "vingt-mille-lieues-sous-les-mers": 0.007,
       // Godeschal's dictated requête is one sentence of some 1,100 characters with no semicolon or colon, cut twice at
-      // a comma: 2 of Le Colonel Chabert's 580 (0.34%).
+      // a comma: 2 of Le Colonel Chabert's 583 (0.34%).
       "le-colonel-chabert": 0.004,
+      // The long periods of the 17th and 18th centuries, which run on through semicolons and colons: the reports of
+      // the court and the tourney's rules in La Princesse de Clèves, 12 of 1,293 (0.93%); Suzanne's memoir in La
+      // Religieuse, 11 of 1,430 (0.77%); the Rêveries, 9 of 838 (1.07%); and Lavoisier's reasoning in the Traité
+      // élémentaire de chimie, 17 of 2,209 (0.77%).
+      "la-princesse-de-cleves": 0.01,
+      "la-religieuse": 0.008,
+      "les-reveries-du-promeneur-solitaire": 0.011,
+      "traite-elementaire-de-chimie": 0.008,
+      // Tocqueville's arguments run on through semicolons: 17 of L'Ancien Régime et la Révolution's 1,729 (0.98%).
+      "l-ancien-regime-et-la-revolution": 0.01,
+      // The Goncourts' portraits and scenes run on through semicolons, colons and commas, and one entry the print dates
+      // "mars" alone: 56 of their Journal's 15,736 (0.36%).
+      "journal-des-goncourt": 0.004,
+      // Montaigne's periods run on through colons and semicolons ("et", "mais", "car"), and Froissart's through commas
+      // where he lists the knights of a host, each limit as its module gives it (START_LIMIT): 81 of the Essais' 9,154
+      // (0.88%), 76 of the Chroniques' 10,389 (0.73%).
+      "essais-montaigne": ESSAIS_START_LIMIT,
+      "chroniques-froissart": CHRONIQUES_START_LIMIT,
+      // German works whose periods longer than a card are cut at their clauses in the same way, mostly after a
+      // semicolon or colon: Goethe's in Dichtung und Wahrheit, 28 of 5,289 (0.53%); Stifter's descriptions in Bunte
+      // Steine, 15 of 2,274 (0.66%), and in Der Nachsommer, 17 of 5,562 (0.31%); Storm's dike-building in Der
+      // Schimmelreiter, 8 of 921 (0.87%); Büchner's in Lenz, 2 of 196 (1.02%); Jean Paul's, cut also at a comma or a
+      // dash where no ; or : will do, in Flegeljahre, 40 of 3,502 (1.14%). Werther's four, with two of the dated lines
+      // of the letters in the editor's account ("am 20. Dec.", "nach eilfe."): 6 of 862 (0.70%).
+      "dichtung-und-wahrheit": 0.006,
+      "bunte-steine": 0.007,
+      "der-nachsommer": 0.0035,
+      "der-schimmelreiter": 0.009,
+      lenz: 0.011,
+      flegeljahre: 0.012,
+      "die-leiden-des-jungen-werthers": 0.008,
+      // The 1669 Simplicissimus runs its periods on for half a page through semicolons, colons and virgules, so that
+      // the clauses its long sentences are cut at (and its passages longer than 600 characters, LONGEST in its module)
+      // open 740 of its 3,211 passages (23.0%), as Bernal Díaz's do above.
+      simplicissimus: 0.24,
     };
     const limit = limits[id] ?? 0.003;
     const share = lower.length / unitCountOf(id);

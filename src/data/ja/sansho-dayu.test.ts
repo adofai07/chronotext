@@ -102,4 +102,16 @@ describe("山椒大夫 (sansho-dayu)", () => {
       expect(count(text, /『/g), text).toBe(count(text, /』/g));
     }
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["いて飛び立った。", "あくる日に国分寺"], // 結末
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

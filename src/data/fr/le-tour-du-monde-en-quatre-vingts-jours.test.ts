@@ -25,10 +25,10 @@ type Module = {
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/46541.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 1907;
+const AS_CUT = 1913;
 /** The novel's first passage and its last, as cut. */
 const FIRST =
-  "En l'année 1872, la maison portant le numéro 7 de Saville-row, Burlington Gardens,—maison dans laquelle Shéridan mourut en 1814,—était habitée par Phileas Fogg, esq.,";
+  "En l'année 1872, la maison portant le numéro 7 de Saville-row, Burlington Gardens, —\u00A0maison dans laquelle Shéridan mourut en 1814, —\u00A0était habitée par Phileas Fogg, esq.,";
 const LAST = "En vérité, ne ferait-on pas, pour moins que cela, le Tour du Monde\u202F?";
 /** The two passages that end inside a sentence: two long ones, cut at a comma. */
 const CUT = ["la ville fortifiée de Buxar,", "quelques femmes peu jolies,"];
@@ -121,10 +121,11 @@ describe("Le Tour du monde en quatre-vingts jours (le-tour-du-monde-en-quatre-vi
     expect(passageWith("Sa luisante chevelure")).toContain("il s'exprime ainsi\u00A0: «\u202FSa luisante chevelure, régulièrement divisée en deux parts, encadre");
   });
 
-  it("puts right two quotations, with the quotation inside nested in “ ”", () => {
-    expect(passageWith("mal donne")).toContain("car il y a “mal donne.”\u202F» Andrew Stuart reprit les cartes");
+  it("puts right two quotations, each closing with its own mark", () => {
+    // The print closes the exchange and the "mal donne" it ends on with one mark: the second is put in.
+    expect(passageWith("mal donne")).toContain("car il y a «\u202Fmal donne.\u202F»\u202F» Andrew Stuart reprit les cartes");
     // The question carries on into the next two lines: a passage that ends after it closes it, as at any cut.
-    expect(passageWith("Maintenant ce navire")).toMatch(/«\u202FMaintenant ce navire m'appartient\u202F\?(?:\u202F»$| —Certes)/);
+    expect(passageWith("Maintenant ce navire")).toMatch(/«\u202FMaintenant ce navire m'appartient\u202F\?(?:\u202F»$| —\u00A0Certes)/);
   });
 
   it("keeps the text clean, in the printing's spelling: no markup, NFC, a card's length", () => {
@@ -150,7 +151,7 @@ describe("Le Tour du monde en quatre-vingts jours (le-tour-du-monde-en-quatre-vi
     // French spacing, set at load: a narrow no-break space before ? ! ; » and after «, a no-break one before :.
     expect(all).toContain("«\u202FIl faut avouer, monsieur Ralph, reprit-il,");
     expect(all).not.toMatch(/[^\u202F\s«?!][?!;»]|[^\u00A0\s\d]:(?!\d)/);
-    expect(all).toContain("—Englishman\u202F!!");
+    expect(all).toContain("—\u00A0Englishman\u202F!! répondit l'autre. —\u00A0Nous nous retrouverons\u202F!");
   });
 
   it.skipIf(!existsSync(FILE))("keeps every letter of the novel, in order", async () => {

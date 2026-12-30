@@ -80,7 +80,9 @@ describe("King Lear (king-lear)", () => {
     // Edgar's letter as Edmund forged it, Goneril's to Edmund, and the Herald's proclamation.
     passageWith("GLOUCESTER. ‘This policy and reverence of age makes the world bitter to the best of our times;");
     expect(all).toContain("If our father would sleep till I waked him, you should enjoy half his revenue for ever, and live the beloved of your brother EDGAR.’\nGLOUCESTER. Hum! Conspiracy?");
-    passageWith("EDGAR. ‘Let our reciprocal vows be remembered.");
+    // Goneril's letter goes on in Edgar's speech: a passage that opens on it names him, and one merged with the
+    // passage before reads on from his words, his name not given again.
+    expect(passageWith("‘Let our reciprocal vows be remembered.")).toMatch(/(?:^EDGAR\. |\nTheir papers is more lawful\.\n)‘Let our reciprocal vows be remembered\./);
     passageWith("‘Your (wife, so I would say) affectionate servant, ‘Goneril.’");
     passageWith("HERALD. ‘If any man of quality or degree within the lists of the army will maintain upon Edmund");
   });

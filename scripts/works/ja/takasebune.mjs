@@ -28,6 +28,7 @@
 // reopens it at the start of the next, inside the 「, so each passage still reads as the brother's words within 喜助's.
 
 import { TALE_STAGES } from "../../lib/corpus-rules.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { BREAK, loadAozora, parseAozora, splitScenes } from "./_aozora.mjs";
 
 const ZIP = "https://www.aozora.gr.jp/cards/000129/files/45245_ruby_21882.zip";
@@ -67,8 +68,9 @@ export function buildUnits(text, { groupProse, detectQuoteStyle }, report = { dr
   const rules = paragraphs.filter((paragraph) => paragraph === BREAK).length;
   if (rules !== RULES) throw new Error(`takasebune: ${rules} scene breaks, expected ${RULES}`);
   const quoteStyle = detectQuoteStyle(paragraphs.filter((paragraph) => paragraph !== BREAK).join(""));
-  const passages = splitScenes(paragraphs).flatMap((scene) => nestInner(groupProse(scene, { ...TALE_CHUNKS, quoteStyle, onDrop: (dropped) => report.dropped.push(dropped) })));
-  return passages.map((passage, i) => ({ section: stageOf(i, passages.length), text: passage }));
+  // Scene by scene; the first passage of each scene after the first opens after a hard break (byScene).
+  const passages = byScene(splitScenes(paragraphs), (scene) => nestInner(groupProse(scene, { ...TALE_CHUNKS, quoteStyle, onDrop: (dropped) => report.dropped.push(dropped) })));
+  return passages.map((unit, i) => ({ section: stageOf(i, passages.length), ...unit }));
 }
 
 export default {

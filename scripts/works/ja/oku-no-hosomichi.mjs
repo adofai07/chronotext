@@ -31,7 +31,8 @@
 // Sections: the editor's headings of the sections (冒頭, 旅立, 草加 … 敦賀, 大垣), as the edition prints them.
 
 import { sentenceEndFor } from "../../lib/corpus-rules.mjs";
-import { groupScenes, loadAozora, parseAozora } from "./_aozora.mjs";
+import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 import { BLOCK_CLOSE, BLOCK_OPEN, LINE, markLines, restoreLines, unindent } from "./_lines.mjs";
 
 /** The ZIP on card 61619, with the SHA-256 it was checked against. */
@@ -131,8 +132,8 @@ export function sections(text) {
 export function buildUnits(text, { groupProse, renderUnits }, { onDrop } = {}) {
   const { sections: parts, verses } = sections(text);
   const units = parts.flatMap(({ label, paragraphs }) => {
-    const passages = groupScenes(groupProse, paragraphs, { quoteStyle: "corner", onDrop });
-    return renderUnits(passages, restoreLines).map((unit) => ({ section: label, ...unit }));
+    const passages = groupSceneUnits(groupProse, paragraphs, { quoteStyle: "corner", onDrop });
+    return keepBreaks(passages, renderUnits(textsOf(passages), restoreLines)).map((unit) => ({ section: label, ...unit }));
   });
   for (const { text: passage } of units) {
     if (!SENTENCE_END.test(passage) && !verses.has(passage.slice(passage.lastIndexOf("\n") + 1))) throw new Error(`oku-no-hosomichi: a passage ends inside a sentence: "…${passage.slice(-40)}"`);

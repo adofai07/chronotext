@@ -20,13 +20,13 @@ type Module = { default: Record<string, unknown> & { books: { title: string }[] 
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/74126.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 2664;
+const AS_CUT = 2669;
 /** The passages as cut that end inside a sentence: the summons's longest period, cut at a comma. */
 const CUT = 1;
 /** The novel's first passage and its last, as cut. */
 const FIRST =
   "Vers trois heures de l’après-midi, dans le mois d’octobre de l’année 1844, un homme âgé d’une soixantaine d’années, mais à qui tout le monde eût donné plus que cet âge, allait le long du boulevard des Italiens,";
-const LAST = "Excusez les fautes du copiste\u202F!\nParis, juillet 1846.—mai 1847.";
+const LAST = "Excusez les fautes du copiste\u202F!\nParis, juillet 1846. —\u00A0mai 1847.";
 /** The five stages of the story, which cite the passages. */
 const STAGES = ["Début", "Première partie", "Milieu", "Dernière partie", "Fin"];
 /** The one passage containing `needle` (fails if there is not exactly one). */
@@ -88,7 +88,7 @@ describe("Le Cousin Pons (le-cousin-pons)", () => {
   it("sets the will, the summons and the verses apart, each line a line", () => {
     // The will's heading stays with its first paragraph.
     expect(passageWith("CECI EST MON TESTAMENT.")).toMatch(/^CECI EST MON TESTAMENT\.\n«\u202FAujourd’hui, quinze avril mil huit cent quarante-cinq,/);
-    expect(passageWith("Soyons amis, Cinna")).toMatch(/déclama ce vers\u00A0:\nSoyons amis, Cinna\u202F!\.\.\.\n—Allons, Héloïse/);
+    expect(passageWith("Soyons amis, Cinna")).toMatch(/déclama ce vers\u00A0:\nSoyons amis, Cinna\u202F!\.\.\.\n—\u00A0Allons, Héloïse/);
     expect(passageWith("Pauvres moutons, toujours")).toMatch(/le sublime Béranger\u00A0:\nPauvres moutons, toujours on vous tondra\.$/);
     // The summons opens again with « after Fraisier's aside: a guillemet de suite here.
     expect(passageWith("je passe le verbiage")).toContain("Et il lut la pièce suivante\u00A0:\n«\u202FA la requête de, etc....., je passe le verbiage.");

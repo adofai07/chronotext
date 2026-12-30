@@ -45,6 +45,7 @@
 // other languages: "1" to "13" in El gaucho Martín Fierro, "1" to "33" in La vuelta de Martín Fierro.
 
 import { endsSentence } from "../../lib/chunker.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { gutenbergText } from "./_gutenberg.mjs";
 
 /** The two books: their Gutenberg files, where the poem starts, how a canto is headed, and their stanzas. */
@@ -257,6 +258,7 @@ export default {
   books: BOOKS.map((book) => ({
     title: book.title,
     load: (helpers) => gutenbergText(helpers, book.gutenberg, book.sha256),
-    units: (text, { groupVerses }) => parseCantos(text, book).flatMap((canto) => canto.runs.flatMap((run) => runUnits(run, groupVerses).map((unit) => ({ section: canto.label, ...unit })))),
+    // Run by run: the first passage after a canto's row of asterisks opens after a hard break (byScene).
+    units: (text, { groupVerses }) => parseCantos(text, book).flatMap((canto) => byScene(canto.runs, (run) => runUnits(run, groupVerses)).map((unit) => ({ section: canto.label, ...unit }))),
   })),
 };

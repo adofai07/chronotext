@@ -285,4 +285,17 @@ describe("modern-korean-essays", () => {
     for (const label of ["권태 · 1", "슬픈 이야기", "동경(東京)"]) expect(labels).toContain(label);
     expect(joined).not.toContain("객혈의 아침");
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["아는 일이 많다.", "세상에는 극단과"], // 단상 두 개
+      ["느끼고 족히 베길까.", "누구나 현실에 있고"], // 문학과 정치
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

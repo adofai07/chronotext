@@ -19,7 +19,8 @@
 //   (Nelly Dean's story and Lockwood's in Wuthering Heights). The row goes, like any divider, but no
 //   passage runs across it: each scene is grouped on its own (BREAK), so a short line at the end of a
 //   scene joins the passage before it ("Are you feeling better this morning?” “Much.” “That’s good
-//   news.”"), not the first passage of the next.
+//   news.”"), not the first passage of the next. The first passage of each scene after the first opens
+//   after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge crosses.
 //
 // `group(label)` gives extra groupProse options for one section (see the-time-machine.mjs).
 //
@@ -27,9 +28,9 @@
 // sets LINE before each line that starts a new one, in its `prepare` (great-expectations.mjs). Grouping
 // joins the marked line to the text before it with a space; that space and the mark become a line break,
 // and at the start of a passage the mark goes, kept as the passage's joinBefore (renderUnits) so that a
-// later merge starts the line again. Across a scene break a passage follows the one before as their
-// paragraphs would: with a space, or a line break where it starts on a marked line.
+// later merge starts the line again. A passage after a scene break needs none: no merge crosses the break.
 import { continuesQuotation, PROSE_DEFAULTS, QUOTE_MARKS, quoteDepthAfter } from "../../lib/chunker.mjs";
+import { byScene, keepBreaks, textsOf } from "../../lib/scenes.mjs";
 
 /** U+2063 INVISIBLE SEPARATOR: a line break, kept through parsing and grouping (see Verse above). */
 export const LINE = String.fromCharCode(0x2063);
@@ -162,17 +163,15 @@ export function gutenbergProse({ id, title, gutenberg, prose, group = () => ({})
       // Dividers become BREAK paragraphs after the module's own `prepare`, and the junk filter lets them through.
       const prepare = (body) => (prose.prepare ? prose.prepare(body) : body).replace(DIVIDER, `\n${BREAK}\n`);
       const keepParagraph = { test: (text) => text === BREAK || Boolean(prose.keepParagraph?.test(text)) };
-      return parseProse(raw, { id, ...prose, prepare, keepParagraph }).flatMap((section) =>
-        // A passage cut where a marked line starts keeps the line break as its joinBefore (see Verse above).
-        renderUnits(
-          scenes(section.paragraphs).flatMap((paragraphs) =>
-            groupKeepingFragments(paragraphs, groupProse, { quoteStyle, ...group(section.label) }, (text) =>
-              console.warn(`${id}: ${section.label}: left out a sentence of ${text.length} characters, longer than a card: "${text.slice(0, 60)}…"`),
-            ),
+      return parseProse(raw, { id, ...prose, prepare, keepParagraph }).flatMap((section) => {
+        const passages = byScene(scenes(section.paragraphs), (paragraphs) =>
+          groupKeepingFragments(paragraphs, groupProse, { quoteStyle, ...group(section.label) }, (text) =>
+            console.warn(`${id}: ${section.label}: left out a sentence of ${text.length} characters, longer than a card: "${text.slice(0, 60)}…"`),
           ),
-          lines,
-        ).map((unit) => ({ section: section.label, ...unit })),
-      );
+        );
+        // A passage cut where a marked line starts keeps the line break as its joinBefore (see Verse above).
+        return keepBreaks(passages, renderUnits(textsOf(passages), lines), `${id}: ${section.label}`).map((unit) => ({ section: section.label, ...unit }));
+      });
     },
   };
 }

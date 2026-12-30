@@ -6,11 +6,12 @@
 // - angleQuotes: ASCII <…> inner speech → 〈…〉 (never strip it as HTML)
 // - unplayable / keepPlayable / malformedOldHangul: lost syllables, placeholders, stray jamo, markup
 // - afterHanja: an allowJamo for the particles 15th-century texts write as jamo after a Hanja (四祖ㅣ)
-// - BREAK / splitScenes / groupScenes: scene breaks, since groupProse has no break token
+// - BREAK / splitScenes / groupSceneUnits / groupScenes: scene breaks, since groupProse has no break token
 
 import { detectQuoteStyle } from "../../lib/chunker.mjs";
+import { byScene, textsOf } from "../../lib/scenes.mjs";
 
-/** A paragraph that is a scene break. It is never text: group each scene separately (groupScenes). */
+/** A paragraph that is a scene break. It is never text: group each scene separately (groupSceneUnits). */
 export const BREAK = "\u001EBREAK\u001E";
 export const isBreak = (paragraph) => paragraph === BREAK;
 
@@ -201,21 +202,31 @@ export function unplayable(passage, { allowJamo, saiSiot = true, questionMarks =
  * Keeps the playable units (strings or { text } objects); `onDrop(unit, reason)` hears about each
  * one left out, so a work can log how many it lost and why. Other options go to unplayable. Where
  * units left out leave a gap in a section, the unit after it takes the widest `joinBefore` of the gap
- * (the most line breaks), so a later merge across it still sets apart what a block set apart.
+ * (the most line breaks), so a later merge across it still sets apart what a block set apart, and
+ * opens after a hard break (`breakBefore`, see scripts/lib/scenes.mjs) where one in the gap did.
  */
 export function keepPlayable(units, { onDrop, ...options } = {}) {
   const breaks = (join) => (join ?? "").split("\n").length;
   const kept = [];
-  let gap = null; // { section, book, joinBefore } of the units just left out
+  let gap = null; // { section, book, joinBefore, breakBefore } of the units just left out
   for (const unit of units) {
     const reason = unplayable(unit, options);
     const inGap = gap !== null && typeof unit === "object" && unit.section === gap.section && unit.book === gap.book;
     if (reason) {
       onDrop?.(unit, reason);
-      if (typeof unit === "object") gap = { section: unit.section, book: unit.book, joinBefore: inGap && breaks(gap.joinBefore) > breaks(unit.joinBefore) ? gap.joinBefore : unit.joinBefore };
+      if (typeof unit === "object") {
+        gap = {
+          section: unit.section,
+          book: unit.book,
+          joinBefore: inGap && breaks(gap.joinBefore) > breaks(unit.joinBefore) ? gap.joinBefore : unit.joinBefore,
+          breakBefore: Boolean(unit.breakBefore || (inGap && gap.breakBefore)),
+        };
+      }
       continue;
     }
-    kept.push(inGap && breaks(gap.joinBefore) > breaks(unit.joinBefore) ? { ...unit, joinBefore: gap.joinBefore } : unit);
+    let out = inGap && breaks(gap.joinBefore) > breaks(unit.joinBefore) ? { ...unit, joinBefore: gap.joinBefore } : unit;
+    if (inGap && gap.breakBefore && !out.breakBefore) out = { ...out, breakBefore: true };
+    kept.push(out);
     gap = null;
   }
   return kept;
@@ -232,12 +243,18 @@ export function splitScenes(paragraphs) {
 }
 
 /**
- * groupProse over each scene separately, so no passage spans a scene break. `groupProse` is the
- * helper a work's `units` receives; the quote style is detected over all the paragraphs (one style
- * per story) unless `options.quoteStyle` is given.
+ * groupProse over each scene separately, so no passage spans a scene break: the passages as units
+ * ({ text }), the first of each scene after the first opening after a hard break (`breakBefore: true`,
+ * byScene in scripts/lib/scenes.mjs), which no merge crosses. `groupProse` is the helper a work's `units`
+ * receives; the quote style is detected over all the paragraphs (one style per story) unless
+ * `options.quoteStyle` is given. A module that renders the passages (renderUnits on their texts,
+ * textsOf) gives its units their breaks back with keepBreaks (scripts/lib/scenes.mjs).
  */
-export function groupScenes(groupProse, paragraphs, options = {}) {
+export function groupSceneUnits(groupProse, paragraphs, options = {}) {
   const scenes = splitScenes(paragraphs);
   const quoteStyle = options.quoteStyle ?? detectQuoteStyle(scenes.flat().join(" "));
-  return scenes.flatMap((scene) => groupProse(scene, { ...options, quoteStyle }));
+  return byScene(scenes, (scene) => groupProse(scene, { ...options, quoteStyle }));
 }
+
+/** groupSceneUnits' passages as texts alone, without the breaks: for a check, never for a work's units. */
+export const groupScenes = (groupProse, paragraphs, options = {}) => textsOf(groupSceneUnits(groupProse, paragraphs, options));

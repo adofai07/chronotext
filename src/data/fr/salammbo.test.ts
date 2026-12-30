@@ -25,7 +25,7 @@ type Module = {
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/48881.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 2579;
+const AS_CUT = 2584;
 /** The novel's first passage and its last, as cut. */
 const FIRST = "C'était à Mégara, faubourg de Carthage, dans les jardins d'Hamilcar.";
 const LAST = "Ainsi mourut la fille d'Hamilcar pour avoir touché au manteau de Tanit.";
@@ -96,10 +96,10 @@ describe("Salammbô (salammbo)", () => {
   it("carries an exchange or a speech on with the guillemet de suite, and mends the print's slips in its quotation marks", () => {
     expect(passageWith("Les tiennes")).toMatch(/^»\u202FLes tiennes\u202F! car chez nous, dit le Gaulois, lorsqu'une femme fait boire un soldat, c'est qu'elle lui offre sa couche\.\u202F» Il n'avait pas fini/);
     expect(passageWith("pour vous égorger tous")).toContain("ils vont accourir pour vous égorger tous.\u202F»");
-    expect(passageWith("éclatant de rire")).toContain("éclatant de rire\u00A0: «\u202F—Ah\u202F! ah\u202F! mes braves");
+    expect(passageWith("éclatant de rire")).toContain("éclatant de rire\u00A0: «\u202F—\u00A0Ah\u202F! ah\u202F! mes braves");
     expect(all).toContain("fit dédaigneusement le suffète.\u202F»");
-    expect(passageWith("Va-t-en")).toContain("«\u202F—Va-t-en\u202F!\u202F» cria-t-il\u202F; le maître des esclaves s'enfuit.");
-    expect(passageWith("Comme je restais devant lui")).toContain("—Comme je restais devant lui, il m'a demandé ce que j'attendais\u202F; j'ai répondu\u00A0: «\u202F—Qu'on me tue\u202F!\u202F» Alors il a repris\u00A0: «\u202F—Non\u202F! va-t'en\u202F! ce sera pour demain, avec les autres.\u202F»");
+    expect(passageWith("Va-t-en")).toContain("«\u202F—\u00A0Va-t-en\u202F!\u202F» cria-t-il\u202F; le maître des esclaves s'enfuit.");
+    expect(passageWith("Comme je restais devant lui")).toContain("—\u00A0Comme je restais devant lui, il m'a demandé ce que j'attendais\u202F; j'ai répondu\u00A0: «\u202F—\u00A0Qu'on me tue\u202F!\u202F» Alors il a repris\u00A0: «\u202F—\u00A0Non\u202F! va-t'en\u202F! ce sera pour demain, avec les autres.\u202F»");
     expect(all).not.toMatch(/«\u202F-[^-]/);
     // Schahabarim's account goes on in a second paragraph, which the print does not reopen.
     expect(passageWith("Puis la Matière se condensa.").startsWith("Puis la Matière se condensa.")).toBe(true);

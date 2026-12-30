@@ -25,7 +25,7 @@ type Module = {
 const FILE = new URL("../../../.cache/gutenberg/10775.txt", import.meta.url);
 const HTML = new URL("../../../.cache/web/fr/gutenberg/pg10775-images.html", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 239;
+const AS_CUT = 242;
 /** The diary's entries, as the sections cite them (the two dated 19 août make one section). */
 const LABELS = [
   "8 mai", "12 mai", "16 mai", "18 mai", "25 mai", "2 juin", "3 juin", "2 juillet", "3 juillet", "4 juillet", "5 juillet",
@@ -34,7 +34,7 @@ const LABELS = [
   "15 août", "16 août", "17 août", "18 août", "19 août", "20 août", "21 août", "10 septembre",
 ];
 /** The story's first passage and its last, as cut. */
-const FIRST = "8 mai.—Quelle journée admirable\u202F! J'ai passé toute la matinée étendu sur l'herbe, devant ma maison,";
+const FIRST = "8 mai. —\u00A0Quelle journée admirable\u202F! J'ai passé toute la matinée étendu sur l'herbe, devant ma maison,";
 const LAST = "Alors... alors... il va donc falloir que je me tue moi\u202F!...";
 /** The one passage containing `needle` (fails if there is not exactly one). */
 const passageWith = (needle: string) => {
@@ -92,8 +92,8 @@ describe("Le Horla (le-horla)", () => {
     expect(book.passages[0][1]).toBeLessThanOrEqual(2);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(98);
     // Each entry keeps its date at its head, as the print runs it into the first line.
-    expect(passageWith("Je suis perdu")).toMatch(/^14 août\.—Je suis perdu\u202F!/);
-    expect(passageWith("10 heures du soir")).toMatch(/^12 août, 10 heures du soir\.—Tout le jour/);
+    expect(passageWith("Je suis perdu")).toMatch(/^14 août\. —\u00A0Je suis perdu\u202F!/);
+    expect(passageWith("10 heures du soir")).toMatch(/^12 août, 10 heures du soir\. —\u00A0Tout le jour/);
     for (const left of ["AMOUR", "LE TROU", "TABLE", "FIN", "Gutenberg", "1887", "*"]) expect(all, left).not.toContain(left);
   });
 
@@ -105,10 +105,12 @@ describe("Le Horla (le-horla)", () => {
   });
 
   it("carries Dr Parent's speech and the Revue's article on with the guillemet de suite", () => {
-    expect(passageWith("Mais, depuis un peu plus d'un siècle")).toContain("\u202F» »\u202FMais, depuis un peu plus d'un siècle");
+    expect(passageWith("Mais, depuis un peu plus d'un siècle")).toMatch(/^»\u202FMais, depuis un peu plus d'un siècle/);
     expect(passageWith("M. le professeur Don Pedro Henriquez")).toMatch(/»\u202FM\. le professeur Don Pedro Henriquez/);
     // Voltaire's words stay whole inside the doctor's speech.
     expect(passageWith("Dieu a fait l'homme à son image")).toContain("«\u202FDieu a fait l'homme à son image, mais l'homme le lui a bien rendu.\u202F»");
+    // A passage may end on them, the doctor's speech closed after them, each quotation with its own mark.
+    expect(passageWith("Dieu a fait l'homme à son image")).toMatch(/bien rendu\.\u202F»\u202F»$/);
   });
 
   it("keeps the text clean, in the printing's spelling: no markup, NFC, a card's length", () => {

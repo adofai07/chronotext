@@ -7,5 +7,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
+    // The corpus tests read whole books (some over a million words) against their sources: a few seconds each alone,
+    // more under the full suite, so the default of 5 s is too short for them.
+    testTimeout: 60_000,
   },
 });

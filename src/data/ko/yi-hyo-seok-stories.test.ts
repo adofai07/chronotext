@@ -332,4 +332,16 @@ describe("yi-hyo-seok-stories", () => {
       expect(text.length).toBeLessThanOrEqual(488);
     }
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["가을을 맞이해 왔다.", "며칠 전 준보에게서"], // 가을과 산양
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

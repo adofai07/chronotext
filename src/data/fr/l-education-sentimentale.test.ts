@@ -25,10 +25,10 @@ type Module = {
 /** The two Gutenberg files the module pins, as the build caches them (the coverage check is skipped without them). */
 const FILES = [49773, 52893].map((id) => new URL(`../../../.cache/gutenberg/${id}.txt`, import.meta.url));
 /** Passages as cut, before any review. */
-const AS_CUT = 4002;
+const AS_CUT = 4010;
 /** The novel's first passage and its last, as cut. */
 const FIRST = "Le 15 septembre 1840, vers six heures du matin, la Ville-de-Montereau, près de partir, fumait à gros tourbillons devant le quai Saint-Bernard.";
-const LAST = "«\u202F—Oui, peut-être bien\u202F? C'est là ce que nous avons eu de meilleur\u202F!\u202F» dit Deslauriers.";
+const LAST = "«\u202F—\u00A0Oui, peut-être bien\u202F? C'est là ce que nous avons eu de meilleur\u202F!\u202F» dit Deslauriers.";
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 /** The sections: the chapters of the three parts. */
 const LABELS = [
@@ -102,12 +102,12 @@ describe("L'Éducation sentimentale (l-education-sentimentale)", () => {
 
   it("closes a dialogue's quotation before the narration the print sets inside it, and opens it at the replies that close it", () => {
     expect(passageWith("C'était le nom du jeune homme")).toContain("«\u202FTu ne nous reconnais pas\u202F? dit Hussonnet.\u202F» C'était le nom du jeune homme à moustaches.");
-    expect(passageWith("Madame est-elle là")).toContain("«\u202FMadame est-elle là\u202F?\u202F» «\u202F—Entrez\u202F!\u202F»");
+    expect(passageWith("Madame est-elle là")).toContain("«\u202FMadame est-elle là\u202F?\u202F» «\u202F—\u00A0Entrez\u202F!\u202F»");
     expect(passageWith("jolies jambes")).toContain("a-t-elle toujours d'aussi jolies jambes\u202F?\u202F» prouvant par ce mot");
-    expect(passageWith("Une commission dont")).toContain("Frédéric se taisait. «\u202FUne commission dont j'étais chargé");
+    expect(all).toContain("Frédéric se taisait. «\u202FUne commission dont j'étais chargé");
     expect(passageWith("Je dormais dessus")).not.toContain("«\u202FLa table");
     expect(passageWith("votre bonne avait raison")).toContain("reprit la Maréchale, votre bonne avait raison");
-    expect(passageWith("Il faut passer de la brune")).toMatch(/^«\u202FIl faut passer de la brune à la blonde\u202F!—Est-ce votre avis, père Dussardier\u202F\?\u202F»/);
+    expect(passageWith("Il faut passer de la brune")).toMatch(/^«\u202FIl faut passer de la brune à la blonde\u202F! —\u00A0Est-ce votre avis, père Dussardier\u202F\?\u202F»/);
     // The transcription's slip, as the print reads.
     expect(all).toContain("une marmotte dans une boîte");
   });

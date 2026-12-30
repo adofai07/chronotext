@@ -16,8 +16,10 @@
 // passage, and the date line that closes the story ("Paris, février--mars 1832.").
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go, and their "--" is the dash the print sets
-// (—), run together with its words as they run it. French spacing is set on every paragraph and line as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :).
+// (—). French spacing is set on every paragraph and line as it is read (frenchSpacing in
+// scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a
+// dash, U+00A0 after one that opens a line or follows punctuation), in place of the transcription's unspaced marks and
+// of the dashes it runs together with the words on either side.
 //
 // Set apart, on lines of their own as on the page (the line before ends there, and the text after starts a new line):
 // the dedication, Delbecq's note to Derville ("«Monsieur," over its paragraph, "»Agréez, etc." and "»DELBECQ.»"), and

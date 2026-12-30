@@ -35,6 +35,7 @@
 
 import { JA_RUNS_ON, endsSentence, splitSentences } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
+import { byScene, keepBreaks, textsOf } from "../../lib/scenes.mjs";
 import { BLANK, BREAK, INDENTED, SET_OFF, isBreak, raiseApart, splitScenes } from "./_aozora.mjs";
 
 /**
@@ -440,11 +441,12 @@ export function cutLong(paragraphs, splitSentences, report = {}) {
 }
 
 /**
- * One section's passages, [{ text, joinBefore? }]: its paragraphs (with markRanges' marks and BREAKs) grouped
- * scene by scene with the work's groupProse, run-on paragraphs joined first (joinRunOns), the ranges kept on
+ * One section's passages, [{ text, joinBefore?, breakBefore? }]: its paragraphs (with markRanges' marks and BREAKs)
+ * grouped scene by scene with the work's groupProse, run-on paragraphs joined first (joinRunOns), the ranges kept on
  * their lines (keepRanges) and short passages joined to a neighbour (joinShort), then the line breaks put in,
- * each passage's joinBefore taken from them (renderUnits). A sentence longer than a card is cut at its clause
- * ends rather than left out (cutLong), and counted in `cutLong` (a report object) when one is given. With
+ * each passage's joinBefore taken from them (renderUnits); the first passage of each scene after the first opens
+ * after a hard break (`breakBefore`, byScene in scripts/lib/scenes.mjs). A sentence longer than a card is cut at its
+ * clause ends rather than left out (cutLong), and counted in `cutLong` (a report object) when one is given. With
  * `unclosedQuotes`, the text opens speech with 「 and never closes it (福翁自伝, as the 1899 book prints it):
  * groupProse is then given a quotation style the text never uses (“ ”), so it neither closes nor reopens a 「
  * across passages, and passages are joined whatever their marks. With `asides` (ASIDES, or the brackets it names),
@@ -457,10 +459,10 @@ export function groupSection(paragraphs, { groupProse, renderUnits, detectQuoteS
   const scenes = splitScenes(cutLong(joined, splitSentences, report));
   const quoteStyle = unclosedQuotes ? "curly" : (options.quoteStyle ?? detectQuoteStyle(scenes.flat().join("")));
   const balanced = unclosedQuotes ? () => true : undefined;
-  const passages = scenes.flatMap((scene) => joinShort(keepRanges(groupProse(scene, { ...options, quoteStyle, minKeep: 1 }), balanced), balanced));
-  if (!asides) return renderUnits(passages, renderLines);
+  const passages = byScene(scenes, (scene) => joinShort(keepRanges(groupProse(scene, { ...options, quoteStyle, minKeep: 1 }), balanced), balanced));
+  if (!asides) return keepBreaks(passages, renderUnits(textsOf(passages), renderLines), "groupSection");
   const render = (text) => showAsides(renderLines(text));
-  return closeAsides(renderUnits(passages, render), joined, "groupSection", { pairs: asides, render });
+  return closeAsides(keepBreaks(passages, renderUnits(textsOf(passages), render), "groupSection"), joined, "groupSection", { pairs: asides, render });
 }
 
 /**

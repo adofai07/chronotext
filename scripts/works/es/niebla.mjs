@@ -33,6 +33,7 @@
 // it (`fragments: "before"`), and the module throws if anything is still left out.
 
 import { cleanInline } from "../../lib/gutenberg.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { gutenbergText } from "./_gutenberg.mjs";
 import { groupCut } from "./_long-sentences.mjs";
 
@@ -187,13 +188,16 @@ export const restoreSeams = (text, seams) => seams.reduce((t, [tail, head]) => t
 const scenes = (paragraphs) =>
   paragraphs.reduce((runs, p) => (p === BREAK ? runs.push([]) : runs.at(-1).push(p), runs), [[]]).filter((run) => run.length);
 
-/** The novel's units, section by section and scene by scene; throws if any text is left out. */
+/**
+ * The novel's units, section by section and scene by scene, the first passage of each scene after the first opening
+ * after a hard break (byScene); throws if any text is left out.
+ */
 export function buildUnits(text, helpers) {
   const parsed = sections(text);
   const quoteStyle = helpers.detectQuoteStyle(parsed.flatMap((s) => s.paragraphs).filter((p) => p !== BREAK).join(" "));
   const dropped = [];
   const units = parsed.flatMap(({ label, paragraphs, seams }) =>
-    scenes(paragraphs).flatMap((scene) =>
+    byScene(scenes(paragraphs), (scene) =>
       helpers
         .renderUnits(groupCut(scene, helpers, { quoteStyle, fragments: "before", onDrop: (t) => dropped.push(t) }), (t) => restoreLines(restoreSeams(t, seams)))
         .map((unit) => ({ section: label, ...unit })),

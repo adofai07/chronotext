@@ -15,7 +15,8 @@
 //
 // Sections: each of the nineteen chapters, labelled with its title ("女神の死" … "うし飼、うま飼").
 
-import { BREAK, groupScenes, loadAozora, parseAozora } from "./_aozora.mjs";
+import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { BREAK, groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 import { markLines, restoreLines, unindent } from "./_lines.mjs";
 
 /** The ZIP on card 1530, with the SHA-256 it was checked against. */
@@ -67,8 +68,8 @@ export function chapters(text) {
 /** All passages in reading order: [{ section, text, joinBefore? }]. `onDrop(text)` hears of a sentence left out. */
 export function buildUnits(text, { groupProse, renderUnits }, { onDrop } = {}) {
   return chapters(text).flatMap(({ label, paragraphs }) => {
-    const passages = groupScenes(groupProse, paragraphs, { quoteStyle: "corner", onDrop });
-    return renderUnits(passages, restoreLines).map((unit) => ({ section: label, ...unit }));
+    const passages = groupSceneUnits(groupProse, paragraphs, { quoteStyle: "corner", onDrop });
+    return keepBreaks(passages, renderUnits(textsOf(passages), restoreLines)).map((unit) => ({ section: label, ...unit }));
   });
 }
 

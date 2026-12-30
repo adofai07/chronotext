@@ -21,7 +21,7 @@
 // scripts/lib/corpus-rules.mjs, the Japanese for the English tales' Beginning, Early, Middle, Late, Finale).
 
 import { TALE_STAGES } from "../../lib/corpus-rules.mjs";
-import { groupScenes, loadAozora, parseAozora } from "./_aozora.mjs";
+import { groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 
 const CARD = "https://www.aozora.gr.jp/cards/000081/card470.html";
 const ZIP = "https://www.aozora.gr.jp/cards/000081/files/470_ruby_3987.zip";
@@ -40,8 +40,8 @@ function units(raw, { groupProse }) {
   const onDrop = (text) => {
     throw new Error(`sero-hiki-no-goshu: a passage would be left out (${text.length} characters): "${text.slice(0, 40)}…"`);
   };
-  const passages = groupScenes(groupProse, sections[0].paragraphs, { ...TALE_CHUNKS, quoteStyle: "corner", onDrop });
-  return passages.map((text, i) => ({ section: stageOf(i, passages.length), text }));
+  const passages = groupSceneUnits(groupProse, sections[0].paragraphs, { ...TALE_CHUNKS, quoteStyle: "corner", onDrop });
+  return passages.map((unit, i) => ({ section: stageOf(i, passages.length), ...unit }));
 }
 
 export default {

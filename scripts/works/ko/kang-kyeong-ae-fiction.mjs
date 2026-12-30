@@ -58,7 +58,8 @@
 // or list framed by the sentences that announce and name it ('…김매기 소리가 처량하게 들린다.' / the
 // song / '하루 종일 피땀을 흘리고 집으로 돌아오는 평화의 노래이다.') stays in one passage with them.
 
-import { wsBatch, wsGet, cleanWikitext, splitHeadings, paragraphs, BREAK, isBreak, groupScenes } from "./_wikisource.mjs";
+import { wsBatch, wsGet, cleanWikitext, splitHeadings, paragraphs, BREAK, isBreak, groupSceneUnits } from "./_wikisource.mjs";
+import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
 import { normalizeKo, stripHanjaGlosses, applyErrata, keepPlayable } from "./_ko-text.mjs";
 import { QUOTE_MARKS, continuesQuotation, quoteDepthAfter } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
@@ -913,19 +914,18 @@ const books = STORIES.map((story) => ({
       if (joinFound[n] !== 1) throw new Error(`kang-kyeong-ae-fiction ${story.title}: joinSpeech "${opening}" found ${joinFound[n]} time(s)`);
     });
     // A passage cut where a song starts or ends keeps the line break that sets the song off as its
-    // joinBefore, so a later merge sets it off again.
-    const units = prepared.flatMap(({ label, paras }) =>
-      renderUnits(
-        groupScenes(groupProse, paras, {
-          quoteStyle,
-          onDrop: (text) => {
-            // Over the length cap, or a fragment under minKeep that could not merge into the passage before it.
-            console.warn(`kang-kyeong-ae-fiction ${story.title}: dropped a passage (${text.length} characters): ${text.slice(0, 60)}…`);
-          },
-        }),
-        (text) => setOffSongs(unmark(text), songTexts),
-      ).map((unit) => ({ section: label, ...unit })),
-    );
+    // joinBefore, so a later merge sets it off again; one that opens a scene after the first opens after
+    // a hard break (groupSceneUnits).
+    const units = prepared.flatMap(({ label, paras }) => {
+      const passages = groupSceneUnits(groupProse, paras, {
+        quoteStyle,
+        onDrop: (text) => {
+          // Over the length cap, or a fragment under minKeep that could not merge into the passage before it.
+          console.warn(`kang-kyeong-ae-fiction ${story.title}: dropped a passage (${text.length} characters): ${text.slice(0, 60)}…`);
+        },
+      });
+      return keepBreaks(passages, renderUnits(textsOf(passages), (text) => setOffSongs(unmark(text), songTexts))).map((unit) => ({ section: label, ...unit }));
+    });
     return keepPlayable(units, {
       ...story.playable,
       onDrop: (unit, reason) => {

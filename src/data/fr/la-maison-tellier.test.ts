@@ -21,7 +21,7 @@ type Module = { default: Record<string, unknown> & { books: { title: string }[] 
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/11596.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 1162;
+const AS_CUT = 1177;
 /** The nine stories, one book each, in the order of the book. */
 const STORIES = [
   "La Maison Tellier", "Les Tombales", "Sur l'eau", "Histoire d'une fille de ferme", "En famille", "Le Papa de Simon",
@@ -108,10 +108,10 @@ describe("La Maison Tellier (la-maison-tellier)", () => {
     }
     // The print's own misprint stays.
     expect(all).toContain("Il se réunissaient");
-    expect(passageWith("moi je m'appelle Henri")).toContain("—«\u202FHenriette,\u202F» dit-elle.—«\u202FTiens\u202F! moi je m'appelle Henri,\u202F» reprit-il.");
-    // The clerk's speech closes, with the warning he quotes in “ ”.
-    expect(passageWith("un passant dont le nez gèle")).toContain("“Prenez garde à l'amour\u202F; il est en train de vous pincer");
-    expect(passageWith("un passant dont le nez gèle")).toMatch(/dont le nez gèle\.”\u202F»$/);
+    expect(passageWith("moi je m'appelle Henri")).toContain("—\u00A0«\u202FHenriette,\u202F» dit-elle. —\u00A0«\u202FTiens\u202F! moi je m'appelle Henri,\u202F» reprit-il.");
+    // The clerk's speech closes with the warning he quotes, each with its own mark.
+    expect(passageWith("un passant dont le nez gèle")).toContain("je vous dis\u00A0: «\u202FPrenez garde à l'amour\u202F; il est en train de vous pincer");
+    expect(passageWith("un passant dont le nez gèle")).toMatch(/dont le nez gèle\.\u202F»\u202F»$/);
   });
 
   it("carries the clerk's tale in Au printemps on with the guillemet de suite", () => {

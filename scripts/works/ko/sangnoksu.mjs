@@ -36,6 +36,7 @@ import { endsSentence } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
 import { BREAK, cleanWikitext, isBreak, paragraphs, splitHeadings, splitScenes, templateParams, wsBatch } from "./_wikisource.mjs";
 import { applyErrata, dropLines, keepPlayable, normalizeKo, stripHanjaGlosses } from "./_ko-text.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 
 /** Subpage n (1–17) → its pinned revision (chapters 14, 15 and 17 were last edited in 2022). */
 const REVIDS = [124384, 124385, 124386, 124387, 124388, 124389, 124390, 124391, 124392, 124393, 124394, 124395, 124396, 250710, 250709, 124399, 250708];
@@ -729,10 +730,11 @@ export function buildUnits(pages, helpers, report = { left: [], marked: 0 }) {
   };
   const letters = letterTracker();
   const units = chapters(pages).flatMap(({ label, paragraphs: paras }) => {
-    // The chapter's paragraph before each segment: across a sign-off or a scene break, a segment's
-    // first passage is joined to the text before it as the two paragraphs would be (seamOf).
+    // The chapter's paragraph before each segment: across a sign-off, a segment's first passage is
+    // joined to the text before it as the two paragraphs would be (seamOf). The first passage of each
+    // scene after the first opens after a hard break (byScene), which no merge crosses.
     let last = null;
-    return splitScenes(classify(paras, letters)).flatMap((scene) => {
+    return byScene(splitScenes(classify(paras, letters)), (scene) => {
       const joined = joinParagraphs(scene, helpers.splitSentences);
       for (const p of joined) p.continuesSpeech = continues(p.text);
       return segments(joined).flatMap((segment) => {

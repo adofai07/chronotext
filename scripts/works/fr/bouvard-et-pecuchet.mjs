@@ -21,16 +21,17 @@
 // idées reçues, which the Conard edition adds, is a separate work and not in this volume.
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go, and their "--" is the dash the print sets
-// (—), run together with its words as they run it; French spacing is set on every paragraph and line as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :), in place of
-// the transcription's unspaced marks. The print opens each paragraph of a quotation that runs over several with a «, in
-// the old way: each such mark becomes the » that carries a quotation on (the guillemet de suite), as French sets it now
-// and as the corpus reads it. Where the print leaves a dialogue's quotation open over a line of narration, it is closed
-// before the narration (CLOSE_BEFORE), and where a reply closes a quotation the print never opened, it is opened there
-// (OPEN_AT), each place named and met once; the end of Bouvard's speech on the soul carries it on unreopened, as
-// printed (CONTINUES). Three slips in the print's marks are mended (ERRATA, each read against the Conard edition):
-// Bossuet's words in the professor's letter, which the print never closes, a « inside the letter where none opens, and
-// a » that closes nothing after Mme de Noares's miracle.
+// (—); French spacing is set on every paragraph and line as it is read (frenchSpacing in
+// scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a
+// dash, U+00A0 after one that opens a line or follows punctuation), in place of the transcription's unspaced marks and
+// of the dashes it runs together with the words on either side. The print opens each paragraph of a quotation that runs
+// over several with a «, in the old way: each such mark becomes the » that carries a quotation on (the guillemet de
+// suite), as French sets it now and as the corpus reads it. Where the print leaves a dialogue's quotation open over a
+// line of narration, it is closed before the narration (CLOSE_BEFORE), and where a reply closes a quotation the print
+// never opened, it is opened there (OPEN_AT), each place named and met once; the end of Bouvard's speech on the soul
+// carries it on unreopened, as printed (CONTINUES). Three slips in the print's marks are mended (ERRATA, each read
+// against the Conard edition): Bossuet's words in the professor's letter, which the print never closes, a « inside the
+// letter where none opens, and a » that closes nothing after Mme de Noares's miracle.
 //
 // Lines set apart, as the print sets them: the notary's letter in chapter I (its place and date, his heading "Étude de
 // Me Tardivel, notaire", the salutation, the closing formula and the signature, each line a line, and the letter's
@@ -115,7 +116,7 @@ const CLOSE_BEFORE = ["Les deux petits, pour toute réponse", "Bouvard l'assura 
  * The replies that close a quotation the print never opened (the line before them closes its own, or narration comes
  * between): the quotation is opened at the start of the replies these words open, which run on to the closing mark.
  */
-const OPEN_AT = ["—Comme vous êtes drôle", "—Un peu de patience", "—Vous m'affligez, reprit Barberou", "—Olympe DUMOUCHEL"];
+const OPEN_AT = ["—\u00A0Comme vous êtes drôle", "—\u00A0Un peu de patience", "—\u00A0Vous m'affligez, reprit Barberou", "—\u00A0Olympe DUMOUCHEL"];
 
 /** The novel's chapters as readWork gives them, before their quotations are carried. */
 export function rawSections(text) {
@@ -141,7 +142,7 @@ export default {
   language: "fr",
   author: "Gustave Flaubert",
   category: "novels",
-  yearLabel: "1881",
+  yearLabel: "1881 / 1885",
   description: "Deux copistes parisiens, Bouvard et Pécuchet, retirés à Chavignolles grâce à un héritage, essaient tour à tour l'agriculture, la chimie, l'histoire, la politique, l'amour et la religion, et échouent en tout.",
   books: [
     {

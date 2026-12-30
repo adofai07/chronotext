@@ -14,20 +14,22 @@
 // so the words the print sets with œ are given it from a list (LIGATURES: cœur, œil, sœur, chœur, bœuf, œufs, nœud,
 // vœu, œuvre, mœurs, as the scan prints them), and every other word with "oe" must be one French spells so (moelle);
 // the module throws on any other. French spacing is set at load (frenchSpacing: U+202F before ; ! ? » and after «,
-// U+00A0 before :), paragraph by paragraph and line by line, in place of the transcription's unspaced marks. The long
-// tale the clerk tells in Au printemps reopens each of its paragraphs with «, as the print does: those marks become the
-// » that carries a quotation on (the guillemet de suite), as French sets it now and as the corpus reads it (REOPENED
-// counts them). The text was read against fr.wikisource's transcription of the same printing, and each place where the
-// two differ and the transcription's reading is doubtful was looked up on the scan (Wikimedia Commons, File:Maupassant
-// - La Maison Tellier.djvu); fr.wikisource proved the less faithful of the two, and the transcription keeps even the
-// print's own misprints ("Il se réunissaient"), which stay. Put right (ERRATA, each with its page): sixteen words the
-// transcription misread (la rôle, broderie branche, reprît, valeur for voleur …), the acute accent it typed twice for
-// an apostrophe, the marks with which the print reopens the letter in Histoire d'une fille de ferme on each of its
-// lines, and a « it kept where the print reopens a quotation at a line's start; and eight places where the print's own
-// quotation marks do not pair, each mended in the print's manner (a closing mark it leaves out, an opening one, a stray
-// closing one after a line of dialogue opened with a dash), and the clerk's speech in Au printemps, which closes itself
-// and the warning it quotes with one mark: the warning is set in “ ”, as French nests a quotation, and both close.
-// Otherwise the text is the transcription's, the printing's spelling with it (grand'mère, vermout, Champs-Elysées).
+// U+00A0 before :, and a space on each side of a dash, U+00A0 after one that opens a line or follows punctuation),
+// paragraph by paragraph and line by line, in place of the transcription's unspaced marks and of the dashes it runs
+// together with the words on either side. The long tale the clerk tells in Au printemps reopens each of its paragraphs
+// with «, as the print does: those marks become the » that carries a quotation on (the guillemet de suite), as French
+// sets it now and as the corpus reads it (REOPENED counts them). The text was read against fr.wikisource's
+// transcription of the same printing, and each place where the two differ and the transcription's reading is doubtful
+// was looked up on the scan (Wikimedia Commons, File:Maupassant - La Maison Tellier.djvu); fr.wikisource proved the
+// less faithful of the two, and the transcription keeps even the print's own misprints ("Il se réunissaient"), which
+// stay. Put right (ERRATA, each with its page): sixteen words the transcription misread (la rôle, broderie branche,
+// reprît, valeur for voleur …), the acute accent it typed twice for an apostrophe, the marks with which the print
+// reopens the letter in Histoire d'une fille de ferme on each of its lines, and a « it kept where the print reopens a
+// quotation at a line's start; and eight places where the print's own quotation marks do not pair, each mended in the
+// print's manner (a closing mark it leaves out, an opening one, a stray closing one after a line of dialogue opened
+// with a dash), and the clerk's speech in Au printemps, which closes itself and the warning it quotes with one mark, as
+// the print then did: the second mark is put in, so that each closes with its own. Otherwise the text is the
+// transcription's, the printing's spelling with it (grand'mère, vermout, Champs-Elysées).
 //
 // Set apart, on lines of their own as on the page: the songs the girls sing on the way back from the first communion
 // (Béranger's Grand'mère and its refrain), Hugo's lines in Sur l'eau, M. Chenet's couplet in En famille, each line a
@@ -118,10 +120,9 @@ const ERRATA = [
   ["dit-elle.--Tiens!", "dit-elle.--«Tiens!", 1], // p. 254
   ["comment va-t-elle?\n", "comment va-t-elle?»\n", 1], // p. 261
   ["Grillon ce soir.--", "Grillon ce soir.»--", 1], // p. 320
-  // The clerk's speech and the warning he quotes at its end close with one mark: the warning is set in “ ”, as French
-  // nests a quotation, and both close.
-  ["je vous dis: «Prenez", "je vous dis: “Prenez", 1], // p. 271
-  ["nez gèle.»", "nez gèle.”»", 1],
+  // The clerk's speech and the warning he quotes at its end close with one mark, as the print then did: the second is
+  // put in, so that each closes with its own.
+  ["nez gèle.»", "nez gèle.»»", 1], // p. 271
 ];
 
 /** The words the print sets with œ, which the transcription spells with "oe", and how many there are. */
@@ -193,10 +194,8 @@ function blocksOf(lines) {
  * `stats.reopened`), and every quotation opens and closes within the section. A paragraph of narration inside an open
  * quotation (but a line of a letter set apart, `line`), a closing mark with none open, and a section that ends inside a
  * quotation go to `stats.faults`. The sentences of a quotation inside another are glued together (GLUE); so is a
- * paragraph that leaves a quotation open to the next where that one does not reopen it (a letter's closing lines), or
- * that ends on a quotation inside another, the outer one going on: groupSection groups it as one with the next; and so
- * is the space right after a quotation inside another closes, the outer one still open; so that no passage ends on two
- * closing marks (French spacing reads » » as one mark too many: see frenchSpacing).
+ * paragraph that leaves a quotation open to the next where that one does not reopen it (a letter's closing lines):
+ * groupSection groups it as one with the next.
  */
 function carryQuotations(paragraphs, section, stats) {
   let depth = 0;
@@ -211,23 +210,17 @@ function carryQuotations(paragraphs, section, stats) {
       text = `»${text.slice(1)}`;
     } else if (depth > 0 && !paragraph.line && !/^[»—]/.test(text)) stats.faults.push(`${section}: narration inside a quotation: "${text.slice(0, 60)}"`);
     let built = "";
-    // Set after a » that closes a quotation inside another, the outer one still open.
-    let closedInner = false;
     for (const [k, ch] of [...text].entries()) {
-      const before = depth;
       if (ch === "«") depth++;
       else if (ch === "»" && !(k === 0 && depth > 0)) {
         if (depth === 0) stats.faults.push(`${section}: a closing mark with none open: "${text.slice(Math.max(0, k - 50), k + 1)}"`);
         depth = Math.max(0, depth - 1);
       }
-      // No sentence or clause ends inside a quotation inside another (where a cut would close only the outer one), nor
-      // right after one closes inside the outer one, where a passage would end on two closing marks.
-      built += ch === " " && (closedInner || (depth >= 2 && /[.!?…;:,][\u00A0\u202F]?[»”’)]*$/.test(built))) ? `${GLUE} ` : ch;
-      if (ch === "»" && before >= 2) closedInner = true;
-      else if (ch !== "\u202F" && ch !== "\u00A0") closedInner = false;
+      // No sentence or clause ends inside a quotation inside another, where a cut would close only the outer one.
+      built += ch === " " && depth >= 2 && /[.!?…;:,][\u00A0\u202F]?[»”’)]*$/.test(built) ? `${GLUE} ` : ch;
     }
     const next = paragraphs[p + 1];
-    if (depth > 0 && (/»$/.test(built) || next?.line)) built += GLUE;
+    if (depth > 0 && next?.line) built += GLUE;
     return { ...paragraph, text: built };
   });
   if (depth !== 0) stats.faults.push(`${section}: ends inside a quotation`);

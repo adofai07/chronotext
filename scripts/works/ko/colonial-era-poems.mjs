@@ -11,6 +11,7 @@
 // preface and the prison letter are prose. Each piece's section label is its own title.
 
 import { BREAK, cleanWikitext, isBreak, joinPages, paragraphs, splitHeadings, splitScenes, wsBatch } from "./_wikisource.mjs";
+import { byScene, keepBreaks, textsOf } from "../../lib/scenes.mjs";
 import { HANJA, applyErrata, dropLines, keepPlayable, normalizeKo, stripHanjaGlosses } from "./_ko-text.mjs";
 import { detectQuoteStyle } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
@@ -902,8 +903,8 @@ function yunPieces(pages) {
 /**
  * Pieces → units. Prose goes through groupProse scene by scene; poems through groupPoem. Each unit
  * after the first of its piece keeps what separated it from the one before (joinBefore): in a poem a
- * line break or a stanza gap, in prose a space (also across a scene break), or a line break where
- * quoted verse meets the prose.
+ * line break or a stanza gap, in prose a space, or a line break where quoted verse meets the prose;
+ * one that opens a scene after the first opens after a hard break (`breakBefore`), which no merge crosses.
  */
 function unitsOf(pieces, { groupProse, splitSentences, renderUnits }, stats) {
   const units = [];
@@ -919,14 +920,16 @@ function unitsOf(pieces, { groupProse, splitSentences, renderUnits }, stats) {
       passages = groupPoem(piece.blocks, splitSentences, { runOnSplits: RUN_ON_SPLITS[piece.sub], sentenceEnds, noEnds });
     } else {
       // Paragraphs are single lines, except quoted verse, which keeps its lines. Scene by scene (one
-      // quote style per piece), so no passage spans a break; a short remainder joins its neighbour.
+      // quote style per piece), so no passage spans a break, and the first passage of each scene after
+      // the first opens after a hard break (byScene); a short remainder joins its neighbour.
       const paras = joinLeadIns(
         glueSentences(joinQuotatives(piece.blocks.map((b) => (!Array.isArray(b) ? BREAK : b.length > 1 ? VERSE + b.join("\n") + VERSE : b[0]))), piece.section),
         piece.section,
       );
       const scenes = splitScenes(paras);
       const options = { ...piece.prose, quoteStyle: detectQuoteStyle(scenes.flat().join(" ")), onDrop: (t) => stats.long.push(t) };
-      passages = renderUnits(scenes.flatMap((scene) => joinShort(groupProse(scene, options))), unfence);
+      const grouped = byScene(scenes, (scene) => joinShort(groupProse(scene, options)));
+      passages = keepBreaks(grouped, renderUnits(textsOf(grouped), unfence), `colonial-era-poems: ${piece.section}`);
     }
     for (const passage of passages) units.push({ section: piece.section, ...passage });
   }

@@ -20,12 +20,12 @@ type Module = { default: Record<string, unknown> & { books: { title: string }[] 
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/58244.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 580;
+const AS_CUT = 583;
 /** The passages as cut that end inside a sentence: the ordinance's periods, cut at a comma. */
 const CUT = 2;
 /** The story's first passage and its last, as cut. */
-const FIRST = "A MADAME LA COMTESSE IDA DE BOCARMÉ, NÉE DU CHASTELER.\n—Allons\u202F! encore notre vieux carrick\u202F!";
-const LAST = "moi, je vais vivre à la campagne avec ma femme, Paris me fait horreur.\nParis, février—mars 1832.";
+const FIRST = "A MADAME LA COMTESSE IDA DE BOCARMÉ, NÉE DU CHASTELER.\n—\u00A0Allons\u202F! encore notre vieux carrick\u202F!";
+const LAST = "moi, je vais vivre à la campagne avec ma femme, Paris me fait horreur.\nParis, février — mars 1832.";
 /** The five stages of the story, which cite the passages. */
 const STAGES = ["Début", "Première partie", "Milieu", "Dernière partie", "Fin"];
 /** The one passage containing `needle` (fails if there is not exactly one). */

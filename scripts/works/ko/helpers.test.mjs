@@ -17,6 +17,7 @@ import {
   angleQuotes,
   applyErrata,
   dropLines,
+  groupSceneUnits,
   groupScenes,
   hanjaReadingPairs,
   isBreak,
@@ -249,6 +250,11 @@ describe("unplayable", () => {
     const units = [unit("노래를 부른다."), unit("여?는 노래\n둘째 줄", "\n"), unit("그는 웃었다.", " "), unit("여?는 줄", " "), unit("다음 장.", " ", "2")];
     expect(keepPlayable(units)).toEqual([unit("노래를 부른다."), unit("그는 웃었다.", "\n"), unit("다음 장.", " ", "2")]);
   });
+  it("keepPlayable passes a hard break on to the unit after the gap, in the same section", () => {
+    const unit = (text, breakBefore, section = "1") => ({ section, text, ...(breakBefore ? { breakBefore } : {}) });
+    const units = [unit("앞 장면."), unit("여?는 줄", true), unit("뒤 장면.", false), unit("여?는 줄", true, "1"), unit("다음 장.", false, "2")];
+    expect(keepPlayable(units)).toEqual([unit("앞 장면."), unit("뒤 장면.", true), unit("다음 장.", false, "2")]);
+  });
 });
 
 describe("scenes", () => {
@@ -265,6 +271,16 @@ describe("scenes", () => {
     expect(groupScenes(fake, ["『가자.』", BREAK, "나는 갔다."], { min: 1 })).toEqual(["『가자.』", "나는 갔다."]);
     expect(calls.map((c) => c.options.quoteStyle)).toEqual(["whiteCorner", "whiteCorner"]);
     expect(calls[0].options.min).toBe(1);
+  });
+  it("opens each scene after the first after a hard break, which no merge crosses", () => {
+    const fake = (paras) => paras.map((p) => p);
+    expect(groupSceneUnits(fake, [BREAK, "가.", "나.", BREAK, BREAK, "다.", BREAK, "라."])).toEqual([
+      { text: "가." },
+      { text: "나." },
+      { text: "다.", breakBefore: true },
+      { text: "라.", breakBefore: true },
+    ]);
+    expect(groupScenes(fake, ["가.", BREAK, "다."])).toEqual(["가.", "다."]);
   });
   it("never lets a passage span a break with the real groupProse", () => {
     const sentence = (n) => `이것은 ${n}번째 문장으로 장면 안에서 계속 이어지는 이야기의 한 부분이다.`;

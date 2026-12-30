@@ -25,7 +25,7 @@
 // scripts/lib/corpus-rules.mjs, the Japanese for the English tales' Beginning, Early, Middle, Late, Finale).
 
 import { TALE_STAGES } from "../../lib/corpus-rules.mjs";
-import { groupScenes, loadAozora, parseAozora } from "./_aozora.mjs";
+import { groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 
 const ZIP = "https://www.aozora.gr.jp/cards/000129/files/58126_ruby_73643.zip";
 const SHA256 = "2b3118f2c1cae5baa52580846fefecbb71928a25410dcb50c011365142abcb5a";
@@ -45,8 +45,8 @@ const stageOf = (i, total) => TALE_STAGES.ja[Math.floor((i * TALE_STAGES.ja.leng
 export function buildUnits(text, { groupProse }, report = { dropped: [] }) {
   const { sections } = parseAozora(text, { gaiji: GAIJI });
   if (sections.length !== 1 || sections[0].level !== 0) throw new Error(`maihime: expected one section without a heading, found ${sections.length}`);
-  const passages = groupScenes(groupProse, sections[0].paragraphs, { ...TALE_CHUNKS, onDrop: (dropped) => report.dropped.push(dropped) });
-  return passages.map((passage, i) => ({ section: stageOf(i, passages.length), text: passage }));
+  const passages = groupSceneUnits(groupProse, sections[0].paragraphs, { ...TALE_CHUNKS, onDrop: (dropped) => report.dropped.push(dropped) });
+  return passages.map((unit, i) => ({ section: stageOf(i, passages.length), ...unit }));
 }
 
 export default {

@@ -7,9 +7,9 @@ describe("PassageText", () => {
   const render = (oldHangul?: boolean) => renderToStaticMarkup(createElement(PassageText, { text: "ᄒᆞᆫ 나라", format: "prose", lang: "ko", oldHangul, className: "body" }));
 
   it("sets an Old Hangul work's text in the Old Hangul font, and every other text as before", () => {
-    expect(render(true)).toMatch(/^<div lang="ko" class="old-hangul body">/);
-    expect(render(false)).toMatch(/^<div lang="ko" class="body">/);
-    expect(render()).toMatch(/^<div lang="ko" class="body">/);
+    expect(render(true)).toMatch(/^<div lang="ko" class="old-hangul body break-words">/);
+    expect(render(false)).toMatch(/^<div lang="ko" class="body break-words">/);
+    expect(render()).toMatch(/^<div lang="ko" class="body break-words">/);
   });
 
   it("sets every run of Han characters small and raised when the work prints them so (smallHan), line by line", () => {
@@ -17,7 +17,7 @@ describe("PassageText", () => {
     const text = "ᅌᅬ巍ᅌᅬ巍셕〮釋가迦ㅅ 𠕅 말\n둘째 줄";
     const small = renderToStaticMarkup(createElement(PassageText, { text, format: "prose", lang: "ko", oldHangul: true, smallHan: true, className: "body" }));
     expect(small).toBe(
-      '<div lang="ko" class="old-hangul body"><span class="block">ᅌᅬ<span class="small-han">巍</span>ᅌᅬ<span class="small-han">巍</span>셕〮' +
+      '<div lang="ko" class="old-hangul body break-words"><span class="block">ᅌᅬ<span class="small-han">巍</span>ᅌᅬ<span class="small-han">巍</span>셕〮' +
         '<span class="small-han">釋</span>가<span class="small-han">迦</span>ㅅ <span class="small-han">𠕅</span> 말</span><span class="block">둘째 줄</span></div>',
     );
     // Without it, and in a play's speech, the text is as before; the passage text itself never carries markup.

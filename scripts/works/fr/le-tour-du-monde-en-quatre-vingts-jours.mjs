@@ -11,20 +11,20 @@
 // is taken. The transcribers mended the obvious misprints (their list follows the text) and kept the printing's
 // spelling (complétement, très-sérieusement, Shéridan, roi-poëte).
 //
-// Cleaning: everything before chapter I (the transcribers' note to the reader, the title pages, the portrait of
-// Phileas Fogg) and after the closing "FIN" (the map, the table of contents, the printer's line and the
-// transcribers' list of corrections) goes, and so does every [Illustration: …] caption. Verne's one footnote, on the
-// salaries of the Indian civil service in chapter IX ("Le traitement des fonctionnaires civils…"), goes with its
-// call, as the catalog leaves out footnotes. Typography only: the transcribers' _underscores_ for italics go; French
-// spacing is set at load (frenchSpacing: U+202F before ; ! ? » and after «, U+00A0 before :), paragraph by paragraph
-// and line by line, in place of the transcription's unspaced marks. The telegram Fix sends from Suez in chapter V is
-// printed in the old way, each of its paragraphs reopening the quotation with «; those three marks become the »
-// that carries a quotation on (the guillemet de suite), as French sets it now and as the corpus reads it; so do the
-// paragraphs of Fogg's notebook in chapter VII. Two quotations are put right (ERRATA): Fogg closes his last speech at
-// the whist table and the "mal donne" he quotes with one mark, so the quotation inside is set in “ ”, as French nests
-// one, and the speech is closed after it; and his question to Speedy
-// in chapter XXXIII, which the next two lines carry on, loses the closing mark the transcription gives it and the
-// fr.wikisource text of the 1873 edition does not.
+// Cleaning: everything before chapter I (the transcribers' note to the reader, the title pages, the portrait of Phileas
+// Fogg) and after the closing "FIN" (the map, the table of contents, the printer's line and the transcribers' list of
+// corrections) goes, and so does every [Illustration: …] caption. Verne's one footnote, on the salaries of the Indian
+// civil service in chapter IX ("Le traitement des fonctionnaires civils…"), goes with its call, as the catalog leaves
+// out footnotes. Typography only: the transcribers' _underscores_ for italics go; French spacing is set at load
+// (frenchSpacing: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a dash, U+00A0 after
+// one that opens a line or follows punctuation), paragraph by paragraph and line by line, in place of the
+// transcription's unspaced marks and of the dashes it runs together with the words on either side. The telegram Fix
+// sends from Suez in chapter V is printed in the old way, each of its paragraphs reopening the quotation with «; those
+// three marks become the » that carries a quotation on (the guillemet de suite), as French sets it now and as the
+// corpus reads it; so do the paragraphs of Fogg's notebook in chapter VII. Two quotations are put right (ERRATA):
+// Fogg's last speech at the whist table ends on the "mal donne" it quotes, the print closing both with one mark, as it
+// then did, and the second is put in; and his question to Speedy in chapter XXXIII, which the next two lines carry on,
+// loses the closing mark the transcription gives it and the fr.wikisource text of the 1873 edition does not.
 //
 // Set apart, on lines of their own as on the page: the Morning-Chronicle's itinerary in chapter III (each stage a
 // line, its columns one space apart, the first stage's two lines one; the rule over the total, a printer's line, goes;
@@ -138,10 +138,9 @@ const REOPENED = 11;
  * quotation's structure needs.
  */
 const ERRATA = [
-  // Fogg's last words in the dispute at the Reform-Club close his speech and the "mal donne" he quotes with one mark,
-  // as the 1873 edition does too: the quotation inside is set in “ ”, as French nests one, and the speech closes
-  // before the narration goes on (two » side by side would read as one).
-  ["car il y a «mal donne.»", "car il y a “mal donne.”»"],
+  // Fogg's last words in the dispute at the Reform-Club close the exchange and the "mal donne" he quotes with one
+  // mark, as the 1873 edition does too, as French then did: the second is put in, so that each closes with its own.
+  ["car il y a «mal donne.»", "car il y a «mal donne.»»"],
   // Fogg's question to Speedy opens a quotation the next two lines carry on, which the fr.wikisource transcription
   // of the 1873 edition does not close after it.
   ["«Maintenant ce navire m'appartient?»", "«Maintenant ce navire m'appartient?"],

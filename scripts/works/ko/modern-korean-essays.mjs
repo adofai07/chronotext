@@ -70,7 +70,8 @@
 // - a ‘’ or '' quotation (which the chunker does not track) that runs over several passages is joined
 //   or closed and reopened at each break (`joinSplitQuotes`), so every passage balances its marks
 
-import { BREAK, cleanWikitext, groupScenes, isBreak, paragraphs, splitHeadings, wsBatch } from "./_wikisource.mjs";
+import { BREAK, cleanWikitext, groupSceneUnits, isBreak, paragraphs, splitHeadings, wsBatch } from "./_wikisource.mjs";
+import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
 import { HANJA, applyErrata, dropLines, hanjaReadingPairs, keepPlayable, normalizeKo, stripHanjaGlosses, unplayable } from "./_ko-text.mjs";
 import { buildVocab, wrapDecision } from "./_align.mjs";
 import { shortHash } from "./_http.mjs";
@@ -1174,8 +1175,9 @@ function restoreVerseBreaks(text, verses) {
  * themselves: 병상 이후's '인간' inside the hero's written 'confession') are inside the quotation too.
  * Each passage of the run joins the one before if that stays a playable length; where it does not,
  * the quotation is closed at the end of the one and reopened at the start of the next, as the chunker
- * does for the tracked marks. (These essays use the ASCII ' only as a quotation mark.) Returns the
- * units and the number of passage breaks a quotation was closed and reopened across.
+ * does for the tracked marks. Never across a hard break (`breakBefore`), where a scene ends. (These
+ * essays use the ASCII ' only as a quotation mark.) Returns the units and the number of passage breaks a
+ * quotation was closed and reopened across.
  */
 function joinSplitQuotes(units, max = 300) {
   const count = (text, mark) => text.split(mark).length - 1;
@@ -1208,7 +1210,7 @@ function joinSplitQuotes(units, max = 300) {
   let carried = 0;
   units.forEach((unit, i) => {
     const previous = out.at(-1);
-    const split = previous?.section === unit.section && marks.find((m) => m.opens(previous.text) && continues(m, i));
+    const split = previous?.section === unit.section && !unit.breakBefore && marks.find((m) => m.opens(previous.text) && continues(m, i));
     if (split && previous.text.length + 1 + unit.text.length <= max) previous.text = `${previous.text} ${unit.text}`;
     else if (split) {
       carried++;
@@ -1236,9 +1238,10 @@ const ENDS_IN_QUOTE = /[”’」』〉》'"]$/;
 const OPENS_ON_DASH = /^[─―—]/;
 
 /**
- * A passage that opens on a quotative verb or continuation joins the passage before it (same section),
- * so a quotation and the verb that reports it stay together. When both together would pass `hardMax`,
- * the previous passage's last sentence moves forward instead. Returns the units and the count joined.
+ * A passage that opens on a quotative verb or continuation joins the passage before it (same section,
+ * and not across a hard break, `breakBefore`), so a quotation and the verb that reports it stay
+ * together. When both together would pass `hardMax`, the previous passage's last sentence moves forward
+ * instead. Returns the units and the count joined.
  */
 function joinContinuations(units, splitSentences, label, hardMax = scaled(650, "ko")) {
   const out = [];
@@ -1247,6 +1250,7 @@ function joinContinuations(units, splitSentences, label, hardMax = scaled(650, "
     const previous = out.at(-1);
     const runsOn =
       previous?.section === unit.section &&
+      !unit.breakBefore &&
       !OPENS_SENTENCE.test(unit.text) &&
       ((ENDS_IN_QUOTE.test(previous.text) ? RUNS_ON_AFTER_QUOTE : RUNS_ON).test(unit.text) || OPENS_ON_DASH.test(unit.text));
     if (!runsOn) {
@@ -1272,7 +1276,8 @@ function joinContinuations(units, splitSentences, label, hardMax = scaled(650, "
 /**
  * A sentence that goes on after a quotation it embeds ('그러는 동안에도 "…합니다." 의사가 권하는 … 소리와
  * 함께 … 않았다.') is cut by the chunker at the quotation's full stop. Where such a cut ends a passage,
- * the sentence's start (`starts`, each found once) moves to the next passage of the section.
+ * the sentence's start (`starts`, each found once) moves to the next passage of the section, never
+ * across a hard break (`breakBefore`).
  */
 function keepWithNext(units, starts, splitSentences, label, hardMax = scaled(650, "ko")) {
   const found = starts.map(() => 0);
@@ -1283,7 +1288,7 @@ function keepWithNext(units, starts, splitSentences, label, hardMax = scaled(650
     found[k]++;
     const next = units[i + 1];
     const kept = unit.text.slice(0, unit.text.lastIndexOf(last)).trimEnd();
-    if (next?.section !== unit.section || !kept || last.length + 1 + next.text.length > hardMax) throw new Error(`${label}: cannot move "${starts[k]}…" forward`);
+    if (next?.section !== unit.section || next.breakBefore || !kept || last.length + 1 + next.text.length > hardMax) throw new Error(`${label}: cannot move "${starts[k]}…" forward`);
     // The next passage now opens on the moved sentence, parted from this one as it was (joinBefore).
     next.joinBefore = unit.text.slice(kept.length, unit.text.lastIndexOf(last));
     unit.text = kept;
@@ -1415,7 +1420,9 @@ function essayUnits(essay, page, { groupProse, splitSentences, renderUnits }, vo
     let after = null; // the verse passage before the run
     const flush = () => {
       if (!run.length) return;
-      const passages = renderUnits(groupScenes(groupProse, run, { quoteStyle, onDrop }), (t) => restoreVerseBreaks(t, verses));
+      // Scene by scene: the first passage of each scene after the first opens after a hard break (groupSceneUnits).
+      const grouped = groupSceneUnits(groupProse, run, { quoteStyle, onDrop });
+      const passages = keepBreaks(grouped, renderUnits(textsOf(grouped), (t) => restoreVerseBreaks(t, verses)));
       const head = verses.find((v) => run[0].startsWith(v));
       if (after !== null && passages.length) passages[0].joinBefore = head ? seams.get(head) : verseBreak(after);
       units.push(...passages.map((unit) => ({ section: sectionLabel, ...unit })));

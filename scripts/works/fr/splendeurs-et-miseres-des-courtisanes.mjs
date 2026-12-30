@@ -27,10 +27,11 @@
 // no footnotes, the author's own included), with its call.
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go, and their "--" is the dash the print sets
-// (—), run together with its words as they run it (the fourth part's transcription types the dash itself); French
-// spacing is set on every paragraph and line as it is read (frenchSpacing in scripts/lib/french-spacing.mjs), in place
-// of the transcription's unspaced marks. The transcriptions' apostrophes (’) stay as they type them. The print's
-// spelling stays ("long-temps", "complétement").
+// (—; the fourth part's transcription types the dash itself); French spacing is set on every paragraph and line as it
+// is read (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :, and a
+// space on each side of a dash, U+00A0 after one that opens a line or follows punctuation), in place of the
+// transcription's unspaced marks and of the dashes it runs together with the words on either side. The transcriptions'
+// apostrophes (’) stay as they type them. The print's spelling stays ("long-temps", "complétement").
 //
 // Lines set apart, as the print sets them in small type: the letters (Esther's, Nucingen's, Lucien's last letters and
 // his will, each paragraph on a line of its own, its heading and signature too), the reports on Carlos Herrera and on
@@ -45,8 +46,8 @@
 // inside a line set apart or a quotation inside another, and every passage read back against the text, character by
 // character. The fourth part's copy of Lucien's letter is grouped by itself, in longer passages, so that none repeats a
 // passage of the third part's copy word for word (LETTER). The seven closing guillemets the fourth part's print leaves
-// out are put in, and one opening guillemet French spacing cannot set goes, as ERRATA says, each checked on the first
-// collected printing.
+// out are put in, and so is the second of two it sets as one, as ERRATA says, each checked on the first collected
+// printing.
 
 import { gutenbergText } from "../../lib/sources/gutenberg.mjs";
 import { BREAK, DEDICATION, groupComedie, readComedie } from "./le-pere-goriot.mjs";
@@ -103,16 +104,15 @@ export const VOLUMES = [
  *     l'honneur…", which the 1855 printing opens with «; "»Adieu, mon cher…"): each is put in, as the transcribers
  *     mended the printer's other slips;
  *   - the duchesse de Maufrigneuse's words, which quote madame de Nucingen's cry ("…de la Méditerranée: —«Mon Dieu!
- *     sauvez-moi, et plus jamais!»"), the print closing both with one guillemet: French spacing cannot set two closing
- *     guillemets in a row (frenchSpacing gives the second the space of the first), so the cry's own opening guillemet
- *     goes, and the dash before it introduces it inside the duchess's words.
+ *     sauvez-moi, et plus jamais!»"), the print closing both with one guillemet, as it then did: the second is put in,
+ *     so that each quotation closes with its own ("» »").
  */
 const ERRATA = {
   77519: [
     ["s’agirait alors de l’apoplexie de Pichegru...\n", "s’agirait alors de l’apoplexie de Pichegru...»\n", 1],
     ["des _tantes_...\n", "des _tantes_...»\n", 1],
     ["fit lord Durham, et qu’est-ce?\n", "fit lord Durham, et qu’est-ce?»\n", 1],
-    ["Méditerranée: —«Mon Dieu! sauvez-moi, et\n", "Méditerranée: —Mon Dieu! sauvez-moi, et\n", 1],
+    ["plus jamais!» Certes, voici deux journées", "plus jamais!»» Certes, voici deux journées", 1],
     ["lègue trois cent mille\nfrancs...\n", "lègue trois cent mille\nfrancs...»\n", 1],
     ["que je vous dis est la vérité...\n", "que je vous dis est la vérité...»\n", 1],
     ["je suis plus fort que vous.\n", "je suis plus fort que vous.»\n", 1],

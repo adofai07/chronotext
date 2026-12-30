@@ -17,9 +17,11 @@
 // text gives in French) with their anchors, and the "NOTES" closing tome 2, the editors' notes on the manuscript (its
 // dates, a passage struck out and variant titles), which are not Hugo's text.
 //
-// Cleaning, typography only: the transcriber's _underscores_ for italics go; his "--" is the dash the print sets (—),
-// run together with its words as he runs it; French spacing is set on every paragraph and line as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs).
+// Cleaning, typography only: the transcriber's _underscores_ for italics go; his "--" is the dash the print sets (—);
+// French spacing is set on every paragraph and line as it is read (frenchSpacing in scripts/lib/french-spacing.mjs:
+// U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a dash, U+00A0 after one that opens a
+// line or follows punctuation), in place of the transcription's unspaced marks and of the dashes it runs together with
+// the words on either side.
 //
 // Lines set apart: the verse quoted in the text (the Roman de Rou, the Guernsey songs, the huguenot hymn, the street
 // song of Saint-Malo), the dedication's initials and the date under the preface are indented in the transcription;

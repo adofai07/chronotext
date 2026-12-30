@@ -17,9 +17,11 @@
 // the [Illustration] lines with their captions, the table of contents and the transcribers' list of corrections.
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go, and their "--" is the dash the print sets
-// (—), run together with its words as they run it; French spacing is set on every paragraph and line as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs), in place of the transcription's unspaced marks. The print's
-// spelling stays ("cortége", "très-généreux").
+// (—); French spacing is set on every paragraph and line as it is read (frenchSpacing in
+// scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a
+// dash, U+00A0 after one that opens a line or follows punctuation), in place of the transcription's unspaced marks and
+// of the dashes it runs together with the words on either side. The print's spelling stays ("cortége",
+// "très-généreux").
 //
 // Lines set apart, as the print sets them in small type or verse: the letters (Guillaume Grandet's to his brother,
 // Charles's to Eugénie, Eugénie's to Charles, each paragraph on a line of its own, its signature too), the notice in
@@ -61,7 +63,7 @@ const VOLUME = { title: ["EUGÉNIE GRANDET."], end: ["LES CÉLIBATAIRES."] };
  * with a guillemet de suite (interludes, see quotationFaults in le-pere-goriot.mjs): Charles's song as he signs his
  * letter, and Eugénie's words as she reads des Grassins's.
  */
-export const INTERLUDES = ["—Tan, ta, ta.", "—Un mois\u202F!", "Après une pause, elle reprit la lettre.", "—Il m'écrivait donc au moment où"];
+export const INTERLUDES = ["—\u00A0Tan, ta, ta.", "—\u00A0Un mois\u202F!", "Après une pause, elle reprit la lettre.", "—\u00A0Il m'écrivait donc au moment où"];
 
 /**
  * How many paragraphs (or lines set apart) carry on with « a quotation still open, as the print sets a letter's heading,

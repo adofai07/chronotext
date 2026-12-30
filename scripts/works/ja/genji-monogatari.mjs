@@ -44,7 +44,8 @@
 // Sections: each chapter is a section, labelled with its title as its card gives it: 桐壺, 帚木 … 若菜（上）,
 // 若菜（下） … 夕霧一, 夕霧二 … 夢の浮橋.
 
-import { groupScenes, loadAozora, parseAozora } from "./_aozora.mjs";
+import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 import { closeAsides, cutLong, markLines, restoreLines, unindent } from "./_lines.mjs";
 
 const CARD = (id) => `https://www.aozora.gr.jp/cards/000052/card${id}.html`;
@@ -161,8 +162,8 @@ export function buildUnits(texts, { groupProse, renderUnits, splitSentences }, {
     const paragraphs = chapterParagraphs(chapter, texts[i]);
     if ((paragraphs.length === 0) !== (chapter.title === EMPTY)) throw new Error(`genji-monogatari: ${chapter.title} has ${paragraphs.length} paragraphs`);
     const cut = cutLong(paragraphs, splitSentences, report);
-    const passages = groupScenes(groupProse, cut, { quoteStyle: "corner", fragments: "before", onDrop });
-    return closeAsides(renderUnits(passages, restoreLines), cut, `genji-monogatari: ${chapter.title}`, { pairs: QUOTED, render: restoreLines }).map((unit) => ({
+    const passages = groupSceneUnits(groupProse, cut, { quoteStyle: "corner", fragments: "before", onDrop });
+    return closeAsides(keepBreaks(passages, renderUnits(textsOf(passages), restoreLines)), cut, `genji-monogatari: ${chapter.title}`, { pairs: QUOTED, render: restoreLines }).map((unit) => ({
       section: chapter.title,
       ...unit,
     }));

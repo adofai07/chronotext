@@ -76,10 +76,10 @@ const bookLanguages = flag("book-langs")?.split(",") ?? listed?.bookLanguages ??
 if (bookLanguages.length && bookLanguages.length !== work.books.length) throw new Error(`--book-langs lists ${bookLanguages.length} languages for ${work.books.length} books (${work.books.join(", ")})`);
 const languageOf = ([section]) => bookLanguages[work.sections[section][0]] ?? lang;
 
-// As in the corpus tests: three asterisks are Gutenberg's (its *** START / *** END markers, a row of asterisks), but
-// not where they follow a letter or "de", where they stand for a name the print suppresses ("el señor de M***",
-// "la condesa de ***").
-const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|(?<!\p{L}|\bde )\*\*\*/iu;
+// The corpus tests' rule (BOILERPLATE in src/data/books.test.ts): three asterisks are Gutenberg's (its *** START /
+// *** END markers, a row of asterisks), but not where they stand for a name the print suppresses ("el señor de M***",
+// "la condesa de ***", "M. ***", "« *** »", "der *** Kirche") or follow a comma or more asterisks.
+const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|(?<!\p{L} ?|\bM\. |[„«‚‹(][ \u202F]?|, |\*)\*\*\*(?![ \u202F]*»)/iu;
 // Code works are checked outside their code, as in the corpus tests.
 const CODE_BLOCKS = /\n```\n[\s\S]*?\n```/g;
 const withoutCode = (text) => text.replace(CODE_BLOCKS, " [code]").replace(/`[^`\n]*`/g, "code");

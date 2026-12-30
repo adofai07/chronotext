@@ -32,7 +32,8 @@
 // head their days with are not in this one, and are not supplied.
 // Passages: groupProse at the usual size, scene by scene.
 
-import { BREAK, applyErrata, groupScenes, loadAozora, parseAozora, splitScenes } from "./_aozora.mjs";
+import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { BREAK, applyErrata, groupSceneUnits, loadAozora, parseAozora, splitScenes } from "./_aozora.mjs";
 
 const CARD = "https://www.aozora.gr.jp/cards/000081/card462.html";
 const ZIP = "https://www.aozora.gr.jp/cards/000081/files/462_ruby_716.zip";
@@ -130,9 +131,9 @@ function units(raw, { groupProse, renderUnits }) {
   // Each day is grouped on its own, and the passages of all of them are rendered as one run of text, so a passage
   // that opens a day keeps the line break it starts with as its joinBefore.
   const grouped = days(prepare(sections[0].paragraphs)).flatMap((day, d) =>
-    groupScenes(groupProse, day, { quoteStyle: "corner", onDrop }).map((text) => ({ day: String(d + 1), text })),
+    groupSceneUnits(groupProse, day, { quoteStyle: "corner", onDrop }).map((unit) => ({ day: String(d + 1), ...unit })),
   );
-  return renderUnits(grouped.map(({ text }) => text), lines).map((unit, i) => ({ section: grouped[i].day, ...unit }));
+  return keepBreaks(grouped, renderUnits(textsOf(grouped), lines)).map((unit, i) => ({ section: grouped[i].day, ...unit }));
 }
 
 export default {

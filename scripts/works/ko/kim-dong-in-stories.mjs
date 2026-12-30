@@ -48,6 +48,7 @@
 
 import { cleanWikitext, isBreak, paragraphs, splitHeadings, wsBatch } from "./_wikisource.mjs";
 import { applyErrata, hanjaReadingPairs, HANJA, keepPlayable, normalizeKo, splitScenes, stripHanjaGlosses } from "./_ko-text.mjs";
+import { byScene, keepBreaks, textsOf } from "../../lib/scenes.mjs";
 import { PROSE_DEFAULTS } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
 
@@ -1000,13 +1001,12 @@ function storyUnits(story, raw, { groupProse, detectQuoteStyle, renderUnits }) {
   };
   const options = { quoteStyle, onDrop, ...story.grouping };
   // A passage cut where a song's line starts (or the line after it) keeps the line break as its
-  // joinBefore, so a later merge sets the song off again.
-  const units = sections.flatMap((s) =>
-    renderUnits(
-      splitScenes(s.paras.map(protectAsides)).flatMap((scene) => groupKeepingAll(groupProse, scene, options, dropped)),
-      (text) => releaseAsides(restoreLines(text)),
-    ).map((unit) => ({ section: s.label, ...unit })),
-  );
+  // joinBefore, so a later merge sets the song off again; one that opens a scene after the first opens
+  // after a hard break (byScene).
+  const units = sections.flatMap((s) => {
+    const passages = byScene(splitScenes(s.paras.map(protectAsides)), (scene) => groupKeepingAll(groupProse, scene, options, dropped));
+    return keepBreaks(passages, renderUnits(textsOf(passages), (text) => releaseAsides(restoreLines(text)))).map((unit) => ({ section: s.label, ...unit }));
+  });
   return keepPlayable(units, {
     ...story.playable,
     onDrop: (unit, reason) => console.warn(`kim-dong-in-stories: ${story.title}: left out (${reason}): ${unit.text.slice(0, 80)}`),

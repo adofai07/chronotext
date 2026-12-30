@@ -69,6 +69,7 @@
 
 import { BREAK, cleanWikitext, isBreak, paragraphs, splitHeadings, splitScenes, wsBatch } from "./_wikisource.mjs";
 import { applyErrata, normalizeKo, stripHanjaGlosses, unplayable } from "./_ko-text.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { scaled } from "../../lib/languages.mjs";
 
 /**
@@ -1287,14 +1288,18 @@ function afterSpeech(text, splitSentences) {
  * the card before it, which would otherwise dangle before a different speech, and the end of the
  * speech when the next card opens with it ('『차라리 … 묘책이 아닌가.』 함이었다.'), which would
  * otherwise read as the argument of whoever spoke last. A speech that runs on over whole cards keeps
- * them: they stand as the chunker cut them.
+ * them: they stand as the chunker cut them. A card that opens a scene after a hard break
+ * (`breakBefore`) passes it on to the next card of its section kept when it is left out.
  */
 function playable(units, splitSentences, onDrop) {
   const out = [];
   let previousKept = false;
   let cutSpeech = null; // a left-out card that ended in the middle of a speech
+  let pendingBreak = null; // the section of a left-out card that opened after a hard break
   for (const unit of units) {
-    const card = { section: unit.section, text: unit.text };
+    const opensBreak = Boolean(unit.breakBefore) || pendingBreak === unit.section;
+    pendingBreak = null;
+    const card = { section: unit.section, text: unit.text, ...(opensBreak ? { breakBefore: true } : {}) };
     const rest = cutSpeech?.section === unit.section && unit.finishesSpeech ? afterSpeech(card.text, splitSentences) : null;
     cutSpeech = null;
     if (rest !== null) {
@@ -1302,6 +1307,7 @@ function playable(units, splitSentences, onDrop) {
       onDrop?.({ text: end }, "end of a left-out speech");
       if (rest.length < MIN_KEEP) {
         if (rest) onDrop?.({ text: rest }, "end of a left-out speech");
+        if (opensBreak) pendingBreak = card.section;
         previousKept = false;
         continue;
       }
@@ -1314,6 +1320,7 @@ function playable(units, splitSentences, onDrop) {
       continue;
     }
     onDrop?.(card, reason);
+    if (opensBreak) pendingBreak = card.section;
     const prev = out.at(-1);
     if (previousKept && prev.section === card.section && card.text.startsWith("『")) {
       const sentences = splitSentences(prev.text);
@@ -1378,8 +1385,9 @@ export function buildUnits(pages, { groupProse, splitSentences }, { onDrop } = {
   }
   const units = chapters.flatMap(({ chapter, paragraphs }) => {
     const paras = joinSpeeches(joinContinuations(paragraphs, splitSentences)).map(holdInnerQuotes);
-    // Each scene is grouped on its own, so no passage spans a scene break.
-    return splitScenes(paras).flatMap((scene) => {
+    // Each scene is grouped on its own, so no passage spans a scene break, and the first passage of each scene after
+    // the first opens after a hard break (byScene), which no merge crosses.
+    return byScene(splitScenes(paras), (scene) => {
       const cards = sceneCards(scene.join(" "));
       let offset = 0;
       const bounds = scene.map((paragraph) => [offset, (offset += paragraph.length + 1) - 1]);

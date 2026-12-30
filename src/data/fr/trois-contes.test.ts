@@ -28,7 +28,7 @@ type Module = {
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/12065.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 802;
+const AS_CUT = 804;
 /** The tales, each a book, and their parts. */
 const BOOKS = ["Un cœur simple", "La Légende de saint Julien l'Hospitalier", "Hérodias"];
 const PARTS = [["I", "II", "III", "IV", "V"], ["I", "II", "III"], ["I", "II", "III"]];
@@ -114,8 +114,8 @@ describe("Trois Contes (trois-contes)", () => {
   });
 
   it("carries a quotation on with the guillemet de suite, a reply's set before its dash", () => {
-    expect(passageWith("Et pour toi")).toMatch(/^»\u202F—Et pour toi\u202F! j'ai à t'apprendre une chose considérable\.\u202F»/);
-    expect(passageWith("Par moments il s'agite")).toContain("—Par moments il s'agite");
+    expect(passageWith("Et pour toi")).toMatch(/^»\u202F—\u00A0Et pour toi\u202F! j'ai à t'apprendre une chose considérable\.\u202F»/);
+    expect(passageWith("Par moments il s'agite")).toContain("—\u00A0Par moments il s'agite");
     expect(passageWith("Des gens, au bord du fleuve")).toContain("pour la récolte du baume. «\u202FDes gens, au bord du fleuve");
   });
 

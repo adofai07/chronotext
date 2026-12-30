@@ -26,7 +26,7 @@
 // - classifyNote(note, remarks) → { kind, … }: what a ［＃…］ note is (throws on one it does not know)
 // - composeAccents(text): 〔…〕 accent notation as accented letters
 // - kanjiNumber / arabicLabel: a heading that is a bare number ("十二", "１２") as the label "12"
-// - BREAK, isBreak, splitScenes, groupScenes, applyErrata: the shared scene and errata helpers
+// - BREAK, isBreak, splitScenes, groupSceneUnits, groupScenes, applyErrata: the shared scene and errata helpers
 //   (scripts/works/ko/_ko-text.mjs)
 //
 // Cleaning, in this order. 外字 first, since the marks the format uses (《 》 ｜ ［) are written as 外字 when they are
@@ -47,7 +47,7 @@ import { jisChar } from "../../lib/jisx0213.mjs";
 import { readZip } from "../../lib/zip.mjs";
 import { BREAK, isBreak } from "../ko/_ko-text.mjs";
 
-export { BREAK, isBreak, splitScenes, groupScenes, applyErrata } from "../ko/_ko-text.mjs";
+export { BREAK, isBreak, splitScenes, groupSceneUnits, groupScenes, applyErrata } from "../ko/_ko-text.mjs";
 
 // ── Reading the ZIP ──────────────────────────────────────────────────────────
 

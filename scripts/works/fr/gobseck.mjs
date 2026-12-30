@@ -18,7 +18,9 @@
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go. French spacing is set on every paragraph
 // and line as it is read (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0
-// before :). The capitals the print sets the dedication's heading and signature in stay capitals.
+// before :, and a space on each side of a dash, U+00A0 after one that opens a line or follows punctuation), in place of
+// the transcription's unspaced marks and of the dashes it runs together with the words on either side. The capitals the
+// print sets the dedication's heading and signature in stay capitals.
 //
 // Set apart, on lines of their own as on the page (the line before ends there, and the text after starts a new line):
 // the dedication's heading, its paragraph, the lines that close it ("Ton vieux camarade de collége,", "DE BALZAC.",

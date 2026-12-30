@@ -66,6 +66,7 @@
 
 import { BREAK, cleanWikitext, isBreak, paragraphs, splitHeadings, splitScenes, wsBatch } from "./_wikisource.mjs";
 import { applyErrata, keepPlayable, normalizeKo, stripHanjaGlosses } from "./_ko-text.mjs";
+import { byScene, keepBreaks, textsOf } from "../../lib/scenes.mjs";
 import { okhcRecords } from "./_okhc.mjs";
 import { scaled } from "../../lib/languages.mjs";
 
@@ -914,11 +915,12 @@ function unitsForBook(book, raw, { groupProse, detectQuoteStyle, renderUnits }) 
   const long = book.long ?? [];
   const used = new Set();
   const units = bookSections(book, raw).flatMap(({ label, paragraphs: paras }) => {
-    // As groupScenes: one quotation style per section, and no passage crosses a scene break.
+    // As groupSceneUnits: one quotation style per section, and no passage crosses a scene break; the first
+    // of each scene after the first opens after a hard break (byScene).
     const quoteStyle = book.quoteStyle ?? detectQuoteStyle(paras.filter((p) => !isBreak(p)).join(" "));
     // A passage cut where a verse, a letter's heading or the line after a verse starts keeps the line
     // break as its joinBefore (and one cut where the author left no space, none), for a later merge.
-    const passages = splitScenes(paras).flatMap((scene) => {
+    const passages = byScene(splitScenes(paras), (scene) => {
       // groupProse reports both what is too long for a passage and a fragment too short to stand
       // alone that cannot join the passage before it.
       const reported = [];
@@ -933,7 +935,7 @@ function unitsForBook(book, raw, { groupProse, detectQuoteStyle, renderUnits }) 
       if (lost > 0) dropped.silent.push(`${lost} letters in the scene opening "${plain(scene[0]).slice(0, 30)}"`);
       return grouped;
     });
-    return renderUnits(passages, unmark).map((unit) => ({ section: label, ...unit }));
+    return keepBreaks(passages, renderUnits(textsOf(passages), unmark)).map((unit) => ({ section: label, ...unit }));
   });
   if (used.size !== long.length) throw new Error(`${book.title}: a "long" paragraph was not found`);
   const kept = keepPlayable(units, { ...book.playable, onDrop: (unit, reason) => dropped.unplayable.push(`${reason}: ${unit.text.slice(0, 60)}`) });

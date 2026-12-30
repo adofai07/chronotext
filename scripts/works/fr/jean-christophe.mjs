@@ -26,16 +26,18 @@
 //
 // Cleaning, typography only: the transcriber's _underscores_ for italics go (whole letters, prefaces and quotations are
 // in italics), and her "--" is the dash the print sets (—); the transcription has œ throughout. French spacing is set
-// at load (frenchSpacing: U+202F before ; ! ? » and after «, U+00A0 before :), paragraph by paragraph and line by line.
-// A quotation of several paragraphs that reopens each with «, as the print does, carries on with the » French sets now
-// (the guillemet de suite), as the corpus reads it (each volume's `reopened` counts them); the lines of a letter that
-// carry its quotation on without reopening it (a signature, a formula set apart) stand on lines of their own
-// (LETTER_LINES). The transcription's slips are put right (each volume's `errata`): an asterisk typed for a space,
-// three spaces typed twice, three curly marks among its straight apostrophes, capitals set for j' and l' in the italic
-// preface and in a letter, a letter misread, and the inscription that closes L'Adolescent, "Christofori fadem", which
-// Rolland's note and tome IV read "faciem"; and the quotation marks where they do not pair: a quotation the print leaves
-// open at the end of its paragraph is closed there, a closing mark with none open goes, and a verse Christophe reads in
-// Dans la Maison gets the opening mark its close has.
+// at load (frenchSpacing: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a dash,
+// U+00A0 after one that opens a line or follows punctuation), paragraph by paragraph and line by line, in place of the
+// dashes the transcription runs together with the words on either side. A quotation of several paragraphs that reopens
+// each with «, as the print does, carries on with the » French sets now (the guillemet de suite), as the corpus reads
+// it (each volume's `reopened` counts them); the lines of a letter that carry its quotation on without reopening it (a
+// signature, a formula set apart) stand on lines of their own (LETTER_LINES). The transcription's slips are put right
+// (each volume's `errata`): an asterisk typed for a space, three spaces typed twice, three curly marks among its
+// straight apostrophes, capitals set for j' and l' in the italic preface and in a letter, a letter misread, and the
+// inscription that closes L'Adolescent, "Christofori fadem", which Rolland's note and tome IV read "faciem"; and the
+// quotation marks where they do not pair: a quotation the print leaves open at the end of its paragraph is closed
+// there, a closing mark with none open goes, and a verse Christophe reads in Dans la Maison gets the opening mark its
+// close has.
 //
 // Caution (`unproofread`): the transcription was not made by Distributed Proofreaders, and nothing in it says it was
 // proofread against the print; it keeps slips of a reading machine ("À quelque temp de là, un événement musical
@@ -306,10 +308,8 @@ function blocksWithGaps(lines) {
  * `stats.reopened`), and every quotation opens and closes within the section. A paragraph of narration inside an open
  * quotation (but a line of a letter set apart, `line`), a closing mark with none open, and a section that ends inside a
  * quotation go to `stats.faults`. The sentences of a quotation inside another are glued together (GLUE); so is a
- * paragraph that leaves a quotation open to the next where that one does not reopen it (a letter's closing lines), or
- * that ends on a quotation inside another, the outer one going on: groupSection groups it as one with the next; and so
- * is the space right after a quotation inside another closes, the outer one still open; so that no passage ends on two
- * closing marks (French spacing reads » » as one mark too many: see frenchSpacing).
+ * paragraph that leaves a quotation open to the next where that one does not reopen it (a letter's closing lines):
+ * groupSection groups it as one with the next.
  */
 function carryQuotations(paragraphs, section, stats) {
   let depth = 0;
@@ -324,23 +324,17 @@ function carryQuotations(paragraphs, section, stats) {
       text = `»${text.slice(1)}`;
     } else if (depth > 0 && !paragraph.line && !/^[»—]/.test(text)) stats.faults.push(`${section}: narration inside a quotation: "${text.slice(0, 60)}"`);
     let built = "";
-    // Set after a » that closes a quotation inside another, the outer one still open.
-    let closedInner = false;
     for (const [k, ch] of [...text].entries()) {
-      const before = depth;
       if (ch === "«") depth++;
       else if (ch === "»" && !(k === 0 && depth > 0)) {
         if (depth === 0) stats.faults.push(`${section}: a closing mark with none open: "${text.slice(Math.max(0, k - 50), k + 1)}"`);
         depth = Math.max(0, depth - 1);
       }
-      // No sentence or clause ends inside a quotation inside another (where a cut would close only the outer one), nor
-      // right after one closes inside the outer one, where a passage would end on two closing marks.
-      built += ch === " " && (closedInner || (depth >= 2 && /[.!?…;:,][\u00A0\u202F]?[»”’)]*$/.test(built))) ? `${GLUE} ` : ch;
-      if (ch === "»" && before >= 2) closedInner = true;
-      else if (ch !== "\u202F" && ch !== "\u00A0") closedInner = false;
+      // No sentence or clause ends inside a quotation inside another, where a cut would close only the outer one.
+      built += ch === " " && depth >= 2 && /[.!?…;:,][\u00A0\u202F]?[»”’)]*$/.test(built) ? `${GLUE} ` : ch;
     }
     const next = paragraphs[p + 1];
-    if (depth > 0 && (/»$/.test(built) || next?.line)) built += GLUE;
+    if (depth > 0 && next?.line) built += GLUE;
     return { ...paragraph, text: built };
   });
   if (depth !== 0) stats.faults.push(`${section}: ends inside a quotation`);

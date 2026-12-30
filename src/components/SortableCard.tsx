@@ -99,7 +99,8 @@ export function PassageText({
 }) {
   const inline = (part: string) => (smallHan ? withSmallHan(part) : part);
   return (
-    <div lang={lang} className={oldHangul ? `old-hangul ${className}` : className}>
+    // break-words: a word longer than the line (a cipher, a long address) breaks rather than run out of the card.
+    <div lang={lang} className={`${oldHangul ? `old-hangul ${className}` : className} break-words`}>
       {(format === "code" ? text.split(CODE_BLOCK_RE) : [text]).map((part, p) =>
         p % 2 ? (
           <pre key={p} className="code-block">

@@ -40,6 +40,7 @@
 
 import { scaled } from "../../lib/languages.mjs";
 import { PROSE_DEFAULTS } from "../../lib/chunker.mjs";
+import { byScene, keepBreaks, textsOf } from "../../lib/scenes.mjs";
 import { BREAK, loadAozora, parseAozora, splitScenes } from "./_aozora.mjs";
 import { closeAsides, keepAsides, showAsides } from "./_lines.mjs";
 
@@ -174,15 +175,16 @@ export default {
       units: (raw, { groupProse, splitSentences, renderUnits, detectQuoteStyle }) => {
         const dropped = [];
         const units = sections(raw).flatMap(({ label, paragraphs }) => {
-          // One quotation style for the section, as groupScenes has it, and each scene grouped on its own, with the
-          // narrator's notes in （…） kept whole where their sentence fits on a card (keepAsides), and one a passage still
-          // cuts closed there and reopened in the next (closeAsides).
+          // One quotation style for the section, as groupSceneUnits has it, and each scene grouped on its own (the
+          // first passage of each after the first opening after a hard break, byScene), with the narrator's notes in
+          // （…） kept whole where their sentence fits on a card (keepAsides), and one a passage still cuts closed there
+          // and reopened in the next (closeAsides).
           const quoteStyle = detectQuoteStyle(paragraphs.join(""));
           const kept = keepAsides(paragraphs);
-          const passages = splitScenes(kept).flatMap((scene) =>
+          const passages = byScene(splitScenes(kept), (scene) =>
             finishSentences(keepBlocksWhole(groupProse(scene, { quoteStyle, onDrop: (text) => dropped.push(text) })), splitSentences),
           );
-          return closeAsides(renderUnits(passages, render), kept, `kappa ${label}`, { render }).map((unit) => ({ section: label, ...unit }));
+          return closeAsides(keepBreaks(passages, renderUnits(textsOf(passages), render)), kept, `kappa ${label}`, { render }).map((unit) => ({ section: label, ...unit }));
         });
         // Every sentence is kept: one too long for a card, or a fragment that fits nowhere, stops the build.
         if (dropped.length) throw new Error(`kappa: ${dropped.length} passage(s) left out, e.g. ${dropped[0].slice(0, 40)}`);

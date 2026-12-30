@@ -21,18 +21,19 @@
 // first part, the closing lines of each volume ("FIN DU PREMIER VOLUME.") and their tables of contents.
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go, and their "--" is the dash the print sets
-// (—), run together with its words as they run it; French spacing is set on every paragraph and line as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :), in place of
-// the transcription's unspaced marks. The print opens each paragraph or line of a quotation that runs over several (a
-// letter, a speech, an exchange set as one quotation) with a «, in the old way: each such mark becomes the » that
-// carries a quotation on (the guillemet de suite), as French sets it now and as the corpus reads it. The print also
-// sets a whole exchange inside one pair of guillemets, its replies opened by dashes, and often leaves the quotation
-// open over a line of narration set inside it, or closes an exchange it never opened after narration: such a quotation
-// is closed before the narration (CLOSE_BEFORE) and opened at the replies that close it (OPEN_AT), as the print's own
-// marks read in today's typography, each place named and met once; Hussonnet's speech goes on unreopened after the line
-// he sings, as printed (CONTINUES). The print's slips in its marks where narration and dialogue share a paragraph, and
-// three stray «, are mended (ERRATA, each read against the Conard edition), and so is one slip of the transcription
-// ("boite" for the print's "boîte", checked on the scan).
+// (—); French spacing is set on every paragraph and line as it is read (frenchSpacing in
+// scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a
+// dash, U+00A0 after one that opens a line or follows punctuation), in place of the transcription's unspaced marks and
+// of the dashes it runs together with the words on either side. The print opens each paragraph or line of a quotation
+// that runs over several (a letter, a speech, an exchange set as one quotation) with a «, in the old way: each such
+// mark becomes the » that carries a quotation on (the guillemet de suite), as French sets it now and as the corpus
+// reads it. The print also sets a whole exchange inside one pair of guillemets, its replies opened by dashes, and often
+// leaves the quotation open over a line of narration set inside it, or closes an exchange it never opened after
+// narration: such a quotation is closed before the narration (CLOSE_BEFORE) and opened at the replies that close it
+// (OPEN_AT), as the print's own marks read in today's typography, each place named and met once; Hussonnet's speech
+// goes on unreopened after the line he sings, as printed (CONTINUES). The print's slips in its marks where narration
+// and dialogue share a paragraph, and three stray «, are mended (ERRATA, each read against the Conard edition), and so
+// is one slip of the transcription ("boite" for the print's "boîte", checked on the scan).
 //
 // Lines set apart, as the print sets them: the sign over Arnoux's shop ("JACQUES ARNOUX."); the snatches of song and
 // verse (Hussonnet's Béranger, Deslauriers's parody of Racine, the café-concert refrain, Barthélemy's lines, the
@@ -145,21 +146,21 @@ const CLOSE_BEFORE = [
  * between): the quotation is opened at the start of the replies these words open, which run on to the closing mark.
  */
 const OPEN_AT = [
-  "—Mais elles sont gangrenées",
-  "—Bah\u202F! qu'est-ce que cela fait",
-  "—Ah\u202F! j'oubliais\u202F! Mille félicitations",
-  "—Mon Dieu, oui\u202F! D'abord",
-  "—Parbleu\u202F! Sophie Arnoux",
-  "—Tout le monde connaît ça",
-  "—Vous paraissiez même vous intéresser",
-  "—Entrez",
-  "—A charge de revanche",
-  "—Plus d'académies",
-  "—Moi\u202F! dit Dussardier.",
-  "—Quelle chance pour elle",
-  "—Oui, peut-être bien, dit-elle",
-  "—Pourvu que ce soit ressemblant",
-  "—Cela vous fâche",
+  "—\u00A0Mais elles sont gangrenées",
+  "—\u00A0Bah\u202F! qu'est-ce que cela fait",
+  "—\u00A0Ah\u202F! j'oubliais\u202F! Mille félicitations",
+  "—\u00A0Mon Dieu, oui\u202F! D'abord",
+  "—\u00A0Parbleu\u202F! Sophie Arnoux",
+  "—\u00A0Tout le monde connaît ça",
+  "—\u00A0Vous paraissiez même vous intéresser",
+  "—\u00A0Entrez",
+  "—\u00A0A charge de revanche",
+  "—\u00A0Plus d'académies",
+  "—\u00A0Moi\u202F! dit Dussardier.",
+  "—\u00A0Quelle chance pour elle",
+  "—\u00A0Oui, peut-être bien, dit-elle",
+  "—\u00A0Pourvu que ce soit ressemblant",
+  "—\u00A0Cela vous fâche",
 ];
 /** The paragraphs that carry on a quotation without reopening it: Hussonnet's speech after the line he sings. */
 const CONTINUES = ["Il faut passer de la brune à la blonde"];

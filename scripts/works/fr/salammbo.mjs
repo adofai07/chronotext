@@ -19,17 +19,18 @@
 // contents.
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go, and their "--" is the dash the print sets
-// (—), run together with its words as they run it; French spacing is set on every paragraph as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :), in place of
-// the transcription's unspaced marks. The print opens each paragraph of a speech that runs over several with a «, in
-// the old way, and sets an exchange as one quotation, each reply opening its paragraph with « and a dash and the last
-// closing it: each such mark becomes the » that carries a quotation on (the guillemet de suite), as French sets it now
-// and as the corpus reads it. The print's slips in its quotation marks are mended (ERRATA, each checked on the scan of
-// the volume and against the Conard edition): four quotations it never closes, one it never opens, one it opens but
-// closes only inside it, and the transcription's hyphen for the print's dash in four replies; the second paragraph of
-// Schahabarim's account of the origins carries his speech on without reopening it, as the print sets it (CONTINUES).
-// One slip of the transcription is mended too ("tacher" for the print's "tâcher"). The print sets nothing apart: the
-// novel is prose throughout.
+// (—); French spacing is set on every paragraph as it is read (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F
+// before ; ! ? » and after «, U+00A0 before :, and a space on each side of a dash, U+00A0 after one that opens a line
+// or follows punctuation), in place of the transcription's unspaced marks and of the dashes it runs together with the
+// words on either side. The print opens each paragraph of a speech that runs over several with a «, in the old way, and
+// sets an exchange as one quotation, each reply opening its paragraph with « and a dash and the last closing it: each
+// such mark becomes the » that carries a quotation on (the guillemet de suite), as French sets it now and as the corpus
+// reads it. The print's slips in its quotation marks are mended (ERRATA, each checked on the scan of the volume and
+// against the Conard edition): four quotations it never closes, one it never opens, one it opens but closes only inside
+// it, and the transcription's hyphen for the print's dash in four replies; the second paragraph of Schahabarim's
+// account of the origins carries his speech on without reopening it, as the print sets it (CONTINUES). One slip of the
+// transcription is mended too ("tacher" for the print's "tâcher"). The print sets nothing apart: the novel is prose
+// throughout.
 //
 // Sections: the fifteen chapters, each by its number and its title, the print's capitals in the case French titles
 // take ("Chapitre I. Le Festin"; the print's unaccented capital is kept in "A Sicca", as the Quantin text sets a

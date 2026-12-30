@@ -233,6 +233,9 @@ describe("labels and items", () => {
     expect(items.filter((line) => ITEM.test(line))).toEqual(items);
     expect(["Le présent code", "Article 1", "L. 121-1 dispose", "1er janvier"].filter((line) => ITEM.test(line))).toEqual([]);
     expect(["1° A", "a) A", "I. – A", "A. – A", "1. A", "2° A", "b) A", "II. – A"].filter((line) => FIRST_ITEM.test(line))).toEqual(["1° A", "a) A", "I. – A", "A. – A", "1. A"]);
+    // As French spacing leaves them: a no-break space after the en dash.
+    expect(["I. –\u00A0Les", "II bis. –\u00A0Les", "A. –\u00A0Les"].filter((line) => ITEM.test(line))).toHaveLength(3);
+    expect(["I. –\u00A0Les", "A. –\u00A0Les", "II. –\u00A0Les"].filter((line) => FIRST_ITEM.test(line))).toEqual(["I. –\u00A0Les", "A. –\u00A0Les"]);
     expect(ITEM.global || FIRST_ITEM.global).toBe(false);
   });
 });

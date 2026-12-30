@@ -25,9 +25,9 @@ type Module = {
 /** The Gutenberg files the module pins, as the build caches them (the coverage check is skipped without them). */
 const FILES = [61868, 61876, 61970, 62021].map((id) => new URL(`../../../.cache/gutenberg/${id}.txt`, import.meta.url));
 /** Passages as cut, before any review. */
-const AS_CUT = 14062;
+const AS_CUT = 14160;
 /** The passages as cut that end inside a sentence: the dedication, a letter's salutation, Rolland's longest periods cut at a comma. */
-const CUT = 16;
+const CUT = 10;
 /** The ten parts, one book each. */
 const BOOKS = [
   "L'Aube", "Le Matin", "L'Adolescent", "La Révolte", "La Foire sur la Place", "Antoinette", "Dans la Maison", "Les Amies",
@@ -93,7 +93,7 @@ describe("Jean-Christophe (jean-christophe)", () => {
   it("opens on the dedication and closes on the Child's answer, without the title pages, tables or notes on publication", () => {
     expect(texts[0]).toBe("AUX AMES LIBRES, DE TOUTES LES NATIONS,\nQUI SOUFFRENT, QUI LUTTENT,\nET QUI VAINCRONT");
     expect(texts[1].startsWith("Nous adoptons pour cette édition définitive de JEAN-CHRISTOPHE une division différente")).toBe(true);
-    expect(texts.at(-1)!).toBe("Et l'Enfant dit\u00A0: —Je suis le jour qui va naître.");
+    expect(texts.at(-1)!).toBe("Et l'Enfant dit\u00A0: —\u00A0Je suis le jour qui va naître.");
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     for (const left of ["NOUVELLE ÉDITION", "Tous droits réservés", "TABLE", "FIN DU DEUXIÈME VOLUME", "ont été publiés d'abord", "Copie textuelle", "Illustration", "Gutenberg", "*"]) {

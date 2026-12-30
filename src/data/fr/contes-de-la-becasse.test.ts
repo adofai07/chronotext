@@ -107,7 +107,8 @@ describe("Contes de la bécasse (contes-de-la-becasse)", () => {
     // The print's own misprints stay.
     for (const kept of ["enbaumée", "leur fourches", "Non de D..."]) expect(all, kept).toContain(kept);
     expect(passageWith("Ça, mon ami, dis-je à Labarbe")).toMatch(/traitât de «\u202Fcochon\u202F»\u202F\?\u202F»$/);
-    expect(passageWith("Tiens, Labarbe n'a pas volé")).toContain("“Tiens, Labarbe n'a pas volé ce qui lui arrive, mais il a de la chance tout de même.”\u202F»");
+    // Labarbe's speech closes with the words he quotes, each with its own mark.
+    expect(passageWith("Tiens, Labarbe n'a pas volé")).toMatch(/après vous avoir vue\u00A0: «\u202FTiens, Labarbe n'a pas volé ce qui lui arrive, mais il a de la chance tout de même\.\u202F»\u202F»$/);
     expect(passageWith("Voilà le seul amour profond")).toMatch(/dans ma vie\.$/);
   });
 

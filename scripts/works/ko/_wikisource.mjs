@@ -19,7 +19,7 @@ import { shortHash, wsFetch } from "./_http.mjs";
 import { BREAK, angleQuotes } from "./_ko-text.mjs";
 import { rejoinWraps } from "./_align.mjs";
 
-export { BREAK, isBreak, splitScenes, groupScenes } from "./_ko-text.mjs";
+export { BREAK, isBreak, splitScenes, groupSceneUnits, groupScenes } from "./_ko-text.mjs";
 
 export const WS_HOST = "https://ko.wikisource.org";
 export const WS_API = `${WS_HOST}/w/api.php`;

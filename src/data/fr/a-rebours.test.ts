@@ -23,7 +23,7 @@ type Module = {
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/56149.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 1407;
+const AS_CUT = 1414;
 /** The passages as cut that end inside a sentence: Huysmans's longest periods, cut at a comma. */
 const CUT = 7;
 /** The novel's first passage and its last, as cut. */
@@ -122,7 +122,16 @@ describe("À rebours (a-rebours)", () => {
 
   it("carries a quotation of several paragraphs on with the guillemet de suite", () => {
     expect(passageWith("Dont lui promit, avec serment")).toContain("»\u202FDont lui promit, avec serment, de lui donner tout ce qu'elle lui demanderait.");
-    expect(passageWith("Non\u202F; jamais")).toContain("»\u202F—Non\u202F; jamais.\u202F»");
+    expect(passageWith("Non\u202F; jamais")).toContain("»\u202F—\u00A0Non\u202F; jamais.\u202F»");
+  });
+
+  it("sets the dashes as French spaces them, and keeps the title of Baudelaire's prose poem whole", () => {
+    // The transcription runs the dash together with the words on either side ("il fait--plus que Durtal--l'éloge").
+    expect(passageWith("plus que Durtal")).toContain("dont il fait — plus que Durtal — l'éloge,");
+    // A reply run on after narration in its paragraph, and two paragraphs of dialogue in one passage.
+    expect(passageWith("Tu n'y es pas")).toContain("Des Esseintes haussa les épaules. —\u00A0Tu n'y es pas\u202F; oh\u202F! mais pas du tout, fit-il\u202F;");
+    expect(passageWith("Dans la rue, ma chère")).toMatch(/^—\u00A0Dans la rue, ma chère\. —\u00A0Tu n'es pourtant pas gris, murmura la vieille dame\./);
+    expect(passageWith("Any where out of the world")).toContain("«\u202FAny where out of the world. —\u00A0N'importe où, hors du monde\u202F».");
   });
 
   it("keeps the text clean, in the printing's spelling: no markup, NFC, a card's length", () => {

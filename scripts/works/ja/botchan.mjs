@@ -14,7 +14,7 @@
 //
 // Sections: the eleven chapters, 一 to 十一, cited by their numbers in Arabic digits ("7").
 
-import { groupScenes, loadAozora, parseAozora } from "./_aozora.mjs";
+import { groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 
 const ZIP = "https://www.aozora.gr.jp/cards/000148/files/752_ruby_2438.zip";
 const SHA256 = "53c4d86033d0e4590c0354df5fec2709820ef21c09fa402826ff33376ec21228";
@@ -31,7 +31,7 @@ export function buildUnits(text, { groupProse }, report = { dropped: [] }) {
   if (last.at(-1) !== CLOSING_DATE) throw new Error(`botchan: the last chapter does not close with ${CLOSING_DATE}`);
   last.pop();
   return sections.flatMap(({ label, paragraphs }) =>
-    groupScenes(groupProse, paragraphs, { onDrop: (dropped) => report.dropped.push(dropped) }).map((passage) => ({ section: label, text: passage })),
+    groupSceneUnits(groupProse, paragraphs, { onDrop: (dropped) => report.dropped.push(dropped) }).map((unit) => ({ section: label, ...unit })),
   );
 }
 

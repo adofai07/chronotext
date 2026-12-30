@@ -30,7 +30,7 @@
 
 import { sentenceEndFor } from "../../lib/corpus-rules.mjs";
 import { scaled } from "../../lib/languages.mjs";
-import { BREAK, groupScenes, loadAozora, parseAozora } from "./_aozora.mjs";
+import { BREAK, groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 
 const CARD = "https://www.aozora.gr.jp/cards/000879/card179.html";
 const ZIP = "https://www.aozora.gr.jp/cards/000879/files/179_ruby_168.zip";
@@ -68,14 +68,15 @@ const OPENING_DIRECTION = /^（[^（）。！？]+）/;
 
 /**
  * Moves a direction that opens a passage to the end of the passage before (in place), where the author set it,
- * after the sentence it describes, as long as that passage still fits on a card (`hardMax`).
+ * after the sentence it describes, as long as that passage still fits on a card (`hardMax`); never across a scene
+ * break, after which a passage opens after a hard break (`breakBefore`, see groupSceneUnits). `passages` are units.
  */
 export function directionsBack(passages, hardMax) {
   for (let i = 1; i < passages.length; i++) {
-    const direction = OPENING_DIRECTION.exec(passages[i])?.[0];
-    if (!direction || direction.length === passages[i].length || passages[i - 1].length + direction.length > hardMax) continue;
-    passages[i - 1] += direction;
-    passages[i] = passages[i].slice(direction.length);
+    const direction = OPENING_DIRECTION.exec(passages[i].text)?.[0];
+    if (!direction || passages[i].breakBefore || direction.length === passages[i].text.length || passages[i - 1].text.length + direction.length > hardMax) continue;
+    passages[i - 1] = { ...passages[i - 1], text: passages[i - 1].text + direction };
+    passages[i] = { ...passages[i], text: passages[i].text.slice(direction.length) };
   }
   return passages;
 }
@@ -110,9 +111,9 @@ export default {
       units: (raw, { groupProse }) => {
         const dropped = [];
         const units = testimonies(raw).flatMap(({ label, paragraphs }) =>
-          directionsBack(groupScenes(groupProse, paragraphs, { ...TALE_CHUNKS, onDrop: (text) => dropped.push(text) }), HARD_MAX).map((text) => ({
+          directionsBack(groupSceneUnits(groupProse, paragraphs, { ...TALE_CHUNKS, onDrop: (text) => dropped.push(text) }), HARD_MAX).map((unit) => ({
             section: label,
-            text,
+            ...unit,
           })),
         );
         // Every sentence is kept: one too long for a card, or a fragment that fits nowhere, stops the build.

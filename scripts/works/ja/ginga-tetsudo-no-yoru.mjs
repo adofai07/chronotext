@@ -32,7 +32,7 @@
 // scripts/works/ja/_lines.mjs), and one a passage still cut would be closed there and reopened in the next
 // (closeAsides). The units record the marks added there and by groupProse as `closes` and `opens`.
 
-import { applyErrata, groupScenes, loadAozora, parseAozora } from "./_aozora.mjs";
+import { applyErrata, groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 import { closeAsides, keepAsides, showAsides } from "./_lines.mjs";
 
 const CARD = "https://www.aozora.gr.jp/cards/000081/card456.html";
@@ -90,7 +90,7 @@ function units(raw, { groupProse }) {
     const edited = EDITS[label] ? applyErrata(paragraphs.join("\n"), EDITS[label], `ginga-tetsudo-no-yoru ${label}`).split("\n") : paragraphs;
     if (edited.some((paragraph) => /〔[^〕]*(?:空白|原稿)[^〕]*〕/.test(paragraph))) throw new Error(`ginga-tetsudo-no-yoru: ${label} keeps an editors' note`);
     const kept = keepAsides(edited);
-    const passages = groupScenes(groupProse, kept, { quoteStyle: "corner", fragments: "next", onDrop }).map((text) => ({ text: showAsides(text) }));
+    const passages = groupSceneUnits(groupProse, kept, { quoteStyle: "corner", fragments: "next", onDrop }).map((unit) => ({ ...unit, text: showAsides(unit.text) }));
     return closeAsides(passages, kept, "ginga-tetsudo-no-yoru").map((unit) => ({ section: label, ...unit }));
   });
 }

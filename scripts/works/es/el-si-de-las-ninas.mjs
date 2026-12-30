@@ -24,12 +24,16 @@
 // chunker.mjs, bound to Spanish) cuts at its sentences and clauses into pieces about a line of the source long
 // (PLAY_LINE_MAX, as the English plays' prose) and groups as it groups the lines of a scene, each speech opening
 // with its speaker's name ("DON DIEGO. ¿No han venido todavía?\nSIMON. No Señor."). A passage keeps going to the
-// end of the speaker's sentence; nothing is left out.
+// end of the speaker's sentence; nothing is left out. A passage that carries on the speech the one before it ends
+// with names its speaker again; it records that name, what parted the two (a space inside a paragraph, a line break
+// between two) and the marks the cut added (speechSeams, scripts/lib/repeats.mjs), so that a merge of the two reads as
+// one speech.
 //
 // Sections: one for each scene, labelled with the act as the print names it and the scene's number as it prints it:
 // "Acto primero, escena I" to "Acto tercero, escena XIII".
 
 import { PLAY_LINE_MAX } from "../../lib/parsers.mjs";
+import { speechSeams } from "../../lib/repeats.mjs";
 import { gutenbergText } from "./_gutenberg.mjs";
 
 const GUTENBERG = 50027;
@@ -148,7 +152,11 @@ export default {
       title: "El sí de las niñas",
       load: (helpers) => gutenbergText(helpers, GUTENBERG, SHA256),
       units: (text, { groupPlayLines }) =>
-        parseScenes(text).flatMap((scene) => groupPlayLines(scene.speeches, { proseWidth: PLAY_LINE_MAX }).map((passage) => ({ section: scene.label, text: passage }))),
+        parseScenes(text).flatMap((scene) => {
+          const passages = groupPlayLines(scene.speeches, { proseWidth: PLAY_LINE_MAX });
+          const seams = speechSeams(passages, scene.speeches, { what: `el-si-de-las-ninas: ${scene.label}` });
+          return passages.map((passage, i) => ({ section: scene.label, text: passage, ...seams[i] }));
+        }),
     },
   ],
 };

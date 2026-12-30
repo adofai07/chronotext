@@ -25,7 +25,8 @@
 // Sections: the preface ("序"), then each tale by its number ("1" … "119").
 
 import { sentenceEndFor } from "../../lib/corpus-rules.mjs";
-import { groupScenes, isBreak, loadAozora, parseAozora } from "./_aozora.mjs";
+import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { groupSceneUnits, isBreak, loadAozora, parseAozora } from "./_aozora.mjs";
 import { LINE, restoreLines } from "./_lines.mjs";
 
 /** The ZIP on card 52504, with the SHA-256 it was checked against. */
@@ -118,8 +119,8 @@ export function parts(text) {
 export function buildUnits(text, { groupProse, groupVerses, renderUnits }, { onDrop } = {}) {
   const { prose, song } = parts(text);
   const units = prose.flatMap(({ label, paragraphs }) => {
-    const passages = groupScenes(groupProse, paragraphs, { quoteStyle: "corner", onDrop });
-    return renderUnits(passages, restoreLines).map((unit) => ({ section: label, ...unit }));
+    const passages = groupSceneUnits(groupProse, paragraphs, { quoteStyle: "corner", onDrop });
+    return keepBreaks(passages, renderUnits(textsOf(passages), restoreLines)).map((unit) => ({ section: label, ...unit }));
   });
   // The song, part by part: each group of verses keeps its lines, and its part's first opens with the heading.
   for (const { heading, verses } of song) {

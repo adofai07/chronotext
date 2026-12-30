@@ -22,7 +22,7 @@ type Module = {
 /** The Gutenberg files as the build caches them (the coverage check is skipped without them). */
 const SOURCES = [70891, 71445].map((id) => new URL(`../../../.cache/gutenberg/${id}.txt`, import.meta.url));
 /** Passages as cut, before any review. */
-const AS_CUT = 4367;
+const AS_CUT = 4417;
 /** The chapters of each book. */
 const CHAPTERS = [6, 7, 2, 6, 2, 5, 8, 6, 6, 7, 4];
 const ORDINALS = ["premier", "deuxième", "troisième", "quatrième", "cinquième", "sixième", "septième", "huitième", "neuvième", "dixième", "onzième"];
@@ -144,21 +144,21 @@ describe("Notre-Dame de Paris (notre-dame-de-paris)", () => {
     // A line breaks only where the print sets a line apart: next to every break, one of the two lines is short, or is
     // one of the accounts read out to Louis XI, each a paragraph on a line of its own (no paragraph of prose is broken),
     // the first opening the quotation, the others carrying it on with the guillemet de suite.
-    const account = (line: string) => /^—?[«»]\u202F/.test(line);
+    const account = (line: string) => /^(?:—\u00A0)?[«»]\u202F/.test(line);
     for (const text of texts) {
       const lines = text.split("\n");
       lines.slice(1).forEach((line, i) => expect(line.length < 60 || lines[i].length < 60 || account(line) || account(lines[i]), line).toBe(true));
     }
     expect(passageWith("A Adam Tenon")).toContain(
-      "lire à haute voix\u00A0:\n—«\u202F... A Adam Tenon, commis à la garde des sceaux de la prévôté de Paris, pour l'argent,",
+      "lire à haute voix\u00A0:\n—\u00A0«\u202F... A Adam Tenon, commis à la garde des sceaux de la prévôté de Paris, pour l'argent,",
     );
-    expect(passageWith("PHŒBUS\n")).toContain("formaient ce mot\u00A0:\nPHŒBUS\n—C'est la chèvre qui a écrit cela\u202F? demanda-t-elle");
+    expect(passageWith("PHŒBUS\n")).toContain("formaient ce mot\u00A0:\nPHŒBUS\n—\u00A0C'est la chèvre qui a écrit cela\u202F? demanda-t-elle");
   });
 
   it("parts the crowd's remarks at the amende honorable where the print's rows of dots do, and keeps no row", () => {
     expect(all).not.toMatch(/\. \. \./);
-    expect(texts.some((text) => text.endsWith("—J'irai après."))).toBe(true);
-    expect(texts.some((text) => text.startsWith("—Dites donc, la Boucanbry\u202F? est-il vrai qu'elle ait refusé un confesseur\u202F?"))).toBe(true);
+    expect(texts.some((text) => text.endsWith("—\u00A0J'irai après."))).toBe(true);
+    expect(texts.some((text) => text.startsWith("—\u00A0Dites donc, la Boucanbry\u202F? est-il vrai qu'elle ait refusé un confesseur\u202F?"))).toBe(true);
     // The psalm the archdeacon sings, each verse after the first opening with « again as printed: the quotation runs on,
     // carried on with the guillemet de suite, as French sets it now.
     expect(passageWith("De ventre inferi clamavi")).toContain("«\u202FDe ventre inferi clamavi, et exaudisti vocem meam, »\u202FEt projecisti me in profundum in corde maris, et flumen circumdedit me.\u202F»");
@@ -174,7 +174,7 @@ describe("Notre-Dame de Paris (notre-dame-de-paris)", () => {
   });
 
   it("ends every passage on a sentence, as French ends one, but where a long one is cut, with its guillemets paired", () => {
-    // Seven sentences longer than a card are cut at a comma where no ; or : will do.
+    // Six sentences longer than a card are cut at a comma where no ; or : will do.
     const cut = texts.filter((text) => !endsComplete(text.trim(), "fr"));
     const ends = [
       "ses statues, ses piliers,",
@@ -183,7 +183,6 @@ describe("Notre-Dame de Paris (notre-dame-de-paris)", () => {
       "ce dortoir monumental,",
       "est la clef de voûte,",
       "ce souffle, cette voix,",
-      "Que c'est notre volonté,",
     ];
     expect(cut).toHaveLength(ends.length);
     cut.forEach((text, i) => expect(text.endsWith(ends[i]), text.slice(-40)).toBe(true));

@@ -239,5 +239,5 @@ describe("works in Latin script", () => {
       });
       expect(elsewhere.map(label).join(", "), work.id).toBe("");
     }
-  });
+  }, 60_000);
 });

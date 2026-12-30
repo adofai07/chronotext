@@ -13,7 +13,7 @@
 // all-Hanja glosses (shared policy: 효남(孝男), 무도[無蹈]). The author's own asides stay ('나미꼬(순자의
 // 일본 이름)'). The play's ';speaker / :line' markup becomes 'speaker: line', one speech per line.
 
-import { cleanWikitext, groupScenes, paragraphs, splitHeadings, wsBatch, wsGet } from "./_wikisource.mjs";
+import { cleanWikitext, groupSceneUnits, paragraphs, splitHeadings, wsBatch, wsGet } from "./_wikisource.mjs";
 import { applyErrata, dropLines, keepPlayable, normalizeKo, stripHanjaGlosses } from "./_ko-text.mjs";
 import { detectQuoteStyle, endsSentence } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
@@ -733,13 +733,14 @@ const signOffs = (paras) =>
 
 /**
  * A section's last passage under SHORT_TAIL characters joins the one before it when they fit, as groupProse joins a
- * fragment (within its max + 80, scaled): '…까닭이었습니다.'.
+ * fragment (within its max + 80, scaled): '…까닭이었습니다.'. The passages are units (groupSceneUnits'), and the
+ * joined one keeps the first's; a last passage that opens a scene after a hard break (`breakBefore`) stays.
  */
 const SHORT_TAIL = 40;
 function mergeShortTail(passages) {
   const last = passages.at(-1);
-  if (passages.length > 1 && last.length < SHORT_TAIL && passages.at(-2).length + 1 + last.length <= scaled(320 + 80, "ko")) {
-    passages.splice(-2, 2, `${passages.at(-2)} ${last}`);
+  if (passages.length > 1 && !last.breakBefore && last.text.length < SHORT_TAIL && passages.at(-2).text.length + 1 + last.text.length <= scaled(320 + 80, "ko")) {
+    passages.splice(-2, 2, { ...passages.at(-2), text: `${passages.at(-2).text} ${last.text}` });
   }
   return passages;
 }
@@ -751,16 +752,16 @@ function bookUnits(book, raw, { groupProse, splitSentences }) {
   const onDrop = (text) => console.warn(`bang-jeong-hwan-stories: ${book.title}: dropped a passage (${text.length} characters): "${text.slice(0, 60)}…"`);
   const keeps = KEEP[book.title] ?? [];
   const used = keeps.map(() => 0);
+  // Scene by scene: the first passage of each scene after the first opens after a hard break (groupSceneUnits).
   const prose = (paras) =>
     mergeShortTail(
-      groupScenes(groupProse, guardSpeech(guardThoughts(keepTogether(signOffs(joinTags(paras)), keeps, used)).map(guardTags), splitSentences), { quoteStyle, onDrop }).map(
-        (text) => text.replaceAll(JOINER, "").replaceAll(SIGNED, ""),
+      groupSceneUnits(groupProse, guardSpeech(guardThoughts(keepTogether(signOffs(joinTags(paras)), keeps, used)).map(guardTags), splitSentences), { quoteStyle, onDrop }).map(
+        (unit) => ({ ...unit, text: unit.text.replaceAll(JOINER, "").replaceAll(SIGNED, "") }),
       ),
     );
   // The play's speeches and directions each take a line, so a passage of it follows the one before on a new line.
-  const units = sections.flatMap(({ section, paras }) =>
-    (book.play ? groupPlay(paras) : prose(paras)).map((text, i) => ({ section, text, ...(book.play && i > 0 ? { joinBefore: "\n" } : {}) })),
-  );
+  const play = (paras) => groupPlay(paras).map((text, i) => ({ text, ...(i > 0 ? { joinBefore: "\n" } : {}) }));
+  const units = sections.flatMap(({ section, paras }) => (book.play ? play(paras) : prose(paras)).map((unit) => ({ section, ...unit })));
   used.forEach((n, k) => {
     if (n !== 1) throw new Error(`${book.title}: KEEP "${keeps[k][0]}" matched ${n} time(s), expected 1`);
   });

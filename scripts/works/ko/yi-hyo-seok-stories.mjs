@@ -41,6 +41,7 @@ import { detectQuoteStyle, PROSE_DEFAULTS } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
 import { respaceFromTwin } from "./_align.mjs";
 import { applyErrata, dropLines, keepPlayable, normalizeKo, stripHanjaGlosses } from "./_ko-text.mjs";
+import { byScene, keepBreaks, textsOf } from "../../lib/scenes.mjs";
 import { okhcRecord } from "./_okhc.mjs";
 import { BREAK, cleanWikitext, isBreak, paragraphs, splitHeadings, splitScenes, wsBatch } from "./_wikisource.mjs";
 
@@ -1074,7 +1075,8 @@ function mendBoundaries(passages, signoffs = []) {
  * Returns the passages with their LINE marks, for restoreLines.
  */
 function groupStory(groupProse, paras, options, signoffs, onDrop) {
-  return splitScenes(paras).flatMap((scene) => {
+  // The first passage of each scene after the first opens after a hard break (byScene).
+  return byScene(splitScenes(paras), (scene) => {
     const left = [];
     const passages = groupProse(scene, { ...options, onDrop: (text) => left.push(text) });
     const opener = left[0];
@@ -1095,7 +1097,7 @@ function units(story, text, { groupProse, renderUnits }) {
     const passages = groupStory(groupProse, section.paragraphs, { quoteStyle }, signoffs, (t) => logDrop(story, t.length < MIN_KEEP ? "too short" : "too long", t));
     // A passage cut where a verse, a sign-off or the line after one starts keeps the line break as its
     // joinBefore, so a later merge sets the block off again.
-    const rendered = renderUnits(passages, restoreLines).map((unit) => ({ section: section.label, ...unit }));
+    const rendered = keepBreaks(passages, renderUnits(textsOf(passages), restoreLines)).map((unit) => ({ section: section.label, ...unit }));
     out.push(...keepPlayable(rendered, { onDrop: (unit, reason) => logDrop(story, reason, unit.text) }));
   }
   const drops = [...dropped].filter(([key]) => key.startsWith(`${story.title}: `));

@@ -137,7 +137,7 @@ describe("French sentences", () => {
     // Madame Bovary: a ? or ! before a lower-case word ends no sentence; a dialogue dash with its space opens one (the
     // reply "— Oui." is added).
     const moyens = spaced("— Des moyens? répliqua M. Homais; lui! des moyens? Dans sa partie, c’est possible, ajouta-t-il d’un ton plus calme. — Oui.");
-    expect(fr(moyens)).toEqual(["— Des moyens\u202F? répliqua M. Homais\u202F; lui\u202F! des moyens\u202F?", "Dans sa partie, c’est possible, ajouta-t-il d’un ton plus calme.", "— Oui."]);
+    expect(fr(moyens)).toEqual(["—\u00A0Des moyens\u202F? répliqua M. Homais\u202F; lui\u202F! des moyens\u202F?", "Dans sa partie, c’est possible, ajouta-t-il d’un ton plus calme.", "—\u00A0Oui."]);
     // Made up: capitals with accents, and « with its space, open a sentence; inside a quotation too, as in English,
     // since groupProse closes and reopens a quotation it cuts.
     expect(fr(spaced("Il se leva. «Ah! Monsieur, c’est vous.» Elle rougit. À peine entré, il partit. Écoutez.")).map((s) => s.slice(0, 12))).toEqual([

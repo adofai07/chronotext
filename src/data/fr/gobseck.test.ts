@@ -20,12 +20,12 @@ type Module = { default: Record<string, unknown> & { books: { title: string }[] 
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/43851.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 487;
+const AS_CUT = 489;
 /** The passages as cut that end inside a sentence: none, the story's longest periods being cut at a ; or :. */
 const CUT = 0;
 /** The story's first passage and its last, as cut. */
 const FIRST = "A MONSIEUR LE BARON BARCHOU DE PENHOEN.\nParmi tous les élèves de Vendôme, nous sommes, je crois, les seuls qui se sont retrouvés au milieu de la carrière des lettres,";
-const LAST = "—Oh\u202F! dans ses raouts, répliqua la vicomtesse.\nParis, janvier 1830.";
+const LAST = "—\u00A0Oh\u202F! dans ses raouts, répliqua la vicomtesse.\nParis, janvier 1830.";
 /** The five stages of the story, which cite the passages. */
 const STAGES = ["Début", "Première partie", "Milieu", "Dernière partie", "Fin"];
 /** The one passage containing `needle` (fails if there is not exactly one). */
@@ -99,9 +99,9 @@ describe("Gobseck (gobseck)", () => {
   it("ends every passage on a sentence, even in the dialogues the print runs on in one paragraph, with French spacing and its quotation marks paired", () => {
     const cut = texts.filter((text) => !endsComplete(text.trim(), "fr"));
     expect(cut.length).toBeLessThanOrEqual(CUT);
-    // A line of dialogue the print runs on after a sentence's end with no space ("…pressera.—Possible.—Sans…") may open
-    // a passage.
-    expect(texts.filter((text) => /^—\p{Lu}/u.test(text)).length).toBeGreaterThan(50);
+    // A line of dialogue the print runs on after a sentence's end in its paragraph ("…pressera.—Possible.—Sans…"), set
+    // with the spaces French sets at a dash, may open a passage.
+    expect(texts.filter((text) => /^—\u00A0\p{Lu}/u.test(text)).length).toBeGreaterThan(50);
     expect(texts.filter((text) => /^\p{Ll}/u.test(text))).toEqual([]);
     for (const text of texts) {
       expect(quotesUnpaired(text, "fr"), text).toBe(false);

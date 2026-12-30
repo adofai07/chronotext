@@ -286,9 +286,9 @@ const ROMAN = "(?:[IVXLC]+|[A-Z])";
  * "2° bis ", "a) ", "aa) ", "b bis) ", "I. – ", "II bis. – ", "A. – ", "1. ", or a dash or bullet ("- ", "– ",
  * "• ") as the older texts mark items.
  */
-export const ITEM = new RegExp(`^(?:\\d+°(?: ${LATIN})?(?:\\s|$)|[a-z]{1,2}(?: ${LATIN})?\\)\\s|${ROMAN}(?: ${LATIN})?\\. – |\\d+\\.\\s|[-–—•]\\s)`, "u");
+export const ITEM = new RegExp(`^(?:\\d+°(?: ${LATIN})?(?:\\s|$)|[a-z]{1,2}(?: ${LATIN})?\\)\\s|${ROMAN}(?: ${LATIN})?\\. –[ \\u00A0]|\\d+\\.\\s|[-–—•]\\s)`, "u");
 /** The first item of a list ("1° ", "a) ", "I. – ", "A. – ", "1. "), which stays with what introduces it (`firstItem`). */
-export const FIRST_ITEM = /^(?:1°(?:\s|$)|a\)\s|[IA]\. – |1\.\s)/u;
+export const FIRST_ITEM = /^(?:1°(?:\s|$)|a\)\s|[IA]\. –[ \u00A0]|1\.\s)/u;
 
 /**
  * A line whose roman or capital item opens with the dash LEGI sets in any of its forms ("I.-", "I. -", "II. ―",

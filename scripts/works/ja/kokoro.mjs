@@ -24,6 +24,7 @@
 // the 私's silence closing 上 30 after the 先生's long speech ("私は慰藉の言葉さえ口へ出せなかった。"), joins the
 // passage before it (groupProse's `fragments: "before"`).
 
+import { byScene } from "../../lib/scenes.mjs";
 import { loadAozora, parseAozora, splitScenes } from "./_aozora.mjs";
 
 const ZIP = "https://www.aozora.gr.jp/cards/000148/files/773_ruby_5968.zip";
@@ -48,11 +49,9 @@ export function buildUnits(text, { groupProse, detectQuoteStyle }, report = { dr
   if (JSON.stringify(found) !== JSON.stringify(expected)) throw new Error(`kokoro: unexpected chapters ${JSON.stringify(found.slice(0, 3))} …`);
   return sections.flatMap(({ path: [part, number], paragraphs }) => {
     const quoteStyle = detectQuoteStyle(paragraphs.join(""));
-    return splitScenes(paragraphs).flatMap((scene) =>
-      groupProse(scene, { quoteStyle, fragments: "before", onDrop: (dropped) => report.dropped.push(dropped) }).map((passage) => ({
-        section: chapterLabel(part, number),
-        text: passage,
-      })),
+    // Scene by scene; the first passage of each scene after the first opens after a hard break (byScene).
+    return byScene(splitScenes(paragraphs), (scene) => groupProse(scene, { quoteStyle, fragments: "before", onDrop: (dropped) => report.dropped.push(dropped) })).map(
+      (unit) => ({ section: chapterLabel(part, number), ...unit }),
     );
   });
 }

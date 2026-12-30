@@ -126,4 +126,17 @@ describe("Tradiciones peruanas (tradiciones-peruanas)", () => {
     const source = tradiciones(text).flatMap((t) => t.sections.flatMap((s) => s.items.flatMap((item) => (typeof item === "symbol" ? [] : [item.text]))));
     expect(bare(texts.join(""))).toBe(bare(source.join("")));
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["santa limeña.", "Sabido es que en la"], // Los mosquitos de Santa Rosa
+      ["comer conmigo.", "Así estimulaba"], // La proeza de Benites
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

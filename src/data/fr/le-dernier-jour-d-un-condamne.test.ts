@@ -88,7 +88,7 @@ describe("Le Dernier Jour d'un condamné (le-dernier-jour-d-un-condamne)", () =>
     // Chapter XLVII is the novel's own "Note de l'éditeur", whole.
     const xlvii = book.passages.filter(([section]) => book.sections[section][1] === "Chapitre XLVII").map(([, , text]) => text);
     expect(xlvii).toEqual([
-      "Note de l’éditeur. — On n’a pu encore retrouver les feuillets qui se rattachaient à celui-ci. Peut-être, comme ceux qui suivent semblent l’indiquer, le condamné n’a-t-il pas eu le temps de les écrire. Il était tard quand cette pensée lui est venue.",
+      "Note de l’éditeur. —\u00A0On n’a pu encore retrouver les feuillets qui se rattachaient à celui-ci. Peut-être, comme ceux qui suivent semblent l’indiquer, le condamné n’a-t-il pas eu le temps de les écrire. Il était tard quand cette pensée lui est venue.",
     ]);
   });
 

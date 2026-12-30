@@ -171,4 +171,17 @@ describe("ドグラ・マグラ (dogura-magura)", () => {
     const source = parse(aozoraText(readFileSync(ZIP), SHA256)).flatMap((section) => section.paragraphs.filter((p) => !p.startsWith("\u001E")));
     expect(bare(all)).toBe(bare(source.join("")));
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["を続けているのだ。", "「……見よ……聞"], // 絶対探偵小説 脳髄は物を考える処に非ず
+      ["…ウ――ン……」", "……と……。アハ"], // 絶対探偵小説 脳髄は物を考える処に非ず
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

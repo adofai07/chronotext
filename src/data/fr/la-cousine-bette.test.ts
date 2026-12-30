@@ -20,16 +20,14 @@ type Module = { default: Record<string, unknown> & { books: { title: string }[] 
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/74126.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 3729;
+const AS_CUT = 3738;
 /** The passages as cut that end inside a sentence: the longest periods, cut at a comma. */
 const CUT = 1;
-/** The passages as cut that leave a guillemet unpaired: the two Crevel's speech is cut into (see the module). */
-const UNPAIRED = 2;
 /** The novel's first passage and its last, as cut. */
 const FIRST =
   "A DON MICHELE ANGELO CAJETANI, PRINCE DE TÉANO.\nCe n’est ni au prince romain, ni à l’héritier de l’illustre maison de Cajetani qui a fourni des papes à la Chrétienté, c’est au savant commentateur de Dante que je dédie ce petit fragment d’une longue histoire.";
 const LAST =
-  "—Les ancêtres peuvent s’opposer au mariage de leurs enfants, mais les enfants ne peuvent pas empêcher les folies des ancêtres en enfance, dit maître Hulot à maître Popinot, le second fils de l’ancien ministre du commerce, qui lui parlait de ce mariage.";
+  "—\u00A0Les ancêtres peuvent s’opposer au mariage de leurs enfants, mais les enfants ne peuvent pas empêcher les folies des ancêtres en enfance, dit maître Hulot à maître Popinot, le second fils de l’ancien ministre du commerce, qui lui parlait de ce mariage.";
 /** The five stages of the story, which cite the passages. */
 const STAGES = ["Début", "Première partie", "Milieu", "Dernière partie", "Fin"];
 /** The one passage containing `needle` (fails if there is not exactly one). */
@@ -119,15 +117,17 @@ describe("La Cousine Bette (la-cousine-bette)", () => {
     expect(new Set(texts).size).toBe(texts.length);
   });
 
-  it("ends every passage on a sentence but the longest periods, with French spacing and its quotation marks paired but in Crevel's speech", () => {
+  it("ends every passage on a sentence but the longest periods, with French spacing and its quotation marks paired", () => {
     const cut = texts.filter((text) => !endsComplete(text.trim(), "fr"));
     expect(cut.length).toBeLessThanOrEqual(CUT);
     for (const text of cut) expect(text, text).toMatch(/,(?:\u202F»)?$/);
-    // Crevel's speech, which Lisbeth reports in « » inside her own, is longer than a card.
-    const unpaired = texts.filter((text) => quotesUnpaired(text, "fr"));
-    expect(unpaired.length).toBeLessThanOrEqual(UNPAIRED);
-    for (const text of unpaired) expect(text, text).toMatch(/Avec Valérie pour femme|Je suis un homme, moi/);
+    // Crevel's speech, which Lisbeth reports in « » inside her own, is longer than a card: where its passages part, both
+    // quotations are closed and reopened.
+    expect(passageWith("Avec Valérie pour femme")).toMatch(/que veut vendre madame de Serizy\.\u202F»\u202F»$/);
+    expect(passageWith("Je serai Crevel de Presles")).toMatch(/^«\u202F«\u202FJe serai Crevel de Presles,.*le philanthrope\u202F\?\u202F»\u202F»$/);
+    expect(passageWith("Je suis un homme, moi")).toMatch(/^«\u202F«\u202FD’ailleurs, j’ai rendu mes comptes/);
     for (const text of texts) {
+      expect(quotesUnpaired(text, "fr"), text).toBe(false);
       expect(count(text, /“/g), text).toBe(count(text, /”/g));
       expect(spacingFault(text, "fr"), text).toBeNull();
     }

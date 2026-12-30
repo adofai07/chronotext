@@ -79,10 +79,9 @@ with the work's `joiner`. `groupProse` and `groupVerses` join with one string ev
 with its speaker's name, so their passages need none. A module that turns marks into line breaks after grouping gets it from
 `renderUnits(passages, render)`, which renders each passage, and each pair as one passage, to see what goes between them; a
 module that cuts at block boundaries itself sets it where it cuts (`groupPoem` in colonial-era-poems.mjs, `groupSpeech` in
-presidential-speeches.mjs, `groupVerse` in en/jungle-book.mjs), and across a scene break a unit follows the one before as
-their paragraphs would (a space, or a line break where a block of lines meets the break). `keepPlayable` passes a dropped
-unit's seam on to the next when it is the wider break. The build leaves it out where it equals the joiner, and it never
-reaches the book file.
+presidential-speeches.mjs, `groupVerse` in en/jungle-book.mjs). A unit after a scene break needs none: it opens after a
+hard break (`breakBefore`, below), which no merge crosses. `keepPlayable` passes a dropped unit's seam on to the next
+when it is the wider break. The build leaves it out where it equals the joiner, and it never reaches the book file.
 
 A unit may also carry `opens` and `closes`: the marks the module added at its start and end where it cut inside a quotation
 or note, closing it in one passage and reopening it in the next (`closes: "）"`, then `opens: "（"`; scripts/works/lzh/_hdb-xml.mjs
@@ -93,6 +92,50 @@ mirrored marks are dropped again (`joinUnits`), so the merged block reads as the
 language pairs them (`REOPEN` in scripts/lib/repeats.mjs: German closes „…“ and ‚…‘, and »…« the other way round; French
 reopens a « added with its no-break space with the same space), the work's language or a book's own, and as any language
 pairs them where the join is not told one (the reviews' joins), since the marks recorded say by their side which they are.
+No merge joins two units where the marks a cut added would stay inside the block: `joinable(a, b)` in
+scripts/lib/repeats.mjs is false where `b` opens with marks its module added (`opens`) and `a` closed with none
+(`closes`), as after a unit that ends where the source closes nothing (高野聖's dharani, then 「と一心不乱…, a quotation the
+source never opens again). The boundary review (`reviewable` in scripts/lib/review.mjs), the placement review
+(`applyPlacements` in scripts/lib/placement.mjs) and a verbatim repeat (`mergeRepeats`) all ask it.
+
+A unit may also carry `breakBefore: true`: it opens after a hard break, where the module ends a passage on purpose at a
+break in its text (a scene break: a row of asterisks or ×, an ornament, a rule, the wider space a print leaves between
+two scenes or two entries of a diary), and no merge may join it to the unit before it. The boundary review skips that
+boundary (`reviewable`), the placement review shows each of the two with "" on that side, as at a section's end, and
+never joins them (`placementContexts`, `applyPlacements`), and a verbatim repeat is never joined across it
+(`mergeRepeats`). A section's end needs none, since no merge crosses one. A module groups each scene on its own and
+marks the first unit of every scene after the first; scripts/lib/scenes.mjs does both: `byScene(scenes, group)` gives
+the units of a run of scenes, each scene's passages from `group(scene, k)` (texts, which become `{ text }`, or units),
+with `breakBefore` on the first unit of every scene after the first that gives any; `textsOf(units)` gives their texts
+to a step that takes texts (`renderUnits`), and `keepBreaks(passages, units)` puts the breaks back on the units made
+from them one for one (it throws where the counts differ). The shared helpers do it for the works that use them:
+`groupSceneUnits(groupProse, paragraphs, options)` in scripts/works/ko/_ko-text.mjs (re-exported by ko/_wikisource.mjs
+and ja/_aozora.mjs) groups the scenes between BREAK paragraphs (`groupScenes` gives the same passages as texts alone,
+without the marks, for a check), `groupSection` in ja/_lines.mjs groups a section's scenes, `gutenbergProse` in
+en/_gutenberg-prose.mjs a novel's, and `keepPlayable` passes the break of a unit it leaves out on to the next unit of
+the section. A step after grouping that joins two passages, or moves text from one to the next, keeps the mark on the
+unit that still opens right after the break, and only there.
+
+A play's unit may also carry `speaker`: the name, with its full stop and the space after it ("COMENDADOR. "), that a
+passage carrying on the speech the passage before it ends with repeats, since every passage `groupPlayLines` makes opens
+with its first speaker's name. `joinUnits` drops it, and any marks the cut added after it (`opens`), so that two such
+units merged read as one speech, its speaker named once. `speechSeams(passages, speeches, { what, runsOn })` in
+scripts/lib/repeats.mjs reads a scene's passages against the speeches they were grouped from (`[{ speaker, lines }]`, as
+given to `groupPlayLines`), letter by letter, and gives for each passage what it keeps for a later merge, to spread into
+its unit (`{ section, text, ...seams[i] }`): `speaker` and `joinBefore` where it carries on a speech (a space where the
+cut fell inside a line, as inside a paragraph of prose cut at its sentences; a line break where it fell between two
+lines), and `opens` and `closes` for the quotation marks the grouping added where it cut one. Every line of a speech
+keeps a line of its own, as `groupPlayLines` keeps them in Spanish, German and French; `runsOn(line)` names the lines it
+runs on after the line before with a space instead: in English a line that opens in lower case,
+`(line) => /^[a-z]/.test(line)`, which the built-in `play`, `playset` and `transcript` kinds pass. A speech with no
+letters or digits (Woyzeck's closing row of dashes) can be cut nowhere, and a passage that holds it alone holds it
+whole. It throws, naming `what`, where the passages do not hold the speeches' text in order, each speech under its
+speaker's name, so a module that changes its passages after grouping reads them as the cards show them, against the
+speeches as printed: one that adds marks of its own records them so (el-burlador-de-sevilla.mjs's «»), and one that
+takes a placeholder speaker out again (a stage direction grouped as the speech of a private-use character:
+luces-de-bohemia.mjs, dantons-tod.mjs) drops a `speaker` that names the placeholder, which the card no longer shows.
+Every play in the catalog records its seams: the built-in kinds (the English plays, the Oedipus trilogy and the Apollo
+11 transcript) and the Spanish and German modules.
 
 Helpers in detail:
 
@@ -110,7 +153,8 @@ Helpers in detail:
   the corpus tests the same rule (`OWN_ENDINGS` in src/data/books.test.ts, imported from the module) and check with
   `node scripts/check-book.mjs <id> --lang=ko --ends="<regex>"`. The other `VERSE_DEFAULTS` of scripts/lib/chunker.mjs (`min`,
   `max`, `maxVerses`, `sentenceMax`, `sentenceMaxVerses`) pass through too; krv-bible lets a sentence run over 16 verses.
-- `groupProse` has no "scene break" marker: to end a passage at a break, group each scene separately.
+- `groupProse` has no "scene break" marker: to end a passage at a break, group each scene separately, and mark the unit
+  after each break `breakBefore` (`byScene` in scripts/lib/scenes.mjs, or `groupSceneUnits`; see `breakBefore` above).
 - English helpers (scripts/works/en/): `_whole-prose.mjs` groups as groupProse does without leaving out a sentence longer than a
   card or a short fragment, and keeps the lines of verse marked with `markVerse` (`wholeUnits`); `_long-sentences.mjs` keeps a
   sentence longer than a card whole or cuts it at its clauses, as far as a work's allowances go (`groupLong`);
@@ -658,7 +702,8 @@ Spanish works go in `scripts/works/es/` with `language: "es"`. They appear only 
   LUCRECIA, MELIBEA, REGIDOR 1.º, SOLDADO 1º), and `joiner: "\n"`, so that two passages merged by a review or a verbatim
   repeat keep their lines apart (a module's books join with the language's space otherwise; the built-in play kinds join
   with "\n"). Bound to Spanish, `groupPlayLines` (scripts/lib/chunker.mjs) groups as for the English plays, each passage
-  opening with its speaker's name, with two differences:
+  opening with its speaker's name, and the module spreads `speechSeams` into its units (see `speaker` above), so that a
+  merge of a speech cut over two passages names its speaker once. It groups with two differences from English:
   - every line of a speech keeps a line of its own. In English a line that opens in lower case runs on after the one
     before, as prose wrapped in its lines does; Spanish verse opens a line in lower case wherever it carries a sentence on
     ("¿Sabe el maestre que estoy / en la villa?"), and a module gives a speech in prose as whole paragraphs, which
@@ -732,17 +777,27 @@ title, author, description and section labels are German. A module's `units` hel
 - `author`: the author's name in full ("Johann Wolfgang von Goethe", "Annette von Droste-Hülshoff"), never the surname
   alone. `description`: one German sentence in the catalog's style. `englishTitle` stays, for search, which folds ß to ss
   and ſ to s (and œ, æ to oe, ae) after taking accents off, so "strasse" finds "Straße" (`fold` in src/data/index.ts).
-  `yearLabel`: the year of the printing the text is; where a work ships an earlier edition of the author's than the
-  final text, that edition's year (the Kritik der reinen Vernunft's first edition, "1781").
+  `yearLabel`: the year the work was first published, a span for one published in parts (Illusions perdues,
+  "1837–1843"), whatever printing the text is taken from; for two works shipped as one, each one's year with a slash
+  (Faust's two parts, "1808 / 1832"; De la Terre à la Lune with Autour de la Lune, "1865 / 1870"); for a text first
+  published after the author's death, given in an editor's later edition, both years, the first publication's and the
+  edition's, as La Celestina gives the Comedia's and the Tragicomedia's, "1499 / 1502" (Leonce und Lena,
+  "1850 / 1879", in Franzos's edition); where a work ships an earlier edition of the author's than the final text,
+  that edition's year (the Kritik der reinen Vernunft's first edition, "1781").
 - Section labels: the headings as the source prints them, in its words and spelling, the levels joined with a comma as
   German cites them ("Erster Aufzug, Zweiter Auftritt"; "Erstes Buch, Drittes Kapitel"). A statute's units are cited as
   German law cites them: "§ 823", "Art. 1" (GII writes "Art 1", and the label adds the full stop), "Präambel".
 - Spelling: as printed, with the typography normalised, whatever the source. The printing's spelling and punctuation
   stay ("Thür", "seyn"). ſ becomes s; the small e the DTA writes over a, o and u (combining U+0364) becomes ä, ö and ü;
   a word broken at a line's end (the print's ¬, or a hyphen) is joined when the next line opens in lower case, and the
-  hyphen stays before a capital ("Ost-Indien") and before und, oder, bis … ("Ein- und Ausgang"); Gutenberg's `--`
-  becomes —. A DTA `<sic>`/`<corr>` pair gives the correction, as errata do. A medieval text keeps its characters as the
-  source has them (see "Fonts" below).
+  hyphen stays before a capital ("Ost-Indien") and before und, oder, bis … ("Ein- und Ausgang"), but for a single word
+  broken there ("den-" / "noch": dennoch, dannoch, gleichwie, sowie; `wordsAtBreaks`, below); a print that spells "ck"
+  within its lines and breaks it as "k-k" ("Stük-" / "ken") has its "ck" there too (`ckAtBreaks`, below), and one that
+  spells "kk" (Werther of 1774) keeps it; Gutenberg's `--` becomes —. A DTA `<sic>`/`<corr>` pair gives the correction,
+  as errata do. A medieval text keeps its characters as the source has them (see "Fonts" below). Fraktur has one capital
+  for I and J, which the DTA keys either way ("Ich" in one transcription, "Jch", "Jhr", "im Jnnern" in another): German
+  writes no J before a consonant, so a capital J that opens a word before one becomes I (`frakturI`, below), as ſ
+  becomes s; lower-case i and j are two letters in Fraktur and stay as keyed.
 - Only the work: footnotes go, the author's own among them (Fontane's, Jean Paul's, Hauff's), as in every work. The
   author's own prefaces, dedications and frame pieces stay (Chamisso's poem and letter before Peter Schlemihl); an
   editor's preface, afterword, notes, glossary or variants go, and so do the lines Directmedia adds to a TextGrid text
@@ -813,9 +868,10 @@ title, author, description and section labels are German. A module's `units` hel
   that opens with a capital or a figure behind „ ‚ » › « ‹ “ ‘ ( or a dash, and never inside an aside set between two
   dashes (Er war – so sagte man – sehr reich). A dash between figures (1870–71), one the sentence opens with and a last
   one with none after it set nothing apart.
-- Plays: as in Spanish, a module that builds a play itself sets `format: "play"` and `joiner: "\n"`, and
-  `groupPlayLines`, bound to German, keeps every line of a speech on a line of its own. Speaker names go in capitals, as
-  the cards read them (`SPEAKER_RE` in src/components/SortableCard.tsx), and the DTA prints them in mixed case
+- Plays: as in Spanish, a module that builds a play itself sets `format: "play"` and `joiner: "\n"` and spreads
+  `speechSeams` into its units, and `groupPlayLines`, bound to German, keeps every line of a speech on a line of its
+  own. Speaker names go in capitals, as the cards read them (`SPEAKER_RE` in src/components/SortableCard.tsx), and the
+  DTA prints them in mixed case
   ("Mephistopheles."), so a module sets them in capitals; `toUpperCase` spells ß as SS (GROSSMUTTER), as German capitals
   do, and a name may keep ß (GROßMUTTER) too. A name the print shortens with full stops ("D. a. Moor.", "R. Moor.", "Der
   Kammerd.") must be written out (DER ALTE MOOR), since the cards take no full stop inside a name and would label such a
@@ -859,7 +915,21 @@ title, author, description and section labels are German. A module's `units` hel
   subsets keep no mark positioning; NFC composes the letters Unicode has whole (ǫ, ȩ), which avoids it. German passages
   and the German interface are hyphenated by the browser (`:lang(de)` in src/styles/theme.css), since a long compound
   would otherwise leave a wide gap at a card's line end or run past it.
-- Helpers in scripts/works/de/ and scripts/lib/sources/wsdump.mjs, each keeping its downloads under `.cache/`:
+- Helpers in scripts/works/de/ and scripts/lib/sources/wsdump.mjs; the readers keep their downloads under `.cache/`:
+  - `_fraktur-i.mjs`: the I/J rule above. `frakturI(text, { jForG })` sets each capital J that opens a word before a
+    consonant as I, and `frakturIScene(scene, { jForG })` does it to a scene's label and to each speech's speaker and
+    lines (`{ label, speeches: [{ speaker, lines }] }`); a module applies it to what it reads from a transcription of
+    Fraktur (Götz von Berlichingen, Die Räuber, Nathan der Weise, Emilia Galotti, Minna von Barnhelm, Die Weber).
+    `jForG: true` keeps J before l and r, where a dialect writes J for G (the Berlin of Der Biberpelz: "Jleich",
+    "Jroschen"), and still sets "Jmmer" as "Immer".
+  - `_line-breaks.mjs`: words a print breaks at a line's end that _dta.mjs's joiner would set otherwise than the print
+    sets them within a line, put right in the TEI file before it is read, where the break (a `<lb/>`, and any page
+    break or running head it falls across) still stands. `ckAtBreaks(xml)` makes the first k of a "k-k" or "k¬k" break
+    a c again, but after a c ("zurück-" / "kehren"), for a print that spells "ck" within its lines (the readers of
+    Werther, the Elixiere, Mozart and the Geisterseher take it as their `ck` option, or always); `wordsAtBreaks(xml)`
+    moves the second half of dennoch, dannoch, jedennoch, gleichwie and sowie, broken before "noch" or "wie", to the
+    line before, so that the hyphen kept before those words when they finish another ("weder Ost- noch West-Indien")
+    does not part them.
   - `_dta.mjs`: the Deutsches Textarchiv's TEI files, from its three bulk ZIPs of 10 February 2026 (`DTA_ZIPS`: the core
     corpus's Belletristik and Wissenschaft, and the complete Belletristik with its Wikisource and Novellenschatz
     imports), downloaded once to `.cache/dta/` and pinned by SHA-256. A ZIP is not unpacked: its central directory is
@@ -951,27 +1021,40 @@ description and section labels are French. A module's `units` helpers are bound 
   (the Code civil), "Article L121-1" (a code's legislative part), "Article premier" where the text names it so; a decision
   of the Conseil constitutionnel as "Décision n° 74-54 DC du 15 janvier 1975" (`decisionLabel`).
 - Spelling: as printed, with the typography normalised, whatever the source. The printing's spelling and punctuation stay
-  (an older print's "étoit", "enfans"); Gutenberg's `--` becomes —, and an œ that a Gutenberg .txt writes as "oe" is
-  restored from the same ebook's HTML. An Old French text keeps its characters as the source has them (see "Fonts" in the
-  German conventions).
-- French spacing: French sets a space before its high marks and inside its guillemets, and the sources set it as they
-  please: a plain space (Gutenberg's "Charbovari !"), a no-break one (Wikisource), a thin one, or none ("rasseoir;
-  puis", "«Je suis"). Every French text is given the same spaces when it is loaded, before its paragraphs are joined and
-  grouped: `frenchSpacing(text)` in scripts/lib/french-spacing.mjs sets U+202F NARROW NO-BREAK SPACE before ; ! ? and a
-  closing », and after «, and U+00A0 NO-BREAK SPACE before : and before a % after a figure, in place of whatever spaces
-  the source has there, line by line (it is idempotent). It leaves alone a mark that opens a line or follows another of
-  them (?! keeps its one space, before the ?), one after an opening bracket or quotation mark, a : between figures
-  (10:30), a mark followed by neither a space, a line's end nor another mark (a URL's "http://"), and an HTML entity's
-  ;. A » that opens a line is a guillemet de suite, which carries a quotation on (below): no space before it, U+202F
-  after it. So give it real lines, where each paragraph still opens a line: prose as whole paragraphs, unwrapped but not
-  yet joined, and verse or a play's speeches line by line. Never a hard-wrapped text as Gutenberg types it, whose wrap
-  may set a closing » at a line's start ("je suis là" / "» et il partit"), which would be read as a guillemet de suite.
-  The sentence rules, the quotation tracking and the checks read the marks by these spaces, so a French module applies
-  it to every source it reads, Gutenberg included: the French source readers below keep a source's spaces and do not
-  apply it themselves. `frenchSpacingFault(passage)` gives the first place a passage departs from it (`{ index, found,
-  expected }`), and the corpus tests and check-book fail a French passage that does (`spacingFault` in
-  scripts/lib/corpus-rules.mjs), so a work loaded without it cannot pass. The interface's French strings are set the
-  same way.
+  (an older print's "étoit", "enfans"); Gutenberg's `--` becomes —, and the dash it runs together with the words on
+  either side is spaced as French spaces it (below); an œ that a Gutenberg .txt writes as "oe" is restored from the same
+  ebook's HTML. An Old French text keeps its characters as the source has them (see "Fonts" in the German conventions).
+- French spacing: French sets a space before its high marks, inside its guillemets and on each side of a dash, and the
+  sources set it as they please: a plain space (Gutenberg's "Charbovari !"), a no-break one (Wikisource), a thin one, or
+  none ("rasseoir; puis", "«Je suis", "il fait--plus que Durtal--l'éloge"). Every French text is given the same spaces
+  when it is loaded, before its paragraphs are joined and grouped: `frenchSpacing(text)` in
+  scripts/lib/french-spacing.mjs sets U+202F NARROW NO-BREAK SPACE before ; ! ? and a closing », and after «, and U+00A0
+  NO-BREAK SPACE before : and before a % after a figure, in place of whatever spaces the source has there, line by line
+  (it is idempotent). It leaves alone a mark that opens a line or follows another of them (?! keeps its one space,
+  before the ?), one after an opening bracket or quotation mark, a : between figures (10:30), a mark followed by neither
+  a space, a line's end nor another mark (a URL's "http://"), and an HTML entity's ;. A » that opens a line is a
+  guillemet de suite, which carries a quotation on (below): no space before it, U+202F after it. Any other » takes its
+  U+202F before it and leaves the spaces after it alone, so two guillemets side by side each keep their own (« Il dit :
+  « Viens. » » is `«\u202FIl dit\u00A0: «\u202FViens.\u202F»\u202F»`). A dash (—, or – but inside a word) gets a space
+  on each side. The space after it is U+00A0 where the dash opens what follows, so that the line never breaks between
+  the dash and its first word: where it opens a line (a line of dialogue), or follows an opening bracket or guillemet, a
+  guillemet de suite, or punctuation and any closing marks after it (`Oui. —\u00A0Non`, `; —\u00A0et`); it is a plain
+  space after a dash that follows a word, as the dashes of an aside do (il fait — plus que Durtal — l'éloge). The space
+  before it is a plain one, but none after an opening mark, and U+00A0 before a dash that ends a line; a dash before
+  punctuation or a closing mark takes no space after it, the mark taking its own. Hyphens, a dash between figures
+  (1870—71), an en dash inside a word, between two letters or figures (Paris–Rouen), a run of dashes (a ditto mark, a
+  name left out) and a line of dashes alone are left as they are. So a passage that opens on a dash opens on `—\u00A0`,
+  and a module that matches the opening words of a line of dialogue after spacing writes them so (`—\u00A0Viens`). Give
+  it real lines, where each paragraph still opens a line: prose as whole paragraphs, unwrapped but not yet joined, and
+  verse or a play's speeches line by line. Never a hard-wrapped text as Gutenberg types it, whose wrap may set a closing
+  » at a line's start ("je suis là" / "» et il partit"), which would be read as a guillemet de suite. The sentence
+  rules, the quotation tracking and the checks read the marks by these spaces, so a French module applies it to every
+  source it reads, Gutenberg included: the French source readers below keep a source's spaces and do not apply it
+  themselves. `frenchSpacingFault(passage)` gives the first place a passage departs from it (`{ index, found, expected
+  }`), and the corpus tests and check-book fail a French passage that does (`spacingFault` in
+  scripts/lib/corpus-rules.mjs), so a work loaded without it cannot pass. In a passage whose paragraphs are joined with
+  a space, it reads a guillemet de suite, a dash that opened a paragraph and one that ended a paragraph by their spaces,
+  as if each paragraph still opened a line. The interface's French strings are set the same way.
 - Public domain: France protects a work for the author's life and the seventy years after the year of death (L.123-1
   CPI). The wartime extensions (L.123-8, L.123-9) count within those seventy years, unless a longer term had begun to run by
   1 July 1995 (Cass. 1re civ., 27 February 2007); whether the thirty more years of an author "mort pour la France"

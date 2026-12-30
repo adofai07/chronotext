@@ -15,13 +15,14 @@
 // titles and words), and their "--" is the dash the print sets (—); where the .txt writes "oe" for the ligature (coeur,
 // oeil, soeur, boeuf), the ebook's HTML, pinned by its SHA-256, gives œ, and each word is taken as the HTML spells it
 // (restoreLigatures; moelles keeps its oe there, as French spells it). French spacing is set at load (frenchSpacing:
-// U+202F before ; ! ? » and after «, U+00A0 before :), paragraph by paragraph, in place of the transcription's unspaced
-// marks. The two quotations of several paragraphs (Dr Parent's speech on 16 juillet, the Revue du Monde Scientifique on
-// the first 19 août) reopen each paragraph with «, as the print does: those marks become the » that carries a quotation
-// on (the guillemet de suite), as French sets it now and as the corpus reads it (REOPENED counts them). One slip of the
-// transcription is put right (ERRATA): "Quand elle fui partie" for "fut", which the 1895 printing on fr.wikisource
-// reads too. Otherwise the text is the transcription's, the printing's spelling with it (soyions, trois-mats,
-// Grenouillière, goëlettes).
+// U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a dash, U+00A0 after one that opens a
+// line or follows punctuation), paragraph by paragraph, in place of the transcription's unspaced marks and of the
+// dashes it runs together with the words on either side. The two quotations of several paragraphs (Dr Parent's speech
+// on 16 juillet, the Revue du Monde Scientifique on the first 19 août) reopen each paragraph with «, as the print does:
+// those marks become the » that carries a quotation on (the guillemet de suite), as French sets it now and as the
+// corpus reads it (REOPENED counts them). One slip of the transcription is put right (ERRATA): "Quand elle fui partie"
+// for "fut", which the 1895 printing on fr.wikisource reads too. Otherwise the text is the transcription's, the
+// printing's spelling with it (soyions, trois-mats, Grenouillière, goëlettes).
 //
 // Sections: the diary's dated entries, cited by their dates as the print sets them, without the full stop after ("8
 // mai", "12 août, 10 heures du soir", "10 septembre"). The date stays at the head of its entry's text, where the print
@@ -129,9 +130,7 @@ function blocksOf(lines) {
  * the one before leaves open carries it on with the guillemet de suite instead (counted in `stats.reopened`), and
  * every quotation opens and closes within the section. A paragraph of narration inside an open quotation, a closing
  * mark with none open, and a section that ends inside a quotation go to `stats.faults`. The sentences of a quotation
- * inside another are glued together (GLUE), and so are the space right after one closes, the outer one still open, and
- * a paragraph that ends on one to the next (groupSection groups the two as one paragraph), so that no passage ends on
- * the two closing marks: French spacing reads » » as one mark too many (see frenchSpacing).
+ * inside another are glued together (GLUE), since groupProse closes and reopens only the outer one where a passage cuts.
  */
 function carryQuotations(paragraphs, section, stats) {
   let depth = 0;
@@ -146,25 +145,15 @@ function carryQuotations(paragraphs, section, stats) {
       text = `»${text.slice(1)}`;
     } else if (depth > 0 && !/^[»—]/.test(text)) stats.faults.push(`${section}: narration inside a quotation: "${text.slice(0, 60)}"`);
     let built = "";
-    // Set after a » that closes a quotation inside another, the outer one still open.
-    let closedInner = false;
     for (const [k, ch] of [...text].entries()) {
-      const before = depth;
       if (ch === "«") depth++;
       else if (ch === "»" && !(k === 0 && depth > 0)) {
         if (depth === 0) stats.faults.push(`${section}: a closing mark with none open: "${text.slice(Math.max(0, k - 50), k + 1)}"`);
         depth = Math.max(0, depth - 1);
       }
-      // No sentence or clause ends inside a quotation inside another (where a cut would close only the outer one), nor
-      // right after one closes inside the outer one, where a passage would end on two closing marks.
-      built += ch === " " && (closedInner || (depth >= 2 && /[.!?…;:,][\u00A0\u202F]?[»”’)]*$/.test(built))) ? `${GLUE} ` : ch;
-      if (ch === "»" && before >= 2) closedInner = true;
-      else if (ch !== "\u202F" && ch !== "\u00A0") closedInner = false;
+      // No sentence or clause ends inside a quotation inside another, where a cut would close only the outer one.
+      built += ch === " " && depth >= 2 && /[.!?…;:,][\u00A0\u202F]?[»”’)]*$/.test(built) ? `${GLUE} ` : ch;
     }
-    // A paragraph that closes a quotation inside another at its end, the outer one going on into the next paragraph,
-    // runs on into it (GLUE: no sentence ends there, and groupSection groups the two as one paragraph), so that no
-    // passage ends on the two closing marks: French spacing reads » » as one mark too many (see frenchSpacing).
-    if (depth > 0 && /»$/.test(built)) built += GLUE;
     return built;
   });
   if (depth !== 0) stats.faults.push(`${section}: ends inside a quotation`);
@@ -308,9 +297,7 @@ function groupSection(paragraphs, helpers, section) {
     throw new Error(`${ID}: "${text.slice(0, 80)}…" in ${section} would be left out`);
   };
   return scenes.flatMap((scene, k) => {
-    // A paragraph that runs on (GLUE at its end, see carryQuotations) is grouped as one with the next.
-    const grouped = scene.reduce((out, paragraph) => (out.length && out.at(-1).endsWith(GLUE) ? out.push(`${out.pop()} ${paragraph}`) : out.push(paragraph), out), []);
-    const passages = groupCut(grouped, helpers, { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop });
+    const passages = groupCut(scene, helpers, { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop });
     return readBack(passages, scene, section).map((unit, i) => ({ section, ...unit, ...(k > 0 && i === 0 ? { breakBefore: true } : {}) }));
   });
 }

@@ -24,7 +24,7 @@ type Module = {
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/54723.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 5537;
+const AS_CUT = 5550;
 /** The passages as cut that end inside a sentence, and those that open inside one: Balzac's longest periods, cut at a comma. */
 const CUT = 1;
 const OPEN = 4;

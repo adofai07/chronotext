@@ -25,9 +25,12 @@ type Module = {
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/49482.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 1589;
-/** The passages as cut that end inside a sentence: one of Balzac's long periods, cut at a comma. */
-const CUT = 1;
+const AS_CUT = 1592;
+/**
+ * The passages as cut that end inside a sentence: none. Balzac's long period on Charles's garret is cut at the colon
+ * before the words it introduces.
+ */
+const CUT = 0;
 /** The dedication, the novel's first passage and its last, as cut. */
 const DEDICATION =
   "A MARIA.\nQue votre nom, vous dont le portrait est le plus bel ornement de cet ouvrage, soit ici comme une branche de buis bénit, prise on ne sait à quel arbre, mais certainement sanctifiée par la religion et renouvelée, toujours verte, par des mains pieuses, pour protéger la maison.\nDE BALZAC.";
@@ -93,19 +96,19 @@ describe("Eugénie Grandet (eugenie-grandet)", () => {
   });
 
   it("keeps the letters, the notice and the songs on lines of their own", () => {
-    expect(passageWith("Victor-Ange-Guillaume GRANDET")).toMatch(/^»\u202FVictor-Ange-Guillaume GRANDET\.\u202F»\n—Vous causez donc\u202F\?/);
+    expect(passageWith("Victor-Ange-Guillaume GRANDET")).toMatch(/^»\u202FVictor-Ange-Guillaume GRANDET\.\u202F»\n—\u00A0Vous causez donc\u202F\?/);
     expect(passageWith("Monsieur Grandet, l'un des négociants")).toMatch(/^Monsieur Grandet, l'un des négociants les plus estimés de Paris, s'est brûlé la cervelle/);
     expect(passageWith("Dans les gardes-françaises")).toMatch(/pas de danse\u00A0:\nDans les gardes-françaises\nJ'avais un bon papa\.$/);
-    expect(passageWith("Gai, gai, gai")).toContain("—Toujours gai, moi...\nGai, gai, gai, le tonnelier,\nRaccommodez votre cuvier\u202F!\najouta-t-il en entrant");
-    expect(passageWith("Je ne suis plus Eugénie")).toBe("«\u202FMa chère cousine...\u202F»\n—Je ne suis plus Eugénie, pensa-t-elle. Et son cœur se serra.\n«\u202FVous...\u202F»");
+    expect(passageWith("Gai, gai, gai")).toContain("—\u00A0Toujours gai, moi...\nGai, gai, gai, le tonnelier,\nRaccommodez votre cuvier\u202F!\najouta-t-il en entrant");
+    expect(passageWith("Je ne suis plus Eugénie")).toBe("«\u202FMa chère cousine...\u202F»\n—\u00A0Je ne suis plus Eugénie, pensa-t-elle. Et son cœur se serra.\n«\u202FVous...\u202F»");
   });
 
   it("keeps the reader's words with the letter read out around them, as the print sets them inside its quotation", async () => {
     const { INTERLUDES } = await load<Module>(`../../../scripts/works/fr/${ID}.mjs`);
     for (const interlude of INTERLUDES) passageWith(interlude);
-    expect(passageWith("Tan, ta, ta")).toMatch(/de si touchantes images\.\.\.\.\n—Tan, ta, ta\.—Tan, ta, ti\.—Tinn, ta, ta\.—Toûn\u202F!—Toûn, ta, ti\.—Tinn, ta, ta\.\.\., etc\., avait chanté Charles Grandet sur l'air de Non più andrai, en signant\u00A0:\n»\u202FVotre dévoué cousin,\n»\u202FCHARLES\.\u202F»$/);
-    expect(passageWith("—Un mois")).toContain("depuis un mois.... —Un mois\u202F! se dit Eugénie en laissant tomber sa main. Après une pause, elle reprit la lettre. »\u202F..... Il m'a fallu faire antichambre");
-    expect(passageWith("Il m'écrivait donc")).toContain("publiés..... —Il m'écrivait donc au moment où.... se dit Eugénie.");
+    expect(passageWith("Tan, ta, ta")).toMatch(/de si touchantes images\.\.\.\.\n—\u00A0Tan, ta, ta\. —\u00A0Tan, ta, ti\. —\u00A0Tinn, ta, ta\. —\u00A0Toûn\u202F! —\u00A0Toûn, ta, ti\. —\u00A0Tinn, ta, ta\.\.\., etc\., avait chanté Charles Grandet sur l'air de Non più andrai, en signant\u00A0:\n»\u202FVotre dévoué cousin,\n»\u202FCHARLES\.\u202F»$/);
+    expect(passageWith("—\u00A0Un mois")).toContain("depuis un mois.... —\u00A0Un mois\u202F! se dit Eugénie en laissant tomber sa main. Après une pause, elle reprit la lettre. »\u202F..... Il m'a fallu faire antichambre");
+    expect(passageWith("Il m'écrivait donc")).toContain("publiés..... —\u00A0Il m'écrivait donc au moment où.... se dit Eugénie.");
   });
 
   it("keeps the text clean, in the printing's spelling: no markup, NFC, a card's length", () => {
@@ -120,11 +123,11 @@ describe("Eugénie Grandet (eugenie-grandet)", () => {
     expect(new Set(texts).size).toBe(texts.length);
   });
 
-  it("ends every passage on a sentence but one long period cut at a comma, with French spacing and its quotation marks paired", () => {
+  it("ends every passage on a sentence, with French spacing and its quotation marks paired", () => {
     const cut = texts.filter((text) => !endsComplete(text.trim(), "fr"));
     expect(cut.length).toBeLessThanOrEqual(CUT);
-    for (const text of cut) expect(text, text).toMatch(/,$/);
-    // Only the passage after that cut opens inside a sentence.
+    expect(passageWith("sergent de voltigeurs")).toMatch(/il regarda sérieusement la grande Nanon et lui dit\u00A0:$/);
+    // No passage opens inside a sentence.
     expect(texts.filter((text) => /^\p{Ll}/u.test(text)).length).toBeLessThanOrEqual(CUT);
     for (const text of texts) {
       expect(count(text, /“/g), text).toBe(count(text, /”/g));

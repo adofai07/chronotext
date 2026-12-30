@@ -22,7 +22,7 @@ type Module = {
 /** The Gutenberg files as the build caches them (the coverage check is skipped without them). */
 const SOURCES = [79493, 79659].map((id) => new URL(`../../../.cache/gutenberg/${id}.txt`, import.meta.url));
 /** Passages as cut, before any review. */
-const AS_CUT = 3864;
+const AS_CUT = 3880;
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII"];
 const PARTS = ["Première", "Deuxième", "Troisième"];
 const ORDINALS = ["premier", "deuxième", "troisième", "quatrième", "cinquième", "sixième", "septième"];
@@ -133,7 +133,7 @@ describe("Les Travailleurs de la mer (les-travailleurs-de-la-mer)", () => {
       expect(all, gone).not.toContain(gone);
     }
     // The anchors go with the notes.
-    expect(passageWith("Voici ce que disaient les fantômes")).toContain("Voici ce que disaient les fantômes\u00A0: —Ainsi, c'est entendu\u202F?");
+    expect(passageWith("Voici ce que disaient les fantômes")).toContain("Voici ce que disaient les fantômes\u00A0: —\u00A0Ainsi, c'est entendu\u202F? —\u00A0Entendu.");
   });
 
   it("keeps the verse, the dedication's initials, the date and the letters' lines on lines of their own", () => {
@@ -168,13 +168,12 @@ describe("Les Travailleurs de la mer (les-travailleurs-de-la-mer)", () => {
   });
 
   it("ends every passage on a sentence, as French ends one, but where a long one is cut, with its guillemets paired", () => {
-    // Fourteen sentences longer than a card are cut at a comma where no ; or : will do.
+    // Thirteen sentences longer than a card are cut at a comma where no ; or : will do.
     const cut = texts.filter((text) => !endsComplete(text.trim(), "fr"));
     const ends = [
       "qu'à la sainte Vierge,",
       "cent vingt canons,",
       "déposé leur bilan,",
-      "du sud de Guernesey,",
       "la Charité-sur-Loire,",
       "du guetteur de nuit\u202F»,",
       "Gilliatt tirait le haut,",

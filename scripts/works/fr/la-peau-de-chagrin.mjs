@@ -19,10 +19,12 @@
 // line that closes the novel ("Paris, 1830-31.").
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go, their "--" is the dash the print sets (—),
-// run together with its words as they run it, and the = they set on either side of one letter, a mark of its type (the
-// X of the savants' equations, in L'Agonie: "entassé des =X= sous des Aa--gG"), go. French spacing is set on every
-// paragraph and line as it is read (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «,
-// U+00A0 before :). The small capitals the transcription types as capitals stay capitals ("le JEU", "LE MOUVEMENT").
+// and the = they set on either side of one letter, a mark of its type (the X of the savants' equations, in L'Agonie:
+// "entassé des =X= sous des Aa--gG"), go; the dash of that equation is its minus sign (−, MARKS). French spacing is set
+// on every paragraph and line as it is read (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and
+// after «, U+00A0 before :, and a space on each side of a dash, U+00A0 after one that opens a line or follows
+// punctuation), in place of the transcription's unspaced marks and of the dashes it runs together with the words on
+// either side. The small capitals the transcription types as capitals stay capitals ("le JEU", "LE MOUVEMENT").
 //
 // Set apart, on lines of their own as on the page (the line before ends there, and the text after starts a new line):
 // the dedication's two lines; the talisman's inscription, first in Arabic as the print sets it (ten lines, its letters
@@ -67,20 +69,11 @@ import { groupCut } from "../../lib/sources/long-sentences.mjs";
 // (`apart`), and no passage is cut inside a line of its own (`line`), though one may end at its end, unless more
 // matter set apart is beside it (a letter's heading and dateline, its closing and signature, the date under it), which
 // it then stays with. The print often runs the lines of a dialogue on in one paragraph, each dash set right after the
-// sentence before ("…la mort vous pressera.—Possible.—Sans les dissipateurs…"): the sentence ends there, and a passage
-// may end on it, the next opening on the dash with nothing before it (`joinBefore` "", where a merge joins the two).
+// sentence before ("…la mort vous pressera.—Possible.—Sans les dissipateurs…"): French spacing sets the space before
+// each dash, so the sentence ends there, and a passage may end on it.
 
 /** U+2060 WORD JOINER, between a sentence's end and the space after it while the text is grouped (see glued). */
 export const GLUE = "\u2060";
-/**
- * U+200A HAIR SPACE, set while the text is grouped between a sentence's end and the dash of the line of dialogue that
- * the print runs on after it with no space ("la mort vous pressera.—Possible.—Sans les dissipateurs…"), so that the
- * sentence rules see the sentence end there (RUN_ON). No character of the text: readBack takes the passages'
- * whitespace from the text, which has none there.
- */
-const SPLIT = "\u200A";
-/** A sentence's end, and any closing marks, run on into the dash of a line of dialogue that opens with a capital or a figure. */
-const RUN_ON = /([.!?…][\u00A0\u202F]?[»”’)]*)(?=—[\u00A0\u202F ]?(?:«[\u00A0\u202F]?)?[\p{Lu}0-9])/gu;
 /** Joins the paragraphs of a run for readBack: no character of the text. */
 const SEAM = "\u001F";
 /** A row of asterisks. */
@@ -175,10 +168,8 @@ export function blockParagraphs(block, { asLines = false, whole = false } = {}) 
 /**
  * The longest quotation inside another whose sentences are glued together (carryQuotations): such a quotation stays
  * whole in its passage, with the text around it up to the sentences before and after, so it must leave them room on a
- * card. A longer one is cut where grouping cuts it, and since grouping closes and reopens only the outer quotation, the
- * passages it is cut into leave the inner one's « or » unpaired, as the corpus checks allow a few passages to (a
- * French text cannot close two quotations at once anyway: frenchSpacing in scripts/lib/french-spacing.mjs gives "» »"
- * one more space each time it reads it).
+ * card. A longer one is cut where grouping cuts it; grouping closes and reopens only the outer quotation there, and
+ * readBack closes and reopens the one inside too ("» »", "« «").
  */
 const NESTED_MAX = 420;
 
@@ -221,12 +212,10 @@ export function carryQuotations(paragraphs, where, stats) {
     }
     const short = inner.filter(([from, to]) => to - from <= NESTED_MAX);
     for (const [from, to] of inner) if (to - from > NESTED_MAX) stats.longNested.push(`${where}: ${chars.slice(from, from + 50).join("")}… (${to - from} characters)`);
-    // Glued too: the space after a quotation inside another closes, so that no passage ends on its », where grouping
-    // would close the outer one after it (French spacing cannot set two closing marks together: see NESTED_MAX).
     let built = "";
     for (const [k, ch] of chars.entries()) {
-      const glue = short.some(([from, to]) => from < k && k < to) || inner.some(([, to]) => k === to + 1);
-      built += (ch === " " || ch === SPLIT) && glue && /[.!?…][\u00A0\u202F]?[»”’)]*$/.test(built) ? `${GLUE}${ch}` : ch;
+      const glue = short.some(([from, to]) => from < k && k < to);
+      built += ch === " " && glue && /[.!?…][\u00A0\u202F]?[»”’)]*$/.test(built) ? `${GLUE}${ch}` : ch;
     }
     return { ...paragraph, text: built };
   });
@@ -234,8 +223,34 @@ export function carryQuotations(paragraphs, where, stats) {
   return out;
 }
 
+/**
+ * How many quotations are open in `source` (paragraphs joined by SEAM, carried on as carryQuotations carries them)
+ * before and after each character: a « opens one, a » that opens a paragraph carries one on (a guillemet de suite), any
+ * other » closes one, and a paragraph that opens with neither while one is open leaves it closed where the paragraph
+ * before ends (the print never closes it there: stats.unclosed). { before, after }, by index.
+ */
+function openQuotations(source) {
+  const before = new Array(source.length).fill(0);
+  const after = new Array(source.length).fill(0);
+  let depth = 0;
+  let opening = true; // at a paragraph's first character
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    if (ch === SEAM) opening = true;
+    else if (opening && !/\s/.test(ch)) {
+      if (depth > 0 && ch !== "»") depth = 0;
+    }
+    before[i] = depth;
+    if (ch === "«") depth += 1;
+    else if (ch === "»" && !(opening && depth > 0)) depth = Math.max(0, depth - 1);
+    after[i] = depth;
+    if (ch !== SEAM && !/\s/.test(ch)) opening = false;
+  }
+  return { before, after };
+}
+
 /** A line of its own with its sentences glued together, so that no passage ends inside it. */
-const glued = (text) => text.replace(/([.!?…][\u00A0\u202F]?[»”’)]*)([ \u200A])(?=\S)/g, `$1${GLUE}$2`);
+const glued = (text) => text.replace(/([.!?…][\u00A0\u202F]?[»”’)]*)( )(?=\S)/g, `$1${GLUE}$2`);
 
 /**
  * The passages of one run read back against its paragraphs, character by character, whitespace aside: every character
@@ -246,10 +261,13 @@ const glued = (text) => text.replace(/([.!?…][\u00A0\u202F]?[»”’)]*)([ \u
  * no-break space French sets inside them and recorded as `opens` and `closes`, and inside it a » closing a quotation a
  * paragraph leaves open, before the next paragraph (listed in `inner`). A » grouping sets inside a passage before a
  * paragraph that carries the quotation on with a guillemet de suite is left out, as the text has none there, and so is
- * a » and « it sets one after the other inside a passage.
+ * a » and « it sets one after the other inside a passage. Where grouping cuts inside a quotation inside another (one
+ * too long to keep whole: NESTED_MAX), it closes and reopens only one of them; the passage before the cut closes both
+ * ("» »") and the passage after it reopens both ("« «"), so that each passage pairs its marks.
  */
 export function readBack(passages, paragraphs, where, inner = []) {
-  const source = paragraphs.map(({ text }) => text.replaceAll(GLUE, "").replaceAll(SPLIT, "")).join(SEAM);
+  const source = paragraphs.map(({ text }) => text.replaceAll(GLUE, "")).join(SEAM);
+  const depths = openQuotations(source);
   const befores = paragraphs.map((paragraph, i) => (i > 0 && (paragraph.apart || paragraphs[i - 1].apart) ? "\n" : " "));
   let s = 0;
   let seams = 0;
@@ -276,6 +294,7 @@ export function readBack(passages, paragraphs, where, inner = []) {
     let opens = "";
     let closes = "";
     let reopened = false;
+    let [first, final] = [-1, -1];
     for (const [k, ch] of [...passage].entries()) {
       if (/\s/.test(ch)) continue;
       if (reopened) {
@@ -305,6 +324,8 @@ export function readBack(passages, paragraphs, where, inner = []) {
         if (started) text += found.space;
         else if (p > 0) joinBefore = found.space;
         text += ch;
+        if (!started) first = found.next;
+        final = found.next;
         s = found.next + 1;
         seams += found.met;
         started = true;
@@ -319,6 +340,18 @@ export function readBack(passages, paragraphs, where, inner = []) {
       }
     }
     if (!started) throw new Error(`${where}: a passage holds none of the text: "${passage}"`);
+    // A cut inside a quotation inside another: every quotation open there is closed before it and reopened after it.
+    const [before, after] = [depths.before[first], depths.after[final]];
+    if (closes && text.endsWith(closes) && after >= 2) {
+      text = text.slice(0, -closes.length);
+      closes = "\u202F»".repeat(after);
+      text += closes;
+    }
+    if (opens && text.startsWith(opens) && before >= 2) {
+      text = text.slice(opens.length);
+      opens = "«\u202F".repeat(before);
+      text = `${opens}${text}`;
+    }
     return { text, ...(joinBefore !== " " ? { joinBefore } : {}), ...(opens ? { opens } : {}), ...(closes ? { closes } : {}) };
   });
   const rest = source.slice(s).replace(/[\s\u001F]/g, "");
@@ -327,17 +360,15 @@ export function readBack(passages, paragraphs, where, inner = []) {
 }
 
 /**
- * One run of paragraphs (a part, or a whole work with no parts) as units: a sentence's end the print runs on into a
- * line of dialogue made visible to the sentence rules (SPLIT), quotations carried on (carryQuotations, its findings in
- * `stats`), each sentence longer than a card cut at its clauses and each fragment joined to a neighbour (groupCut),
- * read back against the text (readBack). Throws if anything would be left out.
+ * One run of paragraphs (a part, or a whole work with no parts) as units: quotations carried on (carryQuotations, its
+ * findings in `stats`), each sentence longer than a card cut at its clauses and each fragment joined to a neighbour
+ * (groupCut), read back against the text (readBack). Throws if anything would be left out.
  */
 export function groupRun(paragraphs, helpers, where, stats) {
   // A line of its own inside matter set apart stays with the matter beside it there: with what it follows (a letter's
   // closing and signature, a signature's date line), and with what follows it (a heading, a letter's dateline): GLUE at
   // the end of the paragraph before keeps the sentence rules from ending one there.
-  const split = paragraphs.map((paragraph) => ({ ...paragraph, text: paragraph.text.replace(RUN_ON, `$1${SPLIT}`) }));
-  const carried = carryQuotations(split, where, stats).map((paragraph, i, all) => {
+  const carried = carryQuotations(paragraphs, where, stats).map((paragraph, i, all) => {
     const next = all[i + 1];
     const stays = paragraph.apart && next?.apart && (paragraph.line || next.line);
     return { ...paragraph, text: `${paragraph.line ? glued(paragraph.text) : paragraph.text}${stays ? GLUE : ""}` };
@@ -387,14 +418,17 @@ const TITLE = "La Peau de chagrin";
 export const RANGE = { start: "A MONSIEUR SAVARY,", end: "JÉSUS-CHRIST EN FLANDRE." };
 /**
  * The plates in the novel, and the transcription's marks mended: the bracket it closes one plate's title with, before
- * the caption under it, which then runs to the plate's closing bracket as the others' do; and the "=X=" around a
- * letter in another type.
+ * the caption under it, which then runs to the plate's closing bracket as the others' do; the "=X=" around a letter in
+ * another type; and the dash between the two terms of the savants' equation ("des Aa--gG"), which is a minus sign, set
+ * as one (−, U+2212, as the corpus sets the minus of Barbicane's formulas in De la Terre à la Lune), so that French
+ * spacing, which sets a dash apart from the words on either side, leaves it between its terms.
  */
 const MARKS = {
   plates: 5,
   replacements: [
     ["[Illustration: RAPHAËL.]", "[Illustration: RAPHAËL.", 1],
     ["=X=", "X", 1],
+    ["Aa--gG", "Aa−gG", 1],
   ],
 };
 /** The parts' headings as printed, and their labels. */

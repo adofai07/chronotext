@@ -17,15 +17,16 @@
 // DE LA PREMIÈRE PARTIE.", the heading "DEUXIÈME PARTIE" (the parts are in the citations) and every [Illustration: …]
 // caption, the map's among them. Verne's seven footnotes go with their calls (the sixth, signed "J. V.", with its
 // signature), as the catalog leaves out footnotes. Typography only: the transcribers' _underscores_ for italics go;
-// French spacing is set at load (frenchSpacing: U+202F before ; ! ? » and after «, U+00A0 before :), paragraph by
-// paragraph and line by line, in place of the transcription's unspaced marks. The print sets a quotation of several
-// paragraphs in the old way, each paragraph reopening it with « (Aronnax's article in chapter II, Hobson's letter, Nemo's
-// account of the Nautilus, his note and his talk): those marks become the » that carries a quotation on (the
-// guillemet de suite), as French sets it now and as the corpus reads it (REOPENED counts them). Where the print's marks
-// leave a quotation open or close one twice, they are put right (ERRATA; so is a paragraph of Nemo's account of the
-// battle of Vigo that the transcription breaks in the middle of a sentence): by the fr.wikisource text of the 1870 printing
-// where it reads otherwise, else where the print closes a quotation and the one inside it with one mark, or leaves the
-// one inside open at the end of a speech, by setting the one inside in “ ”, as French nests one, and closing both.
+// French spacing is set at load (frenchSpacing: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each
+// side of a dash, U+00A0 after one that opens a line or follows punctuation), paragraph by paragraph and line by line,
+// in place of the transcription's unspaced marks and of the dashes it runs together with the words on either side. The
+// print sets a quotation of several paragraphs in the old way, each paragraph reopening it with « (Aronnax's article in
+// chapter II, Hobson's letter, Nemo's account of the Nautilus, his note and his talk): those marks become the » that
+// carries a quotation on (the guillemet de suite), as French sets it now and as the corpus reads it (REOPENED counts
+// them). Where the print's marks leave a quotation open or close one twice, they are put right (ERRATA; so is a
+// paragraph of Nemo's account of the battle of Vigo that the transcription breaks in the middle of a sentence): by the
+// fr.wikisource text of the 1870 printing where it reads otherwise, else, where the print closes a speech with the mark
+// of a quotation it ends on, as it then did, by putting in the speech's own.
 //
 // Set apart, on lines of their own as on the page: Hobson's letter in chapter II and Nemo's note in chapter XV of the
 // first part (a new line at each paragraph and at each line the print opens with a guillemet: the address, the date,
@@ -163,12 +164,10 @@ const ERRATA = [
   // Conseil's classification of the torpedo opens the exchange the next lines carry on, which closes after "En le
   // mangeant."; the mark that closes it after the classification is one too many.
   ["genre des\ntorpilles!»", "genre des\ntorpilles!"],
-  // Ned Land's "cela", and the two sayings he sets against each other, close his speech with them.
-  ["je n'ai\njamais tué de «cela».", "je n'ai\njamais tué de “cela”»."],
-  [
-    "Vous parlez au futur: «Nous serons là! Nous serons ici!» Moi je\nparle au présent: «Nous sommes ici, et il faut en profiter.»",
-    "Vous parlez au futur: “Nous serons là! Nous serons ici!” Moi je\nparle au présent: “Nous sommes ici, et il faut en profiter.”»",
-  ],
+  // Ned Land's speech ends on "cela", and a later one on the second of the two sayings he sets against each other: the
+  // print closes each speech with the mark of the quotation it ends on, as it then did, and the speech's own is put in.
+  ["je n'ai\njamais tué de «cela».", "je n'ai\njamais tué de «cela».»"],
+  ["parle au présent: «Nous sommes ici, et il faut en profiter.»", "parle au présent: «Nous sommes ici, et il faut en profiter.»»"],
 ];
 
 /**

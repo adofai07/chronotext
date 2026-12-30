@@ -18,7 +18,7 @@
 // tales, one or two sentences a passage (TALE_CHUNKS in scripts/build-books.mjs), scaled to Japanese: a short tale
 // for the corpus tests (SHORT_TALES in src/data/books.test.ts) that keeps its own parts.
 
-import { groupScenes, loadAozora, parseAozora } from "./_aozora.mjs";
+import { groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 
 const CARD = "https://www.aozora.gr.jp/cards/000121/card628.html";
 const ZIP = "https://www.aozora.gr.jp/cards/000121/files/628_ruby_649.zip";
@@ -40,7 +40,7 @@ function units(raw, { groupProse }) {
     throw new Error(`gongitsune: a passage would be left out (${text.length} characters): "${text.slice(0, 40)}…"`);
   };
   return sections.flatMap((section) =>
-    groupScenes(groupProse, section.paragraphs, { ...TALE_CHUNKS, quoteStyle: "corner", onDrop }).map((text) => ({ section: section.label, text })),
+    groupSceneUnits(groupProse, section.paragraphs, { ...TALE_CHUNKS, quoteStyle: "corner", onDrop }).map((unit) => ({ section: section.label, ...unit })),
   );
 }
 

@@ -35,6 +35,7 @@
 
 import { quoteDepthAfter } from "../../lib/chunker.mjs";
 import { romanToInt } from "../../lib/parsers.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { gutenbergText } from "./_gutenberg.mjs";
 import { groupCut } from "./_long-sentences.mjs";
 
@@ -201,9 +202,9 @@ function cutParagraph(sections, end, start) {
 const wordsOf = (text) => text.replace(/[^\p{L}\p{N}]/gu, "");
 
 /**
- * One chapter's paragraphs as passages, scene by scene (no passage runs across a BREAK): each sentence longer than a
- * card cut at its clauses and each fragment joined to a neighbour; throws if groupProse would still leave anything
- * out, or if a letter goes missing.
+ * One chapter's paragraphs as passages, scene by scene (no passage runs across a BREAK, and the first of each scene
+ * after the first opens after a hard break, byScene): each sentence longer than a card cut at its clauses and each
+ * fragment joined to a neighbour; throws if groupProse would still leave anything out, or if a letter goes missing.
  */
 function groupSection(paragraphs, helpers, section) {
   const scenes = [[]];
@@ -215,14 +216,14 @@ function groupSection(paragraphs, helpers, section) {
   const onDrop = (text) => {
     throw new Error(`${ID}: "${text.slice(0, 80)}…" in ${section} would be left out`);
   };
-  const units = scenes
-    .flatMap((scene) => groupCut(scene, helpers, { quoteStyle: "angle", commas: true, fragments: "before", onDrop }))
-    .map((passage) => {
+  const units = byScene(scenes, (scene) => groupCut(scene, helpers, { quoteStyle: "angle", commas: true, fragments: "before", onDrop })).map(
+    ({ text: passage, breakBefore }) => {
       // A passage that opens on a line of its own starts it again where a merge joins it to the passage before.
       const opensLine = /^[«“]?\u2063/.test(passage);
       const text = passage.replace(/^([«“]?)\u2063/, "$1").replace(/ ?\u2063/g, "\n");
-      return { section, text, ...(opensLine ? { joinBefore: "\n" } : {}) };
-    });
+      return { section, text, ...(opensLine ? { joinBefore: "\n" } : {}), ...(breakBefore ? { breakBefore } : {}) };
+    },
+  );
   const text = paragraphs.filter((paragraph) => paragraph !== BREAK).join(" ");
   if (wordsOf(units.map((unit) => unit.text).join(" ")) !== wordsOf(text)) throw new Error(`${ID}: the passages of ${section} lose or change its text`);
   return units;

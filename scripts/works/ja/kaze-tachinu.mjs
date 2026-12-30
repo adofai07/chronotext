@@ -32,7 +32,8 @@
 //
 // Sections: the five chapters, by their headings: 序曲, 春, 風立ちぬ, 冬, 死のかげの谷.
 //
-// Passages: groupProse within each scene (between ⁂ lines and the scene breaks above), so none runs across one.
+// Passages: groupProse within each scene (between ⁂ lines and the scene breaks above), so none runs across one, and
+// the first passage of each scene after the first opens after a hard break (`breakBefore`), which no merge crosses.
 // A scene that opens on a sentence shorter than groupProse's minKeep, followed by one too long to share a passage
 // with it ("私はその森を出た。"), has no passage before it to join: it opens the scene's first passage instead
 // (groupProse's `fragments: "next"`).
@@ -40,8 +41,9 @@
 // and reopens it in the next; the units record the marks it added as `closes` and `opens` (addedMarks).
 
 import { detectQuoteStyle, endsSentence } from "../../lib/chunker.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { loadAozora, parseAozora, splitScenes } from "./_aozora.mjs";
-import { LAYOUT_MARKS, NL, OPENS_QUOTATIVE, addedMarks, hide, itemParagraphs, layoutItems, markLayout, renderLayout } from "./_lines.mjs";
+import { LAYOUT_MARKS, OPENS_QUOTATIVE, addedMarks, hide, itemParagraphs, layoutItems, markLayout, renderLayout } from "./_lines.mjs";
 
 const ZIP = "https://www.aozora.gr.jp/cards/001030/files/4803_ruby_14149.zip";
 const SHA256 = "74971f6796bb69c088494eeb9d4d81a4e07177ae0acefddec11d9536448b0cbf";
@@ -123,18 +125,13 @@ export default {
         const onDrop = (text) => {
           throw new Error(`kaze-tachinu: groupProse left out "${text.slice(0, 40)}"`);
         };
-        return all.flatMap(({ label, scenes }) => {
-          let before = null; // the last passage of the scene before, as grouped
-          return scenes.flatMap((scene) => {
+        return all.flatMap(({ label, scenes }) =>
+          byScene(scenes, (scene) => {
             const passages = groupProse(scene, { quoteStyle, fragments: "next", onDrop });
             const marks = addedMarks(passages, scene, "kaze-tachinu");
-            // Across a scene break, a passage follows the one before as their paragraphs would: with a line break
-            // where either sets a line apart, else with nothing (the joiner).
-            const seam = before && (before.endsWith(NL) || passages[0].startsWith(NL)) ? "\n" : undefined;
-            before = passages.at(-1);
-            return renderUnits(passages, renderLayout).map((unit, i) => ({ section: label, ...unit, ...marks[i], ...(i === 0 && seam ? { joinBefore: seam } : {}) }));
-          });
-        });
+            return renderUnits(passages, renderLayout).map((unit, i) => ({ section: label, ...unit, ...marks[i] }));
+          }),
+        );
       },
     },
   ],

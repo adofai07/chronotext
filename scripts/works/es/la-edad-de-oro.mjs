@@ -31,6 +31,7 @@
 // parts by its title and their numbers ("Meñique · 3").
 
 import { cleanInline } from "../../lib/gutenberg.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { gutenbergText } from "./_gutenberg.mjs";
 import { groupBlocks, proseBlock, verseBlock } from "./_prose-verse.mjs";
 
@@ -164,10 +165,13 @@ export function issues(text) {
 const scenes = (items) =>
   items.reduce((runs, item) => (item === BREAK ? runs.push([]) : runs.at(-1).push(item), runs), [[]]).filter((run) => run.length);
 
-/** One issue's units, piece by piece and scene by scene; groupBlocks throws if any text is left out. */
+/**
+ * One issue's units, piece by piece and scene by scene, the first passage of each scene after the first opening after a
+ * hard break (byScene); groupBlocks throws if any text is left out.
+ */
 export function issueUnits({ book, sections }, helpers, quoteStyle) {
   return sections.flatMap(({ label, items }) =>
-    scenes(items).flatMap((run) =>
+    byScene(scenes(items), (run) =>
       groupBlocks(run.map((block, i) => (i === 0 ? { ...block, before: " " } : block)), helpers, { what: `la-edad-de-oro: ${book}, ${label}`, quoteStyle, commas: true, fragments: "before" }).map(
         (unit) => ({ section: label, ...unit }),
       ),

@@ -31,6 +31,7 @@
 // one of its later lines joins the passage before it (keepSongWhole), and the song stays whole on one card.
 
 import { TALE_STAGES } from "../../lib/corpus-rules.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { BREAK, loadAozora, parseAozora, splitScenes } from "./_aozora.mjs";
 
 const ZIP = "https://www.aozora.gr.jp/cards/000129/files/689_ruby_23256.zip";
@@ -100,9 +101,10 @@ export function buildUnits(text, { groupProse, renderUnits, detectQuoteStyle }, 
   const rules = paragraphs.filter((paragraph) => paragraph === BREAK).length;
   if (rules !== RULES) throw new Error(`sansho-dayu: ${rules} scene breaks, expected ${RULES}`);
   const quoteStyle = detectQuoteStyle(source.join(""));
-  const units = splitScenes(paragraphs)
-    .flatMap((scene) => renderUnits(keepSongWhole(groupProse(scene, { ...TALE_CHUNKS, quoteStyle, onDrop: (dropped) => report.dropped.push(dropped) })), render))
-    .map((unit, i, all) => ({ section: stageOf(i, all.length), ...unit }));
+  // Scene by scene; the first passage of each scene after the first opens after a hard break (byScene).
+  const units = byScene(splitScenes(paragraphs), (scene) =>
+    renderUnits(keepSongWhole(groupProse(scene, { ...TALE_CHUNKS, quoteStyle, onDrop: (dropped) => report.dropped.push(dropped) })), render),
+  ).map((unit, i, all) => ({ section: stageOf(i, all.length), ...unit }));
   for (const unit of units) if (unit.text.includes(LINE)) throw new Error(`sansho-dayu: a line mark left in "${unit.text.slice(0, 60)}"`);
   return units;
 }

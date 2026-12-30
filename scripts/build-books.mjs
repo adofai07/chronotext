@@ -14,7 +14,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { detectQuoteStyle, groupPlayLines, groupProse, groupVerses, markVerseQuotes, quoteVersePassage, renderUnits, splitSentences } from "./lib/chunker.mjs";
 import { OMITTED_VERSES } from "./lib/canon.mjs";
-import { mergeRepeats, repeatKey } from "./lib/repeats.mjs";
+import { mergeRepeats, repeatKey, speechSeams } from "./lib/repeats.mjs";
 import { LANGUAGE_SCALE, joinerFor, scaled, withLanguage } from "./lib/languages.mjs";
 import { MERGED_MAX, applyReviews, loadReviews } from "./lib/review.mjs";
 import { applyPlacements, loadPlacements } from "./lib/placement.mjs";
@@ -1067,6 +1067,21 @@ const chunkHelpers = (lang) => ({
   parseProse,
 });
 
+/**
+ * One scene's (or flight phase's) passages, grouped with groupPlayLines, each with what it keeps for a later merge
+ * (speechSeams in scripts/lib/repeats.mjs): a passage that carries on the speech the passage before it ends with names
+ * its speaker again, and records that name (`speaker`), what parted the two in the speech (`joinBefore`) and the marks
+ * the cut added (`opens`, `closes`), so that a merge of the two reads as one speech, its speaker named once. The
+ * built-in play kinds read English plays, where groupPlayLines runs a line that opens in lower case on after the line
+ * before with a space; `what` names the scene in an error. Returns [{ text, speaker?, joinBefore?, opens?, closes? }].
+ */
+function playUnits(speeches, options, what) {
+  const passages = groupPlayLines(speeches, options);
+  const runsOn = options.lang === "en" ? (line) => /^[a-z]/.test(line) : undefined;
+  const seams = speechSeams(passages, speeches, { what, ...(runsOn ? { runsOn } : {}) });
+  return passages.map((text, i) => ({ text, ...seams[i] }));
+}
+
 /** @returns {Array<{ book?: string, section: string, suffix?: string, text: string }>} */
 function unitsForBook(book, raw, id, reread, lang = "en") {
   if (book.units) return book.units(raw, chunkHelpers(lang));
@@ -1089,7 +1104,9 @@ function unitsForBook(book, raw, id, reread, lang = "en") {
     );
   }
   if (book.kind === "transcript") {
-    return parseSpacelog(raw, { phases: book.phases }).flatMap((section) => groupPlayLines(section.speeches, { lang }).map((text) => ({ section: section.label, text })));
+    return parseSpacelog(raw, { phases: book.phases }).flatMap((section) =>
+      playUnits(section.speeches, { lang }, `${id}: ${section.label}`).map((unit) => ({ section: section.label, ...unit })),
+    );
   }
   if (book.kind === "peps") {
     // A PEP with little prose (release schedules: mostly tables) is skipped.
@@ -1142,12 +1159,14 @@ function unitsForBook(book, raw, id, reread, lang = "en") {
   }
   if (book.kind === "play") {
     // parsePlay gives a speech in prose as one line; groupPlayLines cuts it again at its sentences.
-    return parsePlay(raw, { id, ...book.play }).flatMap((scene) => groupPlayLines(scene.speeches, { proseWidth: PLAY_LINE_MAX, lang }).map((text) => ({ section: scene.label, text })));
+    return parsePlay(raw, { id, ...book.play }).flatMap((scene) =>
+      playUnits(scene.speeches, { proseWidth: PLAY_LINE_MAX, lang }, `${id}: ${scene.label}`).map((unit) => ({ section: scene.label, ...unit })),
+    );
   }
   if (book.kind === "playset") {
     // A Greek tragedy has no acts or scenes, so sections name the stage of the play.
-    const passages = parseSpeeches(extractSubStory(raw, book.play.start, book.play.end), { footnoteNumbers: true }).flatMap((s) => groupPlayLines(s.speeches, { lang }));
-    return passages.map((text, i) => ({ section: stageOf(i, passages.length, lang), text }));
+    const units = parseSpeeches(extractSubStory(raw, book.play.start, book.play.end), { footnoteNumbers: true }).flatMap((s) => playUnits(s.speeches, { lang }, `${id}: ${book.title}`));
+    return units.map((unit, i) => ({ section: stageOf(i, units.length, lang), ...unit }));
   }
   if (book.kind === "tale") {
     const story = extractSubStory(raw, book.tale.start, book.tale.end);

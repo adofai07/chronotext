@@ -37,6 +37,7 @@
 
 import { detectQuoteStyle, endsSentence } from "../../lib/chunker.mjs";
 import { sentenceEndFor } from "../../lib/corpus-rules.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { loadAozora, parseAozora, splitScenes } from "./_aozora.mjs";
 import { closeAsides, cutBefore, itemParagraphs, keepAsides, layoutItems, markLayout, renderLayout, showAsides } from "./_lines.mjs";
 
@@ -120,8 +121,9 @@ export default {
         const quoteStyle = detectQuoteStyle(all.flatMap((section) => section.scenes.flat()).join(""));
         const seen = new Map();
         const dropped = [];
+        // Scene by scene; the first passage of each scene after the first opens after a hard break (byScene).
         const units = all.flatMap(({ label, scenes }) =>
-          scenes.flatMap((scene) => {
+          byScene(scenes, (scene) => {
             const pieces = keepAsides(cutBefore(scene, CUTS, seen));
             const passages = groupProse(pieces, { quoteStyle, onDrop: (t) => dropped.push(t) });
             if (dropped.length) return [];

@@ -27,7 +27,7 @@ type Module = {
 const FILES = [38674, 46111].map((id) => new URL(`../../../.cache/gutenberg/${id}.txt`, import.meta.url));
 const HTML = new URL("../../../.cache/web/fr/gutenberg/pg38674-images.html", import.meta.url);
 /** Passages as cut, before any review: each book's. */
-const AS_CUT = [1342, 1570];
+const AS_CUT = [1346, 1573];
 /** Each book's first passage and its last, as cut. */
 const ENDS = [
   [
@@ -137,31 +137,33 @@ describe("De la Terre à la Lune et Autour de la Lune (de-la-terre-a-la-lune)", 
     expect(passageWith("J.-M. BELFAST")).toContain("»\u202FPour le bureau\u00A0:\nJ.-M. BELFAST,\n»\u202FDirecteur de l'Observatoire de Cambridge.\u202F»");
     expect(passageWith("Que la Columbiad éclaterait")).toContain(
       "Il paria\u00A0:\n1º Que les fonds nécessaires à l'entreprise du Gun-Club ne seraient pas faits, ci 1,000 dollars\n" +
-        "2º Que l'opération de la fonte d'un canon de neuf cents pieds était impraticable et ne réussirait pas, ci 2,000 —\n",
+        "2º Que l'opération de la fonte d'un canon de neuf cents pieds était impraticable et ne réussirait pas, ci 2,000\u00A0—\n",
     );
     expect(passageWith("Tenu.")).toContain("«\u202FBaltimore, 18 octobre.\n»\u202FTenu.\n»\u202FBARBICANE.\u202F»");
-    expect(passageWith("Souscriptions étrangères")).toContain("Souscription des États-Unis 4,000,000 dollars.\nSouscriptions étrangères 1,446,675 —\nTotal 5,446,675 dollars.\nC'était donc");
+    expect(passageWith("Souscriptions étrangères")).toContain("Souscription des États-Unis 4,000,000 dollars.\nSouscriptions étrangères 1,446,675\u00A0—\nTotal 5,446,675 dollars.\nC'était donc");
     expect(passageWith("FRANCE, PARIS.")).toContain(
       "«\u202FFRANCE, PARIS.\n»\u202F30 septembre, 4 h. matin.\n»\u202FBarbicane, Tampa, Floride,\n»\u202FÉtats-Unis.\n" +
         "»\u202FRemplacez obus sphérique par projectile cylindro-conique. Partirai dedans. Arriverai par steamer Atlanta.\n»\u202FMICHEL ARDAN.\u202F»",
     );
     expect(passageWith("J. BELFAST.")).toContain("»\u202FJ. BELFAST.\u202F»");
-    expect(passageWith("Monts Dœrfel")).toContain("Monts Dœrfel 84° — latitude S. 7603 mètres.\n— Leibnitz 65° — — 7600\n— Rook 20° à 30° — 1600\n");
-    expect(passageWith("— Alpes 42° à 49° — 3617")).toContain("— Caucase 32° à 41° — 5567\n— Alpes 42° à 49° — 3617\nDe ces diverses chaînes");
+    expect(passageWith("Monts Dœrfel")).toContain("Monts Dœrfel 84° — latitude S. 7603 mètres.\n—\u00A0Leibnitz 65° — — 7600\n—\u00A0Rook 20° à 30° — 1600\n");
+    expect(passageWith("—\u00A0Alpes 42° à 49° — 3617")).toContain("—\u00A0Caucase 32° à 41° — 5567\n—\u00A0Alpes 42° à 49° — 3617\nDe ces diverses chaînes");
   });
 
   it("carries a quotation of several paragraphs on with the guillemet de suite, and puts right the marks that break one", () => {
     expect(passageWith("1º Est-il possible d'envoyer un projectile")).toContain("»\u202F1º Est-il possible d'envoyer un projectile dans la Lune\u202F?\n");
-    expect(passageWith("la distance n'existe pas\u202F!”")).toContain("“La distance est un vain mot, la distance n'existe pas\u202F!”");
-    expect(passageWith("parce que ça n'est pas vrai")).toContain("—“C'est peut-être parce que ça n'est pas vrai\u202F!”\u202F»");
-    expect(all).toContain("—Hurrah\u202F! hurrah\u202F! pour Michel Ardan\u202F! s'écrièrent");
+    // A quotation that ends a speech closes with it, each with its own mark, where the print sets one for both.
+    expect(passageWith("pénétrera tous")).toContain("«\u202FLa distance est un vain mot, la distance n'existe pas\u202F!\u202F»");
+    expect(passageWith("parce que ça n'est pas vrai")).toContain("—\u00A0«\u202FC'est peut-être parce que ça n'est pas vrai\u202F!\u202F»\u202F»");
+    expect(passageWith("nécessairement «\u202Fanimalisée")).toMatch(/nécessairement «\u202Fanimalisée\.\u202F»(?:\u202F»$| Enfin, si j'étais théologien)/);
+    expect(all).toContain("—\u00A0Hurrah\u202F! hurrah\u202F! pour Michel Ardan\u202F! s'écrièrent");
     expect(passageWith("de ne pas rester en route")).toContain("de ne pas rester en route\u202F!\u202F»");
     expect(passageWith("entre la Terre et nous")).toMatch(/entre la Terre et nous\u202F!\u202F»(?:$| «\u202FHurrah)/);
     expect(passageWith("Hurrah\u202F! Hurrah\u202F!")).toMatch(/(?:^| )«\u202FHurrah\u202F! Hurrah\u202F!\u202F» s'écrièrent d'une commune voix/);
-    expect(passageWith("il lui donna le chien")).toMatch(/“Au commencement, Dieu créa l'homme, et, le voyant si faible, il lui donna le chien\u202F!”(?:\u202F»$| Viens, Diane\u202F! viens ici\u202F!\u202F»)/);
+    expect(passageWith("il lui donna le chien")).toMatch(/«\u202FAu commencement, Dieu créa l'homme, et, le voyant si faible, il lui donna le chien\u202F!\u202F»(?:\u202F»$| Viens, Diane\u202F! viens ici\u202F!\u202F»)/);
     expect(passageWith("la Mer du Nectar\u202F», avec")).toContain("«\u202Fla Mer du Nectar\u202F», avec ses flots de tendresse");
     expect(passageWith("Avez-vous jamais vu la Lune")).toContain("«\u202FAvez-vous jamais vu la Lune\u202F? demandait ironiquement");
-    expect(passageWith("il surnage")).toContain("“il surnage\u202F!”\u202F»");
+    expect(passageWith("il surnage")).toContain("«\u202Fil surnage\u202F!\u202F»\u202F»");
     // A quotation inside another stays whole in its passage.
     expect(passageWith("Tout être intelligent, disait le géomètre")).toContain("«\u202FTout être intelligent, disait le géomètre, doit comprendre la destination scientifique de cette figure. Les Sélénites,");
   });

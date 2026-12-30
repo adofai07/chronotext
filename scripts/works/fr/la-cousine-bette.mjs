@@ -21,9 +21,11 @@
 // print sets before this first episode, with its signature and date line.
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go, and their "--" is the dash the print sets
-// (—), run together with its words as they run it. French spacing is set on every paragraph and line as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :). The small
-// capitals the transcription types as capitals stay capitals.
+// (—). French spacing is set on every paragraph and line as it is read (frenchSpacing in
+// scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a
+// dash, U+00A0 after one that opens a line or follows punctuation), in place of the transcription's unspaced marks and
+// of the dashes it runs together with the words on either side. The small capitals the transcription types as capitals
+// stay capitals.
 //
 // Set apart, on lines of their own as on the page (the line before ends there, and the text after starts a new line):
 // the dedication, its signature and date line; the letters, notes, the confidential letter from Algiers and the
@@ -41,7 +43,7 @@
 // the passage that ends there closes it (a » recorded as its `closes`, or inside a passage that a fragment after it
 // joined). The one place the print leaves out a closing mark inside a paragraph is mended (MARKS). Crevel's speech that
 // Lisbeth reports in « » inside her own («Avec Valérie pour femme… Je suis un homme, moi!») is longer than a card, so
-// the two passages it is cut into each leave one of its guillemets unpaired.
+// where the passages it is cut into part, both quotations are closed and reopened ("» »", "« «").
 //
 // Sections: the novel has no parts of its own after the print's single heading, so its passages are cited by the stage
 // of the story they fall in, the passages divided into five equal runs: Début, Première partie, Milieu, Dernière

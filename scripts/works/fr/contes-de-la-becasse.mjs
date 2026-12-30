@@ -13,19 +13,20 @@
 // (—); where the .txt writes "oe" for the ligature (coeur, oeil, oeuvre, oesophage), the ebook's HTML, pinned by its
 // SHA-256, gives œ, and each word is taken as the HTML spells it (restoreLigatures; moelleux and moelles keep their oe
 // there, as French spells them). French spacing is set at load (frenchSpacing: U+202F before ; ! ? » and after «,
-// U+00A0 before :), paragraph by paragraph, in place of the transcription's unspaced marks. A quotation of several
-// paragraphs that reopens each with «, as the print does, carries on with the » that French sets now (the guillemet de
-// suite), as the corpus reads it (REOPENED counts them). The text was read against fr.wikisource's transcription of a
-// Havard printing of 1894, and each place where the two differ and the transcription's reading is doubtful was looked
-// up on the scan (Wikimedia Commons, File:Maupassant - Contes de la bécasse, 1894.djvu): the transcription keeps the
-// print's own misprints (enbaumée, leur fourches), which stay. Put right (ERRATA): three words it misread (the Fanal
-// for "nal", troublé, perclus), and the print's quotation marks where they do not pair, mended in its manner: a speech
-// it leaves open at the end of its paragraph is closed there (Labarbe's opening words and the exchange that starts his
-// tale in Ce cochon de Morin, Omont's speech in Les Sabots, the will in Le Testament, the académicien's first paragraph
-// in Un Fils, whose tale then runs on as narration, as the print sets it without reopening its paragraphs), a closing
-// mark set after a line of dialogue opened with a dash goes, a quotation it leaves without its opening mark gets one,
-// and where one mark closes a quotation and the one inside it, the inner one is set in “ ”, as French nests a
-// quotation, and both close.
+// U+00A0 before :, and a space on each side of a dash, U+00A0 after one that opens a line or follows punctuation),
+// paragraph by paragraph, in place of the transcription's unspaced marks and of the dashes it runs together with the
+// words on either side. A quotation of several paragraphs that reopens each with «, as the print does, carries on with
+// the » that French sets now (the guillemet de suite), as the corpus reads it (REOPENED counts them). The text was read
+// against fr.wikisource's transcription of a Havard printing of 1894, and each place where the two differ and the
+// transcription's reading is doubtful was looked up on the scan (Wikimedia Commons, File:Maupassant - Contes de la
+// bécasse, 1894.djvu): the transcription keeps the print's own misprints (enbaumée, leur fourches), which stay. Put
+// right (ERRATA): three words it misread (the Fanal for "nal", troublé, perclus), and the print's quotation marks where
+// they do not pair, mended in its manner: a speech it leaves open at the end of its paragraph is closed there
+// (Labarbe's opening words and the exchange that starts his tale in Ce cochon de Morin, Omont's speech in Les Sabots,
+// the will in Le Testament, the académicien's first paragraph in Un Fils, whose tale then runs on as narration, as the
+// print sets it without reopening its paragraphs), a closing mark set after a line of dialogue opened with a dash goes,
+// a quotation it leaves without its opening mark gets one, and where one mark closes a quotation and the one inside it,
+// as the print then did, the second is put in, so that each closes with its own.
 //
 // Each story but the first opens with Maupassant's dedication ("A M. Oudinot.", "A J. K. Huysmans."), kept as the print
 // sets it, on a line of its own above the story; the text after it starts a line. Set apart on lines of their own too:
@@ -100,15 +101,14 @@ const ERRATA = [
   // The print's quotation marks, mended in its manner: a speech or a thought it leaves open at its paragraph's end
   // (the next paragraph being another's reply, or the tale going on as narration) is closed there; a closing mark set
   // after a line of dialogue opened with a dash, with no « to close, goes; a quotation it leaves without its opening
-  // mark gets one; and where one mark closes a quotation and the one inside it, the inner one is set in “ ”, as French
-  // nests a quotation, and both close.
+  // mark gets one; and where one mark closes a quotation and the one inside it, as the print then did, the second is
+  // put in, so that each closes with its own.
   ["traitât de «cochon»?\n", "traitât de «cochon»?»\n", 1], // Ce cochon de Morin
   ["quai de la Rochelle?\n", "quai de la Rochelle?»\n", 1],
   ["--«Oui, parfaitement.\n", "--«Oui, parfaitement.»\n", 1],
   ["chatouillent les lèvres.\n", "chatouillent les lèvres.»\n", 1],
   ["se soit trompé.\n", "se soit trompé.»\n", 1],
-  ["vue: «Tiens, Labarbe", "vue: “Tiens, Labarbe", 1],
-  ["tout de même.»", "tout de même.”»", 1],
+  ["tout de même.»", "tout de même.»»", 1],
   ["que dirais-je?... Et", "que dirais-je?...» Et", 1],
   ["jambon: Est-ce du tien?»", "jambon: «Est-ce du tien?»", 1],
   ["monsieur le curé.»", "monsieur le curé.", 1], // Les Sabots
@@ -182,10 +182,8 @@ function blocksOf(lines) {
  * `stats.reopened`), and every quotation opens and closes within the section. A paragraph of narration inside an open
  * quotation (but a line of a letter set apart, `line`), a closing mark with none open, and a section that ends inside a
  * quotation go to `stats.faults`. The sentences of a quotation inside another are glued together (GLUE); so is a
- * paragraph that leaves a quotation open to the next where that one does not reopen it (a letter's closing lines), or
- * that ends on a quotation inside another, the outer one going on: groupSection groups it as one with the next; and so
- * is the space right after a quotation inside another closes, the outer one still open; so that no passage ends on two
- * closing marks (French spacing reads » » as one mark too many: see frenchSpacing).
+ * paragraph that leaves a quotation open to the next where that one does not reopen it (a letter's closing lines):
+ * groupSection groups it as one with the next.
  */
 function carryQuotations(paragraphs, section, stats) {
   let depth = 0;
@@ -200,23 +198,17 @@ function carryQuotations(paragraphs, section, stats) {
       text = `»${text.slice(1)}`;
     } else if (depth > 0 && !paragraph.line && !/^[»—]/.test(text)) stats.faults.push(`${section}: narration inside a quotation: "${text.slice(0, 60)}"`);
     let built = "";
-    // Set after a » that closes a quotation inside another, the outer one still open.
-    let closedInner = false;
     for (const [k, ch] of [...text].entries()) {
-      const before = depth;
       if (ch === "«") depth++;
       else if (ch === "»" && !(k === 0 && depth > 0)) {
         if (depth === 0) stats.faults.push(`${section}: a closing mark with none open: "${text.slice(Math.max(0, k - 50), k + 1)}"`);
         depth = Math.max(0, depth - 1);
       }
-      // No sentence or clause ends inside a quotation inside another (where a cut would close only the outer one), nor
-      // right after one closes inside the outer one, where a passage would end on two closing marks.
-      built += ch === " " && (closedInner || (depth >= 2 && /[.!?…;:,][\u00A0\u202F]?[»”’)]*$/.test(built))) ? `${GLUE} ` : ch;
-      if (ch === "»" && before >= 2) closedInner = true;
-      else if (ch !== "\u202F" && ch !== "\u00A0") closedInner = false;
+      // No sentence or clause ends inside a quotation inside another, where a cut would close only the outer one.
+      built += ch === " " && depth >= 2 && /[.!?…;:,][\u00A0\u202F]?[»”’)]*$/.test(built) ? `${GLUE} ` : ch;
     }
     const next = paragraphs[p + 1];
-    if (depth > 0 && (/»$/.test(built) || next?.line)) built += GLUE;
+    if (depth > 0 && next?.line) built += GLUE;
     return { ...paragraph, text: built };
   });
   if (depth !== 0) stats.faults.push(`${section}: ends inside a quotation`);

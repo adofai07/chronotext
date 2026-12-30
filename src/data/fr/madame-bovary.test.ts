@@ -24,9 +24,12 @@ type Module = {
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/48359.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 2941;
-/** The passages as cut that end inside a sentence: one of Flaubert's longest periods, cut at a comma. */
-const CUT = 1;
+const AS_CUT = 2947;
+/**
+ * The passages as cut that end inside a sentence: none. Flaubert's longest period, the inn at Rouen, is cut where his
+ * dash after a semicolon pauses it ("…des commis-voyageurs ; / — bons vieux gîtes…").
+ */
+const CUT = 0;
 /** The novel's first passage and its last, as cut. */
 const FIRST = "A\nMARIE-ANTOINE-JULES SENARD\nMEMBRE DU BARREAU DE PARIS\nEX-PRÉSIDENT DE L'ASSEMBLÉE NATIONALE\nET ANCIEN MINISTRE DE L'INTÉRIEUR\nCher et illustre ami,\nPermettez-moi d'inscrire votre nom en tête de ce livre";
 const LAST = "Il fait une clientèle d'enfer\u202F; l'autorité le ménage et l'opinion publique le protège. Il vient de recevoir la croix d'honneur.";
@@ -124,10 +127,10 @@ describe("Madame Bovary (madame-bovary)", () => {
     expect(new Set(texts).size).toBe(texts.length);
   });
 
-  it("ends every passage on a sentence but one long period, cut at a comma, with French spacing and its quotation marks paired", () => {
+  it("ends every passage on a sentence, with French spacing and its quotation marks paired", () => {
     const cut = texts.filter((text) => !endsComplete(text.trim(), "fr"));
     expect(cut.length).toBeLessThanOrEqual(CUT);
-    for (const text of cut) expect(text, text).toMatch(/,$/);
+    expect(passageWith("bons vieux gîtes à balcons")).toMatch(/^—\u00A0bons vieux gîtes à balcons de bois vermoulu,/);
     for (const text of texts) {
       expect(quotesUnpaired(text, "fr"), text).toBe(false);
       expect(count(text, /“/g), text).toBe(count(text, /”/g));

@@ -38,11 +38,14 @@
 // start a sentence in lower case ("Duque Octavio, por aquí / podrás salir más seguro."), so while the lines are grouped
 // each such line opens with KEEP_LINE, which is taken out again (as fuenteovejuna.mjs does). The songs, letters and
 // sayings quoted in «» run over several lines, and where a passage cuts one, it is closed and reopened (balanceAngles),
-// as groupPlayLines does with “”. Nothing is left out.
+// as groupPlayLines does with “”. Nothing is left out. A passage that carries on the speech the one before it ends
+// with names its speaker again; it records that name, the line break that parted the two and the marks the cut added
+// (speechSeams, scripts/lib/repeats.mjs), so that a merge of the two reads as one speech.
 //
 // Sections: one for each scene, labelled with the jornada as the print names it and the scene's number in Roman figures
 // ("ESCENA PRIMERA" → "escena I"): "Jornada primera, escena I" to "Jornada tercera, escena XXVI".
 
+import { speechSeams } from "../../lib/repeats.mjs";
 import { BREAK, pinned, renderedText, wsRendered } from "./_wikisource.mjs";
 
 const ID = "el-burlador-de-sevilla";
@@ -266,6 +269,13 @@ function groupScene(speeches, groupPlayLines) {
   return balanceAngles(groupPlayLines(marked).map((passage) => passage.replaceAll(KEEP_LINE, "")));
 }
 
+/** A scene's units, each with what it keeps for a later merge (speechSeams), read against the speeches as printed. */
+function sceneUnits(scene, groupPlayLines) {
+  const passages = groupScene(scene.speeches, groupPlayLines);
+  const seams = speechSeams(passages, scene.speeches, { what: `${ID}: ${scene.label}` });
+  return passages.map((passage, i) => ({ section: scene.label, text: passage, ...seams[i] }));
+}
+
 export default {
   id: ID,
   title: "El burlador de Sevilla y convidado de piedra",
@@ -283,8 +293,7 @@ export default {
     {
       title: "El burlador de Sevilla y convidado de piedra",
       load: (helpers) => wsRendered(helpers, REVID, { title: PAGE }),
-      units: (page, { groupPlayLines }) =>
-        playScenes(page.html).flatMap((scene) => groupScene(scene.speeches, groupPlayLines).map((passage) => ({ section: scene.label, text: passage }))),
+      units: (page, { groupPlayLines }) => playScenes(page.html).flatMap((scene) => sceneUnits(scene, groupPlayLines)),
     },
   ],
 };

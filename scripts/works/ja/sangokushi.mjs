@@ -36,7 +36,8 @@
 // chapter, a 大見出し with its numbered parts (一, 二 …), is a section labelled with its title ("黄巾賊", "白面郎
 // 「曹操」"). The 序 has no chapters, and is labelled "序".
 
-import { BREAK, groupScenes, loadAozora, parseAozora } from "./_aozora.mjs";
+import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { BREAK, groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 import { LINE, closeAsides, keepAsides, markLines, restoreLines, showAsides, unindent } from "./_lines.mjs";
 
 const FILES = "https://www.aozora.gr.jp/cards/001562/files/";
@@ -102,8 +103,8 @@ const render = (text) => showAsides(restoreLines(text));
 export function volumeUnits(volume, text, { groupProse, renderUnits }, { onDrop } = {}) {
   return volumeChapters(volume, text).flatMap(({ label, paragraphs }) => {
     const kept = keepAsides(paragraphs);
-    const passages = groupScenes(groupProse, kept, { quoteStyle: "corner", fragments: "next", onDrop });
-    return closeAsides(renderUnits(passages, render), kept, `sangokushi: ${volume.volume} ${label}`, { render }).map((unit) => ({ section: label, ...unit }));
+    const passages = groupSceneUnits(groupProse, kept, { quoteStyle: "corner", fragments: "next", onDrop });
+    return closeAsides(keepBreaks(passages, renderUnits(textsOf(passages), render)), kept, `sangokushi: ${volume.volume} ${label}`, { render }).map((unit) => ({ section: label, ...unit }));
   });
 }
 

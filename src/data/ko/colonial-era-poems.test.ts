@@ -303,4 +303,17 @@ describe("colonial-era-poems", () => {
       expect(text).not.toMatch(/^\s|\s$/);
     }
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["느낄 때가 많다.", "표면에 나서서 행동하지"], // 조선의 영웅
+      ["예술일는지도 모른다.", "그러나 물 위의"], // 조선의 영웅
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

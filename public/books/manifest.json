@@ -67,14 +67,14 @@
     "format": "prose",
     "yearLabel": "1884",
     "description": "Retiré à Fontenay, le duc Jean des Esseintes, dernier rejeton d'une race épuisée, se compose une vie d'artifices, de livres, de parfums et de pierreries, jusqu'à ce que la maladie le rende à Paris.",
-    "passageCount": 1407,
-    "unitCount": 1407,
+    "passageCount": 1414,
+    "unitCount": 1414,
     "bookCount": 1,
     "books": [
       "À rebours"
     ],
     "file": "books/a-rebours.json",
-    "bytes": 470088
+    "bytes": 470383
   },
   {
     "id": "a-tale-of-two-cities",
@@ -230,6 +230,54 @@
     "bytes": 379475
   },
   {
+    "id": "aus-dem-leben-eines-taugenichts",
+    "title": "Aus dem Leben eines Taugenichts",
+    "englishTitle": "Memoirs of a Good-for-Nothing",
+    "language": "de",
+    "author": "Joseph von Eichendorff",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1826",
+    "description": "Der Müllerssohn, den der Vater als Taugenichts in die Welt schickt, wird Gärtner und Zolleinnehmer auf einem Schloss bei Wien, zieht mit seiner Geige über die Berge nach Italien und Rom und findet daheim die schöne gnädige Frau wieder, die keine Gräfin ist.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/eichendorff_taugenichts_1826"
+    },
+    "passageCount": 717,
+    "unitCount": 717,
+    "bookCount": 1,
+    "books": [
+      "Aus dem Leben eines Taugenichts"
+    ],
+    "file": "books/aus-dem-leben-eines-taugenichts.json",
+    "bytes": 201936
+  },
+  {
+    "id": "dichtung-und-wahrheit",
+    "title": "Aus meinem Leben. Dichtung und Wahrheit",
+    "englishTitle": "From My Life: Poetry and Truth",
+    "language": "de",
+    "author": "Johann Wolfgang von Goethe",
+    "category": "memoirs-letters",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1811–1814",
+    "description": "Goethe erzählt sein Leben von der Geburt in Frankfurt 1749 über die Kaiserkrönung, das Studium in Leipzig und Straßburg, Friederike in Sesenheim und den Sommer in Wetzlar bis zu Götz und Werther, in den drei Teilen, die er selbst herausgab, ohne den nachgelassenen vierten.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/goethe_leben01_1811"
+    },
+    "passageCount": 5289,
+    "unitCount": 5289,
+    "bookCount": 1,
+    "books": [
+      "Aus meinem Leben. Dichtung und Wahrheit"
+    ],
+    "file": "books/dichtung-und-wahrheit.json",
+    "bytes": 1497846
+  },
+  {
     "id": "azul",
     "title": "Azul...",
     "englishTitle": "Azul",
@@ -311,16 +359,47 @@
     "category": "novels",
     "isSeries": false,
     "format": "prose",
-    "yearLabel": "1881",
+    "yearLabel": "1881 / 1885",
     "description": "Deux copistes parisiens, Bouvard et Pécuchet, retirés à Chavignolles grâce à un héritage, essaient tour à tour l'agriculture, la chimie, l'histoire, la politique, l'amour et la religion, et échouent en tout.",
-    "passageCount": 2595,
-    "unitCount": 2595,
+    "passageCount": 2605,
+    "unitCount": 2605,
     "bookCount": 1,
     "books": [
       "Bouvard et Pécuchet"
     ],
     "file": "books/bouvard-et-pecuchet.json",
-    "bytes": 604662
+    "bytes": 607133
+  },
+  {
+    "id": "bunte-steine",
+    "title": "Bunte Steine",
+    "englishTitle": "Motley Stones",
+    "language": "de",
+    "author": "Adalbert Stifter",
+    "category": "series-canons",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1853",
+    "description": "Von Stifters Vorrede über das sanfte Gesetz bis zum weißen Mantel im Wasserschloss von Bergmilch, die sechs nach Steinen benannten Erzählungen, mit Bergkristall, in der sich zwei Kinder am Heiligen Abend auf dem Gletscher verirren.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/stifter_steine01_1853"
+    },
+    "passageCount": 2274,
+    "unitCount": 2274,
+    "bookCount": 8,
+    "books": [
+      "Vorrede",
+      "Einleitung",
+      "Granit",
+      "Kalkstein",
+      "Turmalin",
+      "Bergkristall",
+      "Kazensilber",
+      "Bergmilch"
+    ],
+    "file": "books/bunte-steine.json",
+    "bytes": 648665
   },
   {
     "id": "cartas-de-relacion",
@@ -372,6 +451,26 @@
     ],
     "file": "books/bolivar.json",
     "bytes": 171956
+  },
+  {
+    "id": "chroniques-froissart",
+    "title": "Chroniques",
+    "englishTitle": "Chronicles",
+    "language": "fr",
+    "author": "Jean Froissart",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "c. 1370",
+    "description": "Le premier livre, du règne d'Édouard II aux campagnes de Du Guesclin, avec Crécy, le siège de Calais, Poitiers et la Jacquerie, tel que Froissart l'a appris des chevaliers et des hérauts.",
+    "passageCount": 10389,
+    "unitCount": 10389,
+    "bookCount": 1,
+    "books": [
+      "Livre premier"
+    ],
+    "file": "books/chroniques-froissart.json",
+    "bytes": 3006552
   },
   {
     "id": "cinderella",
@@ -444,6 +543,53 @@
     "bytes": 403806
   },
   {
+    "id": "contes-cruels",
+    "title": "Contes cruels",
+    "englishTitle": "Cruel Tales",
+    "language": "fr",
+    "author": "Auguste de Villiers de L'Isle-Adam",
+    "category": "series-canons",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1883",
+    "description": "Des demoiselles de Bienfilâtre à L'Annonciateur, les vingt-huit contes du recueil, de Véra, l'épouse morte que l'amour du comte d'Athol fait revivre, à L'Intersigne et à la Machine à gloire.",
+    "passageCount": 1919,
+    "unitCount": 1921,
+    "bookCount": 28,
+    "books": [
+      "Les Demoiselles de Bienfilâtre",
+      "Véra",
+      "Vox populi",
+      "Deux augures",
+      "L'Affichage céleste",
+      "Antonie",
+      "La Machine à gloire",
+      "Duke of Portland",
+      "Virginie et Paul",
+      "Le Convive des dernières fêtes",
+      "À s'y méprendre !",
+      "Impatience de la foule",
+      "Le Secret de l'ancienne musique",
+      "Sentimentalisme",
+      "Le Plus Beau Dîner du monde !",
+      "Le Désir d'être un homme",
+      "Fleurs de ténèbres",
+      "L'Appareil pour l'analyse chimique du dernier soupir",
+      "Les Brigands",
+      "La Reine Ysabeau",
+      "Sombre récit, conteur plus sombre",
+      "L'Intersigne",
+      "L'Inconnue",
+      "Maryelle",
+      "Le Traitement du docteur Tristan",
+      "Conte d'amour",
+      "Souvenirs occultes",
+      "L'Annonciateur"
+    ],
+    "file": "books/contes-cruels.json",
+    "bytes": 504591
+  },
+  {
     "id": "contes-de-la-becasse",
     "title": "Contes de la bécasse",
     "englishTitle": "Tales of the Woodcock",
@@ -477,7 +623,7 @@
       "L'Aventure de Walter Schnaffs"
     ],
     "file": "books/contes-de-la-becasse.json",
-    "bytes": 222947
+    "bytes": 223363
   },
   {
     "id": "crime-and-punishment",
@@ -607,6 +753,26 @@
     "bytes": 138835
   },
   {
+    "id": "de-la-democratie-en-amerique",
+    "title": "De la démocratie en Amérique",
+    "englishTitle": "Democracy in America",
+    "language": "fr",
+    "author": "Alexis de Tocqueville",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1835–1840",
+    "description": "De la commune de la Nouvelle-Angleterre à la constitution fédérale, de la tyrannie de la majorité au sort des Indiens et des Noirs, Tocqueville étudie la démocratie américaine et ce que l'égalité fait aux idées, aux mœurs et au pouvoir.",
+    "passageCount": 6806,
+    "unitCount": 6806,
+    "bookCount": 1,
+    "books": [
+      "De la démocratie en Amérique"
+    ],
+    "file": "books/de-la-democratie-en-amerique.json",
+    "bytes": 1813870
+  },
+  {
     "id": "de-la-terre-a-la-lune",
     "title": "De la Terre à la Lune et Autour de la Lune",
     "englishTitle": "From the Earth to the Moon and Around the Moon",
@@ -617,15 +783,39 @@
     "format": "prose",
     "yearLabel": "1865 / 1870",
     "description": "Du projet du Gun-Club de Baltimore jusqu'au retour des trois voyageurs dans le Pacifique, le boulet tiré de Floride vers la Lune avec Barbicane, Nicholl et Michel Ardan à son bord.",
-    "passageCount": 2912,
-    "unitCount": 2912,
+    "passageCount": 2919,
+    "unitCount": 2919,
     "bookCount": 2,
     "books": [
       "De la Terre à la Lune",
       "Autour de la Lune"
     ],
     "file": "books/de-la-terre-a-la-lune.json",
-    "bytes": 745898
+    "bytes": 748830
+  },
+  {
+    "id": "simplicissimus",
+    "title": "Der Abentheurliche Simplicissimus Teutsch",
+    "englishTitle": "Simplicius Simplicissimus",
+    "language": "de",
+    "author": "Hans Jakob Christoffel von Grimmelshausen",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1668–1669",
+    "description": "Simplicius wächst unwissend im Spessart auf, lernt beim Einsiedel lesen und beten und zieht durch den Dreißigjährigen Krieg als Narr, als Jäger von Soest, als Liebhaber in Paris und als Räuber, bis er der Welt entsagt und nach einem Schiffbruch als Einsiedler auf einer Insel im Meer lebt.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/grimmelshausen_simplicissimus_1669"
+    },
+    "passageCount": 3211,
+    "unitCount": 3211,
+    "bookCount": 1,
+    "books": [
+      "Der Abentheurliche Simplicissimus Teutsch"
+    ],
+    "file": "books/simplicissimus.json",
+    "bytes": 1238531
   },
   {
     "id": "der-biberpelz",
@@ -652,6 +842,30 @@
     "bytes": 124127
   },
   {
+    "id": "der-geisterseher",
+    "title": "Der Geisterseher",
+    "englishTitle": "The Ghost-Seer",
+    "language": "de",
+    "author": "Friedrich Schiller",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1789",
+    "description": "Vom Armenier, der dem Prinzen von ** auf dem Markusplatz in Venedig den Tod des Erbprinzen ankündigt, über die Geisterbeschwörung des Sicilianers bis zu den Briefen des Barons von F***, die vom Abstieg des Prinzen berichten, der Roman, den Schiller unvollendet ließ.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/schiller_geisterseher_1789"
+    },
+    "passageCount": 993,
+    "unitCount": 993,
+    "bookCount": 1,
+    "books": [
+      "Der Geisterseher"
+    ],
+    "file": "books/der-geisterseher.json",
+    "bytes": 283662
+  },
+  {
     "id": "der-gestiefelte-kater",
     "title": "Der gestiefelte Kater",
     "englishTitle": "Puss in Boots",
@@ -674,6 +888,80 @@
     ],
     "file": "books/der-gestiefelte-kater.json",
     "bytes": 117043
+  },
+  {
+    "id": "der-nachsommer",
+    "title": "Der Nachsommer",
+    "englishTitle": "Indian Summer",
+    "language": "de",
+    "author": "Adalbert Stifter",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1857",
+    "description": "Der junge Wiener Kaufmannssohn Heinrich Drendorf sucht vor einem Gewitter Zuflucht im Rosenhaus des Freiherrn von Risach, bildet sich dort Sommer um Sommer an Natur und Kunst, verlobt sich mit Natalie und erfährt Risachs Geschichte seiner Jugendliebe zu ihrer Mutter Mathilde, deren Nachsommer die beiden nun leben.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/stifter_nachsommer01_1857"
+    },
+    "passageCount": 5562,
+    "unitCount": 5562,
+    "bookCount": 3,
+    "books": [
+      "Erster Band",
+      "Zweiter Band",
+      "Dritter Band"
+    ],
+    "file": "books/der-nachsommer.json",
+    "bytes": 1652447
+  },
+  {
+    "id": "der-sandmann",
+    "title": "Der Sandmann",
+    "englishTitle": "The Sandman",
+    "language": "de",
+    "author": "E. T. A. Hoffmann",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1816",
+    "description": "Der Student Nathanael erkennt im Wetterglashändler Coppola den Advokaten Coppelius wieder, den Sandmann seiner Kindheit, verliebt sich durch dessen Perspektiv in Spalanzanis Automat Olimpia und stürzt sich im Wahnsinn vom Turm, erzählt in drei Briefen und dem Bericht des Erzählers.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/hoffmann_nachtstuecke01_1817"
+    },
+    "passageCount": 304,
+    "unitCount": 304,
+    "bookCount": 1,
+    "books": [
+      "Der Sandmann"
+    ],
+    "file": "books/der-sandmann.json",
+    "bytes": 85179
+  },
+  {
+    "id": "der-schimmelreiter",
+    "title": "Der Schimmelreiter",
+    "englishTitle": "The Rider on the White Horse",
+    "language": "de",
+    "author": "Theodor Storm",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1888",
+    "description": "In einem Wirtshaus hinterm Deich erzählt der Schulmeister einem Reisenden, dem im Sturm ein Reiter auf einem Schimmel begegnet ist, vom Deichgrafen Hauke Haien, der gegen das Misstrauen der Bauern einen neuen Deich baut und in der Sturmflut von 1756 mit Frau und Kind untergeht.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/storm_schimmelreiter_1888"
+    },
+    "passageCount": 921,
+    "unitCount": 921,
+    "bookCount": 1,
+    "books": [
+      "Der Schimmelreiter"
+    ],
+    "file": "books/der-schimmelreiter.json",
+    "bytes": 252492
   },
   {
     "id": "der-zerbrochne-krug",
@@ -721,6 +1009,55 @@
     "bytes": 304333
   },
   {
+    "id": "die-elixiere-des-teufels",
+    "title": "Die Elixiere des Teufels",
+    "englishTitle": "The Devil's Elixirs",
+    "language": "de",
+    "author": "E. T. A. Hoffmann",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1815–1816",
+    "description": "Der Kapuziner Medardus trinkt vom Elixier aus dem Nachlass des heiligen Antonius, flieht aus dem Kloster in die Welt, wird zum Mörder und von seinem Doppelgänger verfolgt, bis er nach der Buße in Rom und Aureliens Tod in sein Kloster zurückkehrt.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/hoffmann_elixiere01_1815"
+    },
+    "passageCount": 2363,
+    "unitCount": 2363,
+    "bookCount": 2,
+    "books": [
+      "Erster Band",
+      "Zweiter Band"
+    ],
+    "file": "books/die-elixiere-des-teufels.json",
+    "bytes": 730319
+  },
+  {
+    "id": "die-leiden-des-jungen-werthers",
+    "title": "Die Leiden des jungen Werthers",
+    "englishTitle": "The Sorrows of Young Werther",
+    "language": "de",
+    "author": "Johann Wolfgang von Goethe",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1774",
+    "description": "In Briefen an seinen Freund Wilhelm erzählt der junge Werther von Wahlheim, von seiner Liebe zu Lotte, die mit Albert verlobt ist, und von seinem Scheitern bei der Gesandtschaft, bis der Herausgeber von seinen letzten Tagen und seinem Tod berichtet.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/goethe_werther01_1774"
+    },
+    "passageCount": 862,
+    "unitCount": 862,
+    "bookCount": 1,
+    "books": [
+      "Die Leiden des jungen Werthers"
+    ],
+    "file": "books/die-leiden-des-jungen-werthers.json",
+    "bytes": 227076
+  },
+  {
     "id": "die-raeuber",
     "title": "Die Räuber",
     "englishTitle": "The Robbers",
@@ -743,6 +1080,54 @@
     ],
     "file": "books/die-raeuber.json",
     "bytes": 259392
+  },
+  {
+    "id": "die-schwarze-spinne",
+    "title": "Die schwarze Spinne",
+    "englishTitle": "The Black Spider",
+    "language": "de",
+    "author": "Jeremias Gotthelf",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1842",
+    "description": "Bei einer Kindstaufe im Emmental erzählt der Großvater, wie die Bauern dem Grünen ein ungetauftes Kind versprachen, wie Christine zur schwarzen Spinne wurde, die das Tal mit dem Tod heimsuchte, bis man sie in den Fensterpfosten bannte, und wie sie zwei Jahrhunderte später noch einmal losbrach.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/gotthelf_sagen_1842"
+    },
+    "passageCount": 560,
+    "unitCount": 560,
+    "bookCount": 1,
+    "books": [
+      "Die schwarze Spinne"
+    ],
+    "file": "books/die-schwarze-spinne.json",
+    "bytes": 193529
+  },
+  {
+    "id": "die-wahlverwandtschaften",
+    "title": "Die Wahlverwandtschaften",
+    "englishTitle": "Elective Affinities",
+    "language": "de",
+    "author": "Johann Wolfgang von Goethe",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1809",
+    "description": "Eduard und Charlotte holen den Hauptmann und die junge Ottilie auf ihr Gut, die vier ziehen einander an wie die Stoffe der Chemie, und Eduards Leidenschaft für Ottilie führt zum Tod des Kindes, zur Entsagung und zu Ottiliens Tod.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/goethe_wahlverw01_1809"
+    },
+    "passageCount": 2048,
+    "unitCount": 2048,
+    "bookCount": 1,
+    "books": [
+      "Die Wahlverwandtschaften"
+    ],
+    "file": "books/die-wahlverwandtschaften.json",
+    "bytes": 546417
   },
   {
     "id": "die-weber",
@@ -864,7 +1249,7 @@
       "El burlador de Sevilla y convidado de piedra"
     ],
     "file": "books/el-burlador-de-sevilla.json",
-    "bytes": 99536
+    "bytes": 99291
   },
   {
     "id": "el-coloquio-de-los-perros",
@@ -949,7 +1334,7 @@
       "El sí de las niñas"
     ],
     "file": "books/el-si-de-las-ninas.json",
-    "bytes": 107029
+    "bytes": 106820
   },
   {
     "id": "el-sombrero-de-tres-picos",
@@ -1007,7 +1392,7 @@
     "format": "prose",
     "yearLabel": "1873–1875",
     "description": "Desde la niñez de Gabriel Araceli en Cádiz y Trafalgar hasta la batalla de los Arapiles, los diez primeros Episodios Nacionales, la guerra de 1805 a 1812.",
-    "passageCount": 11813,
+    "passageCount": 11814,
     "unitCount": 16270,
     "bookCount": 10,
     "books": [
@@ -1023,7 +1408,29 @@
       "La batalla de los Arapiles"
     ],
     "file": "books/episodios-nacionales-primera-serie.json",
-    "bytes": 4225241
+    "bytes": 4225254
+  },
+  {
+    "id": "essais-montaigne",
+    "title": "Essais",
+    "englishTitle": "Essays",
+    "language": "fr",
+    "author": "Michel de Montaigne",
+    "category": "memoirs-letters",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1580–1588",
+    "description": "Les trois livres où Montaigne s'essaie sur l'amitié, les cannibales, l'éducation des enfants, la mort, l'expérience et sur lui-même, dans le texte de 1595.",
+    "passageCount": 9154,
+    "unitCount": 9154,
+    "bookCount": 3,
+    "books": [
+      "Livre premier",
+      "Livre second",
+      "Livre troisième"
+    ],
+    "file": "books/essais-montaigne.json",
+    "bytes": 2613494
   },
   {
     "id": "eugenie-grandet",
@@ -1036,14 +1443,45 @@
     "format": "prose",
     "yearLabel": "1833",
     "description": "À Saumur, la fille de l'avare Grandet, l'ancien tonnelier devenu millionnaire, donne son cœur et son or à son cousin Charles, qui part chercher fortune aux Indes.",
-    "passageCount": 1589,
-    "unitCount": 1589,
+    "passageCount": 1592,
+    "unitCount": 1592,
     "bookCount": 1,
     "books": [
       "Eugénie Grandet"
     ],
     "file": "books/eugenie-grandet.json",
-    "bytes": 407411
+    "bytes": 409633
+  },
+  {
+    "id": "fables-la-fontaine",
+    "title": "Fables",
+    "englishTitle": "Fables",
+    "language": "fr",
+    "author": "Jean de La Fontaine",
+    "category": "fairy-tales-kids",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1668–1694",
+    "description": "De La Cigale et la Fourmi au Juge arbitre, l'Hospitalier et le Solitaire, les douze livres de fables en vers où La Fontaine fait parler les bêtes, après Ésope et Pilpay, pour instruire les hommes.",
+    "passageCount": 1811,
+    "unitCount": 1811,
+    "bookCount": 12,
+    "books": [
+      "Livre premier",
+      "Livre deuxième",
+      "Livre troisième",
+      "Livre quatrième",
+      "Livre cinquième",
+      "Livre sixième",
+      "Livre septième",
+      "Livre huitième",
+      "Livre neuvième",
+      "Livre dixième",
+      "Livre onzième",
+      "Livre douzième"
+    ],
+    "file": "books/fables-la-fontaine.json",
+    "bytes": 498212
   },
   {
     "id": "fabulas-samaniego",
@@ -1119,6 +1557,30 @@
     "bytes": 524944
   },
   {
+    "id": "flegeljahre",
+    "title": "Flegeljahre",
+    "englishTitle": "The Awkward Age",
+    "language": "de",
+    "author": "Jean Paul",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1804–1805",
+    "description": "Walt Harnisch, ein Notar mit Dichterseele, soll das Vermögen des reichen Van der Kabel erben, wenn er neun Lebensrollen durchläuft, während sein Zwillingsbruder Vult, der Flötenspieler, heimkehrt, mit ihm einen Doppelroman schreibt und davonzieht, als beide dieselbe Wina lieben.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/paul_flegeljahre01_1804"
+    },
+    "passageCount": 3502,
+    "unitCount": 3502,
+    "bookCount": 1,
+    "books": [
+      "Flegeljahre"
+    ],
+    "file": "books/flegeljahre.json",
+    "bytes": 1081419
+  },
+  {
     "id": "fortunata-y-jacinta",
     "title": "Fortunata y Jacinta",
     "englishTitle": "Fortunata and Jacinta",
@@ -1178,6 +1640,32 @@
     "bytes": 82798
   },
   {
+    "id": "gespraeche-mit-goethe",
+    "title": "Gespräche mit Goethe in den letzten Jahren seines Lebens",
+    "englishTitle": "Conversations with Goethe in the Last Years of His Life",
+    "language": "de",
+    "author": "Johann Peter Eckermann",
+    "category": "memoirs-letters",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1836–1848",
+    "description": "Von Eckermanns Herkunft und seinem ersten Besuch bei Goethe im Juni 1823 bis zum Morgen nach Goethes Tod im März 1832, die Gespräche über Dichtung, Kunst, Natur und die Zeitgenossen in ihren drei Teilen, der dritte aus Eckermanns und Sorets Aufzeichnungen.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/eckermann_goethe01_1836"
+    },
+    "passageCount": 4919,
+    "unitCount": 4919,
+    "bookCount": 3,
+    "books": [
+      "Erster Theil",
+      "Zweyter Theil",
+      "Dritter Theil"
+    ],
+    "file": "books/gespraeche-mit-goethe.json",
+    "bytes": 1497385
+  },
+  {
     "id": "gobseck",
     "title": "Gobseck",
     "englishTitle": "Gobseck",
@@ -1188,14 +1676,14 @@
     "format": "prose",
     "yearLabel": "1830",
     "description": "Un soir chez la vicomtesse de Grandlieu, l'avoué Derville raconte la vie de l'usurier Gobseck et la ruine de la comtesse de Restaud, pour plaider la cause du jeune Ernest qu'aime Camille.",
-    "passageCount": 487,
-    "unitCount": 487,
+    "passageCount": 489,
+    "unitCount": 489,
     "bookCount": 1,
     "books": [
       "Gobseck"
     ],
     "file": "books/gobseck.json",
-    "bytes": 131701
+    "bytes": 132559
   },
   {
     "id": "goetz-von-berlichingen",
@@ -1276,7 +1764,7 @@
       "Hamlet"
     ],
     "file": "books/hamlet.json",
-    "bytes": 180754
+    "bytes": 180399
   },
   {
     "id": "hansel-and-gretel",
@@ -1296,6 +1784,30 @@
     ],
     "file": "books/hansel-and-gretel.json",
     "bytes": 16698
+  },
+  {
+    "id": "heinrich-von-ofterdingen",
+    "title": "Heinrich von Ofterdingen",
+    "englishTitle": "Henry von Ofterdingen",
+    "language": "de",
+    "author": "Novalis",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1802",
+    "description": "Von Heinrichs Traum von der blauen Blume über die Reise mit der Mutter nach Augsburg, die Lieder des Bergmanns und Klingsohrs Märchen bis zum Pilger Heinrich beim Arzt Sylvester, wo der zweite Teil abbricht, der Roman ohne Tiecks Bericht über das Fehlende.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/novalis_ofterdingen_1802"
+    },
+    "passageCount": 1182,
+    "unitCount": 1182,
+    "bookCount": 1,
+    "books": [
+      "Heinrich von Ofterdingen"
+    ],
+    "file": "books/heinrich-von-ofterdingen.json",
+    "bytes": 313549
   },
   {
     "id": "el-buscon",
@@ -1348,14 +1860,38 @@
     "format": "prose",
     "yearLabel": "1837–1843",
     "description": "Le jeune poète Lucien de Rubempré quitte Angoulême pour Paris, où le journalisme et la librairie le corrompent, tandis que son ami l'imprimeur David Séchard s'épuise à inventer un papier nouveau.",
-    "passageCount": 5537,
-    "unitCount": 5537,
+    "passageCount": 5550,
+    "unitCount": 5550,
     "bookCount": 1,
     "books": [
       "Illusions perdues"
     ],
     "file": "books/illusions-perdues.json",
-    "bytes": 1455746
+    "bytes": 1461137
+  },
+  {
+    "id": "immensee",
+    "title": "Immensee",
+    "englishTitle": "Immensee",
+    "language": "de",
+    "author": "Theodor Storm",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1849",
+    "description": "Der alte Reinhardt erinnert sich an Elisabeth, seine Gefährtin aus Kindertagen, die während seiner Studienjahre auf Wunsch ihrer Mutter seinen Schulfreund Erich heiratete, und an den Besuch auf Erichs Gut am Immensee, nach dem er für immer fortging.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/storm_immensee_1852"
+    },
+    "passageCount": 256,
+    "unitCount": 256,
+    "bookCount": 1,
+    "books": [
+      "Immensee"
+    ],
+    "file": "books/immensee.json",
+    "bytes": 62766
   },
   {
     "id": "iphigenie-auf-tauris",
@@ -1401,6 +1937,26 @@
     "bytes": 13486
   },
   {
+    "id": "jacques-le-fataliste",
+    "title": "Jacques le Fataliste et son maître",
+    "englishTitle": "Jacques the Fatalist and His Master",
+    "language": "fr",
+    "author": "Denis Diderot",
+    "category": "novels",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1796 / 1875",
+    "description": "Chevauchant vers une destination que le narrateur refuse de dire, Jacques tente de conter ses amours à son maître, sans cesse interrompu par l'hôtesse du Grand-Cerf, les rencontres de la route et le narrateur lui-même.",
+    "passageCount": 2408,
+    "unitCount": 2408,
+    "bookCount": 1,
+    "books": [
+      "Jacques le Fataliste et son maître"
+    ],
+    "file": "books/jacques-le-fataliste.json",
+    "bytes": 556963
+  },
+  {
     "id": "jane-eyre",
     "title": "Jane Eyre",
     "language": "en",
@@ -1431,8 +1987,8 @@
     "yearLabel": "1904–1912",
     "description": "Du berceau rhénan où il naît au bord du fleuve jusqu'à sa mort à Paris, la vie du musicien Jean-Christophe Krafft, ses révoltes, ses amitiés et ses amours, en dix livres.",
     "caution": "unproofread",
-    "passageCount": 14062,
-    "unitCount": 14062,
+    "passageCount": 14160,
+    "unitCount": 14160,
     "bookCount": 10,
     "books": [
       "L'Aube",
@@ -1447,7 +2003,57 @@
       "La Nouvelle Journée"
     ],
     "file": "books/jean-christophe.json",
-    "bytes": 3590813
+    "bytes": 3606469
+  },
+  {
+    "id": "journal-de-delacroix",
+    "title": "Journal de Eugène Delacroix",
+    "englishTitle": "The Journal of Eugène Delacroix",
+    "language": "fr",
+    "author": "Eugène Delacroix",
+    "category": "memoirs-letters",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1893–1895",
+    "description": "De 1822 à 1863, le peintre note ses journées de travail, ses tableaux et ses comptes, ses lectures, la musique de Chopin et de Mozart, ses voyages au Maroc et en Espagne, et ses pensées sur la couleur et sur le beau.",
+    "passageCount": 7099,
+    "unitCount": 7099,
+    "bookCount": 3,
+    "books": [
+      "Tome premier",
+      "Tome deuxième",
+      "Tome troisième"
+    ],
+    "file": "books/journal-de-delacroix.json",
+    "bytes": 1775298
+  },
+  {
+    "id": "journal-des-goncourt",
+    "title": "Journal des Goncourt",
+    "englishTitle": "The Goncourt Journals",
+    "language": "fr",
+    "author": "Edmond et Jules de Goncourt",
+    "category": "memoirs-letters",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1887–1896",
+    "description": "De 1851 à 1895, les deux frères puis Edmond seul notent les dîners Magny et chez Brébant, les mots de Gavarni, de Flaubert, de Sainte-Beuve et de Daudet, le siège de Paris et la Commune, et la vie littéraire de leur temps.",
+    "passageCount": 15734,
+    "unitCount": 15734,
+    "bookCount": 9,
+    "books": [
+      "Tome premier",
+      "Tome deuxième",
+      "Tome troisième",
+      "Tome quatrième",
+      "Tome cinquième",
+      "Tome sixième",
+      "Tome septième",
+      "Tome huitième",
+      "Tome neuvième"
+    ],
+    "file": "books/journal-des-goncourt.json",
+    "bytes": 4243079
   },
   {
     "id": "kabale-und-liebe",
@@ -1483,14 +2089,34 @@
     "format": "play",
     "yearLabel": "c. 1606",
     "description": "The complete play, from the division of the kingdom among Lear's daughters through the storm on the heath to the dead march.",
-    "passageCount": 488,
+    "passageCount": 494,
     "unitCount": 600,
     "bookCount": 1,
     "books": [
       "King Lear"
     ],
     "file": "books/king-lear.json",
-    "bytes": 155810
+    "bytes": 155582
+  },
+  {
+    "id": "l-ancien-regime-et-la-revolution",
+    "title": "L'Ancien Régime et la Révolution",
+    "englishTitle": "The Old Regime and the Revolution",
+    "language": "fr",
+    "author": "Alexis de Tocqueville",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1856",
+    "description": "Des droits féodaux à la centralisation, de la tutelle administrative aux gens de lettres, Tocqueville montre que la Révolution est sortie de l'Ancien Régime qu'elle a détruit, et pourquoi elle a éclaté en France.",
+    "passageCount": 1729,
+    "unitCount": 1729,
+    "bookCount": 1,
+    "books": [
+      "L'Ancien Régime et la Révolution"
+    ],
+    "file": "books/l-ancien-regime-et-la-revolution.json",
+    "bytes": 491003
   },
   {
     "id": "l-education-sentimentale",
@@ -1503,14 +2129,74 @@
     "format": "prose",
     "yearLabel": "1869",
     "description": "De 1840 au coup d'État de 1851, Frédéric Moreau aime en vain Mme Arnoux, entre Rosanette, Mme Dambreuse, ses amis Deslauriers et Sénécal et la révolution de 1848.",
-    "passageCount": 4002,
-    "unitCount": 4002,
+    "passageCount": 4010,
+    "unitCount": 4010,
     "bookCount": 1,
     "books": [
       "L'Éducation sentimentale"
     ],
     "file": "books/l-education-sentimentale.json",
-    "bytes": 966016
+    "bytes": 968436
+  },
+  {
+    "id": "l-homme-qui-rit",
+    "title": "L'Homme qui rit",
+    "englishTitle": "The Man Who Laughs",
+    "language": "fr",
+    "author": "Victor Hugo",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1869",
+    "description": "De la nuit de Portland où les comprachicos abandonnent un enfant au visage mutilé jusqu'à la Chambre des lords, Gwynplaine, l'homme qui rit, entre Ursus, Dea l'aveugle et la duchesse Josiane.",
+    "passageCount": 5464,
+    "unitCount": 5464,
+    "bookCount": 1,
+    "books": [
+      "L'Homme qui rit"
+    ],
+    "file": "books/l-homme-qui-rit.json",
+    "bytes": 1318142
+  },
+  {
+    "id": "l-ile-des-pingouins",
+    "title": "L'Île des Pingouins",
+    "englishTitle": "Penguin Island",
+    "language": "fr",
+    "author": "Anatole France",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1908",
+    "description": "Des pingouins que saint Maël baptise par erreur à la ville géante des temps futurs, l'histoire de la Pingouinie, ses saints, ses rois, sa république et ses affaires.",
+    "passageCount": 2007,
+    "unitCount": 2007,
+    "bookCount": 1,
+    "books": [
+      "L'Île des Pingouins"
+    ],
+    "file": "books/l-ile-des-pingouins.json",
+    "bytes": 541995
+  },
+  {
+    "id": "l-immoraliste",
+    "title": "L'Immoraliste",
+    "englishTitle": "The Immoralist",
+    "language": "fr",
+    "author": "André Gide",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1902",
+    "description": "Jeune érudit tout juste marié à Marceline, Michel guérit de la tuberculose à Biskra, s'éveille à la sensualité et à une liberté sans morale, et entraîne sa femme malade jusqu'à Touggourt, où elle meurt.",
+    "passageCount": 975,
+    "unitCount": 975,
+    "bookCount": 1,
+    "books": [
+      "L'Immoraliste"
+    ],
+    "file": "books/l-immoraliste.json",
+    "bytes": 254163
   },
   {
     "id": "la-celestina",
@@ -1543,14 +2229,14 @@
     "format": "prose",
     "yearLabel": "1846",
     "description": "Dans le Paris de la monarchie de Juillet, Lisbeth Fischer, la parente pauvre des Hulot, se venge de sa famille en livrant le baron, libertin sans frein, à la rapace Valérie Marneffe.",
-    "passageCount": 3729,
-    "unitCount": 3729,
+    "passageCount": 3738,
+    "unitCount": 3738,
     "bookCount": 1,
     "books": [
       "La Cousine Bette"
     ],
     "file": "books/la-cousine-bette.json",
-    "bytes": 958510
+    "bytes": 963593
   },
   {
     "id": "la-edad-de-oro",
@@ -1576,6 +2262,26 @@
     "bytes": 374017
   },
   {
+    "id": "la-guerre-des-boutons",
+    "title": "La Guerre des boutons",
+    "englishTitle": "War of the Buttons",
+    "language": "fr",
+    "author": "Louis Pergaud",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1912",
+    "description": "Les garçons de Longeverne et ceux de Velrans, deux villages voisins du Doubs, se font une guerre sans merci où chaque prisonnier est dépouillé de ses boutons, et Lebrac, chef des Longevernes, lève un trésor de guerre et bâtit une cabane dans la forêt.",
+    "passageCount": 1762,
+    "unitCount": 1762,
+    "bookCount": 1,
+    "books": [
+      "La Guerre des boutons"
+    ],
+    "file": "books/la-guerre-des-boutons.json",
+    "bytes": 449406
+  },
+  {
     "id": "la-maison-tellier",
     "title": "La Maison Tellier",
     "englishTitle": "Madame Tellier's Establishment",
@@ -1586,8 +2292,8 @@
     "format": "prose",
     "yearLabel": "1881",
     "description": "De la maison de Fécamp dont les filles s'en vont à une première communion jusqu'à la Grenouillère de La Femme de Paul, les neuf nouvelles du recueil, avec Histoire d'une fille de ferme et Une partie de campagne.",
-    "passageCount": 1162,
-    "unitCount": 1162,
+    "passageCount": 1177,
+    "unitCount": 1177,
     "bookCount": 9,
     "books": [
       "La Maison Tellier",
@@ -1601,7 +2307,7 @@
       "La Femme de Paul"
     ],
     "file": "books/la-maison-tellier.json",
-    "bytes": 298775
+    "bytes": 300303
   },
   {
     "id": "la-peau-de-chagrin",
@@ -1614,14 +2320,54 @@
     "format": "prose",
     "yearLabel": "1831",
     "description": "Ruiné et prêt à se jeter dans la Seine, Raphaël de Valentin reçoit d'un antiquaire une peau d'onagre qui exauce tous ses désirs, mais rétrécit à chacun d'eux avec les jours qui lui restent à vivre.",
-    "passageCount": 2184,
-    "unitCount": 2184,
+    "passageCount": 2187,
+    "unitCount": 2187,
     "bookCount": 1,
     "books": [
       "La Peau de chagrin"
     ],
     "file": "books/la-peau-de-chagrin.json",
-    "bytes": 593091
+    "bytes": 595090
+  },
+  {
+    "id": "la-petite-fadette",
+    "title": "La Petite Fadette",
+    "englishTitle": "Little Fadette (Fanchon the Cricket)",
+    "language": "fr",
+    "author": "George Sand",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1849",
+    "description": "Dans le Berry, Landry, l'un des deux bessons du père Barbeau, s'éprend de la petite Fadette, la sauvageonne que tout le pays tient pour une sorcière, au grand désespoir de son frère jumeau Sylvinet.",
+    "passageCount": 1293,
+    "unitCount": 1293,
+    "bookCount": 1,
+    "books": [
+      "La Petite Fadette"
+    ],
+    "file": "books/la-petite-fadette.json",
+    "bytes": 352674
+  },
+  {
+    "id": "la-princesse-de-cleves",
+    "title": "La Princesse de Clèves",
+    "englishTitle": "The Princess of Clèves",
+    "language": "fr",
+    "author": "Madame de La Fayette",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1678",
+    "description": "À la cour d'Henri II, Mlle de Chartres épouse le prince de Clèves sans l'aimer, s'éprend du duc de Nemours, avoue cette passion à son mari et, veuve, renonce à celui qu'elle aime.",
+    "passageCount": 1293,
+    "unitCount": 1293,
+    "bookCount": 1,
+    "books": [
+      "La Princesse de Clèves"
+    ],
+    "file": "books/la-princesse-de-cleves.json",
+    "bytes": 368377
   },
   {
     "id": "la-regenta",
@@ -1634,14 +2380,34 @@
     "format": "prose",
     "yearLabel": "1884–1885",
     "description": "Desde la siesta de la heroica ciudad de Vetusta hasta el beso de Celedonio en la catedral, la historia de Ana Ozores entre el Magistral y Álvaro Mesía.",
-    "passageCount": 5559,
+    "passageCount": 5562,
     "unitCount": 6979,
     "bookCount": 1,
     "books": [
       "La Regenta"
     ],
     "file": "books/la-regenta.json",
-    "bytes": 1868836
+    "bytes": 1868870
+  },
+  {
+    "id": "la-religieuse",
+    "title": "La Religieuse",
+    "englishTitle": "The Nun",
+    "language": "fr",
+    "author": "Denis Diderot",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1796 / 1875",
+    "description": "Enfant illégitime que sa famille veut oublier, Suzanne Simonin est forcée de prendre le voile et raconte au marquis de Croismare ses souffrances dans trois couvents, de la persécution de Longchamp aux avances de la supérieure d'Arpajon.",
+    "passageCount": 1430,
+    "unitCount": 1430,
+    "bookCount": 1,
+    "books": [
+      "La Religieuse"
+    ],
+    "file": "books/la-religieuse.json",
+    "bytes": 388807
   },
   {
     "id": "reina-valera-1909",
@@ -1729,6 +2495,26 @@
     "bytes": 4328806
   },
   {
+    "id": "la-verite-en-marche",
+    "title": "La Vérité en marche",
+    "englishTitle": "The Truth on the March (J'accuse…!)",
+    "language": "fr",
+    "author": "Émile Zola",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1901",
+    "description": "De M. Scheurer-Kestner à la lettre au président Loubet, les articles et les lettres où Zola défend Dreyfus de 1897 à 1900, avec J'accuse…! adressé à Félix Faure et la défense de la mémoire de son père.",
+    "passageCount": 1524,
+    "unitCount": 1524,
+    "bookCount": 1,
+    "books": [
+      "La Vérité en marche"
+    ],
+    "file": "books/la-verite-en-marche.json",
+    "bytes": 404036
+  },
+  {
     "id": "lazarillo-de-tormes",
     "title": "La vida de Lazarillo de Tormes",
     "englishTitle": "Lazarillo de Tormes",
@@ -1800,14 +2586,14 @@
     "format": "prose",
     "yearLabel": "1832",
     "description": "Laissé pour mort à Eylau, le colonel Chabert revient dans le Paris de la Restauration réclamer à l'avoué Derville son nom, sa fortune et sa femme, devenue la comtesse Ferraud.",
-    "passageCount": 580,
-    "unitCount": 580,
+    "passageCount": 583,
+    "unitCount": 583,
     "bookCount": 1,
     "books": [
       "Le Colonel Chabert"
     ],
     "file": "books/le-colonel-chabert.json",
-    "bytes": 150803
+    "bytes": 151599
   },
   {
     "id": "le-cousin-pons",
@@ -1820,14 +2606,14 @@
     "format": "prose",
     "yearLabel": "1847",
     "description": "Vieux musicien gourmand et collectionneur, le bonhomme Pons, que ses riches cousins chassent de leur table, meurt dépouillé de ses trésors par la portière Cibot et les gens d'affaires, sous les yeux de son ami Schmucke.",
-    "passageCount": 2664,
-    "unitCount": 2664,
+    "passageCount": 2669,
+    "unitCount": 2669,
     "bookCount": 1,
     "books": [
       "Le Cousin Pons"
     ],
     "file": "books/le-cousin-pons.json",
-    "bytes": 689947
+    "bytes": 692996
   },
   {
     "id": "le-dernier-jour-d-un-condamne",
@@ -1847,7 +2633,49 @@
       "Le Dernier Jour d'un condamné"
     ],
     "file": "books/le-dernier-jour-d-un-condamne.json",
-    "bytes": 217759
+    "bytes": 218018
+  },
+  {
+    "id": "le-fantome-de-l-opera",
+    "title": "Le Fantôme de l'Opéra",
+    "englishTitle": "The Phantom of the Opera",
+    "language": "fr",
+    "author": "Gaston Leroux",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1909–1910",
+    "description": "Des apparitions qui hantent l'Opéra de Paris jusqu'à la demeure du Lac, l'amour d'Erik, le fantôme au visage de mort, pour la cantatrice Christine Daaé, que lui dispute le vicomte Raoul de Chagny.",
+    "caution": "unproofread",
+    "passageCount": 2658,
+    "unitCount": 2658,
+    "bookCount": 1,
+    "books": [
+      "Le Fantôme de l'Opéra"
+    ],
+    "file": "books/le-fantome-de-l-opera.json",
+    "bytes": 661284
+  },
+  {
+    "id": "le-grand-meaulnes",
+    "title": "Le Grand Meaulnes",
+    "englishTitle": "The Lost Estate (The Wanderer)",
+    "language": "fr",
+    "author": "Alain-Fournier",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1913",
+    "description": "Pensionnaire au cours de M. Seurel à Sainte-Agathe, Augustin Meaulnes s'égare un soir d'hiver dans un domaine mystérieux où se donne une fête étrange, y rencontre Yvonne de Galais et passe sa jeunesse à chercher le chemin perdu, que raconte son ami François.",
+    "caution": "unproofread",
+    "passageCount": 1635,
+    "unitCount": 1635,
+    "bookCount": 1,
+    "books": [
+      "Le Grand Meaulnes"
+    ],
+    "file": "books/le-grand-meaulnes.json",
+    "bytes": 413398
   },
   {
     "id": "le-horla",
@@ -1860,14 +2688,14 @@
     "format": "prose",
     "yearLabel": "1887",
     "description": "Du 8 mai au 10 septembre, le journal d'un homme qui sent rôder dans sa maison au bord de la Seine un être invisible qui boit son eau et lui prend sa volonté, jusqu'à l'incendie où il croit le tuer.",
-    "passageCount": 239,
-    "unitCount": 239,
+    "passageCount": 242,
+    "unitCount": 242,
     "bookCount": 1,
     "books": [
       "Le Horla"
     ],
     "file": "books/le-horla.json",
-    "bytes": 58226
+    "bytes": 58546
   },
   {
     "id": "le-pere-goriot",
@@ -1880,14 +2708,34 @@
     "format": "prose",
     "yearLabel": "1835",
     "description": "À la pension Vauquer, l'étudiant Eugène de Rastignac voit le vieux Goriot se ruiner pour ses deux filles, tandis que Vautrin lui enseigne comment on parvient dans le monde.",
-    "passageCount": 2284,
-    "unitCount": 2284,
+    "passageCount": 2295,
+    "unitCount": 2295,
     "bookCount": 1,
     "books": [
       "Le Père Goriot"
     ],
     "file": "books/le-pere-goriot.json",
-    "bytes": 577075
+    "bytes": 579884
+  },
+  {
+    "id": "le-roman-de-tristan-et-iseut",
+    "title": "Le Roman de Tristan et Iseut",
+    "englishTitle": "The Romance of Tristan and Iseult",
+    "language": "fr",
+    "author": "Joseph Bédier",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1900",
+    "description": "Neveu du roi Marc de Cornouailles, Tristan ramène d'Irlande Iseut la Blonde, promise à son oncle, mais tous deux boivent en mer le philtre qui les lie d'un amour plus fort que la loi, l'exil et la mort.",
+    "passageCount": 899,
+    "unitCount": 899,
+    "bookCount": 1,
+    "books": [
+      "Le Roman de Tristan et Iseut"
+    ],
+    "file": "books/le-roman-de-tristan-et-iseut.json",
+    "bytes": 249490
   },
   {
     "id": "le-tour-du-monde-en-quatre-vingts-jours",
@@ -1900,14 +2748,38 @@
     "format": "prose",
     "yearLabel": "1873",
     "description": "Du pari conclu au Reform-Club jusqu'au retour à Londres, le voyage de Phileas Fogg et de Passepartout autour du monde en quatre-vingts jours, poursuivis par l'inspecteur Fix.",
-    "passageCount": 1907,
-    "unitCount": 1907,
+    "passageCount": 1913,
+    "unitCount": 1913,
     "bookCount": 1,
     "books": [
       "Le Tour du monde en quatre-vingts jours"
     ],
     "file": "books/le-tour-du-monde-en-quatre-vingts-jours.json",
-    "bytes": 457291
+    "bytes": 459242
+  },
+  {
+    "id": "lenz",
+    "title": "Lenz",
+    "englishTitle": "Lenz",
+    "language": "de",
+    "author": "Georg Büchner",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1839 / 1879",
+    "description": "Der Dichter Lenz wandert durchs Gebirge ins Steinthal zum Pfarrer Oberlin nach Waldbach, findet dort für kurze Zeit Ruhe, predigt und spricht mit Kaufmann über die Kunst, bis Angst und Wahnsinn ihn wieder ergreifen und man ihn nach Straßburg bringt.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/buechner_werke_1879"
+    },
+    "passageCount": 196,
+    "unitCount": 196,
+    "bookCount": 1,
+    "books": [
+      "Lenz"
+    ],
+    "file": "books/lenz.json",
+    "bytes": 56803
   },
   {
     "id": "leonce-und-lena",
@@ -1953,6 +2825,26 @@
     "bytes": 3241311
   },
   {
+    "id": "les-reveries-du-promeneur-solitaire",
+    "title": "Les Rêveries du promeneur solitaire",
+    "englishTitle": "Reveries of the Solitary Walker",
+    "language": "fr",
+    "author": "Jean-Jacques Rousseau",
+    "category": "memoirs-letters",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1782 / 1882",
+    "description": "Seul et se croyant proscrit de tous, Rousseau converse avec son âme en dix promenades, de sa chute à Ménilmontant et du mensonge qui perdit Marion à l'île de Saint-Pierre, à la botanique et au souvenir de Mme de Warens.",
+    "passageCount": 838,
+    "unitCount": 838,
+    "bookCount": 1,
+    "books": [
+      "Les Rêveries du promeneur solitaire"
+    ],
+    "file": "books/les-reveries-du-promeneur-solitaire.json",
+    "bytes": 253728
+  },
+  {
     "id": "les-travailleurs-de-la-mer",
     "title": "Les Travailleurs de la mer",
     "englishTitle": "The Toilers of the Sea",
@@ -1963,14 +2855,34 @@
     "format": "prose",
     "yearLabel": "1866",
     "description": "De l'archipel de la Manche au rocher des Douvres, Gilliatt arrache à la mer la machine de la Durande pour gagner la main de Déruchette.",
-    "passageCount": 3864,
-    "unitCount": 3864,
+    "passageCount": 3880,
+    "unitCount": 3880,
     "bookCount": 1,
     "books": [
       "Les Travailleurs de la mer"
     ],
     "file": "books/les-travailleurs-de-la-mer.json",
-    "bytes": 945144
+    "bytes": 947259
+  },
+  {
+    "id": "lettres-persanes",
+    "title": "Lettres persanes",
+    "englishTitle": "Persian Letters",
+    "language": "fr",
+    "author": "Montesquieu",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1721",
+    "description": "Deux Persans, Usbek et Rica, voyagent jusqu'à Paris et décrivent dans leurs lettres les mœurs, la religion et le gouvernement des Français, tandis que le sérail laissé à Ispahan se révolte en l'absence d'Usbek.",
+    "passageCount": 1882,
+    "unitCount": 1882,
+    "bookCount": 1,
+    "books": [
+      "Lettres persanes"
+    ],
+    "file": "books/lettres-persanes.json",
+    "bytes": 526898
   },
   {
     "id": "ley-de-enjuiciamiento-criminal",
@@ -2156,7 +3068,7 @@
       "Luces de bohemia"
     ],
     "file": "books/luces-de-bohemia.json",
-    "bytes": 125643
+    "bytes": 125526
   },
   {
     "id": "macbeth",
@@ -2168,14 +3080,14 @@
     "format": "play",
     "yearLabel": "c. 1606",
     "description": "The complete play, from the three Witches in thunder and lightning to Malcolm hailed King of Scotland.",
-    "passageCount": 312,
+    "passageCount": 314,
     "unitCount": 385,
     "bookCount": 1,
     "books": [
       "Macbeth"
     ],
     "file": "books/macbeth.json",
-    "bytes": 104230
+    "bytes": 104095
   },
   {
     "id": "madame-bovary",
@@ -2188,14 +3100,14 @@
     "format": "prose",
     "yearLabel": "1857",
     "description": "Mariée à Charles Bovary, médecin de campagne à Tostes puis à Yonville, Emma rêve de la vie des romans, se donne à Rodolphe puis à Léon, s'endette auprès de Lheureux et s'empoisonne à l'arsenic.",
-    "passageCount": 2941,
-    "unitCount": 2941,
+    "passageCount": 2947,
+    "unitCount": 2947,
     "bookCount": 1,
     "books": [
       "Madame Bovary"
     ],
     "file": "books/madame-bovary.json",
-    "bytes": 743813
+    "bytes": 746523
   },
   {
     "id": "maria",
@@ -2306,6 +3218,30 @@
     "bytes": 1209571
   },
   {
+    "id": "mozart-auf-der-reise-nach-prag",
+    "title": "Mozart auf der Reise nach Prag",
+    "englishTitle": "Mozart's Journey to Prague",
+    "language": "de",
+    "author": "Eduard Mörike",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1855",
+    "description": "Auf der Fahrt zur Aufführung des Don Juan in Prag pflückt Mozart im Schlossgarten des Grafen von Schinzberg eine Pomeranze, wird zur Verlobungsfeier von dessen Nichte Eugenie geladen, spielt aus seiner neuen Oper und weckt in Eugenie die Ahnung seines frühen Todes.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/moerike_mozart_1856"
+    },
+    "passageCount": 442,
+    "unitCount": 442,
+    "bookCount": 1,
+    "books": [
+      "Mozart auf der Reise nach Prag"
+    ],
+    "file": "books/mozart-auf-der-reise-nach-prag.json",
+    "bytes": 137028
+  },
+  {
     "id": "apollo-11",
     "title": "NASA Apollo 11 Air-to-Ground Voice Transcription",
     "language": "en",
@@ -2315,14 +3251,14 @@
     "format": "play",
     "yearLabel": "1969",
     "description": "Every word between Houston and the crew, launch to splashdown — readouts, the landing and the first steps.",
-    "passageCount": 2157,
+    "passageCount": 2191,
     "unitCount": 3752,
     "bookCount": 1,
     "books": [
       "Apollo 11"
     ],
     "file": "books/apollo-11.json",
-    "bytes": 768157
+    "bytes": 766865
   },
   {
     "id": "nathan-der-weise",
@@ -2399,14 +3335,14 @@
     "format": "prose",
     "yearLabel": "1831",
     "description": "Du jour des Rois de 1482 au gibet de Montfaucon, la Esmeralda entre Claude Frollo, Phœbus et Quasimodo, le sonneur bossu de Notre-Dame.",
-    "passageCount": 4367,
-    "unitCount": 4367,
+    "passageCount": 4417,
+    "unitCount": 4417,
     "bookCount": 1,
     "books": [
       "Notre-Dame de Paris"
     ],
     "file": "books/notre-dame-de-paris.json",
-    "bytes": 1120344
+    "bytes": 1126930
   },
   {
     "id": "oliver-twist",
@@ -2475,14 +3411,14 @@
     "format": "play",
     "yearLabel": "c. 1604",
     "description": "The complete play, from Iago's night alarm in a Venice street to the tragic loading of the bed in Cyprus.",
-    "passageCount": 487,
+    "passageCount": 490,
     "unitCount": 621,
     "bookCount": 1,
     "books": [
       "Othello"
     ],
     "file": "books/othello.json",
-    "bytes": 157815
+    "bytes": 157528
   },
   {
     "id": "pepita-jimenez",
@@ -3082,14 +4018,14 @@
     "format": "play",
     "yearLabel": "1597",
     "description": "The complete play, from the Chorus's 'two households' to the Prince's closing woe.",
-    "passageCount": 444,
+    "passageCount": 447,
     "unitCount": 566,
     "bookCount": 1,
     "books": [
       "Romeo and Juliet"
     ],
     "file": "books/romeo-and-juliet.json",
-    "bytes": 145367
+    "bytes": 145049
   },
   {
     "id": "rumpelstiltskin",
@@ -3121,14 +4057,14 @@
     "format": "prose",
     "yearLabel": "1862",
     "description": "Après la première guerre punique, les mercenaires que Carthage ne paie pas se soulèvent, et le Libyen Matho, épris de Salammbô, fille d'Hamilcar, lui vole le voile sacré de Tanit.",
-    "passageCount": 2579,
-    "unitCount": 2579,
+    "passageCount": 2584,
+    "unitCount": 2584,
     "bookCount": 1,
     "books": [
       "Salammbô"
     ],
     "file": "books/salammbo.json",
-    "bytes": 669853
+    "bytes": 671574
   },
   {
     "id": "sense-and-sensibility",
@@ -3220,14 +4156,14 @@
     "format": "prose",
     "yearLabel": "1838–1847",
     "description": "Sous la soutane de l'abbé Carlos Herrera, le forçat Vautrin pousse Lucien de Rubempré vers un grand mariage, en vendant au baron de Nucingen la courtisane Esther, qui aime Lucien.",
-    "passageCount": 4640,
-    "unitCount": 4640,
+    "passageCount": 4652,
+    "unitCount": 4652,
     "bookCount": 1,
     "books": [
       "Splendeurs et misères des courtisanes"
     ],
     "file": "books/splendeurs-et-miseres-des-courtisanes.json",
-    "bytes": 1201054
+    "bytes": 1207209
   },
   {
     "id": "jekyll-and-hyde",
@@ -3247,6 +4183,26 @@
     ],
     "file": "books/jekyll-and-hyde.json",
     "bytes": 144206
+  },
+  {
+    "id": "tartarin-de-tarascon",
+    "title": "Tartarin de Tarascon",
+    "englishTitle": "Tartarin of Tarascon",
+    "language": "fr",
+    "author": "Alphonse Daudet",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1872",
+    "description": "Tartarin, rentier de Tarascon nourri de récits de chasse, part pour l'Algérie tuer des lions afin de tenir parole devant sa ville, se fait dépouiller par un faux prince monténégrin et n'abat qu'un vieux lion aveugle et apprivoisé.",
+    "passageCount": 699,
+    "unitCount": 699,
+    "bookCount": 1,
+    "books": [
+      "Tartarin de Tarascon"
+    ],
+    "file": "books/tartarin-de-tarascon.json",
+    "bytes": 180864
   },
   {
     "id": "911-commission-report",
@@ -4002,7 +4958,7 @@
     "format": "play",
     "yearLabel": "c. 429–401 BCE",
     "description": "Oedipus the King, Oedipus at Colonus and Antigone, played as one continuous story.",
-    "passageCount": 573,
+    "passageCount": 578,
     "unitCount": 780,
     "bookCount": 3,
     "books": [
@@ -4011,7 +4967,7 @@
       "Antigone"
     ],
     "file": "books/oedipus-trilogy.json",
-    "bytes": 194596
+    "bytes": 194245
   },
   {
     "id": "phantom-of-the-opera",
@@ -4290,7 +5246,7 @@
     "format": "prose",
     "yearLabel": "1872–1910",
     "description": "Desde el sermón del padre Samamé en Huacho hasta Gethsemaní, cincuenta y una tradiciones del Perú virreinal y republicano en la selección de 1918.",
-    "passageCount": 1661,
+    "passageCount": 1664,
     "unitCount": 2022,
     "bookCount": 51,
     "books": [
@@ -4347,7 +5303,27 @@
       "Gethsemaní"
     ],
     "file": "books/tradiciones-peruanas.json",
-    "bytes": 533554
+    "bytes": 533591
+  },
+  {
+    "id": "traite-elementaire-de-chimie",
+    "title": "Traité élémentaire de chimie",
+    "englishTitle": "Elements of Chemistry",
+    "language": "fr",
+    "author": "Antoine-Laurent Lavoisier",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1789",
+    "description": "Du calorique et de l'analyse de l'air à la décomposition de l'eau, à la fermentation et aux appareils du laboratoire, Lavoisier expose la chimie nouvelle, l'oxygène et sa nomenclature.",
+    "passageCount": 2209,
+    "unitCount": 2209,
+    "bookCount": 1,
+    "books": [
+      "Traité élémentaire de chimie"
+    ],
+    "file": "books/traite-elementaire-de-chimie.json",
+    "bytes": 647062
   },
   {
     "id": "treasure-island",
@@ -4379,8 +5355,8 @@
     "format": "prose",
     "yearLabel": "1877",
     "description": "La servante Félicité et son perroquet Loulou, Julien le chasseur maudit qui tue ses parents puis porte le lépreux, et Hérodias qui obtient la tête de Iaokanann par la danse de Salomé.",
-    "passageCount": 802,
-    "unitCount": 802,
+    "passageCount": 804,
+    "unitCount": 804,
     "bookCount": 3,
     "books": [
       "Un cœur simple",
@@ -4388,7 +5364,7 @@
       "Hérodias"
     ],
     "file": "books/trois-contes.json",
-    "bytes": 201325
+    "bytes": 201723
   },
   {
     "id": "twenty-thousand-leagues",
@@ -4512,6 +5488,50 @@
     "bytes": 2141110
   },
   {
+    "id": "undine",
+    "title": "Undine",
+    "englishTitle": "Undine",
+    "language": "de",
+    "author": "Friedrich de la Motte Fouqué",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1811",
+    "description": "Der Ritter Huldbrand von Ringstetten nimmt beim alten Fischer am Waldsee die Wassernixe Undine zur Frau, die durch die Ehe eine Seele gewinnt, verstößt sie um Bertaldas willen auf der Donau und stirbt an ihrem Kuss am Tag seiner Hochzeit mit Bertalda.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/fouque_undine_1811"
+    },
+    "passageCount": 656,
+    "unitCount": 656,
+    "bookCount": 1,
+    "books": [
+      "Undine"
+    ],
+    "file": "books/undine.json",
+    "bytes": 176758
+  },
+  {
+    "id": "une-saison-en-enfer",
+    "title": "Une saison en enfer",
+    "englishTitle": "A Season in Hell",
+    "language": "fr",
+    "author": "Arthur Rimbaud",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1873",
+    "description": "Neuf proses où un damné raconte sa saison en enfer, son sang païen, les délires de la Vierge folle et de l'Époux infernal et l'alchimie du verbe, avant de vouloir être absolument moderne.",
+    "passageCount": 193,
+    "unitCount": 193,
+    "bookCount": 1,
+    "books": [
+      "Une saison en enfer"
+    ],
+    "file": "books/une-saison-en-enfer.json",
+    "bytes": 46806
+  },
+  {
     "id": "vingt-mille-lieues-sous-les-mers",
     "title": "Vingt mille lieues sous les mers",
     "englishTitle": "Twenty Thousand Leagues Under the Seas",
@@ -4522,14 +5542,14 @@
     "format": "prose",
     "yearLabel": "1869–1870",
     "description": "De la chasse au prétendu narwal jusqu'au Maelstrom, le professeur Aronnax, Conseil et Ned Land prisonniers du capitaine Nemo à bord du Nautilus, autour du monde sous les mers.",
-    "passageCount": 3780,
-    "unitCount": 3780,
+    "passageCount": 3784,
+    "unitCount": 3784,
     "bookCount": 1,
     "books": [
       "Vingt mille lieues sous les mers"
     ],
     "file": "books/vingt-mille-lieues-sous-les-mers.json",
-    "bytes": 948788
+    "bytes": 952112
   },
   {
     "id": "war-and-peace",
@@ -4549,6 +5569,30 @@
     ],
     "file": "books/war-and-peace.json",
     "bytes": 3366451
+  },
+  {
+    "id": "wilhelm-meisters-lehrjahre",
+    "title": "Wilhelm Meisters Lehrjahre",
+    "englishTitle": "Wilhelm Meister's Apprenticeship",
+    "language": "de",
+    "author": "Johann Wolfgang von Goethe",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1795–1796",
+    "description": "Der Kaufmannssohn Wilhelm Meister verlässt das Elternhaus für das Theater, zieht mit einer Schauspielertruppe, mit Mignon und dem Harfner durchs Land, spielt den Hamlet und findet durch die Turmgesellschaft zu Natalie.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/goethe_lehrjahre01_1795"
+    },
+    "passageCount": 4883,
+    "unitCount": 4883,
+    "bookCount": 1,
+    "books": [
+      "Wilhelm Meisters Lehrjahre"
+    ],
+    "file": "books/wilhelm-meisters-lehrjahre.json",
+    "bytes": 1314802
   },
   {
     "id": "wilhelm-tell",
@@ -4648,7 +5692,7 @@
     "format": "prose",
     "yearLabel": "1931–1937",
     "description": "장편 『인간문제』와 「소금」, 「지하촌」을 비롯해 황해도 농촌에서 간도까지 굶주림과 계급, 여성의 삶을 그린 소설 열아홉 편.",
-    "passageCount": 2572,
+    "passageCount": 2574,
     "unitCount": 4290,
     "bookCount": 19,
     "books": [
@@ -4673,7 +5717,7 @@
       "마약"
     ],
     "file": "books/kang-kyeong-ae-fiction.json",
-    "bytes": 1294125
+    "bytes": 1294149
   },
   {
     "id": "modern-korean-essays",
@@ -4686,7 +5730,7 @@
     "format": "prose",
     "yearLabel": "1922–1940",
     "description": "현진건의 「고도 순례 ― 경주」와 나도향의 「그믐달」에서 이효석의 「낙엽을 태우면서」와 이상의 「권태」까지, 일제강점기 작가 다섯 사람의 수필 예순두 편.",
-    "passageCount": 821,
+    "passageCount": 828,
     "unitCount": 1447,
     "bookCount": 5,
     "books": [
@@ -4697,7 +5741,7 @@
       "김유정 수필"
     ],
     "file": "books/modern-korean-essays.json",
-    "bytes": 506969
+    "bytes": 507058
   },
   {
     "id": "kim-dong-in-stories",
@@ -4710,7 +5754,7 @@
     "format": "prose",
     "yearLabel": "1919–1930",
     "description": "『창조』의 「약한 자의 슬픔」부터 「신앙으로」까지, 「배따라기」·「감자」·「광염 소나타」를 비롯한 김동인의 단편 서른세 편.",
-    "passageCount": 2474,
+    "passageCount": 2581,
     "unitCount": 4401,
     "bookCount": 33,
     "books": [
@@ -4749,7 +5793,7 @@
       "신앙으로"
     ],
     "file": "books/kim-dong-in-stories.json",
-    "bytes": 1299347
+    "bytes": 1300710
   },
   {
     "id": "kim-yu-jeong-stories",
@@ -4762,7 +5806,7 @@
     "format": "prose",
     "yearLabel": "1933–1937",
     "description": "「봄·봄」과 「동백꽃」을 비롯해 강원도 산골과 서울 뒷골목의 가난한 사람들을 해학으로 그린 단편 스물네 편.",
-    "passageCount": 1055,
+    "passageCount": 1062,
     "unitCount": 1855,
     "bookCount": 24,
     "books": [
@@ -4792,7 +5836,7 @@
       "연기"
     ],
     "file": "books/kim-yu-jeong-stories.json",
-    "bytes": 623446
+    "bytes": 623517
   },
   {
     "id": "presidential-speeches",
@@ -5031,14 +6075,14 @@
     "format": "prose",
     "yearLabel": "1935–1936",
     "description": "한곡리와 청석골에서 농촌 계몽에 젊음을 바친 박동혁과 채영신의 이야기.",
-    "passageCount": 1100,
+    "passageCount": 1110,
     "unitCount": 1507,
     "bookCount": 1,
     "books": [
       "상록수"
     ],
     "file": "books/sangnoksu.json",
-    "bytes": 610733
+    "bytes": 610851
   },
   {
     "id": "krv-bible",
@@ -5183,7 +6227,7 @@
     "format": "prose",
     "yearLabel": "1930–1939",
     "description": "유일한 장편 『12월 12일』에서 「지주회시」와 「날개」를 거쳐 「실화」와 「김유정」까지, 이상의 소설 열세 편.",
-    "passageCount": 953,
+    "passageCount": 994,
     "unitCount": 1619,
     "bookCount": 13,
     "books": [
@@ -5202,7 +6246,7 @@
       "김유정"
     ],
     "file": "books/yi-sang-fiction.json",
-    "bytes": 564311
+    "bytes": 564742
   },
   {
     "id": "yi-hyo-seok-stories",
@@ -5215,7 +6259,7 @@
     "format": "prose",
     "yearLabel": "1926–1943",
     "description": "동반자 작가 시절의 「도시와 유령」과 「노령근해」에서 「메밀꽃 필 무렵」을 거쳐 「하얼빈」과 「풀잎」까지, 발표순으로 엮은 이효석의 단편 쉰여섯 편.",
-    "passageCount": 2842,
+    "passageCount": 2843,
     "unitCount": 4592,
     "bookCount": 56,
     "books": [
@@ -5277,7 +6321,7 @@
       "사냥"
     ],
     "file": "books/yi-hyo-seok-stories.json",
-    "bytes": 1613727
+    "bytes": 1613741
   },
   {
     "id": "colonial-era-poems",
@@ -5290,7 +6334,7 @@
     "format": "prose",
     "yearLabel": "1939–1955",
     "description": "심훈의 『그날이 오면』, 『박용철 전집』의 시집, 윤동주의 『하늘과 바람과 별과 시』 — 일제강점기를 살다 간 세 시인의 유고 시집.",
-    "passageCount": 356,
+    "passageCount": 364,
     "unitCount": 441,
     "bookCount": 3,
     "books": [
@@ -5299,7 +6343,7 @@
       "하늘과 바람과 별과 시"
     ],
     "file": "books/colonial-era-poems.json",
-    "bytes": 183240
+    "bytes": 183332
   },
   {
     "id": "constituent-assembly-1948",
@@ -5361,7 +6405,7 @@
     "format": "prose",
     "yearLabel": "1920–1931",
     "description": "「희생화」와 「빈처」에서 「운수 좋은 날」·「B사감과 러브레터」·「고향」을 거쳐 「서투른 도적」까지, 식민지 조선의 가난과 지식인의 번민을 그린 현진건의 단편 열아홉 편.",
-    "passageCount": 822,
+    "passageCount": 833,
     "unitCount": 1490,
     "bookCount": 19,
     "books": [
@@ -5386,7 +6430,7 @@
       "서투른 도적"
     ],
     "file": "books/hyeon-jin-geon-stories.json",
-    "bytes": 490997
+    "bytes": 491128
   },
   {
     "id": "hunminjeongeum",
@@ -5549,14 +6593,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000096/card2093.html"
     },
-    "passageCount": 2760,
+    "passageCount": 2762,
     "unitCount": 3647,
     "bookCount": 1,
     "books": [
       "ドグラ・マグラ"
     ],
     "file": "books/dogura-magura.json",
-    "bytes": 1302995
+    "bytes": 1303015
   },
   {
     "id": "sanshiro",
@@ -5597,7 +6641,7 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001562/card52409.html"
     },
-    "passageCount": 12269,
+    "passageCount": 12367,
     "unitCount": 16646,
     "bookCount": 12,
     "books": [
@@ -5615,7 +6659,7 @@
       "篇外余録"
     ],
     "file": "books/sangokushi.json",
-    "bytes": 5043054
+    "bytes": 5044337
   },
   {
     "id": "ningen-shikkaku",
@@ -5656,14 +6700,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001779/card56648.html"
     },
-    "passageCount": 135,
+    "passageCount": 136,
     "unitCount": 240,
     "bookCount": 1,
     "books": [
       "人間椅子"
     ],
     "file": "books/ningen-isu.json",
-    "bytes": 46226
+    "bytes": 46237
   },
   {
     "id": "kogoyaku-seisho",
@@ -5765,14 +6809,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000107/card1530.html"
     },
-    "passageCount": 720,
+    "passageCount": 721,
     "unitCount": 824,
     "bookCount": 1,
     "books": [
       "古事記物語"
     ],
     "file": "books/kojiki-monogatari.json",
-    "bytes": 296922
+    "bytes": 296935
   },
   {
     "id": "wagahai-wa-neko-de-aru",
@@ -5909,14 +6953,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000129/card689.html"
     },
-    "passageCount": 247,
+    "passageCount": 248,
     "unitCount": 381,
     "bookCount": 1,
     "books": [
       "山椒大夫"
     ],
     "file": "books/sansho-dayu.json",
-    "bytes": 68456
+    "bytes": 68466
   },
   {
     "id": "heike-monogatari",
@@ -5957,14 +7001,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001779/card57228.html"
     },
-    "passageCount": 860,
+    "passageCount": 863,
     "unitCount": 1106,
     "bookCount": 1,
     "books": [
       "怪人二十面相"
     ],
     "file": "books/kaijin-nijumenso.json",
-    "bytes": 336986
+    "bytes": 337015
   },
   {
     "id": "tebukuro-wo-kai-ni",
@@ -6055,14 +7099,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000035/card1565.html"
     },
-    "passageCount": 660,
+    "passageCount": 661,
     "unitCount": 822,
     "bookCount": 1,
     "books": [
       "斜陽"
     ],
     "file": "books/shayo.json",
-    "bytes": 274849
+    "bytes": 274861
   },
   {
     "id": "anpo-1960",
@@ -6203,14 +7247,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card69.html"
     },
-    "passageCount": 269,
+    "passageCount": 270,
     "unitCount": 365,
     "bookCount": 1,
     "books": [
       "河童"
     ],
     "file": "books/kappa.json",
-    "bytes": 114784
+    "bytes": 114797
   },
   {
     "id": "chumon-no-oi-ryoriten",
@@ -6607,14 +7651,14 @@
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001030/card4803.html"
     },
-    "passageCount": 363,
+    "passageCount": 365,
     "unitCount": 499,
     "bookCount": 1,
     "books": [
       "風立ちぬ"
     ],
     "file": "books/kaze-tachinu.json",
-    "bytes": 167668
+    "bytes": 167692
   },
   {
     "id": "takasebune",

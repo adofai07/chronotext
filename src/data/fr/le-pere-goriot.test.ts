@@ -24,7 +24,7 @@ type Module = {
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/55860.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 2284;
+const AS_CUT = 2295;
 /**
  * The dedication (its heading with the no-break spaces the transcription sets in it), the novel's first passage and its
  * last, as cut.
@@ -86,7 +86,7 @@ describe("Le Père Goriot (le-pere-goriot)", () => {
     expect(texts[0]).toBe(DEDICATION);
     expect(texts[1].startsWith(FIRST)).toBe(true);
     expect(texts.at(-1)!.endsWith(LAST)).toBe(true);
-    expect(passageWith("A nous deux maintenant")).toContain("dit ces mots grandioses\u00A0:—A nous deux maintenant\u202F!");
+    expect(passageWith("A nous deux maintenant")).toContain("dit ces mots grandioses\u00A0: —\u00A0A nous deux maintenant\u202F!");
     for (const left of ["Au lecteur", "HISTOIRE DES TREIZE", "Ferragus", "FIN DU NEUVIÈME VOLUME", "TABLE DES MATIÈRES", "Corrections", "remplacé par", "Illustration", "FURNE"]) {
       expect(all, left).not.toContain(left);
     }
@@ -95,8 +95,8 @@ describe("Le Père Goriot (le-pere-goriot)", () => {
   it("keeps the verse and the letters on lines of their own", () => {
     expect(passageWith("Qui que tu sois")).toMatch(/rentré dans Paris en 1777\u00A0:\nQui que tu sois, voici ton maître\u00A0:\nIl l'est, le fut, ou le doit être\.$/);
     expect(passageWith("Et rose, elle a vécu")).toMatch(/favoris\.\nEt rose, elle a vécu ce que vivent les roses,\nL'espace d'un matin\.$/);
-    expect(passageWith("LAURE DE RASTIGNAC")).toContain("Ta sœur qui t'aime.\n»\u202FLAURE DE RASTIGNAC.\u202F»\n—Oh\u202F! oui, se dit Eugène");
-    expect(passageWith("D. DE N.")).toMatch(/^»\u202FD\. DE N\.\u202F»\n—Montrez-la-moi/);
+    expect(passageWith("LAURE DE RASTIGNAC")).toContain("Ta sœur qui t'aime.\n»\u202FLAURE DE RASTIGNAC.\u202F»\n—\u00A0Oh\u202F! oui, se dit Eugène");
+    expect(passageWith("D. DE N.")).toMatch(/^»\u202FD\. DE N\.\u202F»\n—\u00A0Montrez-la-moi/);
     expect(passageWith("Saché, septembre 1834.")).toBe(LAST);
   });
 

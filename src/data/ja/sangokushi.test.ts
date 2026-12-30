@@ -123,4 +123,17 @@ describe("三国志 (sangokushi)", () => {
     expect(all).toContain("「お黙りなさい！」孔明は、叱っていう。「ご辺の言は、父母もなく君もない人間でなければいえないことだ。");
     expect(all).toContain("孟達は難しい顔して劉封を説いた。「断りましょう。");
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["のほうを眺めた。", "ゆるやかに、江を"], // 黄巾賊
+      ["ね？」と訊いた。", "「持っております"], // 黄巾賊
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

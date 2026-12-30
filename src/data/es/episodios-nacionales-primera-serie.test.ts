@@ -146,4 +146,17 @@ describe("Episodios Nacionales, Primera Serie (episodios-nacionales-primera-seri
     expect(unpaired.length / texts.length).toBeLessThanOrEqual(0.005);
     expect(unpaired.every((text) => /Candiola|Mariquilla|San Juan Crisóstomo|Jericó|señor militar/.test(text))).toBe(true);
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["navíos».", "Aquí terminó"], // 13
+      ["de un loco.", "Siseta destrozó"], // Relación de Andresillo Marijuán · 14
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

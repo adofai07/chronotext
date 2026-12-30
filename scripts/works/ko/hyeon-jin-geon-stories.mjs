@@ -35,6 +35,7 @@ import { okhcRecords } from "./_okhc.mjs";
 import { wsBatch, cleanWikitext, splitHeadings, paragraphs, BREAK, isBreak, splitScenes } from "./_wikisource.mjs";
 import { respaceFromTwin, buildVocab, alignChars, foldChar, coreToken } from "./_align.mjs";
 import { normalizeKo, stripHanjaGlosses, applyErrata, dropLines, keepPlayable, HANJA } from "./_ko-text.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { scaled } from "../../lib/languages.mjs";
 import { detectQuoteStyle } from "../../lib/chunker.mjs";
 
@@ -895,14 +896,13 @@ export default {
         const section = part ? String(part) : story.title;
         const scenes = splitScenes(paras);
         const quoteStyle = detectQuoteStyle(scenes.flat().join(" "));
-        // Each passage after a section's first keeps what separates it from the one before (joinBefore):
-        // a space, as groupProse joins sentences, also across a scene break; a line break where the song
-        // (its lines joined by "\n", a scene of its own) meets the prose, so a later merge sets it off.
-        const passages = scenes.flatMap((scene, k) => {
+        // Each passage after a scene's first keeps what separates it from the one before (joinBefore): a
+        // space, as groupProse joins sentences. The first of each scene after the first opens after a hard
+        // break (byScene), which no merge crosses: the song (its lines joined by "\n") is a scene of its own.
+        const passages = byScene(scenes, (scene) => {
           const grouped = groupProse(scene, { quoteStyle, onDrop: (text) => dropped.push(`too long or a fragment (${text.length}): ${text.slice(0, 30)}`) });
           const texts = joinShortPassages(joinOpenThoughts(grouped.map((text) => text.replaceAll(NOSPLIT, ""))));
-          const first = k === 0 ? undefined : scene[0].includes("\n") || scenes[k - 1].at(-1).includes("\n") ? "\n" : " ";
-          return texts.map((text, i) => ({ section, text, ...(i > 0 ? { joinBefore: " " } : first ? { joinBefore: first } : {}) }));
+          return texts.map((text, i) => ({ section, text, ...(i > 0 ? { joinBefore: " " } : {}) }));
         });
         return keepPlayable(passages, { onDrop: (_, reason) => dropped.push(reason) });
       });

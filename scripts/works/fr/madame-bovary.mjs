@@ -24,13 +24,14 @@
 // court's words, with the publisher's introduction and notes), which is not Flaubert's text.
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go, and their "--" is the dash the print sets
-// (—), run together with its words as they run it; French spacing is set on every paragraph and line as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :), in place of
-// the transcription's unspaced marks. The print opens each paragraph or line of a quotation that runs over several (the
-// councillor's speech at the comices, the Fanal de Rouen's report, père Rouault's letter) with a «, in the old way:
-// each such mark becomes the » that carries a quotation on (the guillemet de suite), as French sets it now and as the
-// corpus reads it. One erratum: the address of the dedication is set on the print's lines (the transcription runs its
-// second and third into one).
+// (—); French spacing is set on every paragraph and line as it is read (frenchSpacing in
+// scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a
+// dash, U+00A0 after one that opens a line or follows punctuation), in place of the transcription's unspaced marks and
+// of the dashes it runs together with the words on either side. The print opens each paragraph or line of a quotation
+// that runs over several (the councillor's speech at the comices, the Fanal de Rouen's report, père Rouault's letter)
+// with a «, in the old way: each such mark becomes the » that carries a quotation on (the guillemet de suite), as
+// French sets it now and as the corpus reads it. One erratum: the address of the dedication is set on the print's lines
+// (the transcription runs its second and third into one).
 //
 // Lines set apart, as the print sets them: the dedication's address, its salutation, signature and date; the snatches
 // of song and verse (Emma's barcarolle, the blind man's song); père Rouault's closing lines and Rodolphe's "Votre
@@ -42,18 +43,17 @@
 //
 // Grouping: groupCut (scripts/lib/sources/long-sentences.mjs) per chapter (and per scene, where a work's print leaves a
 // wider space inside a chapter, the passage after it opening after a hard break, `breakBefore`, which no merge crosses;
-// this one has none), which groups as groupProse does after cutting each sentence longer
-// than a card at its clauses, after a comma where no ; or : will do; a fragment too short for a passage of its own
-// joins a neighbour. No sentence ends inside a line set apart, nor inside a quotation inside another (groupProse closes
-// and reopens only the outer one), nor on the close of one while the outer stays open; lines set apart are grouped with
-// those after them, and with the paragraph after them where they end no sentence (a salutation), so a passage never
-// ends there. Flaubert's dash after a semicolon (";—et") marks a pause, not an aside a later dash closes, and is read
-// so where a long period is cut at its clauses. Nothing of the novel is left out: the module throws if anything would
-// be. Each passage is then read back against the text, character by character (readBack), which proves that nothing is
-// lost, repeated or changed, and gives it the text's own whitespace: the line breaks of the lines set apart and before
-// the prose after them, which grouping joins with spaces, and the no-break spaces French sets. The only characters a
-// passage may add are the guillemets grouping sets where it cuts a quotation, with their narrow no-break space,
-// recorded as its `opens` and `closes`.
+// this one has none), which groups as groupProse does after cutting each sentence longer than a card at its clauses,
+// after a comma where no ; or : will do; a fragment too short for a passage of its own joins a neighbour. No sentence
+// ends inside a line set apart, nor inside a quotation inside another (groupProse closes and reopens only the outer
+// one); lines set apart are grouped with those after them, and with the paragraph after them where they end no sentence
+// (a salutation), so a passage never ends there. Flaubert's dash after a semicolon ("; — et") marks a pause, not an
+// aside a later dash closes, and is read so where a long period is cut at its clauses. Nothing of the novel is left
+// out: the module throws if anything would be. Each passage is then read back against the text, character by character
+// (readBack), which proves that nothing is lost, repeated or changed, and gives it the text's own whitespace: the line
+// breaks of the lines set apart and before the prose after them, which grouping joins with spaces, and the no-break
+// spaces French sets. The only characters a passage may add are the guillemets grouping sets where it cuts a quotation,
+// with their narrow no-break space, recorded as its `opens` and `closes`.
 //
 // The reader of these Gutenberg transcriptions (readWork, carriedSections, groupSection) is exported for the other
 // Flaubert works, whose files are laid out alike (paragraphs between blank lines, the print's small type indented, its
@@ -79,13 +79,22 @@ const TITLE = "Madame Bovary";
 const GLUE = "\u2060";
 /**
  * U+2015 HORIZONTAL BAR, for a dash that follows a semicolon while the text is grouped. Flaubert sets a dash after a
- * semicolon for a pause ("dans la gorge ;—et, la bouche collée contre elle…"), never to open an aside that a later dash
+ * semicolon for a pause ("dans la gorge ; — et, la bouche collée contre elle…"), never to open an aside that a later dash
  * closes, as groupCut reads a French dash inside a sentence; so where a period longer than a card holds two, it may
  * still be cut between them. Set back to the dash after grouping (the texts have no U+2015 of their own).
  */
 const PAUSE = "\u2015";
 /** U+001F UNIT SEPARATOR, where two paragraphs meet in the text the passages are read back against. */
 const SEAM = "\u001F";
+/**
+ * U+02BF MODIFIER LETTER LEFT HALF RING, put after the space of a guillemet de suite the print sets before the dots of
+ * words left out ("» ... Maintenant") while the text is grouped: groupCut knows a guillemet de suite by the word or
+ * opening mark after it (continuesAngle in scripts/lib/chunker.mjs), and would read this one as closing the quotation
+ * and reopen it before it. Taken out again after grouping.
+ */
+const SUITE = "\u02BF";
+/** A guillemet de suite before dots: at a paragraph's or a line's start, or after the space lines are joined with. */
+const SUITE_BEFORE_DOTS = /(^|[\n ])»([\u00A0\u202F])(?=[.…])/g;
 /** A stop with any closing marks, before the space or line break and the rest of the text. */
 const STOP = /([.!?…]+(?:[\u00A0\u202F]?[»”’)\]])*)([ \n])(?=\S)/g;
 /** A text that ends a sentence: a stop and any closing marks. */
@@ -274,34 +283,29 @@ export function carryQuotations(paragraphs, section, { continues = [], closeBefo
       if (depth > 0 && text.startsWith("«\u202F")) {
         stats.reopened++;
         text = `»${text.slice(1)}`;
-      } else if (depth > 0 && text.startsWith("—«\u202F")) {
+      } else if (depth > 0 && text.startsWith("—\u00A0«\u202F")) {
         stats.dashReopened++;
-        text = `»\u202F—${text.slice(3)}`;
+        text = `»\u202F—\u00A0${text.slice(4)}`;
       } else if (depth > 0 && i === 0 && paragraph.kind === "prose" && !/^[»—]/.test(text)) {
         const allowed = opening(continues, text);
         if (allowed) stats.continued.add(allowed);
         else stats.faults.push(`${section}: narration inside a quotation: "${text.slice(0, 70)}"`);
       }
       let glued = "";
-      // Whether the last mark closed a quotation inside another, which stays open: a passage may not end there either,
-      // since the » grouping would close the outer one with would stand against it.
-      let nested = false;
       for (const [k, ch] of [...text].entries()) {
         if (ch === "«") depth++;
         else if (ch === "»" && !(k === 0 && depth > 0)) {
           if (depth === 0) stats.faults.push(`${section}: a closing mark with none open: "${text.slice(Math.max(0, k - 60), k + 1)}"`);
-          nested = depth >= 2;
           depth = Math.max(0, depth - 1);
         }
-        glued += ch === " " && (depth >= 2 || nested) && /[.!?…][\u00A0\u202F]?[»”’)]*$/.test(glued) ? `${GLUE} ` : ch;
-        if (!/[\s\u00A0\u202F»]/.test(ch)) nested = false;
+        glued += ch === " " && depth >= 2 && /[.!?…][\u00A0\u202F]?[»”’)]*$/.test(glued) ? `${GLUE} ` : ch;
       }
-      return { text, glued, nested };
+      return { text, glued };
     });
     paragraph.text = lines.map((line) => line.text).join("\n");
     paragraph.glued = lines.map((line) => line.glued).join("\n");
-    // A paragraph that ends inside a quotation inside another, or on the close of one with the outer still open.
-    paragraph.endsNested = depth >= 2 || lines.at(-1).nested;
+    // A paragraph that ends inside a quotation inside another.
+    paragraph.endsNested = depth >= 2;
     previous = paragraph;
   }
   if (depth !== 0) stats.faults.push(`${section}: ends inside a quotation`);
@@ -310,14 +314,16 @@ export function carryQuotations(paragraphs, section, { continues = [], closeBefo
 
 /**
  * The quotations of a French passage: how many are open at its end (`depth`), and how many it closes that it never
- * opened (`unopened`), a guillemet de suite carrying one on (continuesAngle).
+ * opened (`unopened`), a guillemet de suite carrying one on (continuesAngle). So is a » at an index in `suites`, whatever
+ * follows it: the text has it at the start of a paragraph or a line, as before the dots of words left out ("» ...
+ * Maintenant"), where continuesAngle looks for a word.
  */
-function quoteState(text) {
+function quoteState(text, suites = new Set()) {
   let depth = 0;
   let unopened = 0;
   for (const { 0: mark, index } of text.matchAll(/[«»]/g)) {
     if (mark === "«") depth++;
-    else if (continuesAngle(text, index, "fr")) depth = Math.max(depth, 1);
+    else if (continuesAngle(text, index, "fr") || suites.has(index)) depth = Math.max(depth, 1);
     else if (depth > 0) depth--;
     else unopened++;
   }
@@ -330,7 +336,10 @@ function quoteState(text) {
  * its characters (a paragraph's `before` where two meet, and inside a paragraph its own spaces and line breaks), and
  * the whitespace before it as `joinBefore` where that is not a space. The only characters a passage may add are the
  * guillemets grouping sets where it cuts a quotation: a « at its start and a » at its end, given the narrow no-break
- * space French sets inside them and recorded as `opens` and `closes`.
+ * space French sets inside them and recorded as `opens` and `closes`. A passage that opens on a guillemet de suite
+ * takes no « before it, which would read as an empty quotation (« » Les Cieux…): the de suite carries the quotation
+ * on, as in the print, even before the dots of words left out (» ... Maintenant), which the corpus checks read as a
+ * closing mark.
  */
 function readBack(passages, paragraphs, { id, section, first }) {
   const source = paragraphs.map(({ text }) => text).join(SEAM);
@@ -350,6 +359,8 @@ function readBack(passages, paragraphs, { id, section, first }) {
     }
     return { space, next: i, met };
   };
+  /** Whether the character `gap` found opens a paragraph or a line of the text. */
+  const opensLine = ({ next, met }) => met > 0 || next === 0 || source[next - 1] === "\n";
   const units = passages.map((passage, p) => {
     let text = "";
     // A scene after a break follows the one before as its first paragraph follows the paragraph before it.
@@ -357,6 +368,8 @@ function readBack(passages, paragraphs, { id, section, first }) {
     let started = false;
     let opens = "";
     let closes = "";
+    /** Where the passage has a guillemet de suite: a » at the start of a paragraph or a line of the text. */
+    const suites = new Set();
     const chars = [...passage];
     const last = chars.findLastIndex((ch) => !/\s/.test(ch));
     for (const [k, ch] of chars.entries()) {
@@ -374,11 +387,15 @@ function readBack(passages, paragraphs, { id, section, first }) {
       if (source[found.next] === ch && !closes && !(suite && k === last && started)) {
         if (started) text += found.space;
         else if (p > 0) joinBefore = found.space;
+        if (ch === "»" && opensLine(found)) suites.add(text.length);
         text += ch;
         s = found.next + 1;
         seams += found.met;
         started = true;
       } else if (ch === "«" && !started && !opens) {
+        // Grouping reopens a quotation at a passage's start where the passage opens on a guillemet de suite, which
+        // reopens it itself: the de suite does, alone.
+        if (source[found.next] === "»" && opensLine(found) && chars.slice(k + 1).find((c) => !/\s/.test(c)) === "»") continue;
         opens = "«\u202F";
         text += opens;
       } else if (ch === "»" && started && !closes) {
@@ -393,13 +410,13 @@ function readBack(passages, paragraphs, { id, section, first }) {
     // (the » went, above): it closes there. And a passage that opens on a reply inside an exchange (which grouping
     // takes to stand outside any quotation, as a paragraph opened by a dash) and runs on to the exchange's closing mark
     // opens the quotation at its start.
-    const state = quoteState(text);
+    const state = quoteState(text, suites);
     if (state.unopened > 1 || (state.unopened && opens)) throw new Error(`${id}: a passage of ${section} closes quotations it never opens: "${text.slice(0, 80)}…"`);
     if (state.unopened) {
       opens = "«\u202F";
       text = `${opens}${text}`;
     }
-    if (!closes && quoteState(text).depth > 0) {
+    if (!closes && quoteState(text, new Set([...suites].map((at) => at + (state.unopened ? opens.length : 0)))).depth > 0) {
       closes = "\u202F»";
       text += closes;
     }
@@ -437,20 +454,21 @@ function groupScene(paragraphs, helpers, { id, section, first }) {
   // No sentence ends inside a line set apart, nor inside a quotation inside another (GLUE). Lines set apart are grouped
   // with the lines set apart after them (a letter's closing lines and signature), and those that end no sentence (a
   // salutation, "Je suis, avec bien des compliments,") with the paragraph after them too, so that no passage ends on
-  // them; so is a paragraph that ends inside a quotation inside another, or on its close.
+  // them; so is a paragraph that ends inside a quotation inside another.
   const texts = [];
   let pending = null;
   for (const [i, { glued, kind, text, endsNested }] of paragraphs.entries()) {
-    let grouped = (LINE_KINDS.has(kind) ? glued.replace(STOP, `$1${GLUE}$2`) : glued).replaceAll(";—", `;${PAUSE}`);
+    let grouped = (LINE_KINDS.has(kind) ? glued.replace(STOP, `$1${GLUE}$2`) : glued).replaceAll("; —", `; ${PAUSE}`);
     if (pending !== null) grouped = `${pending}${ENDS.test(paragraphs[i - 1].text) ? GLUE : ""} ${grouped}`;
     const next = paragraphs[i + 1];
     pending = (LINE_KINDS.has(kind) && (!ENDS.test(text) || (next && LINE_KINDS.has(next.kind)))) || (endsNested && next) ? grouped : null;
     if (pending === null) texts.push(grouped);
   }
   if (pending !== null) texts.push(pending);
-  const passages = groupCut(texts, helpers, { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop });
+  const marked = texts.map((text) => text.replace(SUITE_BEFORE_DOTS, `$1»$2${SUITE}`));
+  const passages = groupCut(marked, helpers, { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop });
   return readBack(
-    passages.map((passage) => passage.replaceAll(GLUE, "").replaceAll(PAUSE, "—")),
+    passages.map((passage) => passage.replaceAll(GLUE, "").replaceAll(PAUSE, "—").replaceAll(SUITE, "")),
     paragraphs,
     { id, section, first },
   ).map((unit) => ({ section, ...unit }));

@@ -33,11 +33,15 @@
 // groups the lines of a scene, each speech opening with its speaker's name in capitals as the print sets it ("MAX.
 // Vuelve a leerme la carta del Buey Apis."); an acotación is grouped as a speech whose speaker is DIRECTION, which
 // names nobody and is taken out of the passage again. A passage keeps going to the end of the speaker's sentence;
-// nothing is left out.
+// nothing is left out. A passage that carries on the speech the one before it ends with names its speaker again; it
+// records that name, what parted the two (a space inside a paragraph, a line break between two) and the marks the cut
+// added (speechSeams, scripts/lib/repeats.mjs), so that a merge of the two reads as one speech. One that carries on an
+// acotación names nobody once DIRECTION is taken out, and records only what parted the two.
 //
 // Sections: the scenes as the print heads them, "Escena primera" to "Escena decimocuarta" and "Escena última".
 
 import { PLAY_LINE_MAX } from "../../lib/parsers.mjs";
+import { speechSeams } from "../../lib/repeats.mjs";
 import { gutenbergText } from "./_gutenberg.mjs";
 
 const GUTENBERG = 68745;
@@ -168,6 +172,23 @@ function withoutDirection(passage) {
   return text;
 }
 
+/**
+ * What a passage keeps for a later merge (speechSeams), as it reads once DIRECTION's name is taken out: the speaker's
+ * name a passage that carries on a speech repeats, which one that carries on an acotación no longer has, what parted
+ * the two, and the marks the cut added.
+ */
+function seamWithoutDirection({ speaker, ...seam }) {
+  if (`${seam.opens ?? ""}${seam.closes ?? ""}`.includes(DIRECTION)) throw new Error(`luces-de-bohemia: a direction mark in a seam: ${JSON.stringify(seam)}`);
+  return { ...seam, ...(speaker && speaker !== `${DIRECTION}. ` ? { speaker } : {}) };
+}
+
+/** A scene's units: its passages without DIRECTION's name, each with its seam. */
+function sceneUnits(scene, groupPlayLines) {
+  const passages = groupPlayLines(scene.speeches, { proseWidth: PLAY_LINE_MAX });
+  const seams = speechSeams(passages, scene.speeches, { what: `luces-de-bohemia: ${scene.label}` });
+  return passages.map((passage, i) => ({ section: scene.label, text: withoutDirection(passage), ...seamWithoutDirection(seams[i]) }));
+}
+
 export default {
   id: "luces-de-bohemia",
   title: "Luces de bohemia",
@@ -185,10 +206,7 @@ export default {
     {
       title: "Luces de bohemia",
       load: (helpers) => gutenbergText(helpers, GUTENBERG, SHA256),
-      units: (text, { groupPlayLines }) =>
-        parseScenes(text).flatMap((scene) =>
-          groupPlayLines(scene.speeches, { proseWidth: PLAY_LINE_MAX }).map((passage) => ({ section: scene.label, text: withoutDirection(passage) })),
-        ),
+      units: (text, { groupPlayLines }) => parseScenes(text).flatMap((scene) => sceneUnits(scene, groupPlayLines)),
     },
   ],
 };

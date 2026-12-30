@@ -10,16 +10,18 @@
 // the Crès edition of 1922, and one pinned download is taken. The transcribers mended the printer's obvious errors and
 // kept the printing's spelling unharmonised.
 //
-// Cleaning: everything before the preface (the transcribers' note, the statement of the print run, the title pages)
-// and from the "TABLE DES HORS-TEXTE" on (the list of plates and the colophon) goes, and so does every
-// [Illustration: …] caption. The print sets the first word of the preface and of each chapter in capitals ("JE pense",
-// "PLUS de deux mois", "CAHIN-CAHA, quelques jours"), a typographic opening, which is set as a word opening a sentence
-// ("Je pense"). Typography only: the transcribers' _underscores_ for italics go and their "--" is the dash the print sets
-// (—); French spacing is set at load (frenchSpacing: U+202F before ; ! ? » and after «, U+00A0 before :), paragraph by
-// paragraph and line by line, in place of the transcription's unspaced marks. The print sets a quotation of several
-// paragraphs or lines in the old way, each reopening it with « (the Gospel of St. Matthew in chapter V, Flaubert's
-// Chimera and Sphinx, Mallarmé's verses in chapter XIV): those marks become the » that carries a quotation on (the
-// guillemet de suite), as French sets it now and as the corpus reads it (REOPENED counts them).
+// Cleaning: everything before the preface (the transcribers' note, the statement of the print run, the title pages) and
+// from the "TABLE DES HORS-TEXTE" on (the list of plates and the colophon) goes, and so does every [Illustration: …]
+// caption. The print sets the first word of the preface and of each chapter in capitals ("JE pense", "PLUS de deux
+// mois", "CAHIN-CAHA, quelques jours"), a typographic opening, which is set as a word opening a sentence ("Je pense").
+// Typography only: the transcribers' _underscores_ for italics go and their "--" is the dash the print sets (—); French
+// spacing is set at load (frenchSpacing: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side
+// of a dash, U+00A0 after one that opens a line or follows punctuation), paragraph by paragraph and line by line, in
+// place of the transcription's unspaced marks and of the dashes it runs together with the words on either side. The
+// print sets a quotation of several paragraphs or lines in the old way, each reopening it with « (the Gospel of St.
+// Matthew in chapter V, Flaubert's Chimera and Sphinx, Mallarmé's verses in chapter XIV): those marks become the » that
+// carries a quotation on (the guillemet de suite), as French sets it now and as the corpus reads it (REOPENED counts
+// them).
 //
 // Set apart, on lines of their own as on the page (the line before each ends there, the text after starts a new line,
 // and no passage ends inside a line): the preface's signature ("J.-K. HUYSMANS." over "(1903.)"), the verses of Verlaine (with the dotted line that
@@ -34,8 +36,9 @@
 // each sentence longer than a card at its clauses, after a comma where no ; or : will do; a fragment too short for a
 // passage of its own joins a neighbour (groupProse's `fragments`). Where such a cut falls inside a quotation, the marks
 // groupCut adds are given the narrow no-break spaces French sets inside « » (frenchMarks). A quotation inside another
-// is kept whole in its passage, since groupProse closes and reopens only the outer one. Nothing of the novel is left
-// out: the module throws if anything would be, and checks that every letter of each part arrives.
+// is kept whole in its passage, since groupProse closes and reopens only the outer one, and so is the title of
+// Baudelaire's prose poem in chapter I, whose English and French halves a dash parts after a stop (TITLE_STOP). Nothing
+// of the novel is left out: the module throws if anything would be, and checks that every letter of each part arrives.
 
 import { frenchSpacing } from "../../lib/french-spacing.mjs";
 import { romanToInt } from "../../lib/parsers.mjs";
@@ -102,6 +105,12 @@ const LINE = "\u2063";
 const GLUE = "\u2060";
 /** A passage that ends where the page breaks a line: LINE, and the » that closes a quotation it cuts, if any. */
 const ENDS_LINE = /\u2063(\u202F»)?$/;
+/**
+ * The one stop inside a quotation that ends no sentence: the title of Baudelaire's prose poem in chapter I, in English
+ * and then in French with a dash between them ("Any where out of the world. — N'importe où, hors du monde"), which
+ * stays whole in its passage (GLUE after the stop).
+ */
+const TITLE_STOP = "«\u202FAny where out of the world. —";
 
 /** A text's letters and figures alone. */
 const wordsOf = (text) => text.replace(/[^\p{L}\p{N}]/gu, "");
@@ -135,7 +144,9 @@ function paragraphsOf(blocks, section, seen) {
   const spaced = (text) => frenchSpacing(typography(text));
   for (let i = 0; i < blocks.length; i++) {
     if (!indented(blocks[i])) {
-      out.push({ text: spaced(blocks[i].map((line) => line.trim()).join(" ")), apart: false });
+      const text = spaced(blocks[i].map((line) => line.trim()).join(" "));
+      if (text.includes(TITLE_STOP)) seen.add(TITLE_STOP);
+      out.push({ text: text.replace(TITLE_STOP, TITLE_STOP.replace(". —", `.${GLUE} —`)), apart: false });
       continue;
     }
     const run = [blocks[i]];
@@ -253,6 +264,7 @@ export function sectionsOf(body) {
     return [section, parts.map((part) => carryQuotations(paragraphsOf(part, section, seen), section, stats))];
   });
   for (const first of SET_APART.keys()) if (!seen.has(first)) throw new Error(`${ID}: the run set apart "${first}" is not found`);
+  if (!seen.has(TITLE_STOP)) throw new Error(`${ID}: the title of Baudelaire's prose poem is not found`);
   if (stats.faults.length) throw new Error(`${ID}: quotations out of order:\n${stats.faults.join("\n")}`);
   if (stats.reopened !== REOPENED) throw new Error(`${ID}: ${stats.reopened} quotations reopened with «, not ${REOPENED}`);
   return out;

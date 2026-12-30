@@ -166,6 +166,14 @@ describe("El burlador de Sevilla y convidado de piedra (el-burlador-de-sevilla)"
     }
   });
 
+  it("reads a speech two passages share on as one where a review joins them, its speaker named once", () => {
+    // The King's speech in Jornada primera, escena III, is cut where a line ends. The passage that opens on its second
+    // half names him again; it records that name (speechSeams in scripts/lib/repeats.mjs), so a merge with the passage
+    // before reads on from his words on the next line, his name given once.
+    expect(passageWith("Y con secreto ha de ser,")).toMatch(/(?:^REY\. |\nmirad quién son estos dos\.\n)Y con secreto ha de ser,/);
+    expect(all).not.toContain("mirad quién son estos dos.\nREY. Y con secreto ha de ser,");
+  });
+
   it.skipIf(!existsSync(PAGE))("keeps every line of the play, in order", async () => {
     const { playScenes } = await load<Module>("../../../scripts/works/es/el-burlador-de-sevilla.mjs");
     const html = (JSON.parse(readFileSync(PAGE, "utf8")) as { parse: { text: string } }).parse.text;

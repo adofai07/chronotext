@@ -18,12 +18,14 @@
 // transcribers' list of corrections.
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics and =signs= for bold go (the count's visiting
-// card), and the dash stays the print's (—); French spacing is set on every paragraph and line as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs), in place of the transcription's unspaced marks. The print's own
-// marks stay: the ⁂ that opens a paragraph of a newspaper's gossip, "0/0" for per cent. The print's spelling stays
-// ("privilége", "très-redoutable"). Two closing guillemets the print leaves out are put in (ERRATA), and the eight
-// quotations it carries on by reopening them with « (a letter's heading, its text and its signature; the newspaper's
-// paragraphs) are carried on with the guillemet de suite instead (REOPENED).
+// card), and the dash is the print's (—); French spacing is set on every paragraph and line as it is read
+// (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on
+// each side of a dash, U+00A0 after one that opens a line or follows punctuation), in place of the transcription's
+// unspaced marks and of the dashes it runs together with the words on either side. The print's own marks stay: the ⁂
+// that opens a paragraph of a newspaper's gossip, "0/0" for per cent. The print's spelling stays ("privilége",
+// "très-redoutable"). Two closing guillemets the print leaves out are put in (ERRATA), and the eight quotations it
+// carries on by reopening them with « (a letter's heading, its text and its signature; the newspaper's paragraphs) are
+// carried on with the guillemet de suite instead (REOPENED).
 //
 // Lines set apart, as the print sets them in small type or verse: Lucien's poems (the ode "A Elle", the sonnets of Les
 // Marguerites under their titles, the sonnet the newspaper prints against him), the songs at the supper, the letters

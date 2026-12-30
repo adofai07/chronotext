@@ -24,7 +24,7 @@ type Module = {
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/66505.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 2595;
+const AS_CUT = 2605;
 /** The novel's first passage and its last, as cut: the manuscript stops on the way to the lecture. */
 const FIRST = "Comme il faisait une chaleur de trente-trois degrés, le boulevard Bourdon se trouvait absolument désert.";
 const LAST = "et ils étaient fort émus quand ils traversèrent le village et arrivèrent à l'hôtel de la Croix d'Or...";
@@ -56,7 +56,7 @@ describe("Bouvard et Pécuchet (bouvard-et-pecuchet)", () => {
       language: "fr",
       author: "Gustave Flaubert",
       category: "novels",
-      yearLabel: "1881",
+      yearLabel: "1881 / 1885",
     });
     expect(work.description).toBe(
       "Deux copistes parisiens, Bouvard et Pécuchet, retirés à Chavignolles grâce à un héritage, essaient tour à tour l'agriculture, la chimie, l'histoire, la politique, l'amour et la religion, et échouent en tout.",
@@ -94,13 +94,13 @@ describe("Bouvard et Pécuchet (bouvard-et-pecuchet)", () => {
   });
 
   it("sets the print's quotation marks in today's way, and mends its slips in them", () => {
-    expect(passageWith("CHARPEAU")).toContain("De qui donc la signature\u202F? «\u202F—Olympe DUMOUCHEL, née CHARPEAU.\u202F»");
+    expect(passageWith("CHARPEAU")).toContain("De qui donc la signature\u202F? «\u202F—\u00A0Olympe DUMOUCHEL, née CHARPEAU.\u202F»");
     expect(passageWith("Il est son image")).toContain("«\u202FIl est son image\u202F», écrit Bossuet.");
     expect(passageWith("dispensé d'avoir raison")).toContain("d'un tyran. Il est même, dit Jurieu, dispensé d'avoir raison.\u202F»");
     expect(passageWith("treize sur la nappe")).toContain("on en vit treize sur la nappe, formant la croix.");
     expect(all).not.toContain("formant la croix.\u202F»");
     expect(passageWith("Debetur pueris")).toContain("vous savez\u00A0: Debetur pueris.\u202F»");
-    expect(passageWith("Comme vous êtes drôle")).toContain("«\u202F—Comme vous êtes drôle\u202F!\u202F»");
+    expect(passageWith("Comme vous êtes drôle")).toContain("«\u202F—\u00A0Comme vous êtes drôle\u202F!\u202F»");
   });
 
   it("keeps the text clean, in the printing's spelling: no markup, NFC, a card's length", () => {

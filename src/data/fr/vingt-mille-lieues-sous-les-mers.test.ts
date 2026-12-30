@@ -25,7 +25,7 @@ type Module = {
 /** The Gutenberg file the module pins, as the build caches it (the coverage check is skipped without it). */
 const FILE = new URL("../../../.cache/gutenberg/54873.txt", import.meta.url);
 /** Passages as cut, before any review. */
-const AS_CUT = 3780;
+const AS_CUT = 3784;
 /** The passages as cut that end inside a sentence: the longest of Verne's lists, cut at a comma. */
 const CUT = 15;
 /** The novel's first passage and its last, as cut. */
@@ -114,7 +114,7 @@ describe("Vingt mille lieues sous les mers (vingt-mille-lieues-sous-les-mers)", 
     expect(passageWith("Capitaine NEMO")).toContain("»\u202FLe commandant du Nautilus,\n»\u202FCapitaine NEMO.\u202F»\n");
     expect(passageWith("Florida, Sunderland")).toMatch(/tableau d'arrière\u00A0:\nFlorida, Sunderland\.$/);
     expect(passageWith("Devint la mer rouge")).toContain(
-      "à la voix de Moïse\u00A0:\nEn signe de cette merveille,\nDevint la mer rouge et vermeille.\nNon puis ne surent la nommer\nAutrement que la rouge mer.\n—Explication de poëte",
+      "à la voix de Moïse\u00A0:\nEn signe de cette merveille,\nDevint la mer rouge et vermeille.\nNon puis ne surent la nommer\nAutrement que la rouge mer.\n—\u00A0Explication de poëte",
     );
     expect(passageWith("Carpathio")).toContain("sur un point du planisphère\u00A0:\nEst in Carpathio Neptuni gurgite vates\nCæruleus Proteus...\nC'était, en effet,");
     expect(passageWith("ATLANTIDE.")).toContain("et traça ce seul mot\u00A0:\nATLANTIDE.\nQuel éclair traversa mon esprit\u202F!");
@@ -125,11 +125,12 @@ describe("Vingt mille lieues sous les mers (vingt-mille-lieues-sous-les-mers)", 
   it("carries a quotation of several paragraphs on with the guillemet de suite, and puts right the marks that break one", () => {
     expect(passageWith("Les grandes profondeurs de l'Océan")).toMatch(/^»\u202FLes grandes profondeurs de l'Océan nous sont totalement inconnues\./);
     expect(all).toContain("»\u202FVous suivez bien l'enchaînement des faits\u202F? me demanda le capitaine Nemo.");
-    expect(passageWith("Go ahead")).toMatch(/—Go ahead,\u202F» cria le commandant Farragut\./);
+    expect(passageWith("Go ahead")).toMatch(/—\u00A0Go ahead,\u202F» cria le commandant Farragut\./);
     expect(passageWith("le gouvernail sont brisés")).toContain("«\u202FL'hélice et le gouvernail sont brisés...\u202F»");
-    expect(passageWith("genre des torpilles")).toMatch(/genre des torpilles\u202F!(?: —Oui, mon ami|\u202F»$)/);
-    expect(passageWith("jamais tué de")).toContain("je n'ai jamais tué de “cela”\u202F».");
-    expect(passageWith("Vous parlez au futur")).toContain("Vous parlez au futur\u00A0: “Nous serons là\u202F! Nous serons ici\u202F!” Moi je parle au présent\u00A0: “Nous sommes ici, et il faut en profiter.”\u202F»");
+    expect(passageWith("genre des torpilles")).toMatch(/genre des torpilles\u202F!(?: —\u00A0Oui, mon ami|\u202F»$)/);
+    // Ned Land's speeches end on the words they quote, each closing with its own mark.
+    expect(passageWith("jamais tué de")).toContain("je n'ai jamais tué de «\u202Fcela\u202F».\u202F»");
+    expect(passageWith("Vous parlez au futur")).toContain("Vous parlez au futur\u00A0: «\u202FNous serons là\u202F! Nous serons ici\u202F!\u202F» Moi je parle au présent\u00A0: «\u202FNous sommes ici, et il faut en profiter.\u202F»\u202F»");
     // The paragraph the transcription breaks in two is one.
     expect(passageWith("l'argent ne lui manquait pas, à la condition toutefois")).toBeTruthy();
   });

@@ -89,6 +89,17 @@ describe("Luces de bohemia (luces-de-bohemia)", () => {
     expect(all).not.toContain(DIRECTION);
   });
 
+  it("reads a speech or an acotación two passages share on as one where a review joins them, its speaker named once", () => {
+    // Max's speech in the Escena segunda and the acotación that opens the Escena primera are paragraphs cut at a
+    // sentence. The passage that opens on the second half of a speech names its speaker again; it records that name and
+    // the space the cut took out (speechSeams in scripts/lib/repeats.mjs), and one that carries on an acotación records
+    // the space, so a merge with the passage before reads on in the same paragraph.
+    expect(passageWith("Aunque no lo creo.")).toMatch(/(?:^MAX\. |Quizá un poco más tontos\.\.\. )Aunque no lo creo\./);
+    expect(all).not.toMatch(/Quizá un poco más tontos\.\.\.\s*MAX\. /);
+    expect(passageWith("Es Don Latino de Hispalis.")).toMatch(/(?:^|una cartera con revistas ilustradas\. )Es Don Latino de Hispalis\./);
+    expect(all).not.toContain("revistas ilustradas.\nEs Don Latino de Hispalis.");
+  });
+
   it("keeps the verse Max and Rubén recite in its lines, and the dots of Dieguito's telephone call", () => {
     expect(passageWith("¡Calle del Recuerdo,")).toContain("MAX. ¡Calle del Recuerdo,\nVentana de Helena,\nLa niña morena\nQue asomada vi!");
     expect(passageWith("La ruta tocaba a su fin")).toContain("RUBÉN. ¡¡¡La ruta tocaba a su fin.\nY en el rincón de un quicio oscuro,\nNos repartimos un pan duro\nCon el Marqués de Bradomín!!!");

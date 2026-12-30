@@ -18,14 +18,16 @@
 // anchors, and the "NOTES" closing tome 2, the editors' notes on the manuscript (its dates and its variant titles),
 // which are not Hugo's text.
 //
-// Cleaning, typography only: the transcriber's _underscores_ for italics go; his "--" is the dash the print sets (—),
-// run together with its words as he runs it; French spacing is set on every paragraph and line as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs). The rows of dots that part the crowd's remarks at the amende
-// honorable (livre huitième, chapitre VI), each set under the remark before it, part scenes: no passage runs across
-// one, the passage after it opens after a hard break (`breakBefore`), which no merge crosses (reviewable in
-// scripts/lib/review.mjs), and the rows go. One erratum (ERRATA): the word carved in the tower, which the preface prints in Greek capitals
-// and the transcription types with Latin letters among them and without the accent and the full stop the print sets
-// (checked on the scan); its uses in tome 2 end on a Latin H, set as the Greek Η the print has.
+// Cleaning, typography only: the transcriber's _underscores_ for italics go; his "--" is the dash the print sets (—);
+// French spacing is set on every paragraph and line as it is read (frenchSpacing in scripts/lib/french-spacing.mjs:
+// U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a dash, U+00A0 after one that opens a
+// line or follows punctuation), in place of the transcription's unspaced marks and of the dashes it runs together with
+// the words on either side. The rows of dots that part the crowd's remarks at the amende honorable (livre huitième,
+// chapitre VI), each set under the remark before it, part scenes: no passage runs across one, the passage after it
+// opens after a hard break (`breakBefore`), which no merge crosses (reviewable in scripts/lib/review.mjs), and the rows
+// go. One erratum (ERRATA): the word carved in the tower, which the preface prints in Greek capitals and the
+// transcription types with Latin letters among them and without the accent and the full stop the print sets (checked on
+// the scan); its uses in tome 2 end on a Latin H, set as the Greek Η the print has.
 //
 // Lines set apart: the verse quoted in the text (the mystery's lines, the Spanish romance, la Esmeralda's songs, the
 // students' refrain), the inscriptions on the walls and the dates under the preface and the note are indented in the

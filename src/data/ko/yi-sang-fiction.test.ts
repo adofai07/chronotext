@@ -404,4 +404,17 @@ describe("이상 소설선", () => {
     }
     expect(new Set(texts).size).toBe(texts.length);
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["그렇지는 않은 셈이여.", "이불과 옷을 모두"], // 2
+      ["없이 유쾌하게 일하고 있는 것일세.", "어머님이 돌아가시던"], // 2
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

@@ -26,7 +26,7 @@ type Module = {
 /** The three Gutenberg files the module pins, as the build caches them (the coverage check is skipped without them). */
 const FILES = [60551, 67264, 77519].map((id) => new URL(`../../../.cache/gutenberg/${id}.txt`, import.meta.url));
 /** Passages as cut, before any review. */
-const AS_CUT = 4640;
+const AS_CUT = 4652;
 /** The passages as cut that open inside a sentence: Balzac's longest periods, cut at a comma. */
 const OPEN = 3;
 /** The dedication's first passage, the novel's first passage and its last, as cut. */
@@ -88,7 +88,7 @@ describe("Splendeurs et misères des courtisanes (splendeurs-et-miseres-des-cour
     expect(order.every((section, i) => i === 0 || section === order[i - 1] || section === order[i - 1] + 1)).toBe(true);
     expect(firstOf(2)).toMatch(/^Depuis huit jours, Nucingen allait marchander la livraison/);
     expect(firstOf(3)).toMatch(/^Le lendemain, à six heures, deux voitures menées en poste/);
-    expect(firstOf(4)).toMatch(/^—Qu’y a-t-il, Madeleine\u202F\? dit madame Camusot/);
+    expect(firstOf(4)).toMatch(/^—\u00A0Qu’y a-t-il, Madeleine\u202F\? dit madame Camusot/);
   });
 
   it("opens on the dedication to the prince di Porcia and closes on Jacques Collin's retirement, without the volumes' matter", () => {
@@ -113,14 +113,15 @@ describe("Splendeurs et misères des courtisanes (splendeurs-et-miseres-des-cour
     expect(passageWith("CECI EST MON TESTAMENT")).toContain("Voici ce qu’il écrivit.\n»\u202FCECI EST MON TESTAMENT.\n»\u202FA la Conciergerie, ce quinze mai 1830.");
   });
 
-  it("closes the speeches the fourth part's print leaves open, and lets the duchess's words hold the cry they quote", () => {
+  it("closes the speeches the fourth part's print leaves open, and the duchess's words after the cry they quote", () => {
     expect(passageWith("de l’apoplexie de Pichegru")).toMatch(/l’apoplexie de Pichegru\.\.\.\u202F»$/);
-    expect(passageWith("quartier des tantes")).toBe("—«\u202FJe ne mène pas là Votre Seigneurie, dit-il, car c’est le quartier des tantes...\u202F» —«\u202FHao\u202F! fit lord Durham, et qu’est-ce\u202F?\u202F»");
-    expect(passageWith("trois cent mille francs...")).toContain("vous lègue trois cent mille francs...\u202F» —Pauvre\u202F!");
+    expect(passageWith("quartier des tantes")).toBe("—\u00A0«\u202FJe ne mène pas là Votre Seigneurie, dit-il, car c’est le quartier des tantes...\u202F» —\u00A0«\u202FHao\u202F! fit lord Durham, et qu’est-ce\u202F?\u202F»");
+    expect(passageWith("trois cent mille francs...")).toContain("vous lègue trois cent mille francs...\u202F» —\u00A0Pauvre\u202F!");
     expect(passageWith("est la vérité...")).toMatch(/Ce que je vous dis est la vérité\.\.\.\u202F»$/);
     expect(passageWith("plus fort que vous.")).toBe("»\u202FJe tiens l’honneur de trois grandes familles, et vous ne tenez que la vie de trois forçats, reprit Jacques Collin, je suis plus fort que vous.\u202F»");
     expect(passageWith("en vous embrassant...")).toMatch(/l’exemple en vous embrassant\.\.\.\u202F»$/);
-    expect(passageWith("sauvez-moi, et plus jamais")).toMatch(/de la Méditerranée\u00A0: —Mon Dieu\u202F! sauvez-moi, et plus jamais\u202F!\u202F»/);
+    // The print closes the duchess's words and the cry they quote with one mark: the second is put in.
+    expect(passageWith("sauvez-moi, et plus jamais")).toMatch(/de la Méditerranée\u00A0: —\u00A0«\u202FMon Dieu\u202F! sauvez-moi, et plus jamais\u202F!\u202F»\u202F»/);
   });
 
   it("gives Lucien's last letter in both parts that print it, the fourth part's copy in passages of its own", () => {

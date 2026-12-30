@@ -128,6 +128,15 @@ describe("El sí de las niñas (el-si-de-las-ninas)", () => {
     expect(new Set(texts).size).toBe(texts.length);
   });
 
+  it("reads a speech two passages share on as one where a review joins them, its speaker named once", () => {
+    // Simón's complaint of the posada (Acto primero, escena I) is a paragraph of prose cut at a sentence. The passage
+    // that opens on its second half names him again; it records that name and the space the cut took out (speechSeams
+    // in scripts/lib/repeats.mjs), so a merge with the passage before reads on in the same paragraph, his name given
+    // once.
+    expect(passageWith("Y sobre todo, cansa la mugre del cuarto")).toMatch(/(?:^SIMON\. |cansa el dormir\.\.\. )Y sobre todo, cansa la mugre del cuarto/);
+    expect(all).not.toMatch(/cansa el dormir\.\.\.\s*SIMON\. /);
+  });
+
   it.skipIf(!existsSync(FILE))("keeps every word of the dialogue, in order", async () => {
     const { gutenbergText } = await load<Gutenberg>("../../../scripts/works/es/_gutenberg.mjs");
     const { parseScenes } = await load<Module>("../../../scripts/works/es/el-si-de-las-ninas.mjs");

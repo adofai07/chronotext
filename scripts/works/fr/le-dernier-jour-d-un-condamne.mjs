@@ -32,9 +32,11 @@
 // the illustrations.
 //
 // Cleaning: French spacing is set on every paragraph and line as it is read (frenchSpacing in
-// scripts/lib/french-spacing.mjs), since the rendering gives its no-break spaces as spaces. The comedy's speakers, set
-// in small capitals, come from the rendering in lower case; each name is set in capitals, with the stage direction after
-// it as printed ("LE POËTE ÉLÉGIAQUE, modestement."), on a line of its own over the speech, which a passage never
+// scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a
+// dash, U+00A0 after one that opens a line or follows punctuation), since the rendering gives its no-break spaces as
+// spaces; the dashes, en dashes among them, keep the characters the transcription gives them. The comedy's speakers,
+// set in small capitals, come from the rendering in lower case; each name is set in capitals, with the stage direction
+// after it as printed ("LE POËTE ÉLÉGIAQUE, modestement."), on a line of its own over the speech, which a passage never
 // leaves behind.
 //
 // Lines set apart: the songs (chapter XVI's slang song, the comedy's romance with the two rows of dots it opens on) keep

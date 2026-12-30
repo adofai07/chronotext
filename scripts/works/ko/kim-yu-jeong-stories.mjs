@@ -29,6 +29,7 @@ import { OKHC_URL, okhcRecords, parseRecord } from "./_okhc.mjs";
 import { alignChars, buildVocab, foldChar, respaceFromTwin, wrapDecision } from "./_align.mjs";
 import { BREAK, cleanWikitext, isBreak, paragraphs, splitHeadings, wsBatch, wsGet } from "./_wikisource.mjs";
 import { applyErrata, dropLines, keepPlayable, normalizeKo, splitScenes, stripHanjaGlosses } from "./_ko-text.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 
 /**
  * U+2063 INVISIBLE SEPARATOR, put after the punctuation of a sentence that must not end there: at the
@@ -772,13 +773,13 @@ export function groupStory(story, paras, { groupProse, splitSentences }, options
   if (story.parts && parts.length !== story.parts.length) throw new Error(`${story.title}: ${parts.length} scenes for ${story.parts.length} parts`);
   const units = parts.flatMap((part, i) => {
     const section = story.parts ? story.parts[i] : story.title;
-    return splitScenes(part)
-      .flatMap(groupScene)
-      .map((text) => ({ section, text }));
+    // The first passage of each scene after the first opens after a hard break (byScene).
+    return byScene(splitScenes(part), (scene) => groupScene(scene)).map((unit) => ({ section, ...unit }));
   });
   for (const s of special) if (!used.has(s)) throw new Error(`${story.title}: no paragraph holds "${s.text}"`);
   return units;
 
+  /** One scene's passages, as texts. */
   function groupScene(scene) {
     const out = [];
     let run = [];

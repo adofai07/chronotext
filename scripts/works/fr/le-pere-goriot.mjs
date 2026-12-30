@@ -16,10 +16,11 @@
 // lines with their captions, the table of contents and the transcribers' list of corrections.
 //
 // Cleaning, typography only: the transcribers' _underscores_ for italics go, and their "--" is the dash the print sets
-// (—), run together with its words as they run it; French spacing is set on every paragraph and line as it is read
-// (frenchSpacing in scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :), in place of
-// the transcription's unspaced marks. The no-break spaces the transcription sets between words stay (in the
-// dedication's heading, and in "l'A B C"). The print's spelling stays ("long-temps", "orfévre").
+// (—); French spacing is set on every paragraph and line as it is read (frenchSpacing in
+// scripts/lib/french-spacing.mjs: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a
+// dash, U+00A0 after one that opens a line or follows punctuation), in place of the transcription's unspaced marks and
+// of the dashes it runs together with the words on either side. The no-break spaces the transcription sets between
+// words stay (in the dedication's heading, and in "l'A B C"). The print's spelling stays ("long-temps", "orfévre").
 //
 // Lines set apart, as the print sets them in small type or verse: the inscription under the statue of Love, the scraps
 // of songs Vautrin hums, the letters (each paragraph on a line of its own, its signature too) and the dedication; each
@@ -33,14 +34,14 @@
 // Grouping: groupCut (scripts/lib/sources/long-sentences.mjs), which groups as groupProse does after cutting each
 // sentence longer than a card at its clauses, after a comma where no ; or : will do; a fragment too short for a passage
 // of its own joins a neighbour. No sentence ends inside a line of verse or of lines set apart, so a passage ends only
-// where such a line does, nor inside a quotation inside another, or where its closing mark follows (groupProse closes
-// and reopens only one); a letter's salutation shares its passage with what it heads. Nothing of the novel is left out:
-// the module throws if anything would be. Each passage is then read back against the text, character by character
-// (readBack), which proves that nothing is lost, repeated or changed, and gives it the text's own whitespace: the line
-// breaks of the lines set apart and before the prose after them, which grouping joins with spaces, and the no-break
-// spaces French sets. The only characters a passage may add are the guillemets grouping sets where it cuts a quotation,
-// with their narrow no-break space, recorded as its `opens` and `closes`; where a guillemet de suite carries the
-// quotation on, grouping's mark beside it goes.
+// where such a line does, nor inside a quotation inside another (groupProse closes and reopens only one); a letter's
+// salutation shares its passage with what it heads. Nothing of the novel is left out: the module throws if anything
+// would be. Each passage is then read back against the text, character by character (readBack), which proves that
+// nothing is lost, repeated or changed, and gives it the text's own whitespace: the line breaks of the lines set apart
+// and before the prose after them, which grouping joins with spaces, and the no-break spaces French sets. The only
+// characters a passage may add are the guillemets grouping sets where it cuts a quotation, with their narrow no-break
+// space, recorded as its `opens` and `closes`; where a guillemet de suite carries the quotation on, grouping's mark
+// beside it goes.
 //
 // The reader of the Comédie humaine volumes (readComedie, groupComedie, stageUnits, quotationFaults) is exported for
 // the other works built from the same Gutenberg series, whose transcriptions share this layout: eugenie-grandet,
@@ -431,26 +432,26 @@ function readBack(passages, paragraphs, { id, section, first }) {
 }
 
 /**
- * A scene's paragraphs with GLUE after each sentence end that falls inside a quotation inside another, or that the
- * inner one's closing mark follows ("…de la musique ! » Songez…"): groupProse closes and reopens only one quotation
- * where a passage cuts, so a cut there would leave the inner one open, or end a passage on two closing marks in a row,
- * which French spacing cannot set (frenchSpacing gives the second the space of the first). The quotations are counted
- * as quotationFaults counts them, across the scene's paragraphs.
+ * A scene's paragraphs with GLUE after each sentence end that falls inside a quotation inside another, the inner one
+ * still open after any closing marks that follow the stop: groupProse closes and reopens only one quotation where a
+ * passage cuts, so a cut there would leave the inner one open. Where the inner one closes after the stop ("…de la
+ * musique ! » Songez…"), a passage may end, the outer one closed after it by grouping ("» »"). The quotations are
+ * counted as quotationFaults counts them, across the scene's paragraphs.
  */
 function glueNested(texts) {
   let depth = 0;
   return texts.map((text) => {
     let out = "";
-    let stopDepth = -1; // the depth at the last stop, while only closing marks and their spaces follow it
+    let stopped = false; // after a stop, while only closing marks and their spaces follow it
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
       if (ch === "«") depth += 1;
       else if (ch === "»") depth = i === 0 || text[i - 1] === "\n" ? Math.max(depth, 1) : Math.max(0, depth - 1);
-      if (/[.!?…]/.test(ch)) stopDepth = Math.max(stopDepth, depth);
+      if (/[.!?…]/.test(ch)) stopped = true;
       else if (ch === " ") {
-        if (stopDepth >= 2) out += GLUE;
-        stopDepth = -1;
-      } else if (!/[»”’)\]\u00A0\u202F]/.test(ch)) stopDepth = -1;
+        if (stopped && depth >= 2) out += GLUE;
+        stopped = false;
+      } else if (!/[»”’)\]\u00A0\u202F]/.test(ch)) stopped = false;
       out += ch;
     }
     return out;

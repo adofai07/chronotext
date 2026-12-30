@@ -45,8 +45,9 @@
 
 import { detectQuoteStyle, endsSentence } from "../../lib/chunker.mjs";
 import { sentenceEndFor } from "../../lib/corpus-rules.mjs";
+import { byScene } from "../../lib/scenes.mjs";
 import { loadAozora, parseAozora, splitScenes } from "./_aozora.mjs";
-import { NL, OPENS_QUOTATIVE, addedMarks, cutBefore, hide, itemParagraphs, layoutItems, markLayout, renderLayout } from "./_lines.mjs";
+import { OPENS_QUOTATIVE, addedMarks, cutBefore, hide, itemParagraphs, layoutItems, markLayout, renderLayout } from "./_lines.mjs";
 
 const ZIP = "https://www.aozora.gr.jp/cards/000035/files/1565_ruby_8220.zip";
 const SHA256 = "712a759c175c7341bb2916f747f95d0d900923b353d511001ad677b7411eabc8";
@@ -187,20 +188,16 @@ export default {
         const quoteStyle = detectQuoteStyle(all.flatMap((chapter) => chapter.scenes.flat()).join(""));
         const seen = new Map();
         const dropped = [];
-        const units = all.flatMap(({ label, scenes }) => {
-          let before = null; // the last passage of the scene before, as grouped
-          return scenes.flatMap((scene) => {
+        // Scene by scene; the first passage of each scene after the first opens after a hard break (byScene).
+        const units = all.flatMap(({ label, scenes }) =>
+          byScene(scenes, (scene) => {
             const pieces = cutBefore(scene, CUTS, seen);
             const passages = groupProse(pieces, { quoteStyle, onDrop: (t) => dropped.push(t) });
             if (dropped.length) return [];
             const marks = addedMarks(passages, pieces, "shayo");
-            // Across a scene break, a passage follows the one before as their paragraphs would: with a line break
-            // where either sets a line apart, else with nothing (the joiner).
-            const seam = before && (new RegExp(`${NL}$`).test(before) || passages[0].startsWith(NL)) ? "\n" : undefined;
-            before = passages.at(-1);
-            return renderUnits(passages, renderLayout).map((unit, i) => ({ section: label, ...unit, ...marks[i], ...(i === 0 && seam ? { joinBefore: seam } : {}) }));
-          });
-        });
+            return renderUnits(passages, renderLayout).map((unit, i) => ({ section: label, ...unit, ...marks[i] }));
+          }),
+        );
         const missed = CUTS.filter((opening) => seen.get(opening) !== 1);
         if (missed.length) throw new Error(`shayo: ${missed.length} cut(s) not found once, e.g. "${missed[0]}"`);
         // Every sentence now fits on a card, and every fragment finds a neighbour: nothing may be left out.

@@ -543,4 +543,17 @@ describe("김동인 단편선", () => {
     );
     expect(unbalanced).toEqual([]);
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["감방으로 돌아오게 되었다.", "저녁을 먹은 뒤에 더위에"], // 태형
+      ["젖은 그는 몸을 사시나무와 같이 떨었다.", "그는 몸을 일으켜"], // 이 잔을
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });

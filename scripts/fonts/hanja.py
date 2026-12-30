@@ -376,7 +376,7 @@ LATIN_BLOCKS = [
 # (U+0364–036F, the e, o and u over a vowel among them) and the Combining Diacritical Marks Supplement (U+1DC0–1DFF, the
 # r rotunda and s over a letter, the us and ur signs). Any other combining mark is drawn with its base letter, as in the
 # other works. They are written as code points here, as a mark alone in a comment would sit on the character before it.
-MEDIEVAL_MARKS = [(0x030B, 0x030B), (0x0364, 0x036F), (0x1DC0, 0x1DFF)]
+MEDIEVAL_MARKS = [(0x030B, 0x030B), (0x035C, 0x0362), (0x0364, 0x036F), (0x1DC0, 0x1DFF)]
 
 
 def download(file):

@@ -24,18 +24,20 @@
 // Typography only: the transcribers' _underscores_ for italics go and their "--" is the dash the print sets (—); where
 // the first book's .txt writes "oe" for the ligature (coeur, oeil, manoeuvre, Phoebé), the ebook's HTML, pinned by its
 // SHA-256, gives œ, and the module takes each word as the HTML spells it (restoreLigatures); French spacing is set at
-// load (frenchSpacing: U+202F before ; ! ? » and after «, U+00A0 before :), paragraph by paragraph and line by line,
-// in place of the transcription's unspaced marks. The π that Maston writes in chapter VII of the first book, which the
-// transcription spells "[Grec: p]", is the letter, as the ebook's HTML has it. The two formulas Barbicane writes in chapter IV of the second book,
-// which the transcription types in a notation of its own ("1/2(v^2 - v_{o}^2) = gr{r/x - …}"), are set as text with
-// the print's superscripts, subscript zero and minus signs, as the ebook's images of them show, and square brackets for
-// its braces, which no passage may keep ("1/2 (v² − v₀²) = gr [r/x − 1 + …]"). The print sets a quotation of several paragraphs in the old way, each paragraph reopening it with «
-// (the Gun-Club's circular, the letters of the Observatory of Cambridge, the telegram, Maston's and Ardan's speeches):
-// those marks become the » that carries a quotation on (the guillemet de suite), as French sets it now and as the
-// corpus reads it (REOPENED counts them in each book). Where the print's marks leave a quotation open or close one
-// twice, they are put right (ERRATA): by the fr.wikisource text of the first printing where it reads otherwise, else
-// where the print closes a quotation and the one inside it with one mark, or leaves the one inside open at the end of a
-// speech, by setting the one inside in “ ”, as French nests one, and closing both.
+// load (frenchSpacing: U+202F before ; ! ? » and after «, U+00A0 before :, and a space on each side of a dash, U+00A0
+// after one that opens a line or follows punctuation), paragraph by paragraph and line by line, in place of the
+// transcription's unspaced marks and of the dashes it runs together with the words on either side. The π that Maston
+// writes in chapter VII of the first book, which the transcription spells "[Grec: p]", is the letter, as the ebook's
+// HTML has it. The two formulas Barbicane writes in chapter IV of the second book, which the transcription types in a
+// notation of its own ("1/2(v^2 - v_{o}^2) = gr{r/x - …}"), are set as text with the print's superscripts, subscript
+// zero and minus signs, as the ebook's images of them show, and square brackets for its braces, which no passage may
+// keep ("1/2 (v² − v₀²) = gr [r/x − 1 + …]"). The print sets a quotation of several paragraphs in the old way, each
+// paragraph reopening it with « (the Gun-Club's circular, the letters of the Observatory of Cambridge, the telegram,
+// Maston's and Ardan's speeches): those marks become the » that carries a quotation on (the guillemet de suite), as
+// French sets it now and as the corpus reads it (REOPENED counts them in each book). Where the print's marks leave a
+// quotation open or close one twice, they are put right (ERRATA): by the fr.wikisource text of the first printing where
+// it reads otherwise, else, where the print closes a speech with the mark of a quotation it ends on, as it then did, by
+// putting in the speech's own.
 //
 // Set apart, on lines of their own as on the page (the line before each ends there, and the text after starts a new
 // line): in the first book, the Gun-Club's circular in chapter II, the letter of the Observatory of Cambridge in
@@ -157,13 +159,11 @@ export const BOOKS = [
     notation: [["[Grec: p]", "π"]],
     reopened: 49,
     errata: [
-      // Ardan's maxim at the meeting closes before the cheers, as in the 1868 printing; set in “ ”, as French nests
-      // a quotation inside another, since a passage ends on it inside his speech and two » in a row read as one.
-      ["pénétrera tous: «La distance est un vain mot, la distance n'existe pas!\n\n--Bien dit!", "pénétrera tous: “La distance est un vain mot, la distance n'existe pas!”\n\n--Bien dit!"],
-      // The word Ardan quotes from Reichenbach, on which a passage inside his speech ends, nested in the same way.
-      ["«animalisée.» Enfin", "“animalisée.” Enfin"],
-      // Arago's answer, which Ardan quotes, closes his speech with it.
-      ["Plutarque:--«C'est peut-être parce que\nça n'est pas vrai!»", "Plutarque:--“C'est peut-être parce que\nça n'est pas vrai!”»"],
+      // Ardan's maxim at the meeting closes before the cheers, as in the 1868 printing.
+      ["pénétrera tous: «La distance est un vain mot, la distance n'existe pas!\n\n--Bien dit!", "pénétrera tous: «La distance est un vain mot, la distance n'existe pas!»\n\n--Bien dit!"],
+      // Arago's answer, which Ardan quotes, ends his speech: the print closes both with one mark, as it then did, and
+      // the second is put in.
+      ["Plutarque:--«C'est peut-être parce que\nça n'est pas vrai!»", "Plutarque:--«C'est peut-être parce que\nça n'est pas vrai!»»"],
       // The cheers answer Ardan's speech, which is still open, as a line of the dialogue, as in the 1868 printing.
       ["«Hurrah! hurrah! pour Michel Ardan! s'écrièrent", "--Hurrah! hurrah! pour Michel Ardan! s'écrièrent"],
       // Ardan's wish to Nicholl closes at the end of the chapter, as in the 1868 printing.
@@ -219,9 +219,8 @@ export const BOOKS = [
     errata: [
       // Barbicane's cry, which both printings leave open, closes before his companions' cheer opens its own.
       ["impénétrable obscurité qui s'amasse entre la Terre et nous!\n", "impénétrable obscurité qui s'amasse entre la Terre et nous!»\n"],
-      // Toussenel's saying, which Ardan quotes, closes before Ardan calls Diane again, as in the 1872 printing; set in
-      // “ ”, as French nests a quotation inside another, since a passage ends on it inside his speech.
-      ["Toussenel: «Au commencement, Dieu créa l'homme, et, le\nvoyant si faible, il lui donna le chien! «Viens, Diane! viens ici!»", "Toussenel: “Au commencement, Dieu créa l'homme, et, le\nvoyant si faible, il lui donna le chien!” Viens, Diane! viens ici!»"],
+      // Toussenel's saying, which Ardan quotes, closes before Ardan calls Diane again, as in the 1872 printing.
+      ["Toussenel: «Au commencement, Dieu créa l'homme, et, le\nvoyant si faible, il lui donna le chien! «Viens, Diane! viens ici!»", "Toussenel: «Au commencement, Dieu créa l'homme, et, le\nvoyant si faible, il lui donna le chien!» Viens, Diane! viens ici!»"],
       // The dialogue on algebra closes before Ardan's definition of addition, as in the 1872 printing.
       ["—C'est déjà beau! répondit Michel Ardan", "—C'est déjà beau!» répondit Michel Ardan"],
       // The name of the Sea of Nectar closes, as in the 1872 printing.
@@ -232,8 +231,9 @@ export const BOOKS = [
       ["«Avez-vous jamais vu la Lune?» demandait", "«Avez-vous jamais vu la Lune? demandait"],
       // The fall closes after Ardan's "Diable!", as in the 1872 printing, not after Barbicane's line before it.
       ["—Vers la Terre!» répondit Barbicane.", "—Vers la Terre! répondit Barbicane."],
-      // Maston's discovery, the word he stresses, closes his speech with it.
-      ["par conséquent, «_il surnage!_»", "par conséquent, “_il surnage!_”»"],
+      // Maston's discovery, the words he stresses, ends his speech: the print closes both with one mark, as it then
+      // did, and the second is put in.
+      ["par conséquent, «_il surnage!_»", "par conséquent, «_il surnage!_»»"],
     ],
   },
 ];

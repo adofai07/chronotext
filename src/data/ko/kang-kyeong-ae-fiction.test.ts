@@ -350,4 +350,16 @@ describe("kang-kyeong-ae-fiction", () => {
     expect(texts.filter((t) => t.includes("×")).length).toBeGreaterThan(5);
     expect(passagesOf("지하촌").join(" ")).toContain("〈고것 어떡허나.〉");
   });
+
+  it("keeps the passages on either side of a scene break apart, whatever a review would join", () => {
+    // The passage after a scene break opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs), which no merge
+    // crosses: the last words before these breaks and the first after them stay in passages of their own.
+    for (const [before, after] of [
+      ["비로소 안심하고……", "……한숨 끝에 탄식하였다."], // 제6장 밀수입
+    ]) {
+      expect(texts.filter((text) => text.includes(before)), before).toHaveLength(1);
+      expect(texts.filter((text) => text.includes(after)), after).toHaveLength(1);
+      expect(texts.some((text) => text.includes(before) && text.includes(after)), `${before} | ${after}`).toBe(false);
+    }
+  });
 });
