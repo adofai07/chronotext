@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  // Where class names are written: the app's source. The tests and the generated catalog hold none, only book
+  // text, and scanning their megabytes slowed every style rebuild in development.
+  content: ["./index.html", "./src/**/*.{ts,tsx}", "!./src/**/*.test.ts", "!./src/data/catalog.ts"],
   darkMode: ["class", '[data-theme="dark"]'],
   theme: {
     borderRadius: { none: "0px", DEFAULT: "0px" },
