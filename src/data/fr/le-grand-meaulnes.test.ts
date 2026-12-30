@@ -159,7 +159,9 @@ describe("Le Grand Meaulnes (le-grand-meaulnes)", () => {
 
   it("ends every passage on a sentence but the dedication, with French spacing and its quotation marks paired", async () => {
     const { UNREAD_SUITES } = await load<Module>(`../../../scripts/works/fr/${ID}.mjs`);
-    expect(texts.filter((text) => quotesUnpaired(text, "fr"))).toEqual(Array(UNREAD_SUITES).fill(WELLINGTON));
+    // The guillemet de suite before an ellipsis ("» ... Wellington") is read as one, by grouping and the corpus rules.
+    expect(texts.filter((text) => /(?:^| )»\u202F[.…]/.test(text))).toEqual(Array(UNREAD_SUITES).fill(WELLINGTON));
+    expect(texts.filter((text) => quotesUnpaired(text, "fr"))).toEqual([]);
     // No passage opens on an empty quotation (« »): a guillemet de suite takes no « before it.
     expect(all).not.toMatch(/«[\s\u202F]*»/);
     for (const text of texts) {

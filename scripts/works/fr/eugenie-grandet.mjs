@@ -33,9 +33,9 @@
 // ta…, en signant: / »Votre dévoué cousin,"; Eugénie's words as she reads des Grassins's letter, "—Un mois! se dit
 // Eugénie…"). Each such interlude (INTERLUDES) shares its passage with the quoted sentences on either side of it, so
 // that no passage opens or closes it with a guillemet as quoted words. Two of des Grassins's paragraphs open with a
-// guillemet de suite before the dots of words left out ("»..... Il m'a fallu"), which the corpus rules read as a
-// closing mark (continuesAngle in scripts/lib/chunker.mjs knows a guillemet de suite by the word after it): the two
-// passages that hold them look unpaired to those rules, as the print sets them.
+// guillemet de suite before the dots of words left out ("»..... Il m'a fallu"), which grouping and the corpus rules
+// read as one (continuesAngle in scripts/lib/chunker.mjs knows a guillemet de suite by the word, or the dots, after
+// it), as the print sets them.
 //
 // Sections: the dedication ("Dédicace"), then the novel, which has no divisions in this edition (Balzac took out the
 // chapter titles of the earlier editions): each passage is cited by the stage of the novel it falls in, its passages in

@@ -134,10 +134,9 @@ describe("Eugénie Grandet (eugenie-grandet)", () => {
       expect(spacingFault(text, "fr"), text).toBeNull();
     }
     // The two passages of des Grassins's letter that hold a guillemet de suite before the dots of words left out
-    // ("»..... Il m'a fallu"), which the corpus rules read as closing the quotation, are the only ones that look unpaired.
-    const unpaired = texts.filter((text) => quotesUnpaired(text, "fr"));
-    expect(unpaired).toHaveLength(2);
-    for (const text of unpaired) expect(text, text).toMatch(/ »\u202F\.\.\.\.\. /);
+    // ("»..... Il m'a fallu") read as paired: the corpus rules know a guillemet de suite before the dots too.
+    expect(texts.filter((text) => / »\u202F\.\.\.\.\. /.test(text))).toHaveLength(2);
+    expect(texts.filter((text) => quotesUnpaired(text, "fr"))).toEqual([]);
   });
 
   it.skipIf(!existsSync(FILE))("keeps every letter of the dedication and the novel, in order", async () => {

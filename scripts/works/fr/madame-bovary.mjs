@@ -86,15 +86,6 @@ const GLUE = "\u2060";
 const PAUSE = "\u2015";
 /** U+001F UNIT SEPARATOR, where two paragraphs meet in the text the passages are read back against. */
 const SEAM = "\u001F";
-/**
- * U+02BF MODIFIER LETTER LEFT HALF RING, put after the space of a guillemet de suite the print sets before the dots of
- * words left out ("» ... Maintenant") while the text is grouped: groupCut knows a guillemet de suite by the word or
- * opening mark after it (continuesAngle in scripts/lib/chunker.mjs), and would read this one as closing the quotation
- * and reopen it before it. Taken out again after grouping.
- */
-const SUITE = "\u02BF";
-/** A guillemet de suite before dots: at a paragraph's or a line's start, or after the space lines are joined with. */
-const SUITE_BEFORE_DOTS = /(^|[\n ])»([\u00A0\u202F])(?=[.…])/g;
 /** A stop with any closing marks, before the space or line break and the rest of the text. */
 const STOP = /([.!?…]+(?:[\u00A0\u202F]?[»”’)\]])*)([ \n])(?=\S)/g;
 /** A text that ends a sentence: a stop and any closing marks. */
@@ -315,8 +306,8 @@ export function carryQuotations(paragraphs, section, { continues = [], closeBefo
 /**
  * The quotations of a French passage: how many are open at its end (`depth`), and how many it closes that it never
  * opened (`unopened`), a guillemet de suite carrying one on (continuesAngle). So is a » at an index in `suites`, whatever
- * follows it: the text has it at the start of a paragraph or a line, as before the dots of words left out ("» ...
- * Maintenant"), where continuesAngle looks for a word.
+ * follows it: the text has it at the start of a paragraph or a line, where continuesAngle looks for what a guillemet de
+ * suite is set before (a word, a mark that opens one, or the dots of words left out: "» ... Maintenant").
  */
 function quoteState(text, suites = new Set()) {
   let depth = 0;
@@ -338,8 +329,7 @@ function quoteState(text, suites = new Set()) {
  * guillemets grouping sets where it cuts a quotation: a « at its start and a » at its end, given the narrow no-break
  * space French sets inside them and recorded as `opens` and `closes`. A passage that opens on a guillemet de suite
  * takes no « before it, which would read as an empty quotation (« » Les Cieux…): the de suite carries the quotation
- * on, as in the print, even before the dots of words left out (» ... Maintenant), which the corpus checks read as a
- * closing mark.
+ * on, as in the print, even before the dots of words left out (» ... Maintenant).
  */
 function readBack(passages, paragraphs, { id, section, first }) {
   const source = paragraphs.map(({ text }) => text).join(SEAM);
@@ -465,10 +455,9 @@ function groupScene(paragraphs, helpers, { id, section, first }) {
     if (pending === null) texts.push(grouped);
   }
   if (pending !== null) texts.push(pending);
-  const marked = texts.map((text) => text.replace(SUITE_BEFORE_DOTS, `$1»$2${SUITE}`));
-  const passages = groupCut(marked, helpers, { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop });
+  const passages = groupCut(texts, helpers, { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop });
   return readBack(
-    passages.map((passage) => passage.replaceAll(GLUE, "").replaceAll(PAUSE, "—").replaceAll(SUITE, "")),
+    passages.map((passage) => passage.replaceAll(GLUE, "").replaceAll(PAUSE, "—")),
     paragraphs,
     { id, section, first },
   ).map((unit) => ({ section, ...unit }));

@@ -175,8 +175,11 @@ export const continuesAngle = (text, i, lang = "es") => {
   return opensLine(i) || (/[—–]/.test(text[i - 1] ?? "") && (opensLine(i - 1) || /[.!?…]/.test(text[i - 2] ?? "")));
 };
 
-/** What a French guillemet de suite is set before, behind its space: a word, or a mark that opens one. */
-const FR_SUITE_BEFORE = /[\p{L}\p{N}«“"‘(\[—–]/u;
+/**
+ * What a French guillemet de suite is set before, behind its space: a word, a mark that opens one, or the dots that
+ * stand for words left out ("» ... Maintenant", "» … Il m'a fallu").
+ */
+const FR_SUITE_BEFORE = /[\p{L}\p{N}«“"‘(\[—–.…]/u;
 
 /**
  * True when the » at `i` in French `text` is a guillemet de suite rather than a closing mark: the » that carries a

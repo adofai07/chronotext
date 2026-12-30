@@ -173,6 +173,33 @@
     "bytes": 348260
   },
   {
+    "id": "also-sprach-zarathustra",
+    "title": "Also sprach Zarathustra",
+    "englishTitle": "Thus Spoke Zarathustra",
+    "language": "de",
+    "author": "Friedrich Nietzsche",
+    "category": "plays-epics",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1883–1885",
+    "description": "Zarathustra steigt nach zehn Jahren der Einsamkeit von seinem Berg herab, lehrt den Übermenschen, den Willen zur Macht und die ewige Wiederkunft, zieht sich in seine Höhle zurück und empfängt dort zuletzt die höheren Menschen.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/nietzsche_zarathustra01_1883"
+    },
+    "passageCount": 2764,
+    "unitCount": 2777,
+    "bookCount": 4,
+    "books": [
+      "Erster Theil",
+      "Zweiter Theil",
+      "Dritter Theil",
+      "Vierter und letzter Theil"
+    ],
+    "file": "books/also-sprach-zarathustra.json",
+    "bytes": 565358
+  },
+  {
     "id": "anna-karenina",
     "title": "Anna Karenina",
     "language": "en",
@@ -228,6 +255,26 @@
     ],
     "file": "books/around-the-world-in-eighty-days.json",
     "bytes": 379475
+  },
+  {
+    "id": "au-bonheur-des-dames",
+    "title": "Au Bonheur des Dames",
+    "englishTitle": "The Ladies' Paradise",
+    "language": "fr",
+    "author": "Émile Zola",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1883",
+    "description": "Arrivée de Valognes avec ses deux frères, Denise Baudu devient vendeuse au Bonheur des Dames, le grand magasin d'Octave Mouret qui ruine le petit commerce du quartier, et finit par accepter la main de son patron.",
+    "passageCount": 3920,
+    "unitCount": 3920,
+    "bookCount": 1,
+    "books": [
+      "Au Bonheur des Dames"
+    ],
+    "file": "books/au-bonheur-des-dames.json",
+    "bytes": 1009446
   },
   {
     "id": "aus-dem-leben-eines-taugenichts",
@@ -492,6 +539,26 @@
     "bytes": 14193
   },
   {
+    "id": "cinq-semaines-en-ballon",
+    "title": "Cinq semaines en ballon",
+    "englishTitle": "Five Weeks in a Balloon",
+    "language": "fr",
+    "author": "Jules Verne",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1863",
+    "description": "Le docteur Samuel Fergusson, son ami Dick Kennedy et son domestique Joe traversent l'Afrique d'est en ouest à bord du Victoria, un ballon dont le docteur règle l'altitude sans perdre de gaz.",
+    "passageCount": 2209,
+    "unitCount": 2209,
+    "bookCount": 1,
+    "books": [
+      "Cinq semaines en ballon"
+    ],
+    "file": "books/cinq-semaines-en-ballon.json",
+    "bytes": 540857
+  },
+  {
     "id": "claude-constitution",
     "title": "Claude's Constitution",
     "language": "en",
@@ -753,6 +820,26 @@
     "bytes": 138835
   },
   {
+    "id": "das-schloss",
+    "title": "Das Schloß",
+    "englishTitle": "The Castle",
+    "language": "de",
+    "author": "Franz Kafka",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1926",
+    "description": "Der Landvermesser K. kommt in ein verschneites Dorf unter dem Schloss des Grafen Westwest, das ihn gerufen haben soll, und sucht vergeblich zu den Herren des Schlosses vorzudringen und im Dorf Fuß zu fassen, während er mit der Schankmagd Frieda zusammenlebt und die Geschichte der geächteten Familie des Boten Barnabas erfährt.",
+    "passageCount": 1717,
+    "unitCount": 1717,
+    "bookCount": 1,
+    "books": [
+      "Das Schloß"
+    ],
+    "file": "books/das-schloss.json",
+    "bytes": 577038
+  },
+  {
     "id": "de-la-democratie-en-amerique",
     "title": "De la démocratie en Amérique",
     "englishTitle": "Democracy in America",
@@ -964,6 +1051,30 @@
     "bytes": 252492
   },
   {
+    "id": "der-stechlin",
+    "title": "Der Stechlin",
+    "englishTitle": "The Stechlin",
+    "language": "de",
+    "author": "Theodor Fontane",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1898",
+    "description": "Der alte Major Dubslav von Stechlin plaudert auf seinem märkischen Schloss am See, der bei großen Erschütterungen der Welt aufsprudelt, mit Gästen und Nachbarn über alte und neue Zeit, verliert die Reichstagswahl an einen Sozialdemokraten und stirbt, nachdem sein Sohn Woldemar Armgard von Barby geheiratet hat.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/fontane_stechlin_1899"
+    },
+    "passageCount": 2805,
+    "unitCount": 2805,
+    "bookCount": 1,
+    "books": [
+      "Der Stechlin"
+    ],
+    "file": "books/der-stechlin.json",
+    "bytes": 853522
+  },
+  {
     "id": "der-zerbrochne-krug",
     "title": "Der zerbrochne Krug",
     "englishTitle": "The Broken Jug",
@@ -986,6 +1097,26 @@
     ],
     "file": "books/der-zerbrochne-krug.json",
     "bytes": 106893
+  },
+  {
+    "id": "deutschland-ein-wintermaerchen",
+    "title": "Deutschland. Ein Wintermärchen",
+    "englishTitle": "Germany. A Winter's Tale",
+    "language": "de",
+    "author": "Heinrich Heine",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1844",
+    "description": "Im November 1843 reist der Dichter aus dem Pariser Exil über Aachen, Köln und den Teutoburger Wald nach Hamburg, spottet über Preußen, Zensur und Kirche, träumt im Kyffhäuser vom Kaiser Rotbart und schaut am Ende im Nachtstuhl der Göttin Hammonia die Zukunft Deutschlands.",
+    "passageCount": 323,
+    "unitCount": 323,
+    "bookCount": 1,
+    "books": [
+      "Deutschland. Ein Wintermärchen"
+    ],
+    "file": "books/deutschland-ein-wintermaerchen.json",
+    "bytes": 82250
   },
   {
     "id": "diario-de-a-bordo",
@@ -1032,6 +1163,26 @@
     ],
     "file": "books/die-elixiere-des-teufels.json",
     "bytes": 730319
+  },
+  {
+    "id": "die-entstehung-der-kontinente-und-ozeane",
+    "title": "Die Entstehung der Kontinente und Ozeane",
+    "englishTitle": "The Origin of Continents and Oceans",
+    "language": "de",
+    "author": "Alfred Wegener",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1915",
+    "description": "Wegener begründet aus Geodäsie, Geophysik, Geologie, Paläontologie und Paläoklima, dass die Kontinente als leichtere Schollen im schwereren Sima schwimmen und sich seit dem Zerfall einer einstigen Landmasse verschoben haben, und fragt nach den verschiebenden Kräften.",
+    "passageCount": 1657,
+    "unitCount": 1657,
+    "bookCount": 1,
+    "books": [
+      "Die Entstehung der Kontinente und Ozeane"
+    ],
+    "file": "books/die-entstehung-der-kontinente-und-ozeane.json",
+    "bytes": 471238
   },
   {
     "id": "die-leiden-des-jungen-werthers",
@@ -1104,6 +1255,26 @@
     ],
     "file": "books/die-schwarze-spinne.json",
     "bytes": 193529
+  },
+  {
+    "id": "die-waffen-nieder",
+    "title": "Die Waffen nieder!",
+    "englishTitle": "Lay Down Your Arms",
+    "language": "de",
+    "author": "Bertha von Suttner",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1889",
+    "description": "Aus ihren roten Heften erzählt die Generalstochter Martha, wie sie ihren ersten Mann im Krieg von 1859 verliert, mit ihrem zweiten, Friedrich Tilling, die Kriege von 1864, 1866 und 1870 durchlebt und zur Gegnerin des Krieges wird, bis Friedrich im belagerten Paris als vermeintlicher Spion erschossen wird.",
+    "passageCount": 3278,
+    "unitCount": 3278,
+    "bookCount": 1,
+    "books": [
+      "Die Waffen nieder!"
+    ],
+    "file": "books/die-waffen-nieder.json",
+    "bytes": 930215
   },
   {
     "id": "die-wahlverwandtschaften",
@@ -1230,6 +1401,73 @@
     ],
     "file": "books/dracula.json",
     "bytes": 869530
+  },
+  {
+    "id": "effi-briest",
+    "title": "Effi Briest",
+    "englishTitle": "Effi Briest",
+    "language": "de",
+    "author": "Theodor Fontane",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1895",
+    "description": "Die siebzehnjährige Effi heiratet den viel älteren Baron von Innstetten, langweilt sich im pommerschen Kessin und hat eine Affäre mit Major Crampas, die Innstetten Jahre später durch alte Briefe entdeckt, worauf er Crampas im Duell tötet und Effi verstößt.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/fontane_briest_1896"
+    },
+    "passageCount": 2162,
+    "unitCount": 2162,
+    "bookCount": 1,
+    "books": [
+      "Effi Briest"
+    ],
+    "file": "books/effi-briest.json",
+    "bytes": 636385
+  },
+  {
+    "id": "ein-hungerkuenstler",
+    "title": "Ein Hungerkünstler",
+    "englishTitle": "A Hunger Artist",
+    "language": "de",
+    "author": "Franz Kafka",
+    "category": "series-canons",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1924",
+    "description": "Kafkas letztes Buch, vier Geschichten von Künstlern und ihrem Publikum: der Trapezkünstler, der sein Trapez nicht mehr verlassen will, die kleine Frau, die sich über den Erzähler ärgert, der Hungerkünstler, an dessen Käfig niemand mehr stehen bleibt, und die Sängerin Josefine im Volk der Mäuse.",
+    "passageCount": 294,
+    "unitCount": 294,
+    "bookCount": 4,
+    "books": [
+      "Erstes Leid",
+      "Eine kleine Frau",
+      "Ein Hungerkünstler",
+      "Josefine, die Sängerin oder das Volk der Mäuse"
+    ],
+    "file": "books/ein-hungerkuenstler.json",
+    "bytes": 90089
+  },
+  {
+    "id": "ulenspiegel",
+    "title": "Ein kurtzweilig lesen von Dyl Vlenspiegel",
+    "englishTitle": "Till Eulenspiegel",
+    "language": "de",
+    "author": "Anonym",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1515",
+    "description": "Die Streiche des Bauernsohns Till Eulenspiegel aus Kneitlingen, der die Worte der Leute beim Wort nimmt und als Bäckerknecht, Schmied, Schuster, Arzt und Narr Bürger, Bauern, Fürsten und Pfaffen narrt, bis er in Mölln stirbt und stehend begraben wird, im Straßburger Druck von 1515.",
+    "passageCount": 1022,
+    "unitCount": 1022,
+    "bookCount": 1,
+    "books": [
+      "Ein kurtzweilig lesen von Dyl Vlenspiegel"
+    ],
+    "file": "books/ulenspiegel.json",
+    "bytes": 288982
   },
   {
     "id": "el-burlador-de-sevilla",
@@ -1620,6 +1858,26 @@
     "bytes": 433897
   },
   {
+    "id": "fraeulein-else",
+    "title": "Fräulein Else",
+    "englishTitle": "Fräulein Else",
+    "language": "de",
+    "author": "Arthur Schnitzler",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1924",
+    "description": "Die neunzehnjährige Else soll in einem Hotel in San Martino den Kunsthändler Dorsday um das Geld für ihren verschuldeten Vater bitten, und als er verlangt, sie dafür nackt zu sehen, entblößt sie sich vor allen im Musiksalon des Hotels und nimmt Veronal, ganz in ihrem inneren Monolog erzählt.",
+    "passageCount": 846,
+    "unitCount": 846,
+    "bookCount": 1,
+    "books": [
+      "Fräulein Else"
+    ],
+    "file": "books/fraeulein-else.json",
+    "bytes": 159450
+  },
+  {
     "id": "fuenteovejuna",
     "title": "Fuenteovejuna",
     "englishTitle": "Fuenteovejuna",
@@ -1638,6 +1896,71 @@
     ],
     "file": "books/fuenteovejuna.json",
     "bytes": 82798
+  },
+  {
+    "id": "gedanken-und-erinnerungen",
+    "title": "Gedanken und Erinnerungen",
+    "englishTitle": "Thoughts and Reminiscences",
+    "language": "de",
+    "author": "Otto von Bismarck",
+    "category": "memoirs-letters",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1898",
+    "description": "Bismarck blickt vom jungen Landjunker über die Revolution von 1848, die Gesandtenjahre in Frankfurt, Petersburg und Paris und die Kriege von 1864 bis 1871 auf seine Politik bis zum Tod Kaiser Friedrichs III. zurück, in den zwei Bänden, die nach seinem Tod 1898 erschienen.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/bismarck_erinnerungen01_1898"
+    },
+    "passageCount": 4443,
+    "unitCount": 4443,
+    "bookCount": 2,
+    "books": [
+      "Erster Band",
+      "Zweiter Band"
+    ],
+    "file": "books/gedanken-und-erinnerungen.json",
+    "bytes": 1362710
+  },
+  {
+    "id": "germinal",
+    "title": "Germinal",
+    "englishTitle": "Germinal",
+    "language": "fr",
+    "author": "Émile Zola",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1885",
+    "description": "Embauché au Voreux, la fosse de Montsou, le machineur Étienne Lantier partage la misère des Maheu, mène la grève des mineurs contre la Compagnie et réchappe de la mine noyée où meurt Catherine.",
+    "passageCount": 4350,
+    "unitCount": 4350,
+    "bookCount": 1,
+    "books": [
+      "Germinal"
+    ],
+    "file": "books/germinal.json",
+    "bytes": 1114975
+  },
+  {
+    "id": "geschichte-des-dreissigjaehrigen-kriegs",
+    "title": "Geschichte des dreyßigjährigen Kriegs",
+    "englishTitle": "History of the Thirty Years' War",
+    "language": "de",
+    "author": "Friedrich Schiller",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1790–1792",
+    "description": "Schiller erzählt den Krieg vom Prager Fenstersturz und der Schlacht am Weißen Berg über Gustav Adolfs Siegeszug bis zu seinem Tod bei Lützen, von Wallensteins Aufstieg und Ermordung in Eger bis zum Westfälischen Frieden, in den fünf Büchern seines Damenkalenders.",
+    "passageCount": 3520,
+    "unitCount": 3520,
+    "bookCount": 1,
+    "books": [
+      "Geschichte des dreyßigjährigen Kriegs"
+    ],
+    "file": "books/geschichte-des-dreissigjaehrigen-kriegs.json",
+    "bytes": 948827
   },
   {
     "id": "gespraeche-mit-goethe",
@@ -1786,6 +2109,30 @@
     "bytes": 16698
   },
   {
+    "id": "heidi",
+    "title": "Heidis Lehr- und Wanderjahre",
+    "englishTitle": "Heidi",
+    "language": "de",
+    "author": "Johanna Spyri",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1880",
+    "description": "Die verwaiste Heidi wächst beim grimmigen Alm-Oehi in den Bündner Bergen auf, hütet mit dem Geißenpeter die Ziegen, wird als Gespielin der gelähmten Klara nach Frankfurt geholt und kehrt, krank vor Heimweh, auf die Alm zurück.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/spyri_heidi_1880"
+    },
+    "passageCount": 1173,
+    "unitCount": 1173,
+    "bookCount": 1,
+    "books": [
+      "Heidis Lehr- und Wanderjahre"
+    ],
+    "file": "books/heidi.json",
+    "bytes": 330612
+  },
+  {
     "id": "heinrich-von-ofterdingen",
     "title": "Heinrich von Ofterdingen",
     "englishTitle": "Henry von Ofterdingen",
@@ -1916,6 +2263,30 @@
     ],
     "file": "books/iphigenie-auf-tauris.json",
     "bytes": 101290
+  },
+  {
+    "id": "irrungen-wirrungen",
+    "title": "Irrungen, Wirrungen",
+    "englishTitle": "Delusions, Confusions",
+    "language": "de",
+    "author": "Theodor Fontane",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1888",
+    "description": "Der adlige Offizier Botho von Rienäcker und die Plätterin Lene Nimptsch erleben einen glücklichen Sommer, bis Botho auf Drängen seiner verschuldeten Familie die reiche Cousine Käthe heiratet und Lene einen Älteren aus ihrem Stand nimmt.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/fontane_irrungen_1888"
+    },
+    "passageCount": 1174,
+    "unitCount": 1174,
+    "bookCount": 1,
+    "books": [
+      "Irrungen, Wirrungen"
+    ],
+    "file": "books/irrungen-wirrungen.json",
+    "bytes": 341587
   },
   {
     "id": "jack-and-the-beanstalk",
@@ -2053,7 +2424,7 @@
       "Tome neuvième"
     ],
     "file": "books/journal-des-goncourt.json",
-    "bytes": 4243079
+    "bytes": 4243081
   },
   {
     "id": "kabale-und-liebe",
@@ -2080,6 +2451,27 @@
     "bytes": 185943
   },
   {
+    "id": "kinder-und-hausmaerchen",
+    "title": "Kinder- und Hausmärchen",
+    "englishTitle": "Grimms' Fairy Tales",
+    "language": "de",
+    "author": "Jacob und Wilhelm Grimm",
+    "category": "fairy-tales-kids",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1812–1815",
+    "description": "Vom Froschkönig bis zum goldenen Schlüssel die zweihundert Märchen der Brüder Grimm in ihrer letzten Ausgabe, mit Rotkäppchen, Hänsel und Gretel, Aschenputtel, Rumpelstilzchen und Schneewittchen, den Mundartmärchen und den zehn Kinderlegenden.",
+    "passageCount": 5860,
+    "unitCount": 5882,
+    "bookCount": 2,
+    "books": [
+      "Erster Band",
+      "Zweiter Band"
+    ],
+    "file": "books/kinder-und-hausmaerchen.json",
+    "bytes": 1630725
+  },
+  {
     "id": "king-lear",
     "title": "King Lear",
     "language": "en",
@@ -2097,6 +2489,30 @@
     ],
     "file": "books/king-lear.json",
     "bytes": 155582
+  },
+  {
+    "id": "kritik-der-reinen-vernunft",
+    "title": "Kritik der reinen Vernunft",
+    "englishTitle": "Critique of Pure Reason",
+    "language": "de",
+    "author": "Immanuel Kant",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1781",
+    "description": "Kant fragt, wie synthetische Urteile a priori möglich sind, findet in Raum und Zeit die Formen der Anschauung und in den Kategorien die des Verstandes, und zeigt, wie sich die Vernunft in Paralogismen, Antinomien und Gottesbeweisen verstrickt, wo sie die Grenzen möglicher Erfahrung überschreitet.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/kant_rvernunft_1781"
+    },
+    "passageCount": 3851,
+    "unitCount": 3851,
+    "bookCount": 1,
+    "books": [
+      "Critik der reinen Vernunft"
+    ],
+    "file": "books/kritik-der-reinen-vernunft.json",
+    "bytes": 1240434
   },
   {
     "id": "l-ancien-regime-et-la-revolution",
@@ -2117,6 +2533,26 @@
     ],
     "file": "books/l-ancien-regime-et-la-revolution.json",
     "bytes": 491003
+  },
+  {
+    "id": "l-assommoir",
+    "title": "L'Assommoir",
+    "englishTitle": "The Drinking Den",
+    "language": "fr",
+    "author": "Émile Zola",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1877",
+    "description": "Abandonnée par Lantier dans un garni du boulevard de la Chapelle, la blanchisseuse Gervaise épouse le zingueur Coupeau, ouvre sa boutique rue de la Goutte-d'Or, puis sombre avec lui dans l'alcool de l'Assommoir du père Colombe et meurt de misère.",
+    "passageCount": 4007,
+    "unitCount": 4007,
+    "bookCount": 1,
+    "books": [
+      "L'Assommoir"
+    ],
+    "file": "books/l-assommoir.json",
+    "bytes": 1053438
   },
   {
     "id": "l-education-sentimentale",
@@ -2179,6 +2615,26 @@
     "bytes": 541995
   },
   {
+    "id": "l-ile-mysterieuse",
+    "title": "L'Île mystérieuse",
+    "englishTitle": "The Mysterious Island",
+    "language": "fr",
+    "author": "Jules Verne",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1874–1875",
+    "description": "Échappés de Richmond en ballon pendant la guerre de Sécession, l'ingénieur Cyrus Smith et quatre compagnons échouent sur une île du Pacifique, la colonisent et y sentent veiller une présence secrète.",
+    "passageCount": 5472,
+    "unitCount": 5472,
+    "bookCount": 1,
+    "books": [
+      "L'Île mystérieuse"
+    ],
+    "file": "books/l-ile-mysterieuse.json",
+    "bytes": 1353387
+  },
+  {
     "id": "l-immoraliste",
     "title": "L'Immoraliste",
     "englishTitle": "The Immoralist",
@@ -2197,6 +2653,26 @@
     ],
     "file": "books/l-immoraliste.json",
     "bytes": 254163
+  },
+  {
+    "id": "la-bete-humaine",
+    "title": "La Bête humaine",
+    "englishTitle": "The Beast Within",
+    "language": "fr",
+    "author": "Émile Zola",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1890",
+    "description": "Mécanicien de la Lison sur la ligne du Havre, Jacques Lantier, que hante une folie héréditaire du meurtre, devient l'amant de Séverine, complice de son mari Roubaud dans l'assassinat du président Grandmorin, et finit par la poignarder.",
+    "passageCount": 3224,
+    "unitCount": 3224,
+    "bookCount": 1,
+    "books": [
+      "La Bête humaine"
+    ],
+    "file": "books/la-bete-humaine.json",
+    "bytes": 844701
   },
   {
     "id": "la-celestina",
@@ -2219,6 +2695,26 @@
     "bytes": 402090
   },
   {
+    "id": "la-chartreuse-de-parme",
+    "title": "La Chartreuse de Parme",
+    "englishTitle": "The Charterhouse of Parma",
+    "language": "fr",
+    "author": "Stendhal",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1839",
+    "description": "Fabrice del Dongo erre à Waterloo sans comprendre la bataille, puis, protégé à la cour de Parme par sa tante la duchesse Sanseverina et le comte Mosca, s'éprend dans la tour Farnèse de Clélia Conti, la fille de son geôlier.",
+    "passageCount": 4277,
+    "unitCount": 4277,
+    "bookCount": 1,
+    "books": [
+      "La Chartreuse de Parme"
+    ],
+    "file": "books/la-chartreuse-de-parme.json",
+    "bytes": 1173934
+  },
+  {
     "id": "la-cousine-bette",
     "title": "La Cousine Bette",
     "englishTitle": "Cousin Bette",
@@ -2237,6 +2733,26 @@
     ],
     "file": "books/la-cousine-bette.json",
     "bytes": 963593
+  },
+  {
+    "id": "la-debacle",
+    "title": "La Débâcle",
+    "englishTitle": "The Debacle",
+    "language": "fr",
+    "author": "Émile Zola",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1892",
+    "description": "Du camp de Mulhouse au désastre de Sedan, puis à la Commune, le caporal Jean Macquart et le volontaire Maurice Levasseur traversent ensemble la guerre de 1870, jusqu'à ce que Jean, dans l'armée de Versailles, blesse à mort son ami sur une barricade.",
+    "passageCount": 4827,
+    "unitCount": 4827,
+    "bookCount": 1,
+    "books": [
+      "La Débâcle"
+    ],
+    "file": "books/la-debacle.json",
+    "bytes": 1265863
   },
   {
     "id": "la-edad-de-oro",
@@ -2390,6 +2906,26 @@
     "bytes": 1868870
   },
   {
+    "id": "la-reine-margot",
+    "title": "La Reine Margot",
+    "englishTitle": "Queen Margot (Marguerite de Valois)",
+    "language": "fr",
+    "author": "Alexandre Dumas",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1845",
+    "description": "Des noces de Marguerite de Valois et d'Henri de Navarre à la Saint-Barthélemy et à la mort de Charles IX, la reine Margot, son amant La Mole et son ami Coconnas pris dans les complots de Catherine de Médicis.",
+    "passageCount": 5619,
+    "unitCount": 5619,
+    "bookCount": 1,
+    "books": [
+      "La Reine Margot"
+    ],
+    "file": "books/la-reine-margot.json",
+    "bytes": 1346861
+  },
+  {
     "id": "la-religieuse",
     "title": "La Religieuse",
     "englishTitle": "The Nun",
@@ -2495,6 +3031,26 @@
     "bytes": 4328806
   },
   {
+    "id": "la-tulipe-noire",
+    "title": "La Tulipe noire",
+    "englishTitle": "The Black Tulip",
+    "language": "fr",
+    "author": "Alexandre Dumas",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1850",
+    "description": "Dans la Hollande de 1672, au lendemain du massacre des frères de Witt, le tulipier Cornélius van Baerle, jeté en prison à Lœvestein, fait fleurir avec Rosa, la fille du geôlier, la tulipe noire que lui dispute l'envieux Boxtel.",
+    "passageCount": 1928,
+    "unitCount": 1928,
+    "bookCount": 1,
+    "books": [
+      "La Tulipe noire"
+    ],
+    "file": "books/la-tulipe-noire.json",
+    "bytes": 473207
+  },
+  {
     "id": "la-verite-en-marche",
     "title": "La Vérité en marche",
     "englishTitle": "The Truth on the March (J'accuse…!)",
@@ -2594,6 +3150,26 @@
     ],
     "file": "books/le-colonel-chabert.json",
     "bytes": 151599
+  },
+  {
+    "id": "le-comte-de-monte-cristo",
+    "title": "Le Comte de Monte-Cristo",
+    "englishTitle": "The Count of Monte Cristo",
+    "language": "fr",
+    "author": "Alexandre Dumas",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1844–1846",
+    "description": "Trahi le jour de ses fiançailles et jeté au château d'If, le marin Edmond Dantès s'évade au bout de quatorze ans, s'empare du trésor que lui a révélé l'abbé Faria et revient sous le nom de comte de Monte-Cristo se venger de Fernand, de Danglars et de Villefort.",
+    "passageCount": 12656,
+    "unitCount": 12658,
+    "bookCount": 1,
+    "books": [
+      "Le Comte de Monte-Cristo"
+    ],
+    "file": "books/le-comte-de-monte-cristo.json",
+    "bytes": 3141557
   },
   {
     "id": "le-cousin-pons",
@@ -2758,6 +3334,46 @@
     "bytes": 459242
   },
   {
+    "id": "le-ventre-de-paris",
+    "title": "Le Ventre de Paris",
+    "englishTitle": "The Belly of Paris",
+    "language": "fr",
+    "author": "Émile Zola",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1873",
+    "description": "Évadé du bagne de Cayenne, Florent revient à Paris chez son frère Quenu, charcutier prospère au bord des Halles, se fait inspecteur à la marée et complote contre l'Empire, jusqu'à ce que sa belle-sœur, la belle Lisa, le dénonce.",
+    "passageCount": 2781,
+    "unitCount": 2781,
+    "bookCount": 1,
+    "books": [
+      "Le Ventre de Paris"
+    ],
+    "file": "books/le-ventre-de-paris.json",
+    "bytes": 738294
+  },
+  {
+    "id": "le-vicomte-de-bragelonne",
+    "title": "Le Vicomte de Bragelonne",
+    "englishTitle": "The Vicomte of Bragelonne (Ten Years Later; The Man in the Iron Mask)",
+    "language": "fr",
+    "author": "Alexandre Dumas",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1848–1850",
+    "description": "De la restauration de Charles II à la mort de d'Artagnan, les mousquetaires vieillis au service du jeune Louis XIV, entre Fouquet et Colbert, l'amour malheureux de Raoul pour Louise de La Vallière et le complot d'Aramis autour du prisonnier masqué de la Bastille.",
+    "passageCount": 19197,
+    "unitCount": 19197,
+    "bookCount": 1,
+    "books": [
+      "Le Vicomte de Bragelonne"
+    ],
+    "file": "books/le-vicomte-de-bragelonne.json",
+    "bytes": 4422404
+  },
+  {
     "id": "lenz",
     "title": "Lenz",
     "englishTitle": "Lenz",
@@ -2825,6 +3441,26 @@
     "bytes": 3241311
   },
   {
+    "id": "les-miserables-fr",
+    "title": "Les Misérables",
+    "englishTitle": "Les Misérables",
+    "language": "fr",
+    "author": "Victor Hugo",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1862",
+    "description": "Du bagnard Jean Valjean, que la bonté de l'évêque Myriel arrache au mal, à Fantine, à Cosette qu'il élève, à Marius et aux barricades de juin 1832, sous la traque obstinée de l'inspecteur Javert.",
+    "passageCount": 13449,
+    "unitCount": 13453,
+    "bookCount": 1,
+    "books": [
+      "Les Misérables"
+    ],
+    "file": "books/les-miserables-fr.json",
+    "bytes": 3448039
+  },
+  {
     "id": "les-reveries-du-promeneur-solitaire",
     "title": "Les Rêveries du promeneur solitaire",
     "englishTitle": "Reveries of the Solitary Walker",
@@ -2863,6 +3499,26 @@
     ],
     "file": "books/les-travailleurs-de-la-mer.json",
     "bytes": 947259
+  },
+  {
+    "id": "les-trois-mousquetaires",
+    "title": "Les Trois Mousquetaires",
+    "englishTitle": "The Three Musketeers",
+    "language": "fr",
+    "author": "Alexandre Dumas",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1844",
+    "description": "Monté de Gascogne à Paris pour entrer aux mousquetaires du roi, le jeune d'Artagnan se lie à Athos, Porthos et Aramis, sauve l'honneur d'Anne d'Autriche dans l'affaire des ferrets et affronte le cardinal de Richelieu et Milady.",
+    "passageCount": 6028,
+    "unitCount": 6028,
+    "bookCount": 1,
+    "books": [
+      "Les Trois Mousquetaires"
+    ],
+    "file": "books/les-trois-mousquetaires.json",
+    "bytes": 1482766
   },
   {
     "id": "lettres-persanes",
@@ -3110,6 +3766,26 @@
     "bytes": 746523
   },
   {
+    "id": "manifest-der-kommunistischen-partei",
+    "title": "Manifest der Kommunistischen Partei",
+    "englishTitle": "The Communist Manifesto",
+    "language": "de",
+    "author": "Karl Marx und Friedrich Engels",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1848",
+    "description": "Vom Gespenst des Kommunismus, das in Europa umgeht, über die Geschichte als Geschichte von Klassenkämpfen und die Abrechnung mit dem reaktionären, dem Bourgeois- und dem utopistischen Sozialismus bis zum Ruf „Proletarier aller Länder vereinigt Euch!“",
+    "passageCount": 305,
+    "unitCount": 305,
+    "bookCount": 1,
+    "books": [
+      "Manifest der Kommunistischen Partei"
+    ],
+    "file": "books/manifest-der-kommunistischen-partei.json",
+    "bytes": 77610
+  },
+  {
     "id": "maria",
     "title": "María",
     "englishTitle": "María",
@@ -3173,6 +3849,26 @@
     ],
     "file": "books/martin-fierro.json",
     "bytes": 209281
+  },
+  {
+    "id": "michel-strogoff",
+    "title": "Michel Strogoff",
+    "englishTitle": "Michael Strogoff",
+    "language": "fr",
+    "author": "Jules Verne",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1876",
+    "description": "Courrier du czar, Michel Strogoff traverse la Sibérie envahie par les Tartares de Féofar-Khan pour porter au grand-duc, à Irkoutsk, l'avertissement de la trahison d'Ivan Ogareff.",
+    "passageCount": 2931,
+    "unitCount": 2931,
+    "bookCount": 1,
+    "books": [
+      "Michel Strogoff"
+    ],
+    "file": "books/michel-strogoff.json",
+    "bytes": 714877
   },
   {
     "id": "minna-von-barnhelm",
@@ -3240,6 +3936,26 @@
     ],
     "file": "books/mozart-auf-der-reise-nach-prag.json",
     "bytes": 137028
+  },
+  {
+    "id": "nana",
+    "title": "Nana",
+    "englishTitle": "Nana",
+    "language": "fr",
+    "author": "Émile Zola",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1880",
+    "description": "Révélée dans la Blonde Vénus au théâtre des Variétés, Nana, la fille de Gervaise, devient la courtisane qui ruine le comte Muffat et ses amants, avant de mourir de la petite vérole à la veille de la guerre de 1870.",
+    "passageCount": 3827,
+    "unitCount": 3827,
+    "bookCount": 1,
+    "books": [
+      "Nana"
+    ],
+    "file": "books/nana.json",
+    "bytes": 956476
   },
   {
     "id": "apollo-11",
@@ -3458,6 +4174,30 @@
     ],
     "file": "books/peter-pan.json",
     "bytes": 269596
+  },
+  {
+    "id": "pole-poppenspaeler",
+    "title": "Pole Poppenspäler",
+    "englishTitle": "Paul the Puppeteer",
+    "language": "de",
+    "author": "Theodor Storm",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1875",
+    "description": "Der Drechslermeister Paul Paulsen erzählt, wie er als Junge die Puppenspielerfamilie Tendler aus Bayern und ihre Tochter Lisei kennenlernte, ihnen den zerbrochenen Kasperl reparierte und Jahre später Lisei wiederfand, die er heiratete, während ihn die Stadt seither Pole Poppenspäler nennt.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/storm_waldwinkel_1875"
+    },
+    "passageCount": 450,
+    "unitCount": 450,
+    "bookCount": 1,
+    "books": [
+      "Pole Poppenspäler"
+    ],
+    "file": "books/pole-poppenspaeler.json",
+    "bytes": 119118
   },
   {
     "id": "pride-and-prejudice",
@@ -3949,6 +4689,58 @@
     "bytes": 23357
   },
   {
+    "id": "reise-in-die-aequinoktial-gegenden",
+    "title": "Reise in die Aequinoktial-Gegenden des neuen Kontinents",
+    "englishTitle": "Personal Narrative of Travels to the Equinoctial Regions of the New Continent",
+    "language": "de",
+    "author": "Alexander von Humboldt · deutsch von Hermann Hauff",
+    "category": "memoirs-letters",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1814–1825",
+    "description": "Humboldt erzählt die Reise, die er 1799 mit Bonpland antrat, von Spanien über Teneriffa nach Cumana, durch die Küstengebirge von Venezuela, die Llanos und den Orinoko bis zum Cassiquiare und zurück an die Küste, bis zur Überfahrt nach Havanna.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/humboldt_aequinoktial01_1859"
+    },
+    "passageCount": 10341,
+    "unitCount": 10341,
+    "bookCount": 4,
+    "books": [
+      "Erster Band",
+      "Zweiter Band",
+      "Dritter Band",
+      "Vierter Band"
+    ],
+    "file": "books/reise-in-die-aequinoktial-gegenden.json",
+    "bytes": 2806472
+  },
+  {
+    "id": "reise-um-die-welt",
+    "title": "Reise um die Welt",
+    "englishTitle": "A Voyage Round the World",
+    "language": "de",
+    "author": "Georg Forster",
+    "category": "memoirs-letters",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1778–1780",
+    "description": "Forster beschreibt Cooks zweite Weltumsegelung auf der Resolution, die er von 1772 bis 1775 mit seinem Vater mitmachte, vom Kap ins südliche Eismeer, nach Neuseeland, Tahiti, zur Osterinsel, zu den Neuen Hebriden und nach Neukaledonien und um Kap Hoorn zurück nach England.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/forster_reise01_1778"
+    },
+    "passageCount": 8235,
+    "unitCount": 8235,
+    "bookCount": 2,
+    "books": [
+      "Erster Band",
+      "Zweeter Band"
+    ],
+    "file": "books/reise-um-die-welt.json",
+    "bytes": 2226977
+  },
+  {
     "id": "respuesta-a-sor-filotea",
     "title": "Respuesta a sor Filotea de la Cruz",
     "englishTitle": "Reply to Sor Filotea",
@@ -4164,6 +4956,30 @@
     ],
     "file": "books/splendeurs-et-miseres-des-courtisanes.json",
     "bytes": 1207209
+  },
+  {
+    "id": "stopfkuchen",
+    "title": "Stopfkuchen",
+    "englishTitle": "Tubby Schaumann",
+    "language": "de",
+    "author": "Wilhelm Raabe",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1891",
+    "description": "Auf der Rückfahrt nach Südafrika schreibt Eduard auf, wie er in der Heimat seinen dicken Schulfreund Heinrich Schaumann, genannt Stopfkuchen, auf der verrufenen Roten Schanze besuchte und von ihm erfuhr, dass nicht der verfemte Bauer Quakatz den Viehhändler Kienbaum erschlagen hatte, sondern der Landbriefträger Störzer.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/raabe_stopfkuchen_1891"
+    },
+    "passageCount": 1261,
+    "unitCount": 1261,
+    "bookCount": 1,
+    "books": [
+      "Stopfkuchen"
+    ],
+    "file": "books/stopfkuchen.json",
+    "bytes": 423471
   },
   {
     "id": "jekyll-and-hyde",
@@ -5217,6 +6033,26 @@
     "bytes": 217229
   },
   {
+    "id": "therese-raquin",
+    "title": "Thérèse Raquin",
+    "englishTitle": "Thérèse Raquin",
+    "language": "fr",
+    "author": "Émile Zola",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1867",
+    "description": "Mariée sans amour à son cousin Camille, Thérèse Raquin devient la maîtresse du peintre Laurent, noie avec lui son mari dans la Seine, puis l'épouse sous les yeux de madame Raquin, paralysée et muette, jusqu'au double suicide des amants.",
+    "passageCount": 1751,
+    "unitCount": 1751,
+    "bookCount": 1,
+    "books": [
+      "Thérèse Raquin"
+    ],
+    "file": "books/therese-raquin.json",
+    "bytes": 458543
+  },
+  {
     "id": "thumbelina",
     "title": "Thumbelina",
     "language": "en",
@@ -5324,6 +6160,26 @@
     ],
     "file": "books/traite-elementaire-de-chimie.json",
     "bytes": 647062
+  },
+  {
+    "id": "traumnovelle",
+    "title": "Traumnovelle",
+    "englishTitle": "Dream Story",
+    "language": "de",
+    "author": "Arthur Schnitzler",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1926",
+    "description": "Nach einer Redoute gestehen sich der Wiener Arzt Fridolin und seine Frau Albertine heimliche Begierden, und Fridolin irrt eine Nacht lang durch die Stadt bis in eine geheime Maskengesellschaft, aus der ihn eine Unbekannte um den Preis ihres Lebens auslöst, während Albertine im Traum ihren Verrat an ihm erlebt.",
+    "passageCount": 655,
+    "unitCount": 655,
+    "bookCount": 1,
+    "books": [
+      "Traumnovelle"
+    ],
+    "file": "books/traumnovelle.json",
+    "bytes": 177849
   },
   {
     "id": "treasure-island",
@@ -5532,6 +6388,26 @@
     "bytes": 46806
   },
   {
+    "id": "vingt-ans-apres",
+    "title": "Vingt ans après",
+    "englishTitle": "Twenty Years After",
+    "language": "fr",
+    "author": "Alexandre Dumas",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1845",
+    "description": "Sous la Fronde, vingt ans après leurs exploits, d'Artagnan et Porthos servent Mazarin quand Athos et Aramis le combattent, puis les quatre mousquetaires réunis tentent de sauver Charles Ier de l'échafaud et affrontent Mordaunt, le fils de Milady.",
+    "passageCount": 7594,
+    "unitCount": 7594,
+    "bookCount": 1,
+    "books": [
+      "Vingt ans après"
+    ],
+    "file": "books/vingt-ans-apres.json",
+    "bytes": 1850590
+  },
+  {
     "id": "vingt-mille-lieues-sous-les-mers",
     "title": "Vingt mille lieues sous les mers",
     "englishTitle": "Twenty Thousand Leagues Under the Seas",
@@ -5550,6 +6426,26 @@
     ],
     "file": "books/vingt-mille-lieues-sous-les-mers.json",
     "bytes": 952112
+  },
+  {
+    "id": "voyage-au-centre-de-la-terre",
+    "title": "Voyage au centre de la Terre",
+    "englishTitle": "Journey to the Center of the Earth",
+    "language": "fr",
+    "author": "Jules Verne",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1864",
+    "description": "Sur la foi d'un cryptogramme runique, le professeur Lidenbrock, son neveu Axel et le guide Hans descendent par le cratère du Sneffels jusqu'à une mer souterraine peuplée de monstres d'un autre âge.",
+    "passageCount": 1933,
+    "unitCount": 1933,
+    "bookCount": 1,
+    "books": [
+      "Voyage au centre de la Terre"
+    ],
+    "file": "books/voyage-au-centre-de-la-terre.json",
+    "bytes": 466379
   },
   {
     "id": "war-and-peace",

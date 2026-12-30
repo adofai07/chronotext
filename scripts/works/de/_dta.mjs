@@ -12,7 +12,9 @@
 //   - ſ becomes s, and the combining small e the DTA writes over a, o and u (U+0364) becomes ä, ö and ü; NFC;
 //   - a word broken at a line's end (the DTA's ¬, or a hyphen after a letter, before <lb/> or a page break) is joined
 //     when the next line opens in lower case; before a capital the hyphen stays ("Oſt-Indien"), and before und, oder,
-//     bis … it stays with its space ("Ein- und Ausgang");
+//     bis … it stays with its space ("Ein- und Ausgang"), but for a single word broken there ("den-" / "noch":
+//     dennoch, dannoch, jedennoch, gleichwie, sowie), which is joined; with `ck: true`, for a print that spells "ck"
+//     within its lines, the "k-k" German hyphenation broke it into is "ck" again ("Stük-" / "ken": "Stücken");
 //   - older prints repeat a quotation's opening mark („ or ») at the start of each of its lines: one that opens the
 //     second half of a broken word ("obs dei-" / "„nes Sohnes Rock") always goes, and with `lineQuotes: "drop"` so
 //     does one at the start of any line inside a quotation still open (stats.lineQuotes counts them);
@@ -43,7 +45,7 @@
 //                                  with downloadToFile and check with fileSha256)
 //   teiHeaderInfo(xml | tree)    → { dirName, title, author, date, place, publisher, licence, edition, typeface }
 //   teiDocument(xml, options)    → { header, front, body, back, stats: { gaps, corrections, supplied, notes, strayHyphens,
-//                                  lineQuotes } }
+//                                  lineQuotes, joinedWords, ckBreaks } }
 //   sections(div, { path })      → [{ path, type, n, blocks }], the runs of blocks in reading order
 //   normalizeDta(text)           → the spelling rule above, for one string
 //
@@ -317,6 +319,35 @@ export function normalizeDta(text) {
 
 /** Words that follow a hyphen that stays, with its space, after a line break: the second half of "Ein- und Ausgang". */
 const SUSPENDED = /^(und|oder|bis|sowie|wie|noch|als|bzw|resp|u\.)(?![\p{L}])/u;
+/**
+ * The first half of a single word that a line's end breaks before "noch" or "wie" (ONE_WORD_END), which SUSPENDED
+ * would read as a word left for the next to finish ("weder Ost- noch West-Indien"): "den-" / "noch" is dennoch, and
+ * so are dannoch, jedennoch, gleichwie and sowie. A whole word, so that "Garten-" / "noch" keeps its hyphen.
+ */
+const ONE_WORD_START = /(?<![\p{L}\p{M}])(?:[Dd]an|[Dd]en|[Jj]eden|[Gg]leich|[Ssſ]o)$/u;
+const ONE_WORD_END = /^(?:noch|wie)(?![\p{L}\p{M}])/u;
+
+/**
+ * The text before a line's end that breaks a word (`before`, ending on the print's ¬ or ⸗ or on a hyphen), as the line
+ * after it (`after`) resolves the mark: taken out where `after` opens in lower case, the word joined; a hyphen before a
+ * capital ("Ost-" / "Indien"); a hyphen and a space before a word SUSPENDED names ("Ein-" / "und Ausgang"), but for
+ * the single words ONE_WORD_START names, which are joined unless `rules.joinWords` is false. With `rules.ck`, for a
+ * print that spells "ck" within its lines, a k before the mark is a c where `after` opens with a k, as German
+ * hyphenation broke "ck" ("Stük-" / "ken": "Stücken"), but after a c ("zurück-" / "kehren" is two words' k). Counted
+ * in `stats.joinedWords` and `stats.ckBreaks`.
+ */
+function joinBroken(before, after, stats, rules) {
+  let text = before.slice(0, -1);
+  if (rules.ck && /(?<!c)k$/.test(text) && after.startsWith("k")) {
+    text = `${text.slice(0, -1)}c`;
+    stats.ckBreaks++;
+  }
+  if (SUSPENDED.test(after)) {
+    if (!(rules.joinWords && ONE_WORD_START.test(text) && ONE_WORD_END.test(after))) return `${text}- `;
+    stats.joinedWords++;
+  }
+  return /^\p{Ll}/u.test(after) ? text : `${text}-`;
+}
 
 /**
  * Quotation marks an older print sets at the start of a line before the second half of a word broken at the line before
@@ -349,15 +380,17 @@ function repeatsOpenQuote(text, piece) {
  * repeats at the start of the line after one goes inside a broken word, and inside an open quotation with
  * `lineQuotes` "drop"; stats.lineQuotes counts both, those left in as well. Marks that open a line alone, the word
  * after them set in an element ("recom-" / "„<hi>mandi</hi>ret"), are held back until the piece after them comes.
+ * `rules` are joinBroken's.
  */
 class TextBuilder {
-  constructor(lineBreak, stats, lineQuotes = "keep") {
+  constructor(lineBreak, stats, lineQuotes = "keep", rules = { joinWords: true, ck: false }) {
     this.text = "";
     this.pending = false;
     this.held = "";
     this.lineBreak = lineBreak;
     this.stats = stats;
     this.lineQuotes = lineQuotes;
+    this.rules = rules;
   }
   push(raw) {
     let piece = raw.replace(/\s+/g, " ");
@@ -380,11 +413,8 @@ class TextBuilder {
         this.stats.lineQuotes++;
         if (this.lineQuotes === "drop") piece = piece.slice(1);
       }
-      if (broken) {
-        this.text = this.text.slice(0, -1);
-        if (SUSPENDED.test(piece)) this.text += "- ";
-        else if (!/^\p{Ll}/u.test(piece)) this.text += "-";
-      } else if (this.text && !/[ \n]$/.test(this.text)) this.text += this.lineBreak;
+      if (broken) this.text = joinBroken(this.text, piece, this.stats, this.rules);
+      else if (this.text && !/[ \n]$/.test(this.text)) this.text += this.lineBreak;
     } else if (piece.startsWith(" ") && /[ \n]$/.test(this.text)) piece = piece.slice(1);
     if (!this.text) piece = piece.replace(/^ /, "");
     this.text += piece;
@@ -426,16 +456,16 @@ const holdsBlocks = (node) => node.children.some((c) => isElement(c) && (BLOCK.h
 /**
  * Adds a verse line: a line the print broke at a word ("ein Herrenamt be¬" / "zwingen?", a long line set over two,
  * which the DTA keys as two <l>) is joined to the one before, as a broken word in prose is, without a quotation mark the
- * print repeats at the start of the second (counted in `stats.lineQuotes`).
+ * print repeats at the start of the second (counted in `stats.lineQuotes`). `rules` are joinBroken's.
  */
-function pushLine(lines, text, stats) {
+function pushLine(lines, text, stats, rules) {
   const previous = lines.at(-1);
   if (previous !== undefined && /¬$/.test(previous)) {
     if (MARKS_IN_WORD.test(text)) {
       text = text.replace(MARKS_IN_WORD, "");
       stats.lineQuotes++;
     }
-    lines[lines.length - 1] = previous.slice(0, -1) + (SUSPENDED.test(text) ? "- " : /^\p{Ll}/u.test(text) ? "" : "-") + text;
+    lines[lines.length - 1] = joinBroken(previous, text, stats, rules) + text;
   } else lines.push(text);
 }
 
@@ -453,15 +483,22 @@ const defaultInlineStage = (text) => (/^\(.*\)$/s.test(text) ? text : `(${text})
  *   lineQuotes  "keep" (default) | "drop": a quotation mark („ » «) at the start of a line inside a block, where the
  *               block has a quotation of that mark open, is the print repeating it, and goes (see the header); one
  *               inside a broken word goes whatever this says. Verse lines (<l>) are lines of their own, and keep theirs.
+ *   joinWords   true (default) | false: dennoch, dannoch, jedennoch, gleichwie and sowie broken at a line's end (in a
+ *               block, or across two <l>) are read as one word, not as a word the next finishes ("Ost- noch West-");
+ *               `stats.joinedWords` counts them
+ *   ck          true for a print that spells "ck" within its lines: a "k-k" or "k¬k" at a line's end is "ck"
+ *               ("Stük-" / "ken"), but after a c ("zurück-" / "kehren"); `stats.ckBreaks` counts them. Not for a
+ *               print that spells "kk" (Werther of 1774: "Augenblikke") or breaks "Rük-" / "kunft" (Bunte Steine)
  * `stats.strayHyphens` counts the lines and paragraphs that still hold a ¬: a word broken across two blocks, which the
  * module joins or reports. `stats.lineQuotes` counts the repeated marks found, taken out or (inside an open quotation,
  * with lineQuotes "keep") left in, so that a module sees whether its print repeats them.
  */
 export function teiDocument(xmlOrTree, options = {}) {
   const tree = typeof xmlOrTree === "string" ? parseXml(xmlOrTree) : xmlOrTree;
-  const { lineBreaks = "space", milestones = "drop", inlineStage = defaultInlineStage, titlePage = false, normalize = true, lineQuotes = "keep" } = options;
+  const { lineBreaks = "space", milestones = "drop", inlineStage = defaultInlineStage, titlePage = false, normalize = true, lineQuotes = "keep", joinWords = true, ck = false } = options;
   if (lineQuotes !== "keep" && lineQuotes !== "drop") throw new Error(`DTA: lineQuotes must be "keep" or "drop", not ${lineQuotes}`);
-  const stats = { gaps: 0, corrections: 0, supplied: 0, notes: 0, strayHyphens: 0, lineQuotes: 0 };
+  const stats = { gaps: 0, corrections: 0, supplied: 0, notes: 0, strayHyphens: 0, lineQuotes: 0, joinedWords: 0, ckBreaks: 0 };
+  const rules = { joinWords, ck };
   const norm = normalize ? normalizeDta : (t) => t;
   const breakFor = (node, ancestors) => {
     const mode = typeof lineBreaks === "function" ? lineBreaks(node, ancestors) : lineBreaks;
@@ -488,7 +525,7 @@ export function teiDocument(xmlOrTree, options = {}) {
         if (pick?.name === "corr") stats.corrections++;
         if (pick) inline(pick, builder, [...ancestors, child]);
       } else if (name === "stage") {
-        const sub = new TextBuilder(" ", stats, lineQuotes);
+        const sub = new TextBuilder(" ", stats, lineQuotes, rules);
         inline(child, sub, [...ancestors, child]);
         const text = sub.take();
         if (text) builder.push(` ${inlineStage(text)} `);
@@ -501,7 +538,7 @@ export function teiDocument(xmlOrTree, options = {}) {
 
   /** The text of one element read as a single block. */
   const textOf = (node, ancestors, lineBreak = breakFor(node, ancestors)) => {
-    const builder = new TextBuilder(lineBreak, stats, lineQuotes);
+    const builder = new TextBuilder(lineBreak, stats, lineQuotes, rules);
     inline(node, builder, ancestors);
     return builder.take();
   };
@@ -523,7 +560,7 @@ export function teiDocument(xmlOrTree, options = {}) {
       }
       if (child.name === "l") {
         const text = textOf(child, [...ancestors, node], " ");
-        if (text) pushLine(lines, text, stats);
+        if (text) pushLine(lines, text, stats, rules);
       } else if (child.name === "lg") {
         flush();
         stanza(child, [...ancestors, node], within, out);
@@ -558,7 +595,7 @@ export function teiDocument(xmlOrTree, options = {}) {
       if (child.name === "speaker") speaker = textOf(child, here, " ");
       else if (child.name === "l") {
         const text = textOf(child, here, " ");
-        if (text) pushLine(lines, text, stats);
+        if (text) pushLine(lines, text, stats, rules);
       } else {
         flush();
         if (child.name === "stage") {
@@ -628,7 +665,7 @@ export function teiDocument(xmlOrTree, options = {}) {
     if (name === "div") throw new Error("DTA: a division inside a block");
     const innerWithin = CONTAINERS.has(name) ? [...within, name] : within;
     const tag = CONTAINERS.has(name) || name === "table" ? "p" : name;
-    const builder = new TextBuilder(breakFor(node, ancestors), stats, lineQuotes);
+    const builder = new TextBuilder(breakFor(node, ancestors), stats, lineQuotes, rules);
     const flush = () => {
       const text = builder.take();
       if (text) out.push({ kind: "p", tag, text, within: innerWithin });
@@ -712,7 +749,7 @@ export function teiDocument(xmlOrTree, options = {}) {
 
   /** Lines of a title page, broken where the print breaks them. */
   function plainLines(node) {
-    const builder = new TextBuilder("\n", stats);
+    const builder = new TextBuilder("\n", stats, "keep", rules);
     inline(node, builder, []);
     return builder.take().split("\n").map((l) => l.trim()).filter(Boolean);
   }

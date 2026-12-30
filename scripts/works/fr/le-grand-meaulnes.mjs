@@ -48,7 +48,8 @@
 // its end (CLOSE_BEFORE, five times); a reply opened by a dash and closed by a », or a quotation closed and not opened,
 // gets the « the closing mark answers (LAYOUT, five times); a quotation opened and not closed is closed (twice). One
 // passage holds a guillemet de suite before an ellipsis ("» ... Wellington, c'était un Américain ?"), which it keeps as
-// the print does (groupSection in madame-bovary.mjs) and the corpus does not read as one (UNREAD_SUITES).
+// the print does (groupSection in madame-bovary.mjs), and which grouping and the corpus rules read as one
+// (UNREAD_SUITES).
 //
 // Lines set apart, each on a line of its own: the dedication, the songs and the verse quoted in the text, the lines of
 // Frantz's note, the inscription on the knight's tomb and the notice on the door, and the salutations, dates, row of
@@ -464,8 +465,8 @@ export function sectionsOf(text) {
  * How many passages hold a guillemet de suite before an ellipsis, as the print sets one ("» ... Wellington, c'était un
  * Américain ?", the chief of the bohemians going on after a silence), at a passage's start or after the space that
  * joins two paragraphs. Grouping reads it as one and sets no « before it (groupSection and readBack in
- * madame-bovary.mjs), but the corpus checks read a guillemet de suite only before a word or a mark that opens one
- * (continuesAngle in scripts/lib/chunker.mjs), so the passage reads as unpaired to them, within their allowance.
+ * madame-bovary.mjs), and so do the corpus checks, which read a guillemet de suite before the dots that stand for words
+ * left out as before a word (continuesAngle in scripts/lib/chunker.mjs).
  */
 export const UNREAD_SUITES = 1;
 function checkSuitesBeforeDots(units) {

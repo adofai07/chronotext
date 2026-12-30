@@ -187,11 +187,9 @@ describe("Notre-Dame de Paris (notre-dame-de-paris)", () => {
     expect(cut).toHaveLength(ends.length);
     cut.forEach((text, i) => expect(text.endsWith(ends[i]), text.slice(-40)).toBe(true));
     // The two verses of the psalm the priests chant that carry it on with a guillemet de suite before the dots of words
-    // left out ("» ... Salvum me fac"), which the corpus rules read as closing the quotation, are the only ones that look
-    // unpaired.
-    const unpaired = texts.filter((text) => quotesUnpaired(text, "fr") || count(text, /“/g) !== count(text, /”/g));
-    expect(unpaired).toHaveLength(2);
-    for (const text of unpaired) expect(text, text).toMatch(/^»\u202F\.\.\. (?:Salvum|Infixus)/);
+    // left out ("» ... Salvum me fac") read as paired: the corpus rules know a guillemet de suite before the dots too.
+    expect(texts.filter((text) => /^»\u202F\.\.\. (?:Salvum|Infixus)/.test(text))).toHaveLength(2);
+    expect(texts.filter((text) => quotesUnpaired(text, "fr") || count(text, /“/g) !== count(text, /”/g))).toEqual([]);
   });
 
   it.skipIf(!SOURCES.every((source) => existsSync(source)))("keeps every letter of the novel, in order", async () => {

@@ -212,6 +212,10 @@ describe("German and French quotation styles", () => {
     const joined = letter.join(" ");
     expect([...joined.matchAll(/»/g)].map(({ index }) => continuesAngle(joined, index, "fr"))).toEqual([true, true, false]);
     expect([continuesAngle("»\u202FIl faut partir.", 0, "fr"), continuesAngle("» Il faut partir.", 0, "fr"), continuesAngle("fin » Il", 4, "fr")]).toEqual([true, true, false]);
+    // Before the dots of words left out too ("» ... Maintenant"), where a » with its no-break space before it still closes.
+    const dots = ["«\u202FIl faut partir.", "»\u202F... Maintenant, adieu.", "»\u202F… Adieu.\u202F»"].join(" ");
+    expect([...dots.matchAll(/»/g)].map(({ index }) => continuesAngle(dots, index, "fr"))).toEqual([true, true, false]);
+    expect([continuesAngle("»\u202F... Maintenant", 0, "fr"), quoteDepthAfter(dots, "frenchAngle"), continuesAngle("fin.\u202F» ... Il", 5, "fr")]).toEqual([true, 0, false]);
     // The Spanish rule is as it was: no space after a comillas de seguir.
     expect([continuesAngle("»Siguió.", 0), continuesAngle("» Siguió.", 0)]).toEqual([true, false]);
   });

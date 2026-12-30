@@ -110,6 +110,12 @@ describe("Journal des Goncourt (journal-des-goncourt)", () => {
       "—\u00A0Il me semble voir dans une pharmacie homéopathique le protestantisme de la médecine. 9 avril. —\u00A0Chez Magny.",
     ]);
     expect(passageWith("un doigt de Fifi")).toContain("«\u202FTous mes enfants, je les donnerais pour un doigt de Fifi...\u202F» Fifi, c'était mon père...");
+    // The long rule that opens an undated entry is one rule, four dashes, as the print sets it, never with a hyphen
+    // after it where the transcription types seven or nine hyphens for it (1878–1884).
+    expect(all).not.toMatch(/—-/);
+    for (const opening of ["Dans ce roman des", "J'entendais, l'autre jour", "Au fond, Racine", "Cette première scène", "La Revue des Deux Mondes, ces temps-ci", "En ce moment, les", "Ces épouvantables chaleurs"]) {
+      expect(texts.filter((text) => text.startsWith(`————${opening}`)), opening).toHaveLength(1);
+    }
   });
 
   it("keeps the text clean, in the printing's spelling: no markup, NFC, a card's length", () => {
@@ -128,12 +134,10 @@ describe("Journal des Goncourt (journal-des-goncourt)", () => {
     const cut = texts.filter((text) => !endsComplete(text.trim(), "fr"));
     expect(cut.length).toBeLessThanOrEqual(CUT);
     // The print sets a guillemet de suite before the dots of words left out three times (» ... Maintenant), which the
-    // corpus checks read as a closing mark; a passage keeps the print's quotations as the print sets them; all within
-    // the corpus tests' 0.5%. No passage opens on an empty quotation (« »): a guillemet de suite takes no « before it.
-    const unpaired = texts.filter((text) => quotesUnpaired(text, "fr"));
-    const suiteBeforeDots = (text: string) => /(?:^| )»\u202F\.\.\./.test(text);
-    expect(unpaired.filter(suiteBeforeDots).length).toBe(3);
-    expect(unpaired.filter((text) => !suiteBeforeDots(text)).length).toBeLessThanOrEqual(1);
+    // corpus checks read as one; a passage keeps the print's quotations as the print sets them, within the corpus tests'
+    // 0.5%. No passage opens on an empty quotation (« »): a guillemet de suite takes no « before it.
+    expect(texts.filter((text) => /(?:^| )»\u202F\.\.\./.test(text)).length).toBe(3);
+    expect(texts.filter((text) => quotesUnpaired(text, "fr")).length).toBeLessThanOrEqual(1);
     expect(all).not.toMatch(/«[\s\u202F]*»/);
     for (const text of texts) {
       expect(count(text, /“/g), text).toBe(count(text, /”/g));

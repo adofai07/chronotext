@@ -99,7 +99,7 @@ describe("teiDocument", () => {
   it("drops signatures, catchwords, running heads, notes, figures, gaps and rules, counting what it dropped or chose", () => {
     expect(chapter.blocks.map((b) => b.kind)).toEqual(["p", "head", "lg", "lg", "p"]);
     expect(chapter.blocks.at(-1).text).toBe("Am Ende steht dies.");
-    expect(doc.stats).toEqual({ gaps: 1, corrections: 1, supplied: 0, notes: 1, strayHyphens: 0, lineQuotes: 0 });
+    expect(doc.stats).toEqual({ gaps: 1, corrections: 1, supplied: 0, notes: 1, strayHyphens: 0, lineQuotes: 0, joinedWords: 0, ckBreaks: 0 });
   });
 
   it("gives a poem's heading and each stanza's lines, a line the print broke at a word joined again", () => {
@@ -125,6 +125,47 @@ describe("teiDocument", () => {
     expect(sections(teiDocument(TEI, { milestones: "break" }).body)[0].blocks.map((b) => b.kind)).toEqual(["p", "break", "head", "lg", "lg", "p"]);
     expect(sections(teiDocument(TEI, { normalize: false }).body)[0].path).toEqual(["Erſtes Kapitel."]);
     expect(() => teiDocument(TEI, { lineBreaks: "wrap" })).toThrow(/lineBreaks must be/);
+  });
+});
+
+describe("teiDocument on words broken at a line's end before noch or wie, and on k-k", () => {
+  // Lines shaped as the DTA keys them: Undine's "Nek-" / "kereien" and "den-" / "noch", Werther's "gleich-" / "wie",
+  // Eckermann's "ſo-" / "wie", a running head between the halves, and the suspended hyphens that stay.
+  const tei = (body) => `<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader/><text><body><div>${body}</div></body></text></TEI>`;
+  const read = (p, options) => {
+    const doc = teiDocument(tei(`<p>${p}</p>`), options);
+    return [doc.body.items[0].div.items[0].text, doc.stats];
+  };
+
+  it("reads dennoch, dannoch, jedennoch, gleichwie and sowie broken at a line's end as one word", () => {
+    const [text, stats] = read(
+      'ob sie nicht den-<lb/>\nnoch einmal; Den¬<lb/>\nnoch, sagt’ er, dan¬<lb/>\n<fw place="bottom" type="sig">A 2</fw>\n<pb n="4"/>\n<fw place="top" type="header">Erstes Buch.</fw><lb/>\nnoch! jeden¬<lb/>\nnoch herumtaumeln, gleich-<lb/>\nwie jene, ſo¬<lb/>\nwie die Zeit',
+    );
+    expect(text).toBe("ob sie nicht dennoch einmal; Dennoch, sagt’ er, dannoch! jedennoch herumtaumeln, gleichwie jene, sowie die Zeit");
+    expect(stats.joinedWords).toBe(6);
+  });
+
+  it("keeps the hyphen of a word left for the next to finish, of a word that only ends in those letters, and on request", () => {
+    expect(read("weder in Oſt-<lb/>\nnoch Weſt-Indien, Kriegs-<lb/>\nals Friedenszeiten, ein Garten-<lb/>\nnoch, al¬<lb/>\nſo-<lb/>\nwie")[0]).toBe(
+      "weder in Ost- noch West-Indien, Kriegs- als Friedenszeiten, ein Garten- noch, also- wie",
+    );
+    const [kept, stats] = read("ob sie nicht den-<lb/>\nnoch einmal", { joinWords: false });
+    expect([kept, stats.joinedWords]).toEqual(["ob sie nicht den- noch einmal", 0]);
+  });
+
+  it("joins them across two verse lines the print broke at the word, as other broken words", () => {
+    const doc = teiDocument(tei("<lg><l>Und den¬</l><lb/><l>noch blieb er.</l><l>Gleich¬</l><lb/><l>wie der Wind.</l></lg>"));
+    expect(doc.body.items[0].div.items[0].lines).toEqual(["Und dennoch blieb er.", "Gleichwie der Wind."]);
+  });
+
+  it("spells ck where the print breaks it as k-k, with ck, across a page's end too, but after a c", () => {
+    const p = 'ihre Nek-<lb/>\nkereien und ihr Stük¬<lb/>\nken, zu druk¬<lb/>\n<fw place="bottom" type="sig">A 2</fw>\n<pb n="4"/>\n<fw place="top" type="header">Erstes Buch.</fw><lb/>\nken, zurück¬<lb/>\nkehren';
+    const [text, stats] = read(p, { ck: true });
+    expect(text).toBe("ihre Neckereien und ihr Stücken, zu drucken, zurückkehren");
+    expect(stats.ckBreaks).toBe(3);
+    expect(read(p)[0]).toBe("ihre Nekkereien und ihr Stükken, zu drukken, zurückkehren");
+    const doc = teiDocument(tei("<lg><l>ein Blik¬</l><lb/><l>ken nur</l></lg>"), { ck: true });
+    expect(doc.body.items[0].div.items[0].lines).toEqual(["ein Blicken nur"]);
   });
 });
 

@@ -31,8 +31,9 @@
 // the build throws. Each volume's ERRATA, applied to the text with its footnotes gone, put right the transcription's
 // misreadings ("chez un pécheur de l'île Saint-Denis", "allait trouyer Isnard", "l'œuvre de Garvani"), each where the
 // OCR of two scans of this printing on archive.org reads the word the sense calls for, the dash it types with a hyphen
-// too many five times ("_23 avril_.---Je dînais"), and quotation marks the print leaves unpaired (the words of the
-// princess's mother inside hers, 1866).
+// too many five times ("_23 avril_.---Je dînais"), the long rule that opens an undated entry, which it types with
+// eight hyphens (four dashes) but seven times with seven or nine, where the scan shows the rule of the entries around
+// it (1878–1884), and quotation marks the print leaves unpaired (the words of the princess's mother inside hers, 1866).
 //
 // Lines set apart, as the print sets them: every block the transcription indents and sets in short lines (verse, a
 // letter's salutation or signature, a menu), every block that runs a line on into such lines, and every short block in
@@ -98,7 +99,8 @@ export const VOLUMES = [
       // The closing lines of the two letters of the actresses over Diaz's picture (1853), each its salutation and its
       // signature left blank, on lines of their own, set as one block so that a passage ends after the signature; the
       // guillemet that carries the letter on before the asterisks goes, since one before asterisks reads as a closing
-      // mark (continuesAngle in scripts/lib/chunker.mjs knows a guillemet de suite only before a word).
+      // mark (continuesAngle in scripts/lib/chunker.mjs knows a guillemet de suite only before a word, a mark that
+      // opens one, or dots).
       ["votre dévouée camarade.\n\n«***»", "votre dévouée camarade.\n***»", 1],
       ["«Votre très dévouée,\n\n«***»", "«Votre très dévouée,\n***»", 1],
     ],
@@ -217,6 +219,16 @@ export const VOLUMES = [
       ["marchand d'huitres de Marennes", "marchand d'huîtres de Marennes", 1],
       // The dash after an entry's date, or inside a sentence, that the transcription types with a hyphen too many.
       ["_Mercredi 25 août_.---Bonvin", "_Mercredi 25 août_.--Bonvin", 1],
+      // The long rule that opens an undated entry, which the transcription types with eight hyphens everywhere else and
+      // with seven or nine here: on the scan of this printing (archive.org journaldesgoncou06goncuoft, pp. 50, 81, 158,
+      // 163, 184, 215 and 320) it is the rule of the entries around it, as long as theirs.
+      ["\n-------Dans ce roman des", "\n--------Dans ce roman des", 1],
+      ["\n---------J'entendais, l'autre jour", "\n--------J'entendais, l'autre jour", 1],
+      ["\n---------Au fond, Racine et Corneille", "\n--------Au fond, Racine et Corneille", 1],
+      ["\n-------Cette première scène de LA FAUSTIN", "\n--------Cette première scène de LA FAUSTIN", 1],
+      ["\n---------La _Revue des Deux Mondes_", "\n--------La _Revue des Deux Mondes_", 1],
+      ["\n-------En ce moment, les «Alphonses»", "\n--------En ce moment, les «Alphonses»", 1],
+      ["\n---------Ces épouvantables chaleurs", "\n--------Ces épouvantables chaleurs", 1],
     ],
     continues: [],
   },

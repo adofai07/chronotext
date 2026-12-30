@@ -778,7 +778,11 @@ title, author, description and section labels are German. A module's `units` hel
   alone. `description`: one German sentence in the catalog's style. `englishTitle` stays, for search, which folds ß to ss
   and ſ to s (and œ, æ to oe, ae) after taking accents off, so "strasse" finds "Straße" (`fold` in src/data/index.ts).
   `yearLabel`: the year the work was first published, a span for one published in parts (Illusions perdues,
-  "1837–1843"), whatever printing the text is taken from; for two works shipped as one, each one's year with a slash
+  "1837–1843"), whatever printing the text is taken from. A novel printed in a periodical before its book is dated by
+  the book, the year it came out (Germinal, in Gil Blas in 1884–1885, "1885"; Effi Briest, out in October 1895 with
+  1896 on its title page, "1895"), and one whose volumes came out as its serial ran by their span (Le Comte de
+  Monte-Cristo, "1844–1846"). A translation gives its original's year (Humboldt's Relation historique in Hauff's
+  German, "1814–1825"), as the English translations do. For two works shipped as one, each one's year with a slash
   (Faust's two parts, "1808 / 1832"; De la Terre à la Lune with Autour de la Lune, "1865 / 1870"); for a text first
   published after the author's death, given in an editor's later edition, both years, the first publication's and the
   edition's, as La Celestina gives the Comedia's and the Tragicomedia's, "1499 / 1502" (Leonce und Lena,
@@ -791,13 +795,13 @@ title, author, description and section labels are German. A module's `units` hel
   stay ("Thür", "seyn"). ſ becomes s; the small e the DTA writes over a, o and u (combining U+0364) becomes ä, ö and ü;
   a word broken at a line's end (the print's ¬, or a hyphen) is joined when the next line opens in lower case, and the
   hyphen stays before a capital ("Ost-Indien") and before und, oder, bis … ("Ein- und Ausgang"), but for a single word
-  broken there ("den-" / "noch": dennoch, dannoch, gleichwie, sowie; `wordsAtBreaks`, below); a print that spells "ck"
-  within its lines and breaks it as "k-k" ("Stük-" / "ken") has its "ck" there too (`ckAtBreaks`, below), and one that
-  spells "kk" (Werther of 1774) keeps it; Gutenberg's `--` becomes —. A DTA `<sic>`/`<corr>` pair gives the correction,
-  as errata do. A medieval text keeps its characters as the source has them (see "Fonts" below). Fraktur has one capital
-  for I and J, which the DTA keys either way ("Ich" in one transcription, "Jch", "Jhr", "im Jnnern" in another): German
-  writes no J before a consonant, so a capital J that opens a word before one becomes I (`frakturI`, below), as ſ
-  becomes s; lower-case i and j are two letters in Fraktur and stay as keyed.
+  broken there ("den-" / "noch": dennoch, dannoch, gleichwie, sowie; `_dta.mjs`'s `joinWords`, below); a print that
+  spells "ck" within its lines and breaks it as "k-k" ("Stük-" / "ken") has its "ck" there too (`_dta.mjs`'s `ck`,
+  below), and one that spells "kk" (Werther of 1774) keeps it; Gutenberg's `--` becomes —. A DTA `<sic>`/`<corr>` pair
+  gives the correction, as errata do. A medieval text keeps its characters as the source has them (see "Fonts" below).
+  Fraktur has one capital for I and J, which the DTA keys either way ("Ich" in one transcription, "Jch", "Jhr", "im
+  Jnnern" in another): German writes no J before a consonant, so a capital J that opens a word before one becomes I
+  (`frakturI`, below), as ſ becomes s; lower-case i and j are two letters in Fraktur and stay as keyed.
 - Only the work: footnotes go, the author's own among them (Fontane's, Jean Paul's, Hauff's), as in every work. The
   author's own prefaces, dedications and frame pieces stay (Chamisso's poem and letter before Peter Schlemihl); an
   editor's preface, afterword, notes, glossary or variants go, and so do the lines Directmedia adds to a TextGrid text
@@ -922,14 +926,14 @@ title, author, description and section labels are German. A module's `units` hel
     Fraktur (Götz von Berlichingen, Die Räuber, Nathan der Weise, Emilia Galotti, Minna von Barnhelm, Die Weber).
     `jForG: true` keeps J before l and r, where a dialect writes J for G (the Berlin of Der Biberpelz: "Jleich",
     "Jroschen"), and still sets "Jmmer" as "Immer".
-  - `_line-breaks.mjs`: words a print breaks at a line's end that _dta.mjs's joiner would set otherwise than the print
-    sets them within a line, put right in the TEI file before it is read, where the break (a `<lb/>`, and any page
-    break or running head it falls across) still stands. `ckAtBreaks(xml)` makes the first k of a "k-k" or "k¬k" break
-    a c again, but after a c ("zurück-" / "kehren"), for a print that spells "ck" within its lines (the readers of
-    Werther, the Elixiere, Mozart and the Geisterseher take it as their `ck` option, or always); `wordsAtBreaks(xml)`
-    moves the second half of dennoch, dannoch, jedennoch, gleichwie and sowie, broken before "noch" or "wie", to the
-    line before, so that the hyphen kept before those words when they finish another ("weder Ost- noch West-Indien")
-    does not part them.
+  - `_line-breaks.mjs`: the joiner's two rules (`_dta.mjs`'s `joinWords` and `ck`, below) applied to the TEI file
+    before it is read, where the break (a `<lb/>`, and any page break or running head it falls across) still stands, as
+    the readers of Werther, the Elixiere, Mozart and the Geisterseher apply them. Read either way, every DTA text the
+    works take gives the same text, but for one break only the joiner sees (the Simplicissimus's "dan-" / "„noch").
+    `ckAtBreaks(xml)` makes the first k of a "k-k" or "k¬k" break a c again, but after a c ("zurück-" / "kehren"), for
+    a print that spells "ck" within its lines; `wordsAtBreaks(xml)` moves the second half of dennoch, dannoch,
+    jedennoch, gleichwie and sowie, broken before "noch" or "wie", to the line before, so that the hyphen kept before
+    those words when they finish another ("weder Ost- noch West-Indien") does not part them.
   - `_dta.mjs`: the Deutsches Textarchiv's TEI files, from its three bulk ZIPs of 10 February 2026 (`DTA_ZIPS`: the core
     corpus's Belletristik and Wissenschaft, and the complete Belletristik with its Wikisource and Novellenschatz
     imports), downloaded once to `.cache/dta/` and pinned by SHA-256. A ZIP is not unpacked: its central directory is
@@ -944,14 +948,19 @@ title, author, description and section labels are German. A module's `units` hel
     `roles`), each with the containers it sits in (`within`: argument, epigraph, postscript …), for a module that leaves
     some out. `lineBreaks: "keep"` keeps the `<lb/>` of verse set in `<p>` (the DTA's Faust), `milestones: "break"`
     makes a printed rule a scene break, and `stats.strayHyphens` counts the ¬ left where a word is broken across two
-    blocks, for the module to join. Older prints repeat a quotation's opening mark („ or ») at the start of each of its
-    lines (Die Räuber, Flegeljahre): one that opens the second half of a broken word ("obs dei-" / "„nes Sohnes Rock")
-    always goes, and with `lineQuotes: "drop"` so does one at the start of a line inside a quotation the block has open,
-    which a quotation inside another would also look like, so the module sets it once it has seen its print repeat them;
-    `stats.lineQuotes` counts the marks found, those left in too. `sections(div)` flattens a division into runs of
-    blocks under their headings, and `teiHeaderInfo` reads the header (title, author, date, edition, typeface, licence).
-    It also has the XML reader the other German helpers use (`parseXml`, `find`, `findAll`, `plain`), `downloadToFile`
-    and `fileSha256`.
+    blocks, for the module to join. A word broken at a line's end, in a block or across two `<l>`, is joined by the
+    spelling rule above: dennoch, dannoch, jedennoch, gleichwie and sowie broken before "noch" or "wie" are read as one
+    word, not as one the next finishes ("Ost- noch West-"), unless `joinWords: false`; with `ck: true`, for a print that
+    spells "ck" within its lines, a "k-k" or "k¬k" break is "ck" again ("Stük-" / "ken"), but after a c ("zurück-" /
+    "kehren"), and not for a print that spells "kk" (Werther of 1774) or breaks "Rük-" / "kunft" (Bunte Steine);
+    `stats.joinedWords` and `stats.ckBreaks` count them. Older prints repeat a quotation's opening mark („ or ») at the
+    start of each of its lines (Die Räuber, Flegeljahre): one that opens the second half of a broken word ("obs dei-" /
+    "„nes Sohnes Rock") always goes, and with `lineQuotes: "drop"` so does one at the start of a line inside a quotation
+    the block has open, which a quotation inside another would also look like, so the module sets it once it has seen
+    its print repeat them; `stats.lineQuotes` counts the marks found, those left in too. `sections(div)` flattens a
+    division into runs of blocks under their headings, and `teiHeaderInfo` reads the header (title, author, date,
+    edition, typeface, licence). It also has the XML reader the other German helpers use (`parseXml`, `find`, `findAll`,
+    `plain`), `downloadToFile` and `fileSha256`.
   - `wsdump.mjs`: de.wikisource resets connections from the build machine and its API answers HTTP 429, so its texts are
     read from the Wikimedia dump of 1 December 2026 (`DUMP`): the multistream index, pinned by SHA-256, tells which bzip2
     stream of the 613 MB pages-articles file holds a page, and that stream alone is fetched by its byte range, decoded
@@ -1004,6 +1013,19 @@ title, author, description and section labels are German. A module's `units` hel
     module's to put right with errata applied to the XML's text before it is read, each checked on the page images (a
     misspelt label; a note's lost bracket, which `sessionTurns` stops on; a label run into the line before, which
     `midLineLabels` lists), and roll-call lists and agenda lines that join a speech are the module's to cut.
+  - Readers that several works share, and that no `_` helper holds, live in the module of the work they were written
+    for, which the others import: `effi-briest.mjs` for the DTA novels of Fontane, Raabe and Storm (`readNovel`,
+    `novelUnits`, which tracks nested „…“ and ‚…‘ itself, `chapterLabels`); `gedanken-und-erinnerungen.mjs` for DTA
+    prose with its notes taken out and its letters' datelines, salutations and signatures on lines of their own
+    (`readVolume`, `withoutNotes`, `letterLines`, `joinLines`, which joins a signature or a heading to the paragraph it
+    belongs to, `chapterUnits`, with its `keep`: Humboldt's and Forster's travels, and Schiller's history read from
+    de.wikisource); `die-waffen-nieder.mjs` for de.wikisource wikitext and the grouping of scene breaks and glued lines
+    (`wsWikitext`, `wsParagraphs`, `sceneBlocks`, `GLUE` and `unglue`: Zarathustra, the Kritik der reinen Vernunft, the
+    Manifest, Wegener), the print's long dash where de.wikisource keys an en dash or a spaced hyphen (`printedDashes`),
+    and a blank no passage may be cut at, where a stop ends no sentence though a capital follows it and no rule can tell
+    (`keepBlanks`, `KEEP`: "das zehnte ꝛc. Jahrhundert", "auf der XII. Kupfertafel", a question asked inside a
+    parenthesis); and `das-schloss.mjs` for Kafka's and Schnitzler's de.wikisource texts (`wsTexts`, `wsBlocks`,
+    `singleQuoteUnits`, which closes and reopens ‚…‘ where a passage cuts it).
 
 ## French conventions
 
@@ -1013,7 +1035,8 @@ description and section labels are French. A module's `units` helpers are bound 
 `splitSentences`, `groupVerses` and `groupPlayLines` follow the budgets and the sentence rules below.
 
 - `id` in plain letters: accents dropped, œ and æ spelled oe and ae, and an apostrophe a hyphen like a space
-  ("les-miserables", "l-assommoir").
+  ("la-bete-humaine", "l-assommoir"); where an English translation already has the id, "-fr" after it
+  ("les-miserables-fr", beside the English "les-miserables").
 - `author`: the author's name in full ("Victor Hugo", "Honoré de Balzac"). `description`: one French sentence in the
   catalog's style. `englishTitle` stays, for search (which folds œ to oe, as for German). `yearLabel` as for German works.
 - Section labels: the headings as the source prints them, the levels joined with a comma as French cites them ("Première
@@ -1087,8 +1110,10 @@ description and section labels are French. A module's `units` helpers are bound 
   the card. `detectQuoteStyle` tells a French text by the no-break space after its «, so give it French spacing first. A
   guillemet de suite carries a quotation on over several paragraphs or lines: a » that opens a paragraph or a line, or,
   inside a passage, one after the plain space that joins two paragraphs and before a no-break space
-  (`continuesAngle(text, i, "fr")`), since a closing » has its no-break space before it. It reopens the quotation where none
-  is open and is part of it where one is, as the Spanish comillas de seguir. ‹ › inside « » are not tracked.
+  (`continuesAngle(text, i, "fr")`), since a closing » has its no-break space before it; behind its own space it stands
+  before a word, a mark that opens one, or the dots that stand for words left out ("» ... Maintenant", "» … Il m'a
+  fallu"), so a module needs no marker of its own for those. It reopens the quotation where none is open and is part of
+  it where one is, as the Spanish comillas de seguir. ‹ › inside « » are not tracked.
 - Long sentences: `groupCut` and `groupBlocks` cut a French one at its clauses as a German one (`cutLimits("fr")`: a card
   of 681, pieces of at most 680 that aim at 546): after ; or : and any closing marks, a no-break space before a », preferring
   a clause that opens with a capital or a figure behind « or a dash and the space after it, and never inside an aside set
@@ -1158,3 +1183,13 @@ description and section labels are French. A module's `units` helpers are bound 
     its pin (`CC_PAGES`); `ccText(html, { errata })` gives the text field as headings and paragraphs, an article's number
     in `<strong>` kept as its paragraph's lead, the 1958 page's two lines of site furniture dropped and `1&nbsp;°` read as
     "1°"; `ccArticleLabel` and `ccArticleStart` read article numbers; `CC_CREDIT` is the credit.
+  - Readers that several works share, as in German, in the module of the work they were written for: `madame-bovary.mjs`
+    (`groupSection`, `carriedSections`, `typography`, `roman`, `BREAK`: the grouping, read back letter by letter, that
+    most French prose works use, with the quotations a cut leaves open carried on); `les-trois-mousquetaires.mjs` for
+    Dumas on fr.wikisource (captions and decorated initials, the proofreaders' marked corrections by `coquillePolicy`:
+    Vingt ans après, Monte-Cristo) and `le-vicomte-de-bragelonne.mjs` (`loadWork`, `readChapter`, `chapterSections`,
+    `workUnits`: La Reine Margot, La Tulipe noire); `voyage-au-centre-de-la-terre.mjs` for Verne's Hetzel editions
+    (`loadChapters`, `readPage`, `verneSections`, `verneUnits`: illustrations out, tables as lines); and two for Zola's
+    novels, `germinal.mjs` (`renderedPages`, `zolaSections`, `zolaUnits`: L'Assommoir, Nana, Au Bonheur des Dames) and
+    `la-bete-humaine.mjs` (`zolaPages`, `zolaChapters`, `zolaUnits`, with errata, the print's capitals and any number of
+    chapters: Thérèse Raquin, Le Ventre de Paris, La Débâcle).
