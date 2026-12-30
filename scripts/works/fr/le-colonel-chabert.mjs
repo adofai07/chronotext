@@ -64,6 +64,9 @@ export default {
   language: "fr",
   author: "Honoré de Balzac",
   category: "novels",
+  // The year first published: in L'Artiste of 20 and 27 February and 6 and 13 March 1832 ("La Transaction"), and in book
+  // form the same year, in volume I of Le Salmigondis (Fournier jeune, 1832) as "Le Comte Chabert" (Spoelberch de
+  // Lovenjoul, Histoire des œuvres de H. de Balzac, 1879, pp. 29–30), whatever printing the text is taken from.
   yearLabel: "1832",
   description: "Laissé pour mort à Eylau, le colonel Chabert revient dans le Paris de la Restauration réclamer à l'avoué Derville son nom, sa fortune et sa femme, devenue la comtesse Ferraud.",
   books: [

@@ -797,8 +797,14 @@ title, author, description and section labels are German. A module's `units` hel
   hyphen stays before a capital ("Ost-Indien") and before und, oder, bis … ("Ein- und Ausgang"), but for a single word
   broken there ("den-" / "noch": dennoch, dannoch, gleichwie, sowie; `_dta.mjs`'s `joinWords`, below); a print that
   spells "ck" within its lines and breaks it as "k-k" ("Stük-" / "ken") has its "ck" there too (`_dta.mjs`'s `ck`,
-  below), and one that spells "kk" (Werther of 1774) keeps it; Gutenberg's `--` becomes —. A DTA `<sic>`/`<corr>` pair
-  gives the correction, as errata do. A medieval text keeps its characters as the source has them (see "Fonts" below).
+  below), and one that spells "kk" (Werther of 1774) keeps it; Gutenberg's `--` becomes —, as it does where the print's
+  dash is a little shorter (Buddenbrooks), but where the module has read on the print's scans an en dash between spaces,
+  that dash is set (Der Prozess, as Das Schloß). Gutenberg's transcriptions of German prints often key the print's „…“
+  and ‚…‘ as »…« and ›…‹ (or >…<, straight marks, or a grave and an acute accent), Distributed Proofreaders' among them
+  and those of Thomas Mann's Deutsche Buch-Gemeinschaft and Fischer printings, and some set its Ae, Oe and Ue as Ä, Ö
+  and Ü: where a scan of the printing can be read, the module sets the print's marks back, and its header records what
+  it found. A DTA `<sic>`/`<corr>` pair gives the correction, as errata do. A medieval text keeps its characters as the
+  source has them (see "Fonts" below).
   Fraktur has one capital for I and J, which the DTA keys either way ("Ich" in one transcription, "Jch", "Jhr", "im
   Jnnern" in another): German writes no J before a consonant, so a capital J that opens a word before one becomes I
   (`frakturI`, below), as ſ becomes s; lower-case i and j are two letters in Fraktur and stay as keyed.
@@ -927,9 +933,12 @@ title, author, description and section labels are German. A module's `units` hel
     `jForG: true` keeps J before l and r, where a dialect writes J for G (the Berlin of Der Biberpelz: "Jleich",
     "Jroschen"), and still sets "Jmmer" as "Immer".
   - `_line-breaks.mjs`: the joiner's two rules (`_dta.mjs`'s `joinWords` and `ck`, below) applied to the TEI file
-    before it is read, where the break (a `<lb/>`, and any page break or running head it falls across) still stands, as
-    the readers of Werther, the Elixiere, Mozart and the Geisterseher apply them. Read either way, every DTA text the
-    works take gives the same text, but for one break only the joiner sees (the Simplicissimus's "dan-" / "„noch").
+    before it is read, where the break (a `<lb/>`, and any page break or running head it falls across) still stands. The
+    DTA reader applies both itself, and the readers of DTA prose pass it `ck` as their print needs it (those written for
+    Werther, the Elixiere, Mozart and the Geisterseher) rather than call these, which are kept for the tests that compare
+    a work's letters with its TEI file and to check a reading of the XML against the joiner's. Read either way, every DTA
+    text the works take gives the same text, but for one break only the joiner sees (the Simplicissimus's "dan-" /
+    "„noch"), so `wordsAtBreaks` before a reader that joins words changes nothing.
     `ckAtBreaks(xml)` makes the first k of a "k-k" or "k¬k" break a c again, but after a c ("zurück-" / "kehren"), for
     a print that spells "ck" within its lines; `wordsAtBreaks(xml)` moves the second half of dennoch, dannoch,
     jedennoch, gleichwie and sowie, broken before "noch" or "wie", to the line before, so that the hyphen kept before
@@ -1025,7 +1034,24 @@ title, author, description and section labels are German. A module's `units` hel
     and a blank no passage may be cut at, where a stop ends no sentence though a capital follows it and no rule can tell
     (`keepBlanks`, `KEEP`: "das zehnte ꝛc. Jahrhundert", "auf der XII. Kupfertafel", a question asked inside a
     parenthesis); and `das-schloss.mjs` for Kafka's and Schnitzler's de.wikisource texts (`wsTexts`, `wsBlocks`,
-    `singleQuoteUnits`, which closes and reopens ‚…‘ where a passage cuts it).
+    `singleQuoteUnits`, which closes and reopens ‚…‘ where a passage cuts it). For Gutenberg's transcriptions:
+    `frau-jenny-treibel.mjs` for an ebook's HTML, which keeps the print's marks where the plain text, made for Latin-1,
+    changes them (`loadEbook`, both files pinned; `checkAgainstText`, the HTML read against the plain text word by word
+    and mark by mark; `quotedUnits`, whose `spans` close and reopen a quotation the print opens once and closes
+    paragraphs later; `joinRepeats`, a stanza sung twice joined whole to a neighbour before the build would merge it:
+    Unterm Birnbaum, Die Chronik der Sperlingsgasse, Die Judenbuche, Peter Schlemihl); `reigen.mjs` for the same HTML
+    read as a play (`loadEbook`, `printedMarks`, `sameWords`, `playUnits`: Frühlings Erwachen, Jedermann) and
+    `der-amoklaeufer.mjs` for the stories of Zweig's Amok (`loadAmok`, `zweigStory`, `storyStages`: Brief einer
+    Unbekannten); `buddenbrooks.mjs` for Thomas Mann's plain texts (`readGutenberg`, which takes every indented block
+    only as `setApart` names it, verse, lines, a head kept with the letter after it, or prose; `printed`, the print's
+    marks and dash; `mannUnits`, with its `alone` and its untracked `singles`: Der Zauberberg, Der Tod in Venedig, Tonio
+    Kröger, Königliche Hoheit); `der-untertan.mjs` (`readTranscription`, `printedTypography`, `guillemetUnits`, which
+    tracks »…« and the ›…‹ inside it, `byStage`, `withAbbreviations`, `applyErrata`: Professor Unrat, Törleß, Der blonde
+    Eckbert, Die Harzreise) and `der-prozess.mjs` (`readTranscription`, `printTypography`, `guillemetUnits`, `byStage`,
+    `errataFor`: Die Verwandlung, In der Strafkolonie, Das Urteil, Bahnwärter Thiel); and `der-golem.mjs` for
+    transcriptions of Fraktur prints whose quotation marks must be set back (`readPrint`, `printMarks`,
+    `straightSingles`, which tells a straight single quotation mark from an apostrophe, `printUnits`, `blocksOf`,
+    `applyErrata`: Die Biene Maja, Zum ewigen Frieden, Das Nibelungenlied, the Orientzyklus).
 
 ## French conventions
 
@@ -1192,4 +1218,18 @@ description and section labels are French. A module's `units` helpers are bound 
     (`loadChapters`, `readPage`, `verneSections`, `verneUnits`: illustrations out, tables as lines); and two for Zola's
     novels, `germinal.mjs` (`renderedPages`, `zolaSections`, `zolaUnits`: L'Assommoir, Nana, Au Bonheur des Dames) and
     `la-bete-humaine.mjs` (`zolaPages`, `zolaChapters`, `zolaUnits`, with errata, the print's capitals and any number of
-    chapters: Thérèse Raquin, Le Ventre de Paris, La Débâcle).
+    chapters: Thérèse Raquin, Le Ventre de Paris, La Débâcle). `les-miserables-fr.mjs` lends its reading of a rendered
+    page (`markedText`, `headingsOf`, `spacedParagraphs`) to À la recherche du temps perdu. `bel-ami.mjs` reads
+    Maupassant on the Dumas reader (`loadPages`, `readPages`, `corrected`, `checkErrata`, errata found once in each
+    chapter, `scenes`, `spacedWithBreaks`, `digestOf`, `maupassantUnits`: Pierre et Jean, Boule de suif). `cheri.mjs`
+    reads Colette and Gide (`novelPages`, `novelSections`, `novelUnits`, `NOVEL_ABBREVIATIONS`: the root's table
+    checked, each marked correction decided as a misprint taken or the print kept, throwing on one left undecided, each
+    layout block marked and an unknown one thrown on, and a quotation pass of its own for letters in italics, speeches
+    carried on with a guillemet de suite and quotations across a journal's breaks: Le Blé en herbe, La Porte étroite, La
+    Symphonie pastorale, Claudine à l'école, Les Faux-Monnayeurs). `les-dieux-ont-soif.mjs` (`renderedChapters`,
+    `decideCorrections`, `checkCorrections`, `markedBlocks` with `MARK` for blank lines, rules, centred, right-set and
+    indented blocks, poems and stage directions, `applyErrata`, `checkErrata`, `paragraphOf`, `withAbbreviations`: Poil
+    de Carotte). `candide.mjs` reads Moland's Garnier edition of Voltaire (`molandPages`, `molandRead`, `molandSections`,
+    `molandUnits`, `MOLAND_ABBREVIATIONS`: Zadig, Micromégas, L'Ingénu, and Manon Lescaut's Charpentier edition).
+    `le-mystere-de-la-chambre-jaune.mjs` reads Lafitte's editions (`lafittePages`, `lafitteSections`, `lafitteGrouped`:
+    Arsène Lupin, gentleman-cambrioleur).

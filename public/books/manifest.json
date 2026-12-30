@@ -38,6 +38,32 @@
     "bytes": 510445
   },
   {
+    "id": "a-la-recherche-du-temps-perdu",
+    "title": "À la recherche du temps perdu",
+    "englishTitle": "In Search of Lost Time",
+    "language": "fr",
+    "author": "Marcel Proust",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1913–1927",
+    "description": "Du coucher de Combray à la matinée chez la princesse de Guermantes, le narrateur traverse l'amour de Swann pour Odette, ses propres amours pour Gilberte et Albertine, le monde des Guermantes et des Verdurin, et retrouve dans la mémoire involontaire la vocation d'écrire.",
+    "passageCount": 23933,
+    "unitCount": 23933,
+    "bookCount": 7,
+    "books": [
+      "Du côté de chez Swann",
+      "À l'ombre des jeunes filles en fleurs",
+      "Le Côté de Guermantes",
+      "Sodome et Gomorrhe",
+      "La Prisonnière",
+      "Albertine disparue",
+      "Le Temps retrouvé"
+    ],
+    "file": "books/a-la-recherche-du-temps-perdu.json",
+    "bytes": 7981150
+  },
+  {
     "id": "a-little-princess",
     "title": "A Little Princess",
     "language": "en",
@@ -245,7 +271,7 @@
     "category": "novels",
     "isSeries": false,
     "format": "prose",
-    "yearLabel": "1872",
+    "yearLabel": "1873",
     "description": "Phileas Fogg's wager, from the Reform Club to the eightieth evening.",
     "passageCount": 1134,
     "unitCount": 1662,
@@ -255,6 +281,34 @@
     ],
     "file": "books/around-the-world-in-eighty-days.json",
     "bytes": 379475
+  },
+  {
+    "id": "arsene-lupin-gentleman-cambrioleur",
+    "title": "Arsène Lupin, gentleman-cambrioleur",
+    "englishTitle": "Arsène Lupin, Gentleman-Burglar",
+    "language": "fr",
+    "author": "Maurice Leblanc",
+    "category": "series-canons",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1907",
+    "description": "De son arrestation à bord de la Provence à sa rencontre avec Herlock Sholmès au château de Thibermesnil, les neuf premières aventures d'Arsène Lupin, le cambrioleur aux mille déguisements que traque l'inspecteur Ganimard.",
+    "passageCount": 1576,
+    "unitCount": 1576,
+    "bookCount": 9,
+    "books": [
+      "L'Arrestation d'Arsène Lupin",
+      "Arsène Lupin en prison",
+      "L'Évasion d'Arsène Lupin",
+      "Le Mystérieux Voyageur",
+      "Le Collier de la reine",
+      "Le Sept de cœur",
+      "Le Coffre-fort de Madame Imbert",
+      "La Perle noire",
+      "Herlock Sholmès arrive trop tard"
+    ],
+    "file": "books/arsene-lupin-gentleman-cambrioleur.json",
+    "bytes": 366662
   },
   {
     "id": "au-bonheur-des-dames",
@@ -360,6 +414,26 @@
     "bytes": 154492
   },
   {
+    "id": "bahnwaerter-thiel",
+    "title": "Bahnwärter Thiel",
+    "englishTitle": "Lineman Thiel",
+    "language": "de",
+    "author": "Gerhart Hauptmann",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1892",
+    "description": "Der Bahnwärter Thiel, der in seinem Wärterhäuschen im märkischen Kiefernforst das Andenken seiner toten ersten Frau Minna pflegt, sieht zu, wie seine zweite Frau Lene seinen Sohn Tobias quält, bis der Junge vom Schnellzug erfasst wird und Thiel im Wahnsinn Lene und ihr Kind erschlägt.",
+    "passageCount": 294,
+    "unitCount": 294,
+    "bookCount": 1,
+    "books": [
+      "Bahnwärter Thiel"
+    ],
+    "file": "books/bahnwaerter-thiel.json",
+    "bytes": 72147
+  },
+  {
     "id": "bambi",
     "title": "Bambi",
     "language": "en",
@@ -377,6 +451,26 @@
     ],
     "file": "books/bambi.json",
     "bytes": 240488
+  },
+  {
+    "id": "bel-ami",
+    "title": "Bel-Ami",
+    "englishTitle": "Bel-Ami",
+    "language": "fr",
+    "author": "Guy de Maupassant",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1885",
+    "description": "Ancien sous-officier sans le sou, Georges Duroy entre à la Vie française grâce à son camarade Forestier et, de maîtresse en mariage, se pousse dans le journalisme, la politique et la fortune jusqu'à épouser la fille de son patron.",
+    "passageCount": 2997,
+    "unitCount": 2997,
+    "bookCount": 1,
+    "books": [
+      "Bel-Ami"
+    ],
+    "file": "books/bel-ami.json",
+    "bytes": 694734
   },
   {
     "id": "bluebeard",
@@ -398,6 +492,26 @@
     "bytes": 10525
   },
   {
+    "id": "boule-de-suif",
+    "title": "Boule de suif",
+    "englishTitle": "Boule de Suif",
+    "language": "fr",
+    "author": "Guy de Maupassant",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1880",
+    "description": "Pendant l'hiver de 1870, une diligence quitte Rouen occupé ; à Tôtes, un officier prussien la retient jusqu'à ce que Boule de suif, une fille galante, cède à ses avances sous la pression des bourgeois qui l'en méprisent ensuite.",
+    "passageCount": 343,
+    "unitCount": 343,
+    "bookCount": 1,
+    "books": [
+      "Boule de suif"
+    ],
+    "file": "books/boule-de-suif.json",
+    "bytes": 92679
+  },
+  {
     "id": "bouvard-et-pecuchet",
     "title": "Bouvard et Pécuchet",
     "englishTitle": "Bouvard and Pécuchet",
@@ -416,6 +530,46 @@
     ],
     "file": "books/bouvard-et-pecuchet.json",
     "bytes": 607133
+  },
+  {
+    "id": "brief-einer-unbekannten",
+    "title": "Brief einer Unbekannten",
+    "englishTitle": "Letter from an Unknown Woman",
+    "language": "de",
+    "author": "Stefan Zweig",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1922",
+    "description": "An seinem einundvierzigsten Geburtstag liest der Wiener Romanschriftsteller R. den Brief einer Frau, die ihn seit ihrer Kindheit geliebt hat, ein Kind von ihm hatte und die er nie erkannte.",
+    "passageCount": 337,
+    "unitCount": 337,
+    "bookCount": 1,
+    "books": [
+      "Brief einer Unbekannten"
+    ],
+    "file": "books/brief-einer-unbekannten.json",
+    "bytes": 92388
+  },
+  {
+    "id": "buddenbrooks",
+    "title": "Buddenbrooks",
+    "englishTitle": "Buddenbrooks",
+    "language": "de",
+    "author": "Thomas Mann",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1901",
+    "description": "Über vier Generationen erzählt der Roman vom Niedergang der norddeutschen Kaufmannsfamilie Buddenbrook, von Tonys gescheiterten Ehen, Christians Haltlosigkeit und Thomas’ erschöpfter Pflichterfüllung bis zum frühen Tod des musikalischen Hanno.",
+    "passageCount": 5660,
+    "unitCount": 5660,
+    "bookCount": 1,
+    "books": [
+      "Buddenbrooks"
+    ],
+    "file": "books/buddenbrooks.json",
+    "bytes": 1613661
   },
   {
     "id": "bunte-steine",
@@ -447,6 +601,26 @@
     ],
     "file": "books/bunte-steine.json",
     "bytes": 648665
+  },
+  {
+    "id": "candide",
+    "title": "Candide, ou l'Optimisme",
+    "englishTitle": "Candide, or Optimism",
+    "language": "fr",
+    "author": "Voltaire",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1759",
+    "description": "Chassé du château de Thunder-ten-tronckh, Candide court le monde, de la guerre à l'Inquisition et de l'Eldorado à Constantinople, et voit l'optimisme de son maître Pangloss démenti à chaque pas.",
+    "passageCount": 610,
+    "unitCount": 610,
+    "bookCount": 1,
+    "books": [
+      "Candide, ou l'Optimisme"
+    ],
+    "file": "books/candide.json",
+    "bytes": 209051
   },
   {
     "id": "cartas-de-relacion",
@@ -498,6 +672,26 @@
     ],
     "file": "books/bolivar.json",
     "bytes": 171956
+  },
+  {
+    "id": "cheri",
+    "title": "Chéri",
+    "englishTitle": "Chéri",
+    "language": "fr",
+    "author": "Colette",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1920",
+    "description": "Après six ans de liaison, Léa de Lonval, courtisane vieillissante, voit Chéri, le fils de son amie Charlotte Peloux, épouser la jeune Edmée, puis le renvoie à sa femme quand il revient à elle.",
+    "passageCount": 1080,
+    "unitCount": 1080,
+    "bookCount": 1,
+    "books": [
+      "Chéri"
+    ],
+    "file": "books/cheri.json",
+    "bytes": 255762
   },
   {
     "id": "chroniques-froissart",
@@ -576,6 +770,26 @@
     ],
     "file": "books/claude-constitution.json",
     "bytes": 188973
+  },
+  {
+    "id": "claudine-a-l-ecole",
+    "title": "Claudine à l'école",
+    "englishTitle": "Claudine at School",
+    "language": "fr",
+    "author": "Colette",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1900",
+    "description": "À Montigny, Claudine, quinze ans, raconte une année de l'école communale, les amours de la directrice Mlle Sergent et de l'institutrice Aimée Lanthenay, le brevet et l'inauguration des écoles par le ministre.",
+    "passageCount": 1915,
+    "unitCount": 1915,
+    "bookCount": 1,
+    "books": [
+      "Claudine à l'école"
+    ],
+    "file": "books/claudine-a-l-ecole.json",
+    "bytes": 493404
   },
   {
     "id": "constituciones-espanolas",
@@ -700,7 +914,7 @@
     "category": "novels",
     "isSeries": false,
     "format": "prose",
-    "yearLabel": "1866",
+    "yearLabel": "1867",
     "description": "Six parts and the Epilogue — Raskolnikov's crime, his duel with Porfiry, and Siberia.",
     "passageCount": 3427,
     "unitCount": 4591,
@@ -820,6 +1034,26 @@
     "bytes": 138835
   },
   {
+    "id": "das-nibelungenlied",
+    "title": "Das Nibelungenlied",
+    "englishTitle": "The Song of the Nibelungs (Nibelungenlied)",
+    "language": "de",
+    "author": "Anonym",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "c. 1200 / 1892",
+    "description": "Das mittelhochdeutsche Heldenepos, in Karl Simrocks Ausgabe: Sîvrit gewinnt in Worms Kriemhilt und hilft Gunther, Prünhilt zu bezwingen, wird nach dem Streit der Königinnen von Hagene erschlagen und von Kriemhilt Jahre später an Etzels Hof gerächt, wo die Burgunden alle untergehen.",
+    "passageCount": 2406,
+    "unitCount": 2406,
+    "bookCount": 1,
+    "books": [
+      "Der Nibelunge liet"
+    ],
+    "file": "books/das-nibelungenlied.json",
+    "bytes": 535626
+  },
+  {
     "id": "das-schloss",
     "title": "Das Schloß",
     "englishTitle": "The Castle",
@@ -838,6 +1072,26 @@
     ],
     "file": "books/das-schloss.json",
     "bytes": 577038
+  },
+  {
+    "id": "das-urteil",
+    "title": "Das Urteil",
+    "englishTitle": "The Judgment",
+    "language": "de",
+    "author": "Franz Kafka",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1913",
+    "description": "Der junge Kaufmann Georg Bendemann hat seinem Jugendfreund in Petersburg endlich von seiner Verlobung geschrieben, gerät darüber mit seinem alten Vater in Streit und wird von ihm zum Tode des Ertrinkens verurteilt, worauf er sich von der Brücke in den Fluss fallen lässt.",
+    "passageCount": 91,
+    "unitCount": 91,
+    "bookCount": 1,
+    "books": [
+      "Das Urteil"
+    ],
+    "file": "books/das-urteil.json",
+    "bytes": 26748
   },
   {
     "id": "de-la-democratie-en-amerique",
@@ -905,6 +1159,26 @@
     "bytes": 1238531
   },
   {
+    "id": "der-amoklaeufer",
+    "title": "Der Amokläufer",
+    "englishTitle": "Amok",
+    "language": "de",
+    "author": "Stefan Zweig",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1922",
+    "description": "Auf der Überfahrt von Kalkutta nach Europa erzählt ein Arzt dem Erzähler nachts an Deck, wie ihn eine verschleierte Engländerin, der er die verlangte Hilfe verweigerte, in einer tropischen Station zum Amokläufer machte.",
+    "passageCount": 420,
+    "unitCount": 420,
+    "bookCount": 1,
+    "books": [
+      "Der Amokläufer"
+    ],
+    "file": "books/der-amoklaeufer.json",
+    "bytes": 122739
+  },
+  {
     "id": "der-biberpelz",
     "title": "Der Biberpelz",
     "englishTitle": "The Beaver Coat",
@@ -927,6 +1201,26 @@
     ],
     "file": "books/der-biberpelz.json",
     "bytes": 124127
+  },
+  {
+    "id": "der-blonde-eckbert",
+    "title": "Der blonde Eckbert",
+    "englishTitle": "Blond Eckbert (The Fair-Haired Eckbert)",
+    "language": "de",
+    "author": "Ludwig Tieck",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1797",
+    "description": "Bertha erzählt ihrem Mann Eckbert und seinem Freund Walther, wie sie als Kind einer Alten im Wald entlief und den Vogel mitnahm, der Perlen und Edelsteine legte; als Walther den Namen nennt, den sie für ihren Hund vergessen hatte, beginnt das Grauen, das Eckbert in Mord und Wahnsinn treibt.",
+    "passageCount": 163,
+    "unitCount": 163,
+    "bookCount": 1,
+    "books": [
+      "Der blonde Eckbert"
+    ],
+    "file": "books/der-blonde-eckbert.json",
+    "bytes": 41889
   },
   {
     "id": "der-geisterseher",
@@ -977,6 +1271,26 @@
     "bytes": 117043
   },
   {
+    "id": "der-golem",
+    "title": "Der Golem",
+    "englishTitle": "The Golem",
+    "language": "de",
+    "author": "Gustav Meyrink",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1915",
+    "description": "Unter dem vertauschten Hut eines Fremden träumt der Erzähler das Leben des Gemmenschneiders Athanasius Pernath im Prager Ghetto, dem der Golem begegnet, der Hillels Tochter Mirjam liebt, in die Rache des Studenten Charousek an dem Trödler Wassertrum gerät und unschuldig des Mordes angeklagt wird.",
+    "passageCount": 2028,
+    "unitCount": 2028,
+    "bookCount": 1,
+    "books": [
+      "Der Golem"
+    ],
+    "file": "books/der-golem.json",
+    "bytes": 492910
+  },
+  {
     "id": "der-nachsommer",
     "title": "Der Nachsommer",
     "englishTitle": "Indian Summer",
@@ -1001,6 +1315,26 @@
     ],
     "file": "books/der-nachsommer.json",
     "bytes": 1652447
+  },
+  {
+    "id": "der-prozess",
+    "title": "Der Prozess",
+    "englishTitle": "The Trial",
+    "language": "de",
+    "author": "Franz Kafka",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1925",
+    "description": "Der Bankprokurist Josef K. wird am Morgen seines dreißigsten Geburtstags verhaftet, ohne zu erfahren, wessen man ihn anklagt, sucht ein Jahr lang vergeblich Hilfe gegen ein Gericht in Dachkammern und Kanzleien, beim Advokaten Huld, bei Leni, beim Maler Titorelli und beim Geistlichen im Dom, der ihm die Legende vom Türhüter erzählt, bis ihn am Vorabend seines nächsten Geburtstags zwei Herren in einen Steinbruch führen und erstechen.",
+    "passageCount": 1558,
+    "unitCount": 1558,
+    "bookCount": 1,
+    "books": [
+      "Der Prozess"
+    ],
+    "file": "books/der-prozess.json",
+    "bytes": 481860
   },
   {
     "id": "der-sandmann",
@@ -1075,6 +1409,67 @@
     "bytes": 853522
   },
   {
+    "id": "der-tod-in-venedig",
+    "title": "Der Tod in Venedig",
+    "englishTitle": "Death in Venice",
+    "language": "de",
+    "author": "Thomas Mann",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1912",
+    "description": "Der alternde Schriftsteller Gustav von Aschenbach reist nach Venedig, verfällt dort der Schönheit des polnischen Knaben Tadzio, bleibt trotz der heimlich grassierenden Cholera in der Stadt und stirbt am Strand des Lido.",
+    "passageCount": 636,
+    "unitCount": 636,
+    "bookCount": 1,
+    "books": [
+      "Der Tod in Venedig"
+    ],
+    "file": "books/der-tod-in-venedig.json",
+    "bytes": 179743
+  },
+  {
+    "id": "der-untertan",
+    "title": "Der Untertan",
+    "englishTitle": "The Loyal Subject (Man of Straw)",
+    "language": "de",
+    "author": "Heinrich Mann",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1918",
+    "description": "Diederich Heßling, Sohn eines Papierfabrikanten in der Kleinstadt Netzig, buckelt nach oben und tritt nach unten, kommt als Korpsstudent, Fabrikherr und lauter Kaisertreuer durch Intrigen und eine reiche Heirat in der Stadt zur Macht und weiht im Gewitter das Denkmal Kaiser Wilhelms des Großen ein.",
+    "passageCount": 3456,
+    "unitCount": 3456,
+    "bookCount": 1,
+    "books": [
+      "Der Untertan"
+    ],
+    "file": "books/der-untertan.json",
+    "bytes": 911597
+  },
+  {
+    "id": "der-zauberberg",
+    "title": "Der Zauberberg",
+    "englishTitle": "The Magic Mountain",
+    "language": "de",
+    "author": "Thomas Mann",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1924",
+    "description": "Der junge Hamburger Hans Castorp besucht seinen Vetter Joachim in einem Lungensanatorium bei Davos, bleibt sieben Jahre, verliebt sich in Clawdia Chauchat, lauscht den Streitgesprächen Settembrinis und Naphtas und kehrt erst mit dem Ausbruch des Weltkriegs ins Flachland zurück.",
+    "passageCount": 6949,
+    "unitCount": 6949,
+    "bookCount": 2,
+    "books": [
+      "Erster Band",
+      "Zweiter Band"
+    ],
+    "file": "books/der-zauberberg.json",
+    "bytes": 2164540
+  },
+  {
     "id": "der-zerbrochne-krug",
     "title": "Der zerbrochne Krug",
     "englishTitle": "The Broken Jug",
@@ -1140,6 +1535,46 @@
     "bytes": 304333
   },
   {
+    "id": "die-biene-maja-und-ihre-abenteuer",
+    "title": "Die Biene Maja und ihre Abenteuer",
+    "englishTitle": "The Adventures of Maya the Bee",
+    "language": "de",
+    "author": "Waldemar Bonsels",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1912",
+    "description": "Die junge Biene Maja verlässt neugierig ihren Stock, lernt bei Grashüpfer, Fliege, Spinne, Mistkäfer und Elfen die Welt kennen, gerät in die Räuberburg der Hornissen und rettet ihr Volk, indem sie heimkehrt und die Königin vor dem Überfall warnt.",
+    "passageCount": 914,
+    "unitCount": 914,
+    "bookCount": 1,
+    "books": [
+      "Die Biene Maja und ihre Abenteuer"
+    ],
+    "file": "books/die-biene-maja-und-ihre-abenteuer.json",
+    "bytes": 241320
+  },
+  {
+    "id": "die-chronik-der-sperlingsgasse",
+    "title": "Die Chronik der Sperlingsgasse",
+    "englishTitle": "The Chronicle of Sparrow Lane",
+    "language": "de",
+    "author": "Wilhelm Raabe",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1856",
+    "description": "Der alte Johannes Wachholder schreibt von November bis Mai in seiner Stube in der Sperlingsgasse einer großen Stadt die Erinnerungen an seine Jugendliebe Marie, an ihre Tochter Elise, die er großgezogen hat, und an die Nachbarn und Freunde der kleinen Gasse auf.",
+    "passageCount": 1248,
+    "unitCount": 1248,
+    "bookCount": 1,
+    "books": [
+      "Die Chronik der Sperlingsgasse"
+    ],
+    "file": "books/die-chronik-der-sperlingsgasse.json",
+    "bytes": 337163
+  },
+  {
     "id": "die-elixiere-des-teufels",
     "title": "Die Elixiere des Teufels",
     "englishTitle": "The Devil's Elixirs",
@@ -1183,6 +1618,46 @@
     ],
     "file": "books/die-entstehung-der-kontinente-und-ozeane.json",
     "bytes": 471238
+  },
+  {
+    "id": "die-harzreise",
+    "title": "Die Harzreise",
+    "englishTitle": "The Harz Journey",
+    "language": "de",
+    "author": "Heinrich Heine",
+    "category": "memoirs-letters",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1826",
+    "description": "Im Herbst 1824 wandert der Göttinger Student aus der Stadt der Würste und der Universität über Osterode, Clausthal und Goslar auf den Brocken und hinab ins Ilsetal und spottet unterwegs in Prosa und Versen über Philister, Professoren und Studenten.",
+    "passageCount": 503,
+    "unitCount": 503,
+    "bookCount": 1,
+    "books": [
+      "Die Harzreise"
+    ],
+    "file": "books/die-harzreise.json",
+    "bytes": 144838
+  },
+  {
+    "id": "die-judenbuche",
+    "title": "Die Judenbuche",
+    "englishTitle": "The Jew's Beech",
+    "language": "de",
+    "author": "Annette von Droste-Hülshoff",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1842",
+    "description": "Im westfälischen Dorf B. wächst Friedrich Mergel unter Holzfrevlern auf, gerät unter den Einfluss seines Onkels Simon und flieht, als der Jude Aaron erschlagen im Wald gefunden wird; achtundzwanzig Jahre später kehrt er unter falschem Namen zurück und hängt sich an der Buche auf, in die die Juden ihren Fluch geschnitten haben.",
+    "passageCount": 417,
+    "unitCount": 417,
+    "bookCount": 1,
+    "books": [
+      "Die Judenbuche"
+    ],
+    "file": "books/die-judenbuche.json",
+    "bytes": 110197
   },
   {
     "id": "die-leiden-des-jungen-werthers",
@@ -1255,6 +1730,46 @@
     ],
     "file": "books/die-schwarze-spinne.json",
     "bytes": 193529
+  },
+  {
+    "id": "die-verwandlung",
+    "title": "Die Verwandlung",
+    "englishTitle": "The Metamorphosis",
+    "language": "de",
+    "author": "Franz Kafka",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1915",
+    "description": "Der Handlungsreisende Gregor Samsa erwacht eines Morgens als ungeheueres Ungeziefer, wird von Eltern und Schwester, die er bisher ernährt hat, in seinem Zimmer eingeschlossen und nach und nach vergessen, bis er stirbt und die Familie aufatmend ins Freie fährt.",
+    "passageCount": 431,
+    "unitCount": 431,
+    "bookCount": 1,
+    "books": [
+      "Die Verwandlung"
+    ],
+    "file": "books/die-verwandlung.json",
+    "bytes": 128389
+  },
+  {
+    "id": "die-verwirrungen-des-zoeglings-toerless",
+    "title": "Die Verwirrungen des Zöglings Törleß",
+    "englishTitle": "The Confusions of Young Törless",
+    "language": "de",
+    "author": "Robert Musil",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1906",
+    "description": "Im Konvikt einer kleinen Stadt im Osten der Monarchie sieht der junge Törleß zu, wie seine Mitschüler Beineberg und Reiting den Kameraden Basini, den sie beim Stehlen ertappt haben, erpressen und quälen, und sucht dabei in der Mathematik und in sich selbst nach dem, was sich nicht in Worte fassen lässt.",
+    "passageCount": 1368,
+    "unitCount": 1368,
+    "bookCount": 1,
+    "books": [
+      "Die Verwirrungen des Zöglings Törleß"
+    ],
+    "file": "books/die-verwirrungen-des-zoeglings-toerless.json",
+    "bytes": 349915
   },
   {
     "id": "die-waffen-nieder",
@@ -1401,6 +1916,27 @@
     ],
     "file": "books/dracula.json",
     "bytes": 869530
+  },
+  {
+    "id": "orientzyklus",
+    "title": "Durch die Wüste und Durchs wilde Kurdistan",
+    "englishTitle": "In the Desert and Through Wild Kurdistan (The Orient Cycle, I–II)",
+    "language": "de",
+    "author": "Karl May",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1892",
+    "description": "Die ersten zwei Bände von Karl Mays Orientzyklus, „Durch Wüste und Harem“ und „Durchs wilde Kurdistan“: der Ich-Erzähler Kara Ben Nemsi reitet mit seinem Diener Hadschi Halef Omar durch die Sahara, Ägypten und Arabien zu den Haddedihn am Tigris und zieht mit ihnen und den Dschesidi in die Berge Kurdistans.",
+    "passageCount": 8669,
+    "unitCount": 8669,
+    "bookCount": 2,
+    "books": [
+      "Durch Wüste und Harem",
+      "Durchs wilde Kurdistan"
+    ],
+    "file": "books/orientzyklus.json",
+    "bytes": 1991652
   },
   {
     "id": "effi-briest",
@@ -1858,6 +2394,26 @@
     "bytes": 433897
   },
   {
+    "id": "frau-jenny-treibel",
+    "title": "Frau Jenny Treibel",
+    "englishTitle": "Jenny Treibel",
+    "language": "de",
+    "author": "Theodor Fontane",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1892",
+    "description": "Die Berliner Kommerzienrätin Jenny Treibel, Tochter eines kleinen Materialwarenhändlers, schwärmt für Poesie und das Höhere, verhindert aber mit allen Mitteln, dass ihr Sohn Leopold die mittellose Professorentochter Korinna Schmidt heiratet, die am Ende ihren Vetter Marcell nimmt.",
+    "passageCount": 1275,
+    "unitCount": 1275,
+    "bookCount": 1,
+    "books": [
+      "Frau Jenny Treibel"
+    ],
+    "file": "books/frau-jenny-treibel.json",
+    "bytes": 402566
+  },
+  {
     "id": "fraeulein-else",
     "title": "Fräulein Else",
     "englishTitle": "Fräulein Else",
@@ -1876,6 +2432,26 @@
     ],
     "file": "books/fraeulein-else.json",
     "bytes": 159450
+  },
+  {
+    "id": "fruehlings-erwachen",
+    "title": "Frühlings Erwachen",
+    "englishTitle": "Spring Awakening",
+    "language": "de",
+    "author": "Frank Wedekind",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1891",
+    "description": "Von Wendlas vierzehntem Geburtstag bis zu Melchiors Begegnung mit dem vermummten Herrn auf dem Friedhof, die Kindertragödie in ihren drei Akten.",
+    "passageCount": 505,
+    "unitCount": 505,
+    "bookCount": 1,
+    "books": [
+      "Frühlings Erwachen"
+    ],
+    "file": "books/fruehlings-erwachen.json",
+    "bytes": 134077
   },
   {
     "id": "fuenteovejuna",
@@ -2241,6 +2817,26 @@
     "bytes": 62766
   },
   {
+    "id": "in-der-strafkolonie",
+    "title": "In der Strafkolonie",
+    "englishTitle": "In the Penal Colony",
+    "language": "de",
+    "author": "Franz Kafka",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1919",
+    "description": "Ein Forschungsreisender soll in einer Strafkolonie der Hinrichtung eines Soldaten beiwohnen, dem eine Maschine das übertretene Gebot in den Leib schreibt, und als er dem Offizier, der den Apparat des alten Kommandanten verehrt, die Unterstützung verweigert, legt sich dieser selbst unter die Egge.",
+    "passageCount": 217,
+    "unitCount": 217,
+    "bookCount": 1,
+    "books": [
+      "In der Strafkolonie"
+    ],
+    "file": "books/in-der-strafkolonie.json",
+    "bytes": 69460
+  },
+  {
     "id": "iphigenie-auf-tauris",
     "title": "Iphigenie auf Tauris",
     "englishTitle": "Iphigenia in Tauris",
@@ -2377,6 +2973,26 @@
     "bytes": 3606469
   },
   {
+    "id": "jedermann",
+    "title": "Jedermann",
+    "englishTitle": "Everyman",
+    "language": "de",
+    "author": "Hugo von Hofmannsthal",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1911",
+    "description": "Vom Spielansager und Gottes Auftrag an den Tod bis zu Jedermanns Gang ins Grab, den ihm Glaube und Werke allein begleiten, das Spiel vom Sterben des reichen Mannes in Hofmannsthals Erneuerung.",
+    "passageCount": 335,
+    "unitCount": 335,
+    "bookCount": 1,
+    "books": [
+      "Jedermann"
+    ],
+    "file": "books/jedermann.json",
+    "bytes": 80004
+  },
+  {
     "id": "journal-de-delacroix",
     "title": "Journal de Eugène Delacroix",
     "englishTitle": "The Journal of Eugène Delacroix",
@@ -2489,6 +3105,26 @@
     ],
     "file": "books/king-lear.json",
     "bytes": 155582
+  },
+  {
+    "id": "koenigliche-hoheit",
+    "title": "Königliche Hoheit",
+    "englishTitle": "Royal Highness",
+    "language": "de",
+    "author": "Thomas Mann",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1909",
+    "description": "Prinz Klaus Heinrich, mit einer verkümmerten linken Hand geboren, führt in einem verschuldeten kleinen Großherzogtum ein Leben bloßer Repräsentation und findet in der Liebe zu Imma Spoelmann, der Tochter eines amerikanischen Milliardärs, zu einem strengen Glück, das auch sein Land vor dem Bankrott rettet.",
+    "passageCount": 2645,
+    "unitCount": 2645,
+    "bookCount": 1,
+    "books": [
+      "Königliche Hoheit"
+    ],
+    "file": "books/koenigliche-hoheit.json",
+    "bytes": 771480
   },
   {
     "id": "kritik-der-reinen-vernunft",
@@ -2655,6 +3291,26 @@
     "bytes": 254163
   },
   {
+    "id": "l-ingenu",
+    "title": "L'Ingénu",
+    "englishTitle": "The Ingenu",
+    "language": "fr",
+    "author": "Voltaire",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1767",
+    "description": "Débarqué en Basse-Bretagne, un jeune Huron baptisé malgré lui s'éprend de la belle Saint-Yves, découvre la cour de Louis XIV et la Bastille, d'où elle ne le tire qu'au prix de son honneur et de sa vie.",
+    "passageCount": 515,
+    "unitCount": 515,
+    "bookCount": 1,
+    "books": [
+      "L'Ingénu"
+    ],
+    "file": "books/l-ingenu.json",
+    "bytes": 150580
+  },
+  {
     "id": "la-bete-humaine",
     "title": "La Bête humaine",
     "englishTitle": "The Beast Within",
@@ -2723,7 +3379,7 @@
     "category": "novels",
     "isSeries": false,
     "format": "prose",
-    "yearLabel": "1846",
+    "yearLabel": "1847",
     "description": "Dans le Paris de la monarchie de Juillet, Lisbeth Fischer, la parente pauvre des Hulot, se venge de sa famille en livrant le baron, libertin sans frein, à la rapace Valérie Marneffe.",
     "passageCount": 3738,
     "unitCount": 3738,
@@ -2864,6 +3520,26 @@
     ],
     "file": "books/la-petite-fadette.json",
     "bytes": 352674
+  },
+  {
+    "id": "la-porte-etroite",
+    "title": "La Porte étroite",
+    "englishTitle": "Strait Is the Gate",
+    "language": "fr",
+    "author": "André Gide",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1909",
+    "description": "Jérôme aime depuis l'enfance sa cousine Alissa, qui l'aime aussi mais se refuse à lui pour suivre la porte étroite de la sainteté, et meurt seule, laissant un journal où elle dit son combat.",
+    "passageCount": 932,
+    "unitCount": 932,
+    "bookCount": 1,
+    "books": [
+      "La Porte étroite"
+    ],
+    "file": "books/la-porte-etroite.json",
+    "bytes": 245505
   },
   {
     "id": "la-princesse-de-cleves",
@@ -3031,6 +3707,26 @@
     "bytes": 4328806
   },
   {
+    "id": "la-symphonie-pastorale",
+    "title": "La Symphonie pastorale",
+    "englishTitle": "The Pastoral Symphony",
+    "language": "fr",
+    "author": "André Gide",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1919",
+    "description": "Dans le journal qu'il tient l'hiver dans le Jura, un pasteur raconte comment il a recueilli et instruit Gertrude, une jeune aveugle qu'il aime sans se l'avouer, et que l'opération qui lui rend la vue mène à la mort.",
+    "passageCount": 479,
+    "unitCount": 479,
+    "bookCount": 1,
+    "books": [
+      "La Symphonie pastorale"
+    ],
+    "file": "books/la-symphonie-pastorale.json",
+    "bytes": 126166
+  },
+  {
     "id": "la-tulipe-noire",
     "title": "La Tulipe noire",
     "englishTitle": "The Black Tulip",
@@ -3132,6 +3828,26 @@
     "bytes": 517238
   },
   {
+    "id": "le-ble-en-herbe",
+    "title": "Le Blé en herbe",
+    "englishTitle": "The Ripening Seed",
+    "language": "fr",
+    "author": "Colette",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1923",
+    "description": "Sur la côte bretonne, Philippe et Vinca, amis d'enfance de seize et quinze ans, voient leur amour troublé quand une dame en blanc, Mme Dalleray, fait de Philippe son amant d'un été.",
+    "passageCount": 829,
+    "unitCount": 829,
+    "bookCount": 1,
+    "books": [
+      "Le Blé en herbe"
+    ],
+    "file": "books/le-ble-en-herbe.json",
+    "bytes": 202271
+  },
+  {
     "id": "le-colonel-chabert",
     "title": "Le Colonel Chabert",
     "englishTitle": "Colonel Chabert",
@@ -3220,7 +3936,7 @@
     "category": "novels",
     "isSeries": false,
     "format": "prose",
-    "yearLabel": "1909–1910",
+    "yearLabel": "1910",
     "description": "Des apparitions qui hantent l'Opéra de Paris jusqu'à la demeure du Lac, l'amour d'Erik, le fantôme au visage de mort, pour la cantatrice Christine Daaé, que lui dispute le vicomte Raoul de Chagny.",
     "caution": "unproofread",
     "passageCount": 2658,
@@ -3272,6 +3988,26 @@
     ],
     "file": "books/le-horla.json",
     "bytes": 58546
+  },
+  {
+    "id": "le-mystere-de-la-chambre-jaune",
+    "title": "Le Mystère de la chambre jaune",
+    "englishTitle": "The Mystery of the Yellow Room",
+    "language": "fr",
+    "author": "Gaston Leroux",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1908",
+    "description": "Au Glandier, Mlle Stangerson est frappée dans une chambre close d'où l'assassin s'est évanoui, et le jeune reporter Joseph Rouletabille, aux prises avec le grand policier Frédéric Larsan, perce le mystère.",
+    "passageCount": 2051,
+    "unitCount": 2051,
+    "bookCount": 1,
+    "books": [
+      "Le Mystère de la chambre jaune"
+    ],
+    "file": "books/le-mystere-de-la-chambre-jaune.json",
+    "bytes": 564954
   },
   {
     "id": "le-pere-goriot",
@@ -3422,6 +4158,46 @@
     "bytes": 65073
   },
   {
+    "id": "les-dieux-ont-soif",
+    "title": "Les Dieux ont soif",
+    "englishTitle": "The Gods Will Have Blood",
+    "language": "fr",
+    "author": "Anatole France",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1912",
+    "description": "Sous la Terreur, le peintre Évariste Gamelin, devenu juré au Tribunal révolutionnaire, envoie à l'échafaud le vieux Brotteaux et l'émigré Maubel, qu'il croit le séducteur d'Élodie, puis y monte à son tour avec Robespierre après Thermidor.",
+    "passageCount": 1704,
+    "unitCount": 1704,
+    "bookCount": 1,
+    "books": [
+      "Les Dieux ont soif"
+    ],
+    "file": "books/les-dieux-ont-soif.json",
+    "bytes": 454297
+  },
+  {
+    "id": "les-faux-monnayeurs",
+    "title": "Les Faux-Monnayeurs",
+    "englishTitle": "The Counterfeiters",
+    "language": "fr",
+    "author": "André Gide",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1925",
+    "description": "Autour de Bernard Profitendieu, qui se découvre bâtard et fuit sa famille, d'Olivier Molinier et de son oncle Édouard, romancier qui tient le journal du livre qu'il écrit, des lycéens écoulent de la fausse monnaie jusqu'au suicide du petit Boris.",
+    "passageCount": 2787,
+    "unitCount": 2787,
+    "bookCount": 1,
+    "books": [
+      "Les Faux-Monnayeurs"
+    ],
+    "file": "books/les-faux-monnayeurs.json",
+    "bytes": 745505
+  },
+  {
     "id": "les-miserables",
     "title": "Les Misérables",
     "language": "en",
@@ -3539,6 +4315,30 @@
     ],
     "file": "books/lettres-persanes.json",
     "bytes": 526898
+  },
+  {
+    "id": "leutnant-gustl",
+    "title": "Leutnant Gustl",
+    "englishTitle": "Lieutenant Gustl",
+    "language": "de",
+    "author": "Arthur Schnitzler",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1901",
+    "description": "Ein Bäckermeister beleidigt den jungen Leutnant Gustl nach einem Oratorium an der Garderobe, ohne dass Gustl ihn fordern kann, und Gustl verbringt die Nacht im Prater mit dem Entschluss, sich am Morgen zu erschießen, bis er im Kaffeehaus erfährt, dass den Bäcker in der Nacht der Schlag getroffen hat, ganz in seinem inneren Monolog erzählt.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:v3v2.0"
+    },
+    "passageCount": 322,
+    "unitCount": 322,
+    "bookCount": 1,
+    "books": [
+      "Leutnant Gustl"
+    ],
+    "file": "books/leutnant-gustl.json",
+    "bytes": 81018
   },
   {
     "id": "ley-de-enjuiciamiento-criminal",
@@ -3783,7 +4583,27 @@
       "Manifest der Kommunistischen Partei"
     ],
     "file": "books/manifest-der-kommunistischen-partei.json",
-    "bytes": 77610
+    "bytes": 77590
+  },
+  {
+    "id": "manon-lescaut",
+    "title": "Manon Lescaut",
+    "englishTitle": "Manon Lescaut",
+    "language": "fr",
+    "author": "Antoine François Prévost",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1731",
+    "description": "Le jeune chevalier des Grieux sacrifie sa famille, sa fortune et son honneur à l'inconstante Manon Lescaut, la suit jusqu'en Louisiane où elle est déportée, et la voit mourir dans le désert.",
+    "passageCount": 1257,
+    "unitCount": 1257,
+    "bookCount": 1,
+    "books": [
+      "Manon Lescaut"
+    ],
+    "file": "books/manon-lescaut.json",
+    "bytes": 377168
   },
   {
     "id": "maria",
@@ -3869,6 +4689,26 @@
     ],
     "file": "books/michel-strogoff.json",
     "bytes": 714877
+  },
+  {
+    "id": "micromegas",
+    "title": "Micromégas",
+    "englishTitle": "Micromégas",
+    "language": "fr",
+    "author": "Voltaire",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1752",
+    "description": "Un géant de l'étoile Sirius et un nain de Saturne voyagent de planète en planète jusqu'à la Terre, où ils découvrent les hommes, atomes pensants qui savent mesurer les astres et ignorent ce qu'est leur âme.",
+    "passageCount": 137,
+    "unitCount": 137,
+    "bookCount": 1,
+    "books": [
+      "Micromégas"
+    ],
+    "file": "books/micromegas.json",
+    "bytes": 43680
   },
   {
     "id": "minna-von-barnhelm",
@@ -4176,6 +5016,67 @@
     "bytes": 269596
   },
   {
+    "id": "peter-schlemihls-wundersame-geschichte",
+    "title": "Peter Schlemihls wundersame Geschichte",
+    "englishTitle": "Peter Schlemihl's Remarkable Story",
+    "language": "de",
+    "author": "Adelbert von Chamisso",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1814",
+    "description": "Peter Schlemihl verkauft dem geheimnisvollen Mann im grauen Rock seinen Schatten für einen nie leer werdenden Glückssäckel, wird als Schattenloser von den Menschen gemieden und verliert seine Braut Mina, weist aber den Tausch seiner Seele gegen den Schatten zurück und durchwandert mit Siebenmeilenstiefeln als Naturforscher die Welt.",
+    "passageCount": 476,
+    "unitCount": 476,
+    "bookCount": 1,
+    "books": [
+      "Peter Schlemihls wundersame Geschichte"
+    ],
+    "file": "books/peter-schlemihls-wundersame-geschichte.json",
+    "bytes": 134940
+  },
+  {
+    "id": "pierre-et-jean",
+    "title": "Pierre et Jean",
+    "englishTitle": "Pierre and Jean",
+    "language": "fr",
+    "author": "Guy de Maupassant",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1888",
+    "description": "Au Havre, l'héritage qu'un vieil ami de la famille laisse à Jean Roland fait soupçonner à son frère Pierre, médecin jaloux, la faute de leur mère, et le pousse à partir comme médecin d'un paquebot ; l'essai de Maupassant sur le roman ouvre le volume.",
+    "passageCount": 1263,
+    "unitCount": 1263,
+    "bookCount": 2,
+    "books": [
+      "Le Roman",
+      "Pierre et Jean"
+    ],
+    "file": "books/pierre-et-jean.json",
+    "bytes": 311103
+  },
+  {
+    "id": "poil-de-carotte",
+    "title": "Poil de Carotte",
+    "englishTitle": "Carrot Top",
+    "language": "fr",
+    "author": "Jules Renard",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1894",
+    "description": "Cadet roux de la famille Lepic, souffre-douleur de sa mère et ignoré de son père, Poil de Carotte grandit entre corvées et brimades, jusqu'au jour où il ose dire non.",
+    "passageCount": 975,
+    "unitCount": 975,
+    "bookCount": 1,
+    "books": [
+      "Poil de Carotte"
+    ],
+    "file": "books/poil-de-carotte.json",
+    "bytes": 214182
+  },
+  {
     "id": "pole-poppenspaeler",
     "title": "Pole Poppenspäler",
     "englishTitle": "Paul the Puppeteer",
@@ -4217,6 +5118,26 @@
     ],
     "file": "books/pride-and-prejudice.json",
     "bytes": 713612
+  },
+  {
+    "id": "professor-unrat",
+    "title": "Professor Unrat",
+    "englishTitle": "Professor Unrat (The Blue Angel)",
+    "language": "de",
+    "author": "Heinrich Mann",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1905",
+    "description": "Der Gymnasialprofessor Raat, den die ganze Stadt Unrat nennt, folgt seinen Schülern in den Blauen Engel, verfällt der Sängerin Rosa Fröhlich, heiratet sie, als er sein Amt verliert, und zieht die Bürger der Stadt in seinem Haus in Spiel und Ausschweifung, bis man ihn verhaftet.",
+    "passageCount": 1643,
+    "unitCount": 1643,
+    "bookCount": 1,
+    "books": [
+      "Professor Unrat"
+    ],
+    "file": "books/professor-unrat.json",
+    "bytes": 407913
   },
   {
     "id": "puss-in-boots",
@@ -4687,6 +5608,26 @@
     ],
     "file": "books/raton-perez.json",
     "bytes": 23357
+  },
+  {
+    "id": "reigen",
+    "title": "Reigen",
+    "englishTitle": "La Ronde",
+    "language": "de",
+    "author": "Arthur Schnitzler",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1903",
+    "description": "Von der Dirne und dem Soldaten an der Augartenbrücke bis zum Grafen, der im Zimmer derselben Dirne erwacht, die zehn Dialoge, in denen jede Figur der nächsten die Hand reicht.",
+    "passageCount": 559,
+    "unitCount": 559,
+    "bookCount": 1,
+    "books": [
+      "Reigen"
+    ],
+    "file": "books/reigen.json",
+    "bytes": 128292
   },
   {
     "id": "reise-in-die-aequinoktial-gegenden",
@@ -5420,7 +6361,7 @@
     "category": "novels",
     "isSeries": false,
     "format": "prose",
-    "yearLabel": "1844",
+    "yearLabel": "1844–1846",
     "description": "All 117 chapters, from the Pharaon's return to Marseilles to 'Wait and hope.'",
     "passageCount": 7933,
     "unitCount": 11175,
@@ -5812,7 +6753,7 @@
     "category": "novels",
     "isSeries": false,
     "format": "prose",
-    "yearLabel": "1890",
+    "yearLabel": "1891",
     "description": "Twenty chapters of a portrait that ages in the attic.",
     "passageCount": 1175,
     "unitCount": 1773,
@@ -6072,6 +7013,26 @@
     "bytes": 24612
   },
   {
+    "id": "tonio-kroeger",
+    "title": "Tonio Kröger",
+    "englishTitle": "Tonio Kröger",
+    "language": "de",
+    "author": "Thomas Mann",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1903",
+    "description": "Der Konsulssohn Tonio Kröger liebt als Schüler den blonden Hans Hansen und die blonde Inge Holm, wird in München ein gefeierter Dichter, der sich zwischen Kunst und bürgerlichem Leben fremd fühlt, und sieht auf einer Reise nach Dänemark die beiden bei einem Tanzabend wieder, ohne sie anzusprechen.",
+    "passageCount": 517,
+    "unitCount": 517,
+    "bookCount": 1,
+    "books": [
+      "Tonio Kröger"
+    ],
+    "file": "books/tonio-kroeger.json",
+    "bytes": 146169
+  },
+  {
     "id": "tradiciones-peruanas",
     "title": "Tradiciones peruanas",
     "englishTitle": "Peruvian Traditions",
@@ -6230,7 +7191,7 @@
     "category": "novels",
     "isSeries": false,
     "format": "prose",
-    "yearLabel": "1870",
+    "yearLabel": "1869–1870",
     "description": "Aboard the Nautilus with Captain Nemo, from the shifting reef to the Maelstrom.",
     "passageCount": 2031,
     "unitCount": 2576,
@@ -6386,6 +7347,26 @@
     ],
     "file": "books/une-saison-en-enfer.json",
     "bytes": 46806
+  },
+  {
+    "id": "unterm-birnbaum",
+    "title": "Unterm Birnbaum",
+    "englishTitle": "Under the Pear Tree",
+    "language": "de",
+    "author": "Theodor Fontane",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1885",
+    "description": "Der verschuldete Kaufmann und Gastwirt Abel Hradscheck im Oderbruchdorf Tschechin ermordet mit Hilfe seiner Frau den polnischen Handlungsreisenden Szulski, lenkt den Verdacht mit dem alten Gerippe eines Franzosen unter seinem Birnbaum geschickt von sich ab und wird am Ende tot im Keller gefunden, wo er die Leiche ausgraben wollte.",
+    "passageCount": 836,
+    "unitCount": 836,
+    "bookCount": 1,
+    "books": [
+      "Unterm Birnbaum"
+    ],
+    "file": "books/unterm-birnbaum.json",
+    "bytes": 217341
   },
   {
     "id": "vingt-ans-apres",
@@ -6576,6 +7557,46 @@
     ],
     "file": "books/wuthering-heights.json",
     "bytes": 686094
+  },
+  {
+    "id": "zadig",
+    "title": "Zadig, ou la Destinée",
+    "englishTitle": "Zadig, or The Book of Fate",
+    "language": "fr",
+    "author": "Voltaire",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1747",
+    "description": "À Babylone, le sage Zadig, tour à tour comblé et persécuté, ministre, fugitif puis esclave, apprend de l'ermite Jesrad que la Providence passe les vues des hommes, et finit roi auprès d'Astarté.",
+    "passageCount": 536,
+    "unitCount": 536,
+    "bookCount": 1,
+    "books": [
+      "Zadig, ou la Destinée"
+    ],
+    "file": "books/zadig.json",
+    "bytes": 166566
+  },
+  {
+    "id": "zum-ewigen-frieden",
+    "title": "Zum ewigen Frieden",
+    "englishTitle": "Perpetual Peace: A Philosophical Sketch",
+    "language": "de",
+    "author": "Immanuel Kant",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1795",
+    "description": "Kant entwirft in der Form eines Friedensvertrags sechs Präliminarartikel und drei Definitivartikel für einen dauerhaften Frieden unter den Staaten, mit republikanischer Verfassung, einem Föderalism freier Staaten und dem Weltbürgerrecht der Hospitalität, und prüft im Anhang die Politik an der Moral.",
+    "passageCount": 238,
+    "unitCount": 238,
+    "bookCount": 1,
+    "books": [
+      "Zum ewigen Frieden"
+    ],
+    "file": "books/zum-ewigen-frieden.json",
+    "bytes": 89453
   },
   {
     "id": "kang-kyeong-ae-fiction",

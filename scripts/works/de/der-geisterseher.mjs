@@ -55,7 +55,6 @@
 import { groupBlocks, proseBlock, verseBlock } from "../../lib/sources/prose-verse.mjs";
 import { pinned } from "../../lib/sources/pin.mjs";
 import { dtaTei, sections, teiDocument } from "./_dta.mjs";
-import { ckAtBreaks, wordsAtBreaks } from "./_line-breaks.mjs";
 
 // ── Prose from the DTA (Gespräche mit Goethe and Heinrich von Ofterdingen read theirs with these too) ───────────────
 
@@ -74,20 +73,21 @@ export function fixTei(xml, fixes, what) {
   return out;
 }
 
-export { ckAtBreaks };
+// The XML-level form of teiDocument's `ck`, for the tests that compare a text's letters with its source's.
+export { ckAtBreaks } from "./_line-breaks.mjs";
 
 /**
  * The TEI file read as _dta.mjs reads it (teiDocument, with a printed rule a scene break), with "ck" broken as "k-k"
- * spelt as the print spells it within a line (ckAtBreaks in scripts/works/de/_line-breaks.mjs), the words "dennoch",
- * "sowie" … broken at a line's end read as one (wordsAtBreaks there), and its footnotes left out without the space
- * before their call: the call stands between a word and the mark after it ("Archipelagus*);"), and the space the line
- * break before it leaves would part the two ("Archipelagus ;").
+ * spelt as the print spells it within a line (teiDocument's `ck`), the words "dennoch", "sowie" … broken at a line's
+ * end read as one (its `joinWords`), and its footnotes left out without the space before their call: the call stands
+ * between a word and the mark after it ("Archipelagus*);"), and the space the line break before it leaves would part
+ * the two ("Archipelagus ;").
  */
 export function readTei(xml, options = {}) {
-  const closed = wordsAtBreaks(ckAtBreaks(xml))
+  const closed = xml
     .replace(/\s+(<note\b[^>]*>(?:(?!<\/?note\b)[\s\S])*<\/note>)(?=\s*(?:<pb\b[^>]*\/>\s*)?[,.;:!?])/g, "$1")
     .replace(/(<p rendition="#(?:right|c)">)/g, `$1${APART}`);
-  return teiDocument(closed, { milestones: "break", ...options });
+  return teiDocument(closed, { milestones: "break", ck: true, ...options });
 }
 
 /**

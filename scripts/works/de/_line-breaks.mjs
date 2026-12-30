@@ -1,6 +1,13 @@
-// Words a Fraktur print breaks at a line's end that the DTA's joiner (_dta.mjs) would set otherwise than the print sets
-// them within a line. Both work on a TEI file before it is read (teiDocument), where the line break still stands:
+// Words a Fraktur print breaks at a line's end that a plain joining of the two halves would set otherwise than the print
+// sets them within a line. Both work on a TEI file before it is read (teiDocument), where the line break still stands:
 // a <lb/>, and any page break, column break or running head (<fw>) the break falls across.
+//
+// The DTA reader applies both rules itself as it joins a line's end (_dta.mjs's teiDocument: `joinWords`, on unless a
+// module turns it off, and `ck`), and the readers of DTA prose pass it `ck` rather than calling these. They are kept for
+// the tests that compare a work's letters with its TEI file's (the XML with its "k-k" made "ck", as the text has it),
+// and so that a reading of the XML can be checked against the joiner's: read either way, every DTA text the works take
+// gives the same text but at one break only the joiner sees (Simplicissimus's "dan-" / "„noch"). So wordsAtBreaks
+// called before a teiDocument that joins words changes nothing.
 //
 //   ckAtBreaks(xml)     → German hyphenation broke "ck" as "k-k" ("druk-" / "ken", "Nek-" / "kereien"); joined, the
 //                         halves would spell "drukken", where the print spells the word "drucken" within a line. So the

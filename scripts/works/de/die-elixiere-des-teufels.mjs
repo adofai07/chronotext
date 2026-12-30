@@ -25,8 +25,8 @@
 // which grouping would read the narrative after them as speech. The mark that ends Aurelie's letter, whose paragraphs the print never opens with
 // „, stays as printed, unpaired (`orphans`).
 //
-// Line breaks (scripts/works/de/_line-breaks.mjs): a "ck" the print breaks at a line's end as "k-k" is spelt as it
-// spells it within a line ("Entdek-" / "kung": "Entdeckung"; ckAtBreaks).
+// Line breaks (_dta.mjs's joiner): a "ck" the print breaks at a line's end as "k-k" is spelt as it spells it within a
+// line ("Entdek-" / "kung": "Entdeckung"; `ck`).
 //
 // Left out: the title pages; the heading over the text ("Die Elixiere des Teufels.") and the volumes' headings, which
 // name the books; the list of misprints; the line that ends the first volume ("Ende des ersten Theils."); the
@@ -52,7 +52,6 @@
 import { groupBlocks, proseBlock, verseBlock } from "../../lib/sources/prose-verse.mjs";
 import { pinned } from "../../lib/sources/pin.mjs";
 import { dtaTei, sections, teiDocument } from "./_dta.mjs";
-import { ckAtBreaks, wordsAtBreaks } from "./_line-breaks.mjs";
 
 // ── Prose from the DTA ───────────────────────────────────────────────────────────────────────────────────────────
 // Der Sandmann, Aus dem Leben eines Taugenichts, Undine and Die schwarze Spinne read theirs with these too.
@@ -139,19 +138,19 @@ export function dropRepeatedMarks(xml) {
 /**
  * A DTA file read as _dta.mjs reads it (teiDocument), after its fixes (fixTei), with each printed rule a `break`
  * block, for the module to take as a scene break or an ornament. `sha256` pins the file. `ck`: the print spells "ck"
- * within its lines, so that its "k-k" at a line's end is "ck" too (ckAtBreaks in scripts/works/de/_line-breaks.mjs; not
- * Bunte Steine, which breaks "Rük-" / "kunft"). The words a line's end breaks that are one ("den-" / "noch") are read as
- * one (wordsAtBreaks).
+ * within its lines, so that its "k-k" at a line's end is "ck" too (teiDocument's `ck` in _dta.mjs; not Bunte Steine,
+ * which breaks "Rük-" / "kunft"). The words a line's end breaks that are one ("den-" / "noch") are read as one
+ * (teiDocument's `joinWords`).
  */
 export function readDta(xml, { what, sha256, fixes = [], repeatedMarks = 0, ck = false }) {
   pinned(xml, sha256, what);
-  let fixed = wordsAtBreaks((ck ? ckAtBreaks : (text) => text)(fixTei(xml, fixes, what)));
+  let fixed = fixTei(xml, fixes, what);
   if (repeatedMarks) {
     const dropped = dropRepeatedMarks(fixed);
     if (dropped.removed !== repeatedMarks) throw new Error(`${what}: ${dropped.removed} repeated quotation marks at lines' starts, not ${repeatedMarks}`);
     fixed = dropped.xml;
   }
-  return teiDocument(fixed, { milestones: "break" });
+  return teiDocument(fixed, { milestones: "break", ck });
 }
 
 /** A scene break, as `read` gives it in scenesOf. */

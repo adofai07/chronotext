@@ -80,13 +80,24 @@ const LES_MISERABLES_FR_START_LIMIT = await fromModule<number>("fr/les-miserable
 const ULENSPIEGEL_START_LIMIT = await fromModule<number>("de/ulenspiegel", "START_LIMIT");
 const WINTERMAERCHEN_START_LIMIT = await fromModule<number>("de/deutschland-ein-wintermaerchen", "START_LIMIT");
 /**
+ * The shares of the passages of other German and French works that may open in lower case, each as its module gives it
+ * (see the test of passages that start mid-sentence, which gives their reasons).
+ */
+const START_LIMIT_MODULES = [
+  "de/buddenbrooks", "de/der-zauberberg", "de/der-tod-in-venedig", "de/koenigliche-hoheit", "de/die-harzreise",
+  "de/zum-ewigen-frieden", "fr/a-la-recherche-du-temps-perdu",
+];
+const START_LIMITS: Record<string, number> = Object.fromEntries(
+  await Promise.all(START_LIMIT_MODULES.map(async (module) => [module.split("/")[1], await fromModule<number>(module, "START_LIMIT")] as const)),
+);
+/**
  * German works that end more of their passages inside a sentence than the 0.5% the rest may, as a share of their
  * passages as cut, each by the limit its module gives (`CUT_LIMIT`; see the cut-off test). A play keeps a speech's
  * lines and its speaker's sentences whole up to a card, so in the plays these are the periods longer than one, cut at a
- * comma, and the speeches and directions the print itself ends without a stop; in the prose works, the periods longer
- * than a card with no ; or : to cut them at, cut at a comma (or at the virgule an older print sets for one), and the
- * divisions and letters' salutations the print ends without a stop; and in a poem, a speech that runs on into a stanza
- * that opens with the print's „ again.
+ * comma, and the speeches, directions and dedications the print itself ends without a stop; in the prose works,
+ * the periods longer than a card with no ; or : to cut them at, cut at a comma (or at the virgule an older print sets
+ * for one), and the divisions and letters' salutations the print ends without a stop; and in a poem, a speech that runs
+ * on into a stanza that opens with the print's „ again.
  */
 const CUT_LIMITS_DE: Record<string, number> = {
   // Franz's and Spiegelberg's periods: seven cut at a comma, and two speeches the print ends with no stop (Daniel's
@@ -129,15 +140,32 @@ const CUT_LIMITS_DE: Record<string, number> = {
   // The Vorwort's sentence on Elsass and Lothringen, cut at a comma, and the wolf's speech in Caput XII, which runs on
   // into a stanza the print opens with „ again: 2 of Deutschland. Ein Wintermärchen's 323 (0.62%).
   "deutschland-ein-wintermaerchen": await fromModule<number>("de/deutschland-ein-wintermaerchen", "CUT_LIMIT"),
+  // Thomas Mann's periods longer than a card with no ; or : outside an aside, cut at a comma: 55 of Der Zauberberg's
+  // 6,949 (0.79%), 15 of Königliche Hoheit's 2,645 (0.57%).
+  "der-zauberberg": await fromModule<number>("de/der-zauberberg", "CUT_LIMIT"),
+  "koenigliche-hoheit": await fromModule<number>("de/koenigliche-hoheit", "CUT_LIMIT"),
+  // Heine's periods in Die Harzreise, cut at a comma: 7 of its 503 (1.39%).
+  "die-harzreise": await fromModule<number>("de/die-harzreise", "CUT_LIMIT"),
+  // Kant's periods in Zum ewigen Frieden run on clause after clause, and those longer than a card are cut at a comma: 12
+  // of its 238 (5.04%).
+  "zum-ewigen-frieden": await fromModule<number>("de/zum-ewigen-frieden", "CUT_LIMIT"),
+  // Frühlings Erwachen's dedication, which ends on "der Verfasser", five directions the print ends without a stop
+  // ("(geht vorüber und grüßt)", "(rennt davon)") and one of Sonnenstich's periods, cut at a comma: 7 of its 505 (1.39%).
+  "fruehlings-erwachen": await fromModule<number>("de/fruehlings-erwachen", "CUT_LIMIT"),
 };
 /**
  * French works that end more of their passages inside a sentence than the 0.5% the rest may, by the limit its module
- * gives (`CUT_LIMIT`; see the cut-off test): Froissart lists the knights of a host or a party through commas
- * ("…messires Jehans de Biaucamp, li sires de Felleton, …"), and his periods longer than a card are cut after a comma
- * where no ; or : will do: 59 of the Chroniques' 10,389 passages (0.57%).
+ * gives (`CUT_LIMIT`; see the cut-off test).
  */
 const CUT_LIMITS_FR: Record<string, number> = {
+  // Froissart lists the knights of a host or a party through commas ("…messires Jehans de Biaucamp, li sires de
+  // Felleton, …"), and his periods longer than a card are cut after a comma where no ; or : will do: 59 of the
+  // Chroniques' 10,389 passages (0.57%).
   "chroniques-froissart": await fromModule<number>("fr/chroniques-froissart", "CUT_LIMIT"),
+  // Proust's periods run on through semicolons, colons and commas, and those longer than a card with no ; or : to cut
+  // them at are cut at a comma; the dedication to Gaston Calmette ends on his signature: 406 of À la recherche du temps
+  // perdu's 23,933 (1.70%).
+  "a-la-recherche-du-temps-perdu": await fromModule<number>("fr/a-la-recherche-du-temps-perdu", "CUT_LIMIT"),
 };
 /**
  * Works whose print opens quotations it seldom closes, so a passage may leave a 「 open, though every 」 in it still
@@ -191,7 +219,10 @@ const SIXTH_WAVE = [
  * Final), and a German one's, in German (Anfang … Schluss). Sor Juana's letter to the bishop is no tale, but it has no
  * parts either and is cut as one. The Little Mermaid and Sor Juana's letter are long enough for the rules of the rest
  * too (336 and 323 passages), and keep the stages of a tale. Büchner's Lenz, a story of some 9,000 words with no parts
- * of its own, keeps the stages of a tale but is cut at the usual size, into 196 passages.
+ * of its own, keeps the stages of a tale but is cut at the usual size, into 196 passages, and so are the other German
+ * stories under about 12,000 words with no parts of their own: Tieck's Der blonde Eckbert (163 passages), and Kafka's
+ * Das Urteil (91) and In der Strafkolonie (217). A longer story with no parts is a full text cited by the same stages
+ * (Fräulein Else, Leutnant Gustl, Boule de suif), held to the rules of the rest.
  */
 const SHORT_TALES = new Set([
   "jack-and-the-beanstalk", "hansel-and-gretel", "cinderella", "snow-white", "peter-rabbit", "three-little-pigs",
@@ -201,22 +232,23 @@ const SHORT_TALES = new Set([
   "oshie-to-tabisuru-otoko", "sero-hiki-no-goshu", "chumon-no-oi-ryoriten", "tebukuro-wo-kai-ni",
   "kumo-no-ito", "gongitsune", "akai-rosoku-to-ningyo", "yabu-no-naka",
   "raton-perez", "respuesta-a-sor-filotea",
-  "lenz",
+  "lenz", "der-blonde-eckbert", "das-urteil", "in-der-strafkolonie",
 ]);
 /**
  * Short works: whole works shorter than the 250 passages a full text has, kept apart because their own units are
  * the natural passages (one 장 of 용비어천가 with its 漢詩, one 其 of 월인천강지곡, an article of 훈민정음) and
  * bundling them would make the order of their books a fixed rule, or because, cut at the usual size, they come to
  * fewer: short Japanese works with parts of their own (地獄変, たけくらべ, 桜の森の満開の下, おくのほそ道, 竹取物語),
- * Büchner's Leonce und Lena and Woyzeck, in their scenes, Maupassant's Le Horla, in the dated entries of its diary,
- * and Rimbaud's Une saison en enfer, in its nine pieces. Each has at least 100 passages as cut and 3 sections, its
- * first and last passages within 2% of the ends (a passage is up to 1% of such a work), and the length and median
- * rules of its language (`node scripts/check-book.mjs <id> --short`).
+ * Büchner's Leonce und Lena and Woyzeck, in their scenes, Kant's Zum ewigen Frieden, in its sections and articles,
+ * Maupassant's Le Horla, in the dated entries of its diary, Rimbaud's Une saison en enfer, in its nine pieces, and
+ * Voltaire's Micromégas, in its seven chapters. Each has at least 100 passages as cut and 3 sections, its first and
+ * last passages within 2% of the ends (a passage is up to 1% of such a work), and the length and median rules of its
+ * language (`node scripts/check-book.mjs <id> --short`).
  */
 const SHORT_WORKS = new Set([
   "yongbieocheonga", "worincheongangjigok", "hunminjeongeum",
   "jigokuhen", "takekurabe", "sakura-no-mori-no-mankai-no-shita", "oku-no-hosomichi", "taketori-monogatari",
-  "leonce-und-lena", "woyzeck", "le-horla", "une-saison-en-enfer",
+  "leonce-und-lena", "woyzeck", "zum-ewigen-frieden", "le-horla", "une-saison-en-enfer", "micromegas",
 ]);
 /**
  * The works whose text may hold errors, by the reason their card's warning sign gives (`caution`, which the build
@@ -795,51 +827,71 @@ describe("German works", () => {
 
   it("lists the German works, by category", () => {
     expect(GERMAN.map((w) => w.id).sort()).toEqual([
-      "also-sprach-zarathustra", "aus-dem-leben-eines-taugenichts", "bunte-steine", "dantons-tod", "das-schloss", "der-biberpelz",
-      "der-geisterseher", "der-gestiefelte-kater", "der-nachsommer", "der-sandmann", "der-schimmelreiter", "der-stechlin",
-      "der-zerbrochne-krug", "deutschland-ein-wintermaerchen", "dichtung-und-wahrheit", "die-elixiere-des-teufels",
-      "die-entstehung-der-kontinente-und-ozeane", "die-leiden-des-jungen-werthers", "die-raeuber", "die-schwarze-spinne",
-      "die-waffen-nieder", "die-wahlverwandtschaften", "die-weber", "effi-briest", "ein-hungerkuenstler", "emilia-galotti", "faust",
-      "flegeljahre", "fraeulein-else", "gedanken-und-erinnerungen", "geschichte-des-dreissigjaehrigen-kriegs", "gespraeche-mit-goethe",
-      "goetz-von-berlichingen", "heidi", "heinrich-von-ofterdingen", "immensee", "iphigenie-auf-tauris", "irrungen-wirrungen",
-      "kabale-und-liebe", "kinder-und-hausmaerchen", "kritik-der-reinen-vernunft", "lenz", "leonce-und-lena",
+      "also-sprach-zarathustra", "aus-dem-leben-eines-taugenichts", "bahnwaerter-thiel", "brief-einer-unbekannten",
+      "buddenbrooks", "bunte-steine", "dantons-tod", "das-nibelungenlied", "das-schloss", "das-urteil", "der-amoklaeufer",
+      "der-biberpelz", "der-blonde-eckbert", "der-geisterseher", "der-gestiefelte-kater", "der-golem", "der-nachsommer",
+      "der-prozess", "der-sandmann", "der-schimmelreiter", "der-stechlin", "der-tod-in-venedig", "der-untertan",
+      "der-zauberberg", "der-zerbrochne-krug", "deutschland-ein-wintermaerchen", "dichtung-und-wahrheit",
+      "die-biene-maja-und-ihre-abenteuer", "die-chronik-der-sperlingsgasse", "die-elixiere-des-teufels",
+      "die-entstehung-der-kontinente-und-ozeane", "die-harzreise", "die-judenbuche", "die-leiden-des-jungen-werthers",
+      "die-raeuber", "die-schwarze-spinne", "die-verwandlung", "die-verwirrungen-des-zoeglings-toerless",
+      "die-waffen-nieder", "die-wahlverwandtschaften", "die-weber", "effi-briest", "ein-hungerkuenstler",
+      "emilia-galotti", "faust", "flegeljahre", "fraeulein-else", "frau-jenny-treibel", "fruehlings-erwachen",
+      "gedanken-und-erinnerungen", "geschichte-des-dreissigjaehrigen-kriegs", "gespraeche-mit-goethe",
+      "goetz-von-berlichingen", "heidi", "heinrich-von-ofterdingen", "immensee", "in-der-strafkolonie",
+      "iphigenie-auf-tauris", "irrungen-wirrungen", "jedermann", "kabale-und-liebe", "kinder-und-hausmaerchen",
+      "koenigliche-hoheit", "kritik-der-reinen-vernunft", "lenz", "leonce-und-lena", "leutnant-gustl",
       "manifest-der-kommunistischen-partei", "maria-stuart", "minna-von-barnhelm", "mozart-auf-der-reise-nach-prag",
-      "nathan-der-weise", "pole-poppenspaeler", "reise-in-die-aequinoktial-gegenden", "reise-um-die-welt", "simplicissimus",
-      "stopfkuchen", "traumnovelle", "ulenspiegel", "undine", "wilhelm-meisters-lehrjahre", "wilhelm-tell", "woyzeck",
+      "nathan-der-weise", "orientzyklus", "peter-schlemihls-wundersame-geschichte", "pole-poppenspaeler",
+      "professor-unrat", "reigen", "reise-in-die-aequinoktial-gegenden", "reise-um-die-welt", "simplicissimus",
+      "stopfkuchen", "tonio-kroeger", "traumnovelle", "ulenspiegel", "undine", "unterm-birnbaum",
+      "wilhelm-meisters-lehrjahre", "wilhelm-tell", "woyzeck", "zum-ewigen-frieden",
     ]);
-    // Plays with the poems, a verse epic among them (Heine's Wintermärchen), and Zarathustra's speeches and songs.
+    // Plays with the poems, verse epics among them (Heine's Wintermärchen, the Nibelungenlied), and Zarathustra's
+    // speeches and songs.
     expect(filterCatalog(GERMAN, "plays-epics").map((w) => w.id).sort()).toEqual([
-      "also-sprach-zarathustra", "dantons-tod", "der-biberpelz", "der-gestiefelte-kater", "der-zerbrochne-krug",
-      "deutschland-ein-wintermaerchen", "die-raeuber", "die-weber", "emilia-galotti", "faust", "goetz-von-berlichingen",
-      "iphigenie-auf-tauris", "kabale-und-liebe", "leonce-und-lena", "maria-stuart", "minna-von-barnhelm", "nathan-der-weise",
-      "wilhelm-tell", "woyzeck",
+      "also-sprach-zarathustra", "dantons-tod", "das-nibelungenlied", "der-biberpelz", "der-gestiefelte-kater",
+      "der-zerbrochne-krug", "deutschland-ein-wintermaerchen", "die-raeuber", "die-weber", "emilia-galotti", "faust",
+      "fruehlings-erwachen", "goetz-von-berlichingen", "iphigenie-auf-tauris", "jedermann", "kabale-und-liebe",
+      "leonce-und-lena", "maria-stuart", "minna-von-barnhelm", "nathan-der-weise", "reigen", "wilhelm-tell", "woyzeck",
     ]);
     // Novels with the shorter stories (Novellen, Erzählungen, Märchen), as the French and Spanish ones sit, and the
     // Ulenspiegel's Historien, which tell one life from birth to grave.
     expect(filterCatalog(GERMAN, "novels").map((w) => w.id).sort()).toEqual([
-      "aus-dem-leben-eines-taugenichts", "das-schloss", "der-geisterseher", "der-nachsommer", "der-sandmann", "der-schimmelreiter",
-      "der-stechlin", "die-elixiere-des-teufels", "die-leiden-des-jungen-werthers", "die-schwarze-spinne", "die-waffen-nieder",
-      "die-wahlverwandtschaften", "effi-briest", "flegeljahre", "fraeulein-else", "heinrich-von-ofterdingen", "immensee",
-      "irrungen-wirrungen", "lenz", "mozart-auf-der-reise-nach-prag", "pole-poppenspaeler", "simplicissimus", "stopfkuchen",
-      "traumnovelle", "ulenspiegel", "undine", "wilhelm-meisters-lehrjahre",
+      "aus-dem-leben-eines-taugenichts", "bahnwaerter-thiel", "brief-einer-unbekannten", "buddenbrooks", "das-schloss",
+      "das-urteil", "der-amoklaeufer", "der-blonde-eckbert", "der-geisterseher", "der-golem", "der-nachsommer",
+      "der-prozess", "der-sandmann", "der-schimmelreiter", "der-stechlin", "der-tod-in-venedig", "der-untertan",
+      "der-zauberberg", "die-chronik-der-sperlingsgasse", "die-elixiere-des-teufels", "die-judenbuche",
+      "die-leiden-des-jungen-werthers", "die-schwarze-spinne", "die-verwandlung",
+      "die-verwirrungen-des-zoeglings-toerless", "die-waffen-nieder", "die-wahlverwandtschaften", "effi-briest",
+      "flegeljahre", "fraeulein-else", "frau-jenny-treibel", "heinrich-von-ofterdingen", "immensee",
+      "in-der-strafkolonie", "irrungen-wirrungen", "koenigliche-hoheit", "lenz", "leutnant-gustl",
+      "mozart-auf-der-reise-nach-prag", "orientzyklus", "peter-schlemihls-wundersame-geschichte", "pole-poppenspaeler",
+      "professor-unrat", "simplicissimus", "stopfkuchen", "tonio-kroeger", "traumnovelle", "ulenspiegel", "undine",
+      "unterm-birnbaum", "wilhelm-meisters-lehrjahre",
     ]);
     // A collection of stories sits with the series, as the French and Spanish ones do.
     expect(filterCatalog(GERMAN, "series-canons").map((w) => w.id).sort()).toEqual(["bunte-steine", "ein-hungerkuenstler"]);
-    // Memoirs and the travellers' accounts of their voyages, as Marco Polo's sits with the English memoirs.
+    // Memoirs and the travellers' accounts of their voyages and journeys (Heine's Harzreise), as Marco Polo's sits with
+    // the English memoirs.
     expect(filterCatalog(GERMAN, "memoirs-letters").map((w) => w.id).sort()).toEqual([
-      "dichtung-und-wahrheit", "gedanken-und-erinnerungen", "gespraeche-mit-goethe", "reise-in-die-aequinoktial-gegenden", "reise-um-die-welt",
+      "dichtung-und-wahrheit", "die-harzreise", "gedanken-und-erinnerungen", "gespraeche-mit-goethe",
+      "reise-in-die-aequinoktial-gegenden", "reise-um-die-welt",
     ]);
-    expect(filterCatalog(GERMAN, "fairy-tales-kids").map((w) => w.id).sort()).toEqual(["heidi", "kinder-und-hausmaerchen"]);
+    expect(filterCatalog(GERMAN, "fairy-tales-kids").map((w) => w.id).sort()).toEqual([
+      "die-biene-maja-und-ihre-abenteuer", "heidi", "kinder-und-hausmaerchen",
+    ]);
     // A history, a manifesto and works of philosophy and science, as the Origin of Species and the Communist Manifesto
     // sit among the English documents.
     expect(filterCatalog(GERMAN, "history-documents").map((w) => w.id).sort()).toEqual([
       "die-entstehung-der-kontinente-und-ozeane", "geschichte-des-dreissigjaehrigen-kriegs", "kritik-der-reinen-vernunft",
-      "manifest-der-kommunistischen-partei",
+      "manifest-der-kommunistischen-partei", "zum-ewigen-frieden",
     ]);
-    // The German short works (SHORT_WORKS): Büchner's Leonce und Lena and Woyzeck, in their scenes. The German short
-    // tale (SHORT_TALES): Büchner's Lenz, which has no parts of its own.
-    expect(GERMAN.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual(["leonce-und-lena", "woyzeck"]);
-    expect(GERMAN.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id)).toEqual(["lenz"]);
+    // The German short works (SHORT_WORKS): Büchner's Leonce und Lena and Woyzeck, in their scenes, and Kant's Zum
+    // ewigen Frieden, in its sections and articles. The German short tales (SHORT_TALES), which have no parts of their
+    // own: Büchner's Lenz, Tieck's Der blonde Eckbert, and Kafka's Das Urteil and In der Strafkolonie.
+    expect(GERMAN.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual(["leonce-und-lena", "woyzeck", "zum-ewigen-frieden"]);
+    expect(GERMAN.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id).sort()).toEqual(["das-urteil", "der-blonde-eckbert", "in-der-strafkolonie", "lenz"]);
   });
 
   it.each(GERMAN.map((w) => [w.id, w] as const))("%s: metadata and citations are in German", (id, work) => {
@@ -879,34 +931,50 @@ describe("French works", () => {
 
   it("lists the French works, by category", () => {
     expect(FRENCH.map((w) => w.id).sort()).toEqual([
-      "a-rebours", "au-bonheur-des-dames", "bouvard-et-pecuchet", "chroniques-froissart", "cinq-semaines-en-ballon", "contes-cruels",
-      "contes-de-la-becasse", "de-la-democratie-en-amerique", "de-la-terre-a-la-lune", "essais-montaigne", "eugenie-grandet",
-      "fables-la-fontaine", "germinal", "gobseck", "illusions-perdues", "jacques-le-fataliste", "jean-christophe", "journal-de-delacroix",
-      "journal-des-goncourt", "l-ancien-regime-et-la-revolution", "l-assommoir", "l-education-sentimentale", "l-homme-qui-rit",
-      "l-ile-des-pingouins", "l-ile-mysterieuse", "l-immoraliste", "la-bete-humaine", "la-chartreuse-de-parme", "la-cousine-bette",
-      "la-debacle", "la-guerre-des-boutons", "la-maison-tellier", "la-peau-de-chagrin", "la-petite-fadette", "la-princesse-de-cleves",
-      "la-reine-margot", "la-religieuse", "la-tulipe-noire", "la-verite-en-marche", "le-colonel-chabert", "le-comte-de-monte-cristo",
-      "le-cousin-pons", "le-dernier-jour-d-un-condamne", "le-fantome-de-l-opera", "le-grand-meaulnes", "le-horla", "le-pere-goriot",
-      "le-roman-de-tristan-et-iseut", "le-tour-du-monde-en-quatre-vingts-jours", "le-ventre-de-paris", "le-vicomte-de-bragelonne",
-      "les-miserables-fr", "les-reveries-du-promeneur-solitaire", "les-travailleurs-de-la-mer", "les-trois-mousquetaires",
-      "lettres-persanes", "madame-bovary", "michel-strogoff", "nana", "notre-dame-de-paris", "salammbo",
-      "splendeurs-et-miseres-des-courtisanes", "tartarin-de-tarascon", "therese-raquin", "traite-elementaire-de-chimie", "trois-contes",
-      "une-saison-en-enfer", "vingt-ans-apres", "vingt-mille-lieues-sous-les-mers", "voyage-au-centre-de-la-terre",
+      "a-la-recherche-du-temps-perdu", "a-rebours", "arsene-lupin-gentleman-cambrioleur", "au-bonheur-des-dames",
+      "bel-ami", "boule-de-suif", "bouvard-et-pecuchet", "candide", "cheri", "chroniques-froissart",
+      "cinq-semaines-en-ballon", "claudine-a-l-ecole", "contes-cruels", "contes-de-la-becasse",
+      "de-la-democratie-en-amerique", "de-la-terre-a-la-lune", "essais-montaigne", "eugenie-grandet",
+      "fables-la-fontaine", "germinal", "gobseck", "illusions-perdues", "jacques-le-fataliste", "jean-christophe",
+      "journal-de-delacroix", "journal-des-goncourt", "l-ancien-regime-et-la-revolution", "l-assommoir",
+      "l-education-sentimentale", "l-homme-qui-rit", "l-ile-des-pingouins", "l-ile-mysterieuse", "l-immoraliste",
+      "l-ingenu", "la-bete-humaine", "la-chartreuse-de-parme", "la-cousine-bette", "la-debacle", "la-guerre-des-boutons",
+      "la-maison-tellier", "la-peau-de-chagrin", "la-petite-fadette", "la-porte-etroite", "la-princesse-de-cleves",
+      "la-reine-margot", "la-religieuse", "la-symphonie-pastorale", "la-tulipe-noire", "la-verite-en-marche",
+      "le-ble-en-herbe", "le-colonel-chabert", "le-comte-de-monte-cristo", "le-cousin-pons",
+      "le-dernier-jour-d-un-condamne", "le-fantome-de-l-opera", "le-grand-meaulnes", "le-horla",
+      "le-mystere-de-la-chambre-jaune", "le-pere-goriot", "le-roman-de-tristan-et-iseut",
+      "le-tour-du-monde-en-quatre-vingts-jours", "le-ventre-de-paris", "le-vicomte-de-bragelonne", "les-dieux-ont-soif",
+      "les-faux-monnayeurs", "les-miserables-fr", "les-reveries-du-promeneur-solitaire", "les-travailleurs-de-la-mer",
+      "les-trois-mousquetaires", "lettres-persanes", "madame-bovary", "manon-lescaut", "michel-strogoff", "micromegas",
+      "nana", "notre-dame-de-paris", "pierre-et-jean", "poil-de-carotte", "salammbo",
+      "splendeurs-et-miseres-des-courtisanes", "tartarin-de-tarascon", "therese-raquin", "traite-elementaire-de-chimie",
+      "trois-contes", "une-saison-en-enfer", "vingt-ans-apres", "vingt-mille-lieues-sous-les-mers",
+      "voyage-au-centre-de-la-terre", "zadig",
     ]);
+    // Novels with the shorter stories and Voltaire's contes, as the German and Spanish ones sit.
     expect(filterCatalog(FRENCH, "novels").map((w) => w.id).sort()).toEqual([
-      "a-rebours", "au-bonheur-des-dames", "bouvard-et-pecuchet", "cinq-semaines-en-ballon", "de-la-terre-a-la-lune", "eugenie-grandet",
-      "germinal", "gobseck", "illusions-perdues", "jacques-le-fataliste", "jean-christophe", "l-assommoir", "l-education-sentimentale",
-      "l-homme-qui-rit", "l-ile-des-pingouins", "l-ile-mysterieuse", "l-immoraliste", "la-bete-humaine", "la-chartreuse-de-parme",
-      "la-cousine-bette", "la-debacle", "la-guerre-des-boutons", "la-peau-de-chagrin", "la-petite-fadette", "la-princesse-de-cleves",
-      "la-reine-margot", "la-religieuse", "la-tulipe-noire", "le-colonel-chabert", "le-comte-de-monte-cristo", "le-cousin-pons",
-      "le-dernier-jour-d-un-condamne", "le-fantome-de-l-opera", "le-grand-meaulnes", "le-horla", "le-pere-goriot",
-      "le-roman-de-tristan-et-iseut", "le-tour-du-monde-en-quatre-vingts-jours", "le-ventre-de-paris", "le-vicomte-de-bragelonne",
-      "les-miserables-fr", "les-travailleurs-de-la-mer", "les-trois-mousquetaires", "lettres-persanes", "madame-bovary",
-      "michel-strogoff", "nana", "notre-dame-de-paris", "salammbo", "splendeurs-et-miseres-des-courtisanes", "tartarin-de-tarascon",
-      "therese-raquin", "vingt-ans-apres", "vingt-mille-lieues-sous-les-mers", "voyage-au-centre-de-la-terre",
+      "a-la-recherche-du-temps-perdu", "a-rebours", "au-bonheur-des-dames", "bel-ami", "boule-de-suif",
+      "bouvard-et-pecuchet", "candide", "cheri", "cinq-semaines-en-ballon", "claudine-a-l-ecole",
+      "de-la-terre-a-la-lune", "eugenie-grandet", "germinal", "gobseck", "illusions-perdues", "jacques-le-fataliste",
+      "jean-christophe", "l-assommoir", "l-education-sentimentale", "l-homme-qui-rit", "l-ile-des-pingouins",
+      "l-ile-mysterieuse", "l-immoraliste", "l-ingenu", "la-bete-humaine", "la-chartreuse-de-parme", "la-cousine-bette",
+      "la-debacle", "la-guerre-des-boutons", "la-peau-de-chagrin", "la-petite-fadette", "la-porte-etroite",
+      "la-princesse-de-cleves", "la-reine-margot", "la-religieuse", "la-symphonie-pastorale", "la-tulipe-noire",
+      "le-ble-en-herbe", "le-colonel-chabert", "le-comte-de-monte-cristo", "le-cousin-pons",
+      "le-dernier-jour-d-un-condamne", "le-fantome-de-l-opera", "le-grand-meaulnes", "le-horla",
+      "le-mystere-de-la-chambre-jaune", "le-pere-goriot", "le-roman-de-tristan-et-iseut",
+      "le-tour-du-monde-en-quatre-vingts-jours", "le-ventre-de-paris", "le-vicomte-de-bragelonne", "les-dieux-ont-soif",
+      "les-faux-monnayeurs", "les-miserables-fr", "les-travailleurs-de-la-mer", "les-trois-mousquetaires",
+      "lettres-persanes", "madame-bovary", "manon-lescaut", "michel-strogoff", "micromegas", "nana",
+      "notre-dame-de-paris", "pierre-et-jean", "poil-de-carotte", "salammbo", "splendeurs-et-miseres-des-courtisanes",
+      "tartarin-de-tarascon", "therese-raquin", "vingt-ans-apres", "vingt-mille-lieues-sous-les-mers",
+      "voyage-au-centre-de-la-terre", "zadig",
     ]);
-    // Story collections sit with the series, as the Spanish ones do.
-    expect(filterCatalog(FRENCH, "series-canons").map((w) => w.id).sort()).toEqual(["contes-cruels", "contes-de-la-becasse", "la-maison-tellier", "trois-contes"]);
+    // Story collections sit with the series, as the Spanish ones do: Arsène Lupin's nine adventures among them.
+    expect(filterCatalog(FRENCH, "series-canons").map((w) => w.id).sort()).toEqual([
+      "arsene-lupin-gentleman-cambrioleur", "contes-cruels", "contes-de-la-becasse", "la-maison-tellier", "trois-contes",
+    ]);
     expect(filterCatalog(FRENCH, "plays-epics").map((w) => w.id)).toEqual(["une-saison-en-enfer"]);
     expect(filterCatalog(FRENCH, "fairy-tales-kids").map((w) => w.id)).toEqual(["fables-la-fontaine"]);
     expect(filterCatalog(FRENCH, "memoirs-letters").map((w) => w.id).sort()).toEqual([
@@ -916,9 +984,11 @@ describe("French works", () => {
       "chroniques-froissart", "de-la-democratie-en-amerique", "l-ancien-regime-et-la-revolution", "la-verite-en-marche",
       "traite-elementaire-de-chimie",
     ]);
-    // The French short works (SHORT_WORKS): Le Horla, in the dated entries of its diary, and Une saison en enfer, in
-    // its nine pieces. No French work is a short tale (SHORT_TALES).
-    expect(FRENCH.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual(["le-horla", "une-saison-en-enfer"]);
+    // The French short works (SHORT_WORKS): Le Horla, in the dated entries of its diary, Une saison en enfer, in its
+    // nine pieces, and Micromégas, in its seven chapters. No French work is a short tale (SHORT_TALES): Boule de suif,
+    // which has no parts of its own, is long enough for the rules of a full text, which it is held to, cited by the
+    // stages of a tale.
+    expect(FRENCH.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual(["le-horla", "micromegas", "une-saison-en-enfer"]);
     expect(FRENCH.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id)).toEqual([]);
   });
 
@@ -1344,9 +1414,10 @@ describe("no cut-off sentences across the catalog", () => {
     // character's thoughts on clause after clause: the cuts at a comma in its sentences longer than a
     // card, with a few lead-ins whose speech did not fit and the tanka it sets without a mark, end 56 of
     // its 8,733 passages as cut mid-sentence (0.64%), under its own module's limit too. Some Spanish works cut more
-    // of their long sentences at a comma than the rest may (CUT_LIMITS_ES), and so do four German plays, whose prints
-    // also end a few speeches without a stop, eight German prose works and Heine's Wintermärchen (CUT_LIMITS_DE), and
-    // Froissart's Chroniques (CUT_LIMITS_FR).
+    // of their long sentences at a comma than the rest may (CUT_LIMITS_ES), and so do five German plays, whose prints
+    // also end a few speeches, directions or a dedication without a stop, twelve German prose works and Heine's
+    // Wintermärchen (CUT_LIMITS_DE), and Froissart's Chroniques and Proust's À la recherche du temps perdu
+    // (CUT_LIMITS_FR).
     const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : id === "fukuo-jiden" ? FUKUO_JIDEN_CUT_LIMIT : id === "genji-monogatari" ? GENJI_MONOGATARI_CUT_LIMIT : (CUT_LIMITS_ES[id] ?? CUT_LIMITS_DE[id] ?? CUT_LIMITS_FR[id] ?? 0.005);
     const share = cut.length / unitCountOf(id);
     expect(share, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
@@ -1489,6 +1560,26 @@ describe("no cut-off sentences across the catalog", () => {
       // The passage after the cut in the Vorwort of Deutschland. Ein Wintermärchen: 1 of 323 (0.31%), as its module
       // gives it (START_LIMIT).
       "deutschland-ein-wintermaerchen": WINTERMAERCHEN_START_LIMIT,
+      // Thomas Mann's periods, cut at their clauses after a semicolon, a colon or a comma, and the prose that goes on
+      // after a verse sung inside a sentence ("sang sie anfangs leise…"): 18 of Buddenbrooks' 5,660 (0.32%), 105 of Der
+      // Zauberberg's 6,949 (1.51%), 5 of Der Tod in Venedig's 636 (0.79%), 20 of Königliche Hoheit's 2,645 (0.76%),
+      // each as its module gives it (START_LIMIT).
+      buddenbrooks: START_LIMITS.buddenbrooks,
+      "der-zauberberg": START_LIMITS["der-zauberberg"],
+      "der-tod-in-venedig": START_LIMITS["der-tod-in-venedig"],
+      "koenigliche-hoheit": START_LIMITS["koenigliche-hoheit"],
+      // Heine's periods in Die Harzreise, cut after a ; or :, or a comma where neither serves: 12 of its 503 (2.39%); and
+      // Kant's in Zum ewigen Frieden, cut so too: 24 of its 238 (10.08%), each as its module gives it (START_LIMIT).
+      "die-harzreise": START_LIMITS["die-harzreise"],
+      "zum-ewigen-frieden": START_LIMITS["zum-ewigen-frieden"],
+      // Kafka's periods in Die Verwandlung, cut after a semicolon or a comma: 7 of its 431 (1.62%).
+      "die-verwandlung": 0.017,
+      // Proust's periods, which run on through semicolons, colons and commas, cut at their clauses ("et qu'il …"): 797 of
+      // À la recherche du temps perdu's 23,933 (3.33%), as its module gives it (START_LIMIT).
+      "a-la-recherche-du-temps-perdu": START_LIMITS["a-la-recherche-du-temps-perdu"],
+      // Des Grieux reports what others told him in long periods of "que …" clauses after semicolons: 6 of Manon
+      // Lescaut's 1,257 (0.48%).
+      "manon-lescaut": 0.005,
     };
     const limit = limits[id] ?? 0.003;
     const share = lower.length / unitCountOf(id);

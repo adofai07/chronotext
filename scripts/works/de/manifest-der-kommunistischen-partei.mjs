@@ -18,9 +18,20 @@
 // "Mährchen", "Socialismus", "reaktionaire", "Czar", "Kolonisirung"). The print has no notes, and the transcription
 // adds none. The print sets its dash long ("Europa—das Gespenst", p. 3), and the transcription keys it as an en dash,
 // as the wiki's rules have it, or once as a hyphen between blanks: each is the em dash (printedDashes, DASHES).
-// Errata (ERRATA), each read on the scan: where the transcription reads otherwise than the print, pp. 16 and 21 ("Wie
-// reden" for "Wir reden", "allmählich" for "allmählig", a comma and a stop the print does not set); its silent
-// corrections of the print's turned and dropped letters ("nnd", "Indnstrie", "Julirevoluion") are kept.
+// Errata (ERRATA): the transcription was collated with the scan, every page (pp. 3–23), word by word and mark by mark,
+// on the page images Commons renders from the DjVu (1280 pixels wide), and it reads otherwise than the print in 66
+// places, each set as the print has it. Most are a later edition's readings: commas the print does not set ("Wir sehen
+// also wie", "Von allen Klassen welche") and one it does ("das Recht, erhielten sich"); the spelling of later printings
+// ("gesehn" and "zugrunde" for the print's "gesehen" and "zu Grunde", "eigenen" for "eignen", "andre" and "andere" the
+// other way about, "Entwickelung" and "Entwicklung", "Kampfe", "Gebiete"); words ("der Nation" for "der Nationen",
+// "zwischen" for "von", "Er verliert" for "Es verliert", "Willensäußerungen", "Massenhaftes" for "Massenhafteres"); the
+// print's capitals ("mit Einem Wort", "Proletarischen"); its commas inside the quotation marks ("„Philosophie der
+// That,“"); and the transcription's own slips ("Wie reden", "Wiederspruch", "Orginal", "der herrschende Klasse"). Its
+// silent corrections of the print's slips are kept: turned and dropped letters ("nnd", "Indnstrie", "Julirevoluion",
+// "Konkurenz", "selst"), "das" for "daß", a doubled comma (p. 23), the umlaut the closing line's display type lacks
+// ("Lander") and the accent its Fraktur lacks ("misere"), and the closing mark the print leaves out after the last of
+// four titles (p. 19). Two slips the transcription keeps stay as printed: "Der heitige Socialismus" (p. 17) and "auf
+// der Seite der Proletariats" (p. 21). Abbreviations are spaced as the transcription has them ("d. h.", twice "d.h.").
 //
 // Left out: the title page ("Manifest der Kommunistischen Partei. Veröffentlicht im Februar 1848. London. Gedruckt in
 // der Office …") and the rule under the heading over the text. Nothing of the text is left out.
@@ -70,17 +81,99 @@ const HEADING = "Manifest der Kommunistischen Partei.";
 const CLOSING = ["Proletarier aller Länder vereinigt Euch!"];
 
 /**
- * Errata, [as transcribed, as printed], each read on the scan: words, a comma and a stop the transcription sets
- * otherwise than the print (pp. 16, 21).
+ * Errata, [as transcribed, as printed], each read on the scan (see the header), by the print's page: words, commas, a
+ * stop and quotation marks the transcription sets otherwise than the print.
  */
 export const ERRATA = [
+  // p. 4
+  ["die Umschiffung Afrika’s, schufen", "die Umschiffung Afrika’s schufen"],
+  ["Wir sehen also, wie die moderne", "Wir sehen also wie die moderne"],
+  // p. 5
+  ["hat enthüllt, wie die brutale", "hat enthüllt wie die brutale"],
+  ["hat bewiesen, was die Thätigkeit der Menschen zustande bringen", "hat bewiesen was die Thätigkeit der Menschen zu Stande bringen"],
+  ["Wunderwerke vollbracht, als egyptische", "Wunderwerke vollbracht als egyptische"],
+  ["kann nicht existiren, ohne die Produktionsinstrumente", "kann nicht existiren ohne die Produktionsinstrumente"],
+  // p. 6
+  ["wenn sie nicht zugrunde gehen wollen", "wenn sie nicht zu Grunde gehen wollen"],
+  ["Produktionskräfte geschaffen, als alle vergangenen", "Produktionskräfte geschaffen als alle vergangenen"],
+  ["Wir haben aber gesehn:", "Wir haben aber gesehen:"],
+  // p. 7
+  ["die nur so lange leben, als sie Arbeit finden", "die nur so lange leben als sie Arbeit finden"],
+  ["wie jeder andere Handelsartikel", "wie jeder andre Handelsartikel"],
+  ["Die Kosten, die der Arbeiter verursacht", "Die Kosten die der Arbeiter verursacht"],
+  // p. 8
+  ["Massenhaftes Zusammenhalten der Arbeiter", "Massenhafteres Zusammenhalten der Arbeiter"],
+  // p. 9
+  ["in fortwährendem Kampfe;", "in fortwährendem Kampf;"],
+  ["in Wiederspruch gerathen", "in Widerspruch gerathen"],
+  ["ein kleiner Theil der herrschende Klasse", "ein kleiner Theil der herrschenden Klasse"],
+  ["Von allen Klassen, welche heutzutage", "Von allen Klassen welche heutzutage"],
+  // p. 10
+  ["wie wir gesehn haben, auf dem Gegensatz", "wie wir gesehen haben, auf dem Gegensatz"],
+  ["gesichert sein innerhalb derer sie", "gesichert sein innerhalb deren sie"],
+  ["Der Leibeigene hat sich zum Mitglied", "Der Leibeigne hat sich zum Mitglied"],
+  ["unfähig ist, noch länger die herrschende Klasse", "unfähig ist noch länger die herrschende Klasse"],
+  // p. 11
+  ["willenloser und wiederstandsloser Träger", "willenloser und widerstandsloser Träger"],
+  ["ihre eigenen Todtengräber", "ihre eignen Todtengräber"],
+  ["Resultate der proletarischen Bewegung voraus", "Resultate der Proletarischen Bewegung voraus"],
+  ["Die Französische Revolution z. B.", "Die französische Revolution z. B."],
+  ["das Feudal-Eigenthum zugunsten des bürgerlichen", "das Feudal-Eigenthum zu Gunsten des bürgerlichen"],
+  // p. 12
+  ["Thätigkeit und Selbständigkeit bilde", "Thätigkeit und Selbstständigkeit bilde"],
+  ["die Entwickelung der Industrie hat es abgeschafft", "die Entwicklung der Industrie hat es abgeschafft"],
+  ["Er verliert seinen Klassen-Charakter.", "Es verliert seinen Klassen-Charakter."],
+  ["die keinen Reinertrag übrigläßt", "die keinen Reinertrag übrig läßt"],
+  // p. 13
+  ["Ihr werft uns mit einem Wort vor", "Ihr werft uns mit Einem Wort vor"],
+  ["Produktions- und Eigenthums-Verhältnisse aus geschichtlichen", "Produktions- und Eigenthumsverhältnisse aus geschichtlichen"],
+  ["Was ihr für das antike Eigenthum", "Was Ihr für das antike Eigenthum"],
+  // p. 14
+  ["innerhalb derer Ihr erzieht", "innerhalb deren Ihr erzieht"],
+  ["kann sich natürlich nichts anders denken", "kann sich natürlich nicht anders denken"],
+  ["Unsre Bourgeois, nicht zufrieden damit", "Unsre Bourgeois nicht zufrieden damit"],
+  ["ein Hauptvergnügen darin, ihre Ehefrauen", "ein Hauptvergnügen darin ihre Ehefrauen"],
+  ["die officielle und nichtofficielle Prostitution", "die officielle und nicht officielle Prostitution"],
+  ["einer Nation durch die andere aufgehoben", "einer Nation durch die andre aufgehoben"],
+  // p. 15
+  ["im Innern der Nation fällt", "im Innern der Nationen fällt"],
+  ["Bedarf es tiefer Einsicht, um zu begreifen", "Bedarf es tiefer Einsicht um zu begreifen"],
+  ["auf dem Gebiete des Gewissens aus", "auf dem Gebiet des Gewissens aus"],
+  ["die Politik, das Recht erhielten sich", "die Politik, das Recht, erhielten sich"],
+  ["ewige Wahrheiten, wie Freiheit", "ewige Wahrheiten wie Freiheit"],
+  ["allen bisherigen geschichtlichen Entwicklungen", "allen bisherigen geschichtlichen Entwickelungen"],
+  ["aller Jahrhunderte, aller Mannigfaltigkeit", "aller Jahrhunderte aller Mannigfaltigkeit"],
+  // p. 16
   ["Oeffentliche und unentgeltliche Erziehung", "Oeffentliche und unentgeldliche Erziehung"],
+  // p. 17
+  ["Nichts leichter, als dem christlichen", "Nichts leichter als dem christlichen"],
+  // p. 18
+  ["der literarische Ausdruck des Kampfes gegen", "der literarische Ausdruck des Kampfs gegen"],
+  ["wo die Bourgeoisie soeben ihren Kampf", "wo die Bourgeoisie so eben ihren Kampf"],
+  // p. 19
+  ["und die Willensäußerungen der revolutionären", "und die Willensäußerung der revolutionären"],
+  ["Es ist bekannt, wie die Mönche", "Es ist bekannt wie die Mönche"],
+  ["das französische Orginal.", "das französische Original."],
+  [
+    "„Philosophie der That“, „wahrer Socialismus“, „Deutsche Wissenschaft des Socialismus“, „Philosophische",
+    "„Philosophie der That,“ „wahrer Socialismus,“ „Deutsche Wissenschaft des Socialismus,“ „Philosophische",
+  ],
+  ["einer Klasse gegen die andre auszudrücken", "einer Klasse gegen die andere auszudrücken"],
+  ["war so die erwünschte Gelegenheit geboten", "war so erwünschte Gelegenheit geboten"],
+  // p. 20
+  ["unmittelbar ein reaktionäres Interesse", "unmittelbar ein reactionäres Interesse"],
+  // p. 21
   ["Wie reden hier nicht", "Wir reden hier nicht"],
   ["Proletariats aussprach. (Schriften Babeufs u. s. w.)", "Proletariats aussprach (Schriften Babeufs u. s. w.)."],
   ["direkt sein eigenes Klasseninteresse", "direkt sein eignes Klasseninteresse"],
   ["die Systeme St. Simons, Fouriers, Owens", "die Systeme St. Simons, Fourriers, Owens"],
   ["der allmählich vor sich gehenden Organisation", "der allmählig vor sich gehenden Organisation"],
   ["Sie sind sich zwar bewußt, in ihren Plänen", "Sie sind sich zwar bewußt in ihren Plänen"],
+  // p. 22
+  ["ihre Schüler jedesmal reaktionäre Sekten", "ihre Schüler jedes Mal reaktionäre Sekten"],
+  ["Die Owenisten in England, die Fourieristen", "Die Owenisten in England, die Fourrieristen"],
+  // p. 23
+  ["den feindlichen Gegensatz zwischen Bourgeoisie und Proletariat", "den feindlichen Gegensatz von Bourgeoisie und Proletariat"],
 ];
 
 /** The print's dashes the transcription keys as en dashes and as a hyphen between blanks (printedDashes). */

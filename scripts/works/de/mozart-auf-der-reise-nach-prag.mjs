@@ -1,6 +1,6 @@
 // Mozart auf der Reise nach Prag, Eduard Mörike (1804–1875): the novella of Mozart's day at Count Schinzberg's castle
-// on his way to the first performance of Don Juan, first printed in Cotta's Morgenblatt für gebildete Leser in 1855,
-// and as a book (Stuttgart and Augsburg: Cotta) the same winter, dated 1856.
+// on his way to the first performance of Don Juan, first printed in Cotta's Morgenblatt für gebildete Leser (July and
+// August 1855, Nos. 30–33), and as a book (Stuttgart and Augsburg: Cotta) in November 1855, dated 1856.
 //
 // Source: the Deutsches Textarchiv's TEI file moerike_mozart_1856 (copy: Staatsbibliothek zu Berlin, 19 ZZ 6772), read
 // by OCR and corrected by native speakers to the DTA's rules, from its core-corpus Belletristik ZIP of 10 February
@@ -53,7 +53,6 @@ import { taleStagesFor } from "../../lib/corpus-rules.mjs";
 import { groupBlocks } from "../../lib/sources/prose-verse.mjs";
 import { pinned } from "../../lib/sources/pin.mjs";
 import { dtaTei, normalizeDta, plain, sections, teiDocument } from "./_dta.mjs";
-import { ckAtBreaks, wordsAtBreaks } from "./_line-breaks.mjs";
 
 // ── Prose from the DTA ───────────────────────────────────────────────────────────────────────────────────────────
 // Flegeljahre, Lenz and Der Abentheurliche Simplicissimus read theirs with these too.
@@ -112,13 +111,12 @@ export function errataFor(errata, what) {
  * `lineQuotes`: _dta.mjs's option, "drop" for a print that repeats a quotation's mark at the start of each of its
  * lines; `lines`: the elements whose line breaks are kept besides (a letter's closing lines, set as `signed`);
  * `transform`: what the module does to the whole file after its fixes (Flegeljahre's lines set apart); `ck`: the print
- * spells "ck" within its lines, so that its "k-k" at a line's end is "ck" too (ckAtBreaks in
- * scripts/works/de/_line-breaks.mjs). The words a line's end breaks that are one ("den-" / "noch") are read as one
- * (wordsAtBreaks).
+ * spells "ck" within its lines, so that its "k-k" at a line's end is "ck" too (teiDocument's `ck` in _dta.mjs). The
+ * words a line's end breaks that are one ("den-" / "noch") are read as one (teiDocument's `joinWords`).
  */
 export function readDta(xml, { what, sha256, fixes = [], verse = [], gaps = 0, lineQuotes = "keep", lines = [], transform = (t) => t, ck = false }) {
   pinned(xml, sha256, what);
-  const fixed = wordsAtBreaks((ck ? ckAtBreaks : (t) => t)(transform(fixTei(xml, fixes, what))));
+  const fixed = transform(fixTei(xml, fixes, what));
   const found = new Set();
   const lineBreaks = (node) => {
     if (lines.includes(node.name)) return "keep";
@@ -128,7 +126,7 @@ export function readDta(xml, { what, sha256, fixes = [], verse = [], gaps = 0, l
     if (opening) found.add(opening);
     return opening ? "keep" : "space";
   };
-  const doc = teiDocument(fixed, { milestones: "break", lineBreaks, lineQuotes });
+  const doc = teiDocument(fixed, { milestones: "break", lineBreaks, lineQuotes, ck });
   for (const words of verse) if (!found.has(words)) throw new Error(`${what}: no paragraph set in lines opens "${words}"`);
   if (doc.stats.strayHyphens) throw new Error(`${what}: ${doc.stats.strayHyphens} words broken across two blocks`);
   if (doc.stats.gaps !== gaps) throw new Error(`${what}: ${doc.stats.gaps} gaps in the transcription, not ${gaps}`);
@@ -432,6 +430,9 @@ export default {
   language: "de",
   author: "Eduard Mörike",
   category: "novels",
+  // The book's year, the year it came out, not the one on its title page (as Effi Briest's): the book was out by
+  // 15 December 1855, when Mörike sent it to King Maximilian II of Bavaria (Eduard Mörikes Briefe, ed. Karl Fischer and
+  // Rudolf Krauss, vol. 2, 1904, no. 182, p. 260), and is dated 1856.
   yearLabel: "1855",
   description: "Auf der Fahrt zur Aufführung des Don Juan in Prag pflückt Mozart im Schlossgarten des Grafen von Schinzberg eine Pomeranze, wird zur Verlobungsfeier von dessen Nichte Eugenie geladen, spielt aus seiner neuen Oper und weckt in Eugenie die Ahnung seines frühen Todes.",
   credit: { text: "Deutsches Textarchiv", url: `https://www.deutschestextarchiv.de/${DIR_NAME}` },

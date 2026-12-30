@@ -65,7 +65,7 @@ describe("Le Fantôme de l'Opéra (le-fantome-de-l-opera)", () => {
       language: "fr",
       author: "Gaston Leroux",
       category: "novels",
-      yearLabel: "1909–1910",
+      yearLabel: "1910",
     });
     expect(work.description).toBe(
       "Des apparitions qui hantent l'Opéra de Paris jusqu'à la demeure du Lac, l'amour d'Erik, le fantôme au visage de mort, pour la cantatrice Christine Daaé, que lui dispute le vicomte Raoul de Chagny.",

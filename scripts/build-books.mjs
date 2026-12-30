@@ -390,7 +390,9 @@ const BUILT_IN_WORKS = [
         { re: /^([IVXL]+)\s*$/, label: (m, s) => `Part ${s.part} · Chapter ${m[1]}` },
       ],
     }),
-  novel("crime-and-punishment", "Crime and Punishment", "Fyodor Dostoyevsky · tr. Constance Garnett", "1866",
+  // A translation gives its original's year, and a novel printed in a periodical before its book the book's: The Russian
+  // Messenger, in twelve instalments through 1866; the revised book, two volumes (Bazunov), 1867.
+  novel("crime-and-punishment", "Crime and Punishment", "Fyodor Dostoyevsky · tr. Constance Garnett", "1867",
     "Six parts and the Epilogue — Raskolnikov's crime, his duel with Porfiry, and Siberia.", 2554,
     {
       startAt: /^PART I$/,
@@ -427,10 +429,14 @@ const BUILT_IN_WORKS = [
         { re: /^CHAPTER (\d+)$/, label: (m, s) => `Book ${s.book} · Chapter ${m[1]}` },
       ],
     }),
-  novel("around-the-world-in-eighty-days", "Around the World in Eighty Days", "Jules Verne", "1872",
+  // The original's year, and the book's: Le Temps, 6 November to 22 December 1872; Hetzel's book, 1873 (as the French
+  // work, le-tour-du-monde-en-quatre-vingts-jours).
+  novel("around-the-world-in-eighty-days", "Around the World in Eighty Days", "Jules Verne", "1873",
     "Phileas Fogg's wager, from the Reform Club to the eightieth evening.", 103,
     { headings: [romanChapter(/^CHAPTER ([IVXL]+)\.$/)] }),
-  novel("twenty-thousand-leagues", "Twenty Thousand Leagues Under the Seas", "Jules Verne", "1870",
+  // The original's year, by the span of its volumes, which came out as its serial ran: the Magasin d'éducation et de
+  // récréation, 1869–1870; Hetzel's two volumes, 1869 and 1870 (as the French work, vingt-mille-lieues-sous-les-mers).
+  novel("twenty-thousand-leagues", "Twenty Thousand Leagues Under the Seas", "Jules Verne", "1869–1870",
     "Aboard the Nautilus with Captain Nemo, from the shifting reef to the Maelstrom.", 164,
     {
       startAt: /^PART ONE$/,
@@ -535,14 +541,19 @@ const BUILT_IN_WORKS = [
     /^THE STORY OF THE THREE LITTLE PIGS$/, /^THE MASTER AND HIS PUPIL$/),
 
   // ── More novels ─────────────────────────────────────────────────────────────
-  novel("count-of-monte-cristo", "The Count of Monte Cristo", "Alexandre Dumas", "1844",
+  // The original's year, by the span of its volumes, which came out as its serial ran: the Journal des débats, August
+  // 1844 to January 1846; Pétion's volumes, 1844–1846 (as the French work, le-comte-de-monte-cristo).
+  novel("count-of-monte-cristo", "The Count of Monte Cristo", "Alexandre Dumas", "1844–1846",
     "All 117 chapters, from the Pharaon's return to Marseilles to 'Wait and hope.'", 1184,
     // Body headings are indented one space; the contents list is not.
     { headings: [{ re: /^ Chapter (\d+)\. /, label: (m) => `Chapter ${m[1]}` }], endAt: /^FOOTNOTES:/, footnoteNumbers: true }),
   novel("a-christmas-carol", "A Christmas Carol", "Charles Dickens", "1843",
     "Five staves, from Marley's ghost to 'God bless Us, Every One!'", 46,
     { headings: [{ re: /^STAVE ([IV]+):/, label: (m) => `Stave ${m[1]}` }] }),
-  novel("picture-of-dorian-gray", "The Picture of Dorian Gray", "Oscar Wilde", "1890",
+  // The book's year, which is also this text's: the novel ran complete in Lippincott's Monthly Magazine of July 1890,
+  // and came out as a book, revised and expanded to twenty chapters, from Ward, Lock and Company in 1891 (the text
+  // Gutenberg #174 gives).
+  novel("picture-of-dorian-gray", "The Picture of Dorian Gray", "Oscar Wilde", "1891",
     "Twenty chapters of a portrait that ages in the attic.", 174,
     { headings: [romanChapter(/^CHAPTER ([IVXL]+)\.$/)], endAt: /^THE END\s*$/ }),
   novel("jane-eyre", "Jane Eyre", "Charlotte Brontë", "1847",

@@ -57,7 +57,7 @@ describe("La Cousine Bette (la-cousine-bette)", () => {
       language: "fr",
       author: "Honoré de Balzac",
       category: "novels",
-      yearLabel: "1846",
+      yearLabel: "1847",
     });
     expect(work.description).toBe(
       "Dans le Paris de la monarchie de Juillet, Lisbeth Fischer, la parente pauvre des Hulot, se venge de sa famille en livrant le baron, libertin sans frein, à la rapace Valérie Marneffe.",

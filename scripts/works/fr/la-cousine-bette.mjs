@@ -105,7 +105,10 @@ export default {
   language: "fr",
   author: "Honoré de Balzac",
   category: "novels",
-  yearLabel: "1846",
+  // The book's year: a novel printed in a periodical before its book is dated by the book (Le Constitutionnel, 8 October
+  // to 3 December 1846; in book form in 1847, the first volumes of Les Parens pauvres, Chlendowski and Pétion, 1847–1848:
+  // Spoelberch de Lovenjoul, Histoire des œuvres de H. de Balzac, 1879, pp. 120–121).
+  yearLabel: "1847",
   description: "Dans le Paris de la monarchie de Juillet, Lisbeth Fischer, la parente pauvre des Hulot, se venge de sa famille en livrant le baron, libertin sans frein, à la rapace Valérie Marneffe.",
   books: [
     {

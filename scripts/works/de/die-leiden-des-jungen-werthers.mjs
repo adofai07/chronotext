@@ -30,9 +30,9 @@
 // Fraktur might confuse were found by swapping the letters it sets alike, and by the words one letter from a common
 // one, against a word list of the DTA's other eighteenth- and nineteenth-century novels, and each was read on the scan.
 //
-// Line breaks (scripts/works/de/_line-breaks.mjs): a word broken at a line's end before "noch" or "wie" that is one
-// word is read as one ("gleich-" / "wie", "den-" / "noch"; wordsAtBreaks); the print's "kk" (Augenblikke) stays, there
-// as within its lines.
+// Line breaks (_dta.mjs's joiner): a word broken at a line's end before "noch" or "wie" that is one word is read as
+// one ("gleich-" / "wie", "den-" / "noch"; `joinWords`); the print's "kk" (Augenblikke) stays, there as within its
+// lines.
 //
 // Left out: the title pages, the fictional editor's five footnotes (the README's rule for every footnote, the author's
 // own among them: "Der Leser wird sich keine Mühe geben, die hier genannten Orte zu suchen …") and the errata list,
@@ -63,7 +63,6 @@ import { groupBlocks } from "../../lib/sources/prose-verse.mjs";
 import { pinned } from "../../lib/sources/pin.mjs";
 import { dtaTei, normalizeDta, sections, teiDocument } from "./_dta.mjs";
 import { frakturI } from "./_fraktur-i.mjs";
-import { ckAtBreaks, wordsAtBreaks } from "./_line-breaks.mjs";
 
 // ── Goethe's prose from the DTA ──────────────────────────────────────────────────────────────────────────────────
 // Wilhelm Meisters Lehrjahre, Die Wahlverwandtschaften and Dichtung und Wahrheit read theirs with these too.
@@ -125,12 +124,12 @@ const ORNAMENTS = /(<pb\b[^>]*\/>(?:\s|<lb\/>)*|<\/head>(?:\s|<lb\/>)*)<mileston
  * scene break and the ornaments left out. `verse`: the opening words of the paragraphs the DTA keys as prose that the
  * print sets as verse, whose line breaks are kept; `sha256`: the file's digest; `gaps`: how many gaps the DTA marks
  * where its copy lacks pages, each the module's to account for; `ck`: the print spells "ck" within its lines, so that
- * its "k-k" at a line's end is "ck" too (ckAtBreaks in scripts/works/de/_line-breaks.mjs; not Werther, whose print
- * spells "kk"). The words a line's end breaks that are one ("den-" / "noch") are read as one (wordsAtBreaks).
+ * its "k-k" at a line's end is "ck" too (teiDocument's `ck` in _dta.mjs; not Werther, whose print spells "kk"). The
+ * words a line's end breaks that are one ("den-" / "noch") are read as one (teiDocument's `joinWords`).
  */
 export function readDta(xml, { what, sha256, fixes = [], verse = [], gaps = 0, ck = false }) {
   pinned(xml, sha256, what);
-  const fixed = wordsAtBreaks((ck ? ckAtBreaks : (text) => text)(fixTei(xml, fixes, what).replace(ORNAMENTS, "$1")));
+  const fixed = fixTei(xml, fixes, what).replace(ORNAMENTS, "$1");
   const found = new Set();
   const lineBreaks = (node) => {
     if (node.name !== "p") return "space";
@@ -139,7 +138,7 @@ export function readDta(xml, { what, sha256, fixes = [], verse = [], gaps = 0, c
     if (opening) found.add(opening);
     return opening ? "keep" : "space";
   };
-  const doc = teiDocument(fixed, { milestones: "break", lineBreaks });
+  const doc = teiDocument(fixed, { milestones: "break", lineBreaks, ck });
   for (const words of verse) if (!found.has(words)) throw new Error(`${what}: no paragraph of verse opens "${words}"`);
   if (doc.stats.strayHyphens) throw new Error(`${what}: ${doc.stats.strayHyphens} words broken across two blocks`);
   if (doc.stats.gaps !== gaps) throw new Error(`${what}: ${doc.stats.gaps} gaps in the transcription, not ${gaps}`);

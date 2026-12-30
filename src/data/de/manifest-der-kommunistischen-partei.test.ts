@@ -102,10 +102,30 @@ describe("Manifest der Kommunistischen Partei (manifest-der-kommunistischen-part
     // The print's long dash, which the transcription keys as an en dash or a spaced hyphen (p. 21).
     expect(all).not.toMatch(/–| - /);
     expect(passageWith("daß die Bourgeois Bourgeois sind")).toContain("Bourgeois sind — im Interesse");
-    // Where the transcription reads otherwise than the print (p. 21).
+    // Where the transcription reads otherwise than the print, set as printed (ERRATA; every page collated with the scan).
     expect(passageWith("reden hier nicht von der Literatur")).toBe(
       "Wir reden hier nicht von der Literatur, die in allen großen modernen Revolutionen die Forderungen des Proletariats aussprach (Schriften Babeufs u. s. w.).",
     );
+    for (const printed of [
+      "Wir sehen also wie die moderne",
+      "wenn sie nicht zu Grunde gehen wollen",
+      "Wir haben aber gesehen:",
+      "Massenhafteres Zusammenhalten der Arbeiter",
+      "in Widerspruch gerathen",
+      "Es verliert seinen Klassen-Charakter.",
+      "Ihr werft uns mit Einem Wort vor",
+      "im Innern der Nationen fällt",
+      "die Politik, das Recht, erhielten sich",
+      "„Philosophie der That,“ „wahrer Socialismus,“ „Deutsche Wissenschaft des Socialismus,“ „Philosophische Begründung des Socialismus“ u. s. w.",
+      "den feindlichen Gegensatz von Bourgeoisie und Proletariat",
+    ]) {
+      expect(all, printed).toContain(printed);
+    }
+    for (const transcribed of ["Wiederspruch", "wiederstandslos", "Orginal", "gesehn", "zugrunde", "zugunsten", "zustande", "nichtofficielle", "Fourieristen"]) {
+      expect(all, transcribed).not.toContain(transcribed);
+    }
+    // A slip of the print the transcription keeps stays as printed.
+    expect(all).toContain("Der heitige Socialismus");
     const measures = all.indexOf("1) Expropriation des Grundeigenthums");
     expect(measures).toBeGreaterThan(0);
     for (let n = 2; n <= 10; n++) expect(all.indexOf(`${n}) `, measures), String(n)).toBeGreaterThan(all.indexOf(`${n - 1}) `, measures));

@@ -290,7 +290,9 @@ export default {
   language: "fr",
   author: "Gaston Leroux",
   category: "novels",
-  yearLabel: "1909–1910",
+  // The book's year: a novel printed in a periodical before its book is dated by the book (Le Gaulois, 23 September
+  // 1909 to 8 January 1910; Pierre Lafitte's book, 1910).
+  yearLabel: "1910",
   caution: "unproofread",
   description: "Des apparitions qui hantent l'Opéra de Paris jusqu'à la demeure du Lac, l'amour d'Erik, le fantôme au visage de mort, pour la cantatrice Christine Daaé, que lui dispute le vicomte Raoul de Chagny.",
   books: [

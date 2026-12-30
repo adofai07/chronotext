@@ -74,13 +74,6 @@ export const DEDICATION = "Dédicace";
  * out again after grouping.
  */
 const GLUE = "\u2060";
-/**
- * U+02BF MODIFIER LETTER LEFT HALF RING, put after the space of a guillemet de suite that the print sets before the dots
- * of words left out ("»..... Il m'a fallu", des Grassins's letter read out in Eugénie Grandet) while the text is
- * grouped: groupProse knows a guillemet de suite by the word or opening mark after it (continuesAngle in
- * scripts/lib/chunker.mjs), and would read this one as closing the quotation. Taken out again after grouping.
- */
-const SUITE = "\u02BF";
 /** U+001F UNIT SEPARATOR, where two paragraphs meet in the text the passages are read back against. */
 const SEAM = "\u001F";
 /** A row of asterisks, as the transcription types it. */
@@ -503,13 +496,10 @@ export function groupComedie(paragraphs, helpers, { id, section, sentences, inte
       else if (!interlude && !scene[i - 1].interlude) texts[texts.length - 1] = `${texts.at(-1)} ${text}`;
       else texts[texts.length - 1] = `${texts.at(-1).replace(/([.!?…]+(?:[\u00A0\u202F]?[»”’)\]])*)$/, `$1${GLUE}`)} ${interlude ? text.replace(STOP_IN_LINE, `$1${GLUE} `) : text}`;
     }
-    // A guillemet de suite before dots is marked as one (SUITE): it opens a paragraph, or follows the space an interlude
-    // is joined with, where a closing » follows a no-break space.
-    const marked = texts.map((text) => text.replace(/(^|[\n ])»([\u00A0\u202F])(?=[.…])/g, `$1»$2${SUITE}`));
-    const passages = groupCut(marked, helpers, { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop, ...(sentences ? { sentences } : {}), ...prose });
+    const passages = groupCut(texts, helpers, { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop, ...(sentences ? { sentences } : {}), ...prose });
     // The first passage of a scene after a break opens after a hard break, which no merge crosses.
     return readBack(
-      passages.map((passage) => passage.replaceAll(GLUE, "").replaceAll(SUITE, "")),
+      passages.map((passage) => passage.replaceAll(GLUE, "")),
       scene,
       { id, section, first: k === 0 && !after },
     ).map((unit, i) => (k > 0 && i === 0 ? { ...unit, breakBefore: true } : unit));

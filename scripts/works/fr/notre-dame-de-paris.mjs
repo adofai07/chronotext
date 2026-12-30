@@ -102,13 +102,6 @@ const SEAM = "\u001F";
  * to Louis XI in livre dixième, chapitre V), wrapped by the transcription, not lines.
  */
 const WRAPPED = 60;
-/**
- * U+02BF MODIFIER LETTER LEFT HALF RING, put after the space of a guillemet de suite that the print sets before the dots
- * of words left out (the psalm the priests chant in livre huitième, chapitre VI: "» ... Salvum me fac") while the text
- * is grouped: groupCut knows a guillemet de suite by the word or opening mark after it (continuesAngle in
- * scripts/lib/chunker.mjs), and would read this one as closing the quotation. Taken out again after grouping.
- */
-const SUITE = "\u02BF";
 /** A paragraph of its own where a row of dots parts two scenes. */
 const BREAK = Symbol("break");
 /** A row of dots, the divider. */
@@ -439,12 +432,7 @@ function groupSection(paragraphs, helpers, section) {
     throw new Error(`${ID}: "${text.slice(0, 80)}…" in ${section} would be left out`);
   };
   return scenes.flatMap((scene, k) => {
-    // A guillemet de suite before the dots of words left out is marked as one (SUITE) while the scene is grouped.
-    const passages = groupCut(
-      scene.map(({ text }) => text.replace(/(^|\n)»([\u00A0\u202F])(?=[.…])/g, `$1»$2${SUITE}`)),
-      helpers,
-      { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop },
-    ).map((passage) => passage.replaceAll(SUITE, ""));
+    const passages = groupCut(scene.map(({ text }) => text), helpers, { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop });
     // The first passage of a scene after a break opens after a hard break, which no merge crosses.
     return readBack(passages, scene, section, { first: k === 0 }).map((unit, i) => ({ section, ...unit, ...(k > 0 && i === 0 ? { breakBefore: true } : {}) }));
   });
