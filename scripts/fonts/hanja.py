@@ -38,13 +38,13 @@ joining needs layout rules the subsets drop; none of them is looked for.
 The works in Latin script (LATIN_LANGUAGES: English, Spanish, German, French and the rest) set their text in Allo, which
 has every letter of the modern languages but not those of medieval and early printed texts: the e with cedilla, r
 rotunda, Tironian et, yogh and the Latin abbreviation signs (ȩ ꝛ ⁊ ȝ ꝯ ꝑ), punctuation such as ‛ ‟ ⸗, and the small
-letters and other marks printed over a letter (combining U+0364–036F, U+1DC0–1DFF, and the double acute U+030B). Of
-those such a work uses, Chrono Hanja draws the ones Noto Sans KR's slices lack too (they have ― and ⁂) from Noto Sans
-before any other source, even where the full Noto Sans KR or Source Sans 3 has one, so that a medieval word takes all
-its rarer letters from one design, and from the one source with all of them. Those combining marks are looked for when
-such a work uses one, as Allo has none of them to draw over a letter; the corpus test src/data/latin-fonts.test.ts
-checks that every character of those works has a font. It writes to src/assets/fonts, for Chrono Hanja (and the same
-with "kanji" for Chrono Kanji):
+letters and other marks printed over a letter (combining U+0364–036F, U+1DC0–1DFF, the double acute U+030B, and the
+comma above right U+0315, an early print's sign for -er over a d). Of those such a work uses, Chrono Hanja draws the
+ones Noto Sans KR's slices lack too (they have ― and ⁂) from Noto Sans before any other source, even where the full
+Noto Sans KR or Source Sans 3 has one, so that a medieval word takes all its rarer letters from one design, and from
+the one source with all of them. Those combining marks are looked for when such a work uses one, as Allo has none of
+them to draw over a letter; the corpus test src/data/latin-fonts.test.ts checks that every character of those works
+has a font. It writes to src/assets/fonts, for Chrono Hanja (and the same with "kanji" for Chrono Kanji):
 
 - hanja.woff2 (from Noto Sans KR), hanja-cjk.woff2 (Noto Sans CJK KR), hanja-latin.woff2 (Source Sans 3),
   hanja-sans.woff2 (Noto Sans), hanja-math.woff2 (Noto Sans Math), hanja-symbols.woff2 (Noto Sans Symbols) and
@@ -372,11 +372,12 @@ LATIN_BLOCKS = [
     (0xAB30, 0xAB6F),  # Latin Extended-E
 ]
 # The combining marks of medieval and early printed Latin that Allo lacks, which such a work's text keeps as its source
-# prints them (Old French and Middle High German texts): the double acute, the small letters printed over a letter
+# prints them (Old French, Middle High German and Early New High German texts): the double acute, the comma above right
+# (U+0315, the sign for -er over a d in Luther's September Testament), the small letters printed over a letter
 # (U+0364–036F, the e, o and u over a vowel among them) and the Combining Diacritical Marks Supplement (U+1DC0–1DFF, the
 # r rotunda and s over a letter, the us and ur signs). Any other combining mark is drawn with its base letter, as in the
 # other works. They are written as code points here, as a mark alone in a comment would sit on the character before it.
-MEDIEVAL_MARKS = [(0x030B, 0x030B), (0x035C, 0x0362), (0x0364, 0x036F), (0x1DC0, 0x1DFF)]
+MEDIEVAL_MARKS = [(0x030B, 0x030B), (0x0315, 0x0315), (0x035C, 0x0362), (0x0364, 0x036F), (0x1DC0, 0x1DFF)]
 
 
 def download(file):

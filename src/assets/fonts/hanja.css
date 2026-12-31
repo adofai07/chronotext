@@ -34,7 +34,7 @@
   font-weight: 100 900;
   font-display: swap;
   src: url("./hanja-sans.woff2?no-inline") format("woff2");
-  unicode-range: U+186, U+1B4, U+2B0, U+35D-35E, U+361, U+3F1, U+1D50, U+1D69, U+1DBB, U+201B, U+201F, U+2024, U+20B0, U+210C, U+2119, U+A75B, U+FFFD;
+  unicode-range: U+186, U+1B4, U+2B0, U+315, U+35D-35E, U+361, U+3F1, U+1D50, U+1D69, U+1DBB, U+201B, U+201F, U+2024, U+20B0, U+210C, U+2119, U+A75B, U+A770, U+FFFD;
 }
 
 @font-face {

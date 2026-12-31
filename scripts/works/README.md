@@ -910,21 +910,23 @@ title, author, description and section labels are German. A module's `units` hel
   where none is (`curlyUnpaired`, which the corpus tests apply too; in every other language a “ pairs with a ”); and
   fails one that keeps the markup above. `sentenceEndFor("de")` is the sentence end, unanchored, for a work's own
   `PASSAGE_END`.
-- Credits (`credit`, in German): the DTA ("Deutsches Textarchiv", linked: its XML is CC BY-SA 4.0 or CC BY 4.0, the
-  texts themselves public domain), TextGrid ("TextGrid Repository"), gesetze-im-internet.de, the Bundestag (§ 63 UrhG
-  asks that the source be named). A work taken from two of them names both, unlinked ("Deutsches Textarchiv · TextGrid
-  Repository": Heidi). None for Gutenberg, Wikisource, eBible or the C-BVerfGE dataset (CC0). A credit that opens
-  "Quelle: …" is shown without the label.
+- Credits (`credit`, in German): the DTA ("Deutsches Textarchiv", linked: its XML is CC BY-SA 4.0 or CC BY 4.0, or
+  CC BY-SA 3.0 for the Septembertestament, which de.wikisource transcribed, the texts themselves public domain),
+  TextGrid ("TextGrid Repository"), gesetze-im-internet.de, the Bundestag (§ 63 UrhG asks that the source be named). A
+  work taken from two of them names both, unlinked ("Deutsches Textarchiv · TextGrid Repository": Heidi). None for
+  Gutenberg, Wikisource, eBible or the C-BVerfGE dataset (CC0). A credit that opens "Quelle: …" is shown without the
+  label.
 - Fonts and layout: Allo draws modern German whole (ä ö ü ß ẞ „ “ ‚ ‘ » « › ‹ § and the no-break and thin spaces). The
-  characters of a medieval or early printed text that Allo lacks (ȝ ꝛ ⁊ ꝯ, ‛ ‟ ⸗, and the small letters printed over a
-  vowel: the combining marks U+0364–036F and U+1DC0–1DFF, and the double acute U+030B) come from Noto Sans, through
-  Chrono Hanja (`LATIN_LANGUAGES`, `LATIN_BLOCKS` and `MEDIEVAL_MARKS` in scripts/fonts/hanja.py, which must stay
-  literals: src/data/latin-fonts.test.ts reads them). Rerun `python scripts/fonts/hanja.py` after building such a work:
-  that test fails until every non-ASCII character of a Latin-script work is drawn by Allo, a Noto Sans KR slice or Chrono
-  Hanja. A combining mark after an Allo letter is drawn from Noto Sans in a run of its own, at its default place, since the
-  subsets keep no mark positioning; NFC composes the letters Unicode has whole (ǫ, ȩ), which avoids it. German passages
-  and the German interface are hyphenated by the browser (`:lang(de)` in src/styles/theme.css), since a long compound
-  would otherwise leave a wide gap at a card's line end or run past it.
+  characters of a medieval or early printed text that Allo lacks (ȝ ꝛ ⁊ ꝯ, ‛ ‟ ⸗, the small letters printed over a
+  vowel: the combining marks U+0364–036F and U+1DC0–1DFF, and the double acute U+030B; and the comma above right
+  U+0315, an early print's sign for -er over a d) come from Noto Sans, through Chrono Hanja (`LATIN_LANGUAGES`,
+  `LATIN_BLOCKS` and `MEDIEVAL_MARKS` in scripts/fonts/hanja.py, which must stay literals: src/data/latin-fonts.test.ts
+  reads them). Rerun `python scripts/fonts/hanja.py` after building such a work: that test fails until every non-ASCII
+  character of a Latin-script work is drawn by Allo, a Noto Sans KR slice or Chrono Hanja. A combining mark after an
+  Allo letter is drawn from Noto Sans in a run of its own, at its default place, since the subsets keep no mark
+  positioning; NFC composes the letters Unicode has whole (ǫ, ȩ), which avoids it. German passages and the German
+  interface are hyphenated by the browser (`:lang(de)` in src/styles/theme.css), since a long compound would otherwise
+  leave a wide gap at a card's line end or run past it.
 - Helpers in scripts/works/de/ and scripts/lib/sources/wsdump.mjs; the readers keep their downloads under `.cache/`:
   - `_fraktur-i.mjs`: the I/J rule above. `frakturI(text, { jForG })` sets each capital J that opens a word before a
     consonant as I, and `frakturIScene(scene, { jForG })` does it to a scene's label and to each speech's speaker and
@@ -943,10 +945,11 @@ title, author, description and section labels are German. A module's `units` hel
     a print that spells "ck" within its lines; `wordsAtBreaks(xml)` moves the second half of dennoch, dannoch,
     jedennoch, gleichwie and sowie, broken before "noch" or "wie", to the line before, so that the hyphen kept before
     those words when they finish another ("weder Ost- noch West-Indien") does not part them.
-  - `_dta.mjs`: the Deutsches Textarchiv's TEI files, from its three bulk ZIPs of 10 February 2026 (`DTA_ZIPS`: the core
-    corpus's Belletristik and Wissenschaft, and the complete Belletristik with its Wikisource and Novellenschatz
-    imports), downloaded once to `.cache/dta/` and pinned by SHA-256. A ZIP is not unpacked: its central directory is
-    read and only the file asked for is inflated (`dtaTei(key, dirName)`, `dtaDirNames(key)`, `zipEntry(file, name)`).
+  - `_dta.mjs`: the Deutsches Textarchiv's TEI files, from its four bulk ZIPs of 10 February 2026 (`DTA_ZIPS`: the core
+    corpus's Belletristik and Wissenschaft, the complete Belletristik with its Wikisource and Novellenschatz imports,
+    and the complete Gebrauchsliteratur, for the Septembertestament alone), downloaded once to `.cache/dta/` and pinned
+    by SHA-256. A ZIP is not unpacked: its central directory is read and only the file asked for is inflated
+    (`dtaTei(key, dirName)`, `dtaDirNames(key)`, `zipEntry(file, name)`).
     `teiDocument(xml, options)` applies the spelling rule above (`normalizeDta` for one string); takes a `<corr>` over
     its `<sic>`, and what the print has of `<orig>`/`<reg>` and `<abbr>`/`<expan>`; leaves out running heads, signatures
     and catchwords (`<fw>`), page and column breaks, notes of every kind, figures, gaps and the title page; and gives

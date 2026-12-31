@@ -107,6 +107,7 @@ const START_LIMIT_MODULES = [
   "de/der-goldne-topf", "de/buergerliches-gesetzbuch", "de/strafgesetzbuch", "de/strafprozessordnung",
   "de/zivilprozessordnung",
   "de/handelsgesetzbuch", "de/grundgesetz-und-verfassungen", "de/entscheidungen-des-bundesverfassungsgerichts",
+  "de/septembertestament",
   "fr/a-la-recherche-du-temps-perdu", "fr/adolphe", "fr/les-chants-de-maldoror", "fr/code-penal",
   "fr/code-de-procedure-penale",
   "fr/code-du-travail", "fr/decisions-du-conseil-constitutionnel", "fr/arrets-de-la-cour-de-cassation",
@@ -155,6 +156,11 @@ const CUT_LIMITS_DE: Record<string, number> = {
   // where one longer than a card is cut, and 5 end a Historie the print closes without a stop ("als man noch sicht"): 29
   // of the Ulenspiegel's 1,022 (2.84%).
   ulenspiegel: await fromModule<number>("de/ulenspiegel", "CUT_LIMIT"),
+  // Luther's periods of 1522 run to 1,200 characters with only virgules between their clauses, and 207 are longer than
+  // a card, so 246 passages end after a virgule where one is cut, and 14 where a paragraph or an epistle's subscription
+  // ends without a stop in the print (Luke 1:4, "der woꝛt/ wilcher du vnterrichtet bist"): 260 of the
+  // Septembertestament's 3,223 (8.07%).
+  septembertestament: await fromModule<number>("de/septembertestament", "CUT_LIMIT"),
   // Kant's periods run on clause after clause for half a page, and 60 with no ; or : in them are cut at a comma; the
   // print ends two divisions without a full stop ("…wenn man Natur nennt"): 62 of the Kritik der reinen Vernunft's
   // 3,851 (1.61%).
@@ -960,10 +966,11 @@ describe("German works", () => {
       "nussknacker-und-mausekoenig", "orientzyklus", "penthesilea", "peter-schlemihls-wundersame-geschichte",
       "plenarprotokolle-des-deutschen-bundestages", "pole-poppenspaeler", "prinz-friedrich-von-homburg",
       "professor-unrat", "reigen", "reineke-fuchs", "reise-in-die-aequinoktial-gegenden", "reise-um-die-welt",
-      "rheinsberg", "siebenkaes", "simplicissimus", "stopfkuchen", "strafgesetzbuch", "strafprozessordnung",
-      "tonio-kroeger", "traumnovelle", "ulenspiegel", "undine", "unterm-birnbaum", "verwaltungsverfahrensgesetz",
-      "wallenstein", "wanderungen-durch-die-mark-brandenburg", "wilhelm-meisters-lehrjahre",
-      "wilhelm-meisters-wanderjahre", "wilhelm-tell", "woyzeck", "zivilprozessordnung", "zum-ewigen-frieden",
+      "rheinsberg", "septembertestament", "siebenkaes", "simplicissimus", "stopfkuchen", "strafgesetzbuch",
+      "strafprozessordnung", "tonio-kroeger", "traumnovelle", "ulenspiegel", "undine", "unterm-birnbaum",
+      "verwaltungsverfahrensgesetz", "wallenstein", "wanderungen-durch-die-mark-brandenburg",
+      "wilhelm-meisters-lehrjahre", "wilhelm-meisters-wanderjahre", "wilhelm-tell", "woyzeck", "zivilprozessordnung",
+      "zum-ewigen-frieden",
     ]);
     // Plays with the poems, verse epics among them (Heine's Wintermärchen, the Nibelungenlied, Goethe's Reineke Fuchs),
     // and Zarathustra's speeches and songs.
@@ -992,8 +999,11 @@ describe("German works", () => {
       "professor-unrat", "rheinsberg", "siebenkaes", "simplicissimus", "stopfkuchen", "tonio-kroeger", "traumnovelle",
       "ulenspiegel", "undine", "unterm-birnbaum", "wilhelm-meisters-lehrjahre", "wilhelm-meisters-wanderjahre",
     ]);
-    // A collection of stories sits with the series, as the French and Spanish ones do.
-    expect(filterCatalog(GERMAN, "series-canons").map((w) => w.id).sort()).toEqual(["bunte-steine", "die-leute-von-seldwyla", "ein-hungerkuenstler"]);
+    // A collection of stories sits with the series, as the French and Spanish ones do, and Luther's Septembertestament
+    // with the canons, as the Bibles of the other languages do.
+    expect(filterCatalog(GERMAN, "series-canons").map((w) => w.id).sort()).toEqual([
+      "bunte-steine", "die-leute-von-seldwyla", "ein-hungerkuenstler", "septembertestament",
+    ]);
     // Memoirs and the travellers' accounts of their voyages and journeys (Heine's Harzreise, Fontane's Wanderungen), as
     // Marco Polo's sits with the English memoirs.
     expect(filterCatalog(GERMAN, "memoirs-letters").map((w) => w.id).sort()).toEqual([
@@ -1577,9 +1587,9 @@ describe("no cut-off sentences across the catalog", () => {
     // its 8,733 passages as cut mid-sentence (0.64%), under its own module's limit too. Some Spanish works cut more
     // of their long sentences at a comma than the rest may (CUT_LIMITS_ES), and so do five German plays, whose prints
     // also end a few speeches, directions or a dedication without a stop, fourteen German prose works, Heine's
-    // Wintermärchen, the German statutes and the Bundesverfassungsgericht's decisions (CUT_LIMITS_DE), and Froissart's
-    // Chroniques, Proust's À la recherche du temps perdu, Descartes's Discours, the Chants de Maldoror, Le Malade
-    // imaginaire, the French codes and court decisions (CUT_LIMITS_FR).
+    // Wintermärchen, Luther's Septembertestament, the German statutes and the Bundesverfassungsgericht's decisions
+    // (CUT_LIMITS_DE), and Froissart's Chroniques, Proust's À la recherche du temps perdu, Descartes's Discours, the
+    // Chants de Maldoror, Le Malade imaginaire, the French codes and court decisions (CUT_LIMITS_FR).
     const limit = POEMS.has(id) ? 1 : PLAYS.has(id) ? 0.03 : id === "kjv-bible" ? 0.002 : id === "krv-bible" ? 0.015 : id === "fukuo-jiden" ? FUKUO_JIDEN_CUT_LIMIT : id === "genji-monogatari" ? GENJI_MONOGATARI_CUT_LIMIT : (CUT_LIMITS_ES[id] ?? CUT_LIMITS_DE[id] ?? CUT_LIMITS_FR[id] ?? 0.005);
     const share = cut.length / unitCountOf(id);
     expect(share, cut.slice(0, 3).map((t) => t.slice(-60)).join(" | ")).toBeLessThanOrEqual(limit);
@@ -1710,6 +1720,10 @@ describe("no cut-off sentences across the catalog", () => {
       // The 1515 Ulenspiegel's clauses after a virgule, and a few the print opens in lower case after a stop: 21 of its
       // 1,022 (2.05%), as its module gives it (START_LIMIT).
       ulenspiegel: ULENSPIEGEL_START_LIMIT,
+      // Luther's clauses after a cut at a virgule in the Septembertestament, which open as the print writes them, most
+      // often on "vnd", and three lines of Luke's genealogy ("der war eyn son Johanna."): 122 of its 3,223 (3.79%), as
+      // its module gives it (START_LIMIT).
+      septembertestament: START_LIMITS.septembertestament,
       // Kant's periods, cut after a semicolon or a colon, or a comma where neither serves: 123 of the Kritik der reinen
       // Vernunft's 3,851 (3.19%).
       "kritik-der-reinen-vernunft": 0.035,

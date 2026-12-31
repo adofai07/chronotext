@@ -2,10 +2,11 @@
 // name starts with "_").
 //
 // The DTA's web pages sit behind a bot check, but its bulk downloads under /media/download/ do not, so every DTA text
-// is read from one of three ZIPs of 10 February 2026, downloaded once to .cache/dta/ and pinned by SHA-256 (DTA_ZIPS):
+// is read from one of four ZIPs of 10 February 2026, downloaded once to .cache/dta/ and pinned by SHA-256 (DTA_ZIPS):
 // the core corpus's Belletristik (553 texts), the complete Belletristik (774, with the Wikisource and Novellenschatz
-// imports) and the core corpus's Wissenschaft (659). A ZIP is not unpacked: its central directory is read and only
-// the file a module asks for is inflated.
+// imports), the core corpus's Wissenschaft (659) and the complete Gebrauchsliteratur (1,718; the Septembertestament
+// alone is read from it). A ZIP is not unpacked: its central directory is read and only the file a module asks for is
+// inflated.
 //
 // TEI to text, as the German works' spelling rule has it (as printed, typography normalised; see "German conventions"
 // in scripts/works/README.md):
@@ -50,7 +51,8 @@
 //   normalizeDta(text)           → the spelling rule above, for one string
 //
 // Downloads send a generic User-Agent and nothing that names the project. Licence: the DTA's XML is CC BY-SA 4.0 (or
-// CC BY 4.0); the texts themselves are in the public domain. The modules credit the DTA (`credit`).
+// CC BY 4.0, or for the Septembertestament, from de.wikisource, CC BY-SA 3.0); the texts themselves are in the public
+// domain. The modules credit the DTA (`credit`).
 
 import { createHash } from "node:crypto";
 import { closeSync, createWriteStream, existsSync, mkdirSync, openSync, readSync, renameSync, statSync, unlinkSync } from "node:fs";
@@ -68,12 +70,13 @@ const DOWNLOAD = "https://www.deutschestextarchiv.de/media/download";
 
 /**
  * The bulk ZIPs of 10 February 2026, by key: file name, size and SHA-256 (the DTA's page gives each one's MD5, which
- * these files match: 44c56927…, 46cb0780… and 5262c8e2…).
+ * these files match: 44c56927…, 46cb0780…, 5262c8e2… and 3a75ccfc…).
  */
 export const DTA_ZIPS = {
   kernBelletristik: { file: "dta_kernkorpus_belletristik_2026-02-10.zip", bytes: 95916878, sha256: "349011a42ecf89c837e0f1c1f0cc6f6052d67841623390711120e5152671907b" },
   komplettBelletristik: { file: "dta_komplett_belletristik_2026-02-10.zip", bytes: 121227453, sha256: "2cc5e49fd6fbeed16d0d8ec04f46b4a3c7cc3eacdb7c26c0c030caef238b44ff" },
   kernWissenschaft: { file: "dta_kernkorpus_wissenschaft_2026-02-10.zip", bytes: 208482194, sha256: "a4656e46c59dd744a5d5be0f449a8017ab64d8c9ead6b9e8f51792551748cff4" },
+  komplettGebrauchsliteratur: { file: "dta_komplett_gebrauchsliteratur_2026-02-10.zip", bytes: 170996659, sha256: "f3126a37fb6547d4d5017d94e687ece55e46e2c5cd937581a49c363a0ac6a187" },
 };
 
 // ── The ZIPs ─────────────────────────────────────────────────────────────────
