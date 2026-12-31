@@ -1,14 +1,37 @@
 # OCR
 
-`ocr.py` reads scanned pages with [Surya](https://github.com/datalab-to/surya) and writes each source as one UTF-8 text
-file with a page map. Its docstring says what it keeps, drops and joins. `correct.mjs` then corrects those texts
-against a second reading of the same scans and vendors them (see [Correcting and vendoring](#correcting-and-vendoring)):
-a vendored OCR text is a source's corrected `text.txt` with a page index, never its `pages.json`.
+`ocr.py` reads scanned pages with [Surya](https://github.com/datalab-to/surya) (or PaddleOCR-VL, a second reading)
+and writes each source as one UTF-8 text file with a page map; `ocr_fraktur.py` does the same for Fraktur with
+[Kraken](https://github.com/mittagessen/kraken) ([Readers](#readers), [Fraktur](#fraktur)). Their docstrings say what
+they keep, drop and join. `run-queue.mjs` runs them over the queue of scans ([The queue](#the-queue)), and
+`servers.mjs` the servers Surya 2.5 and Paddle read from. `correct.mjs` then corrects those texts against other
+readings of the same scans and vendors them (see [Correcting and vendoring](#correcting-and-vendoring)): a vendored OCR
+text is a source's corrected `text.txt` with a page index, never its `pages.json`.
 
-Everything else lives under `.cache/ocr/` (ignored by git): the Python environment, Surya's checkpoints, the downloads
-and the output.
+Everything else lives under `.cache/ocr/` (ignored by git): the Python environments, the llama.cpp build, the readers'
+models, the downloads and the output.
 
-## Environment
+## Readers
+
+A reader is named by `--reader`, to ocr.py for the first three below and to ocr_fraktur.py for Kraken. Each page's
+JSON records what read it, and both scripts refuse a folder holding pages another reader read, so that a reading is
+never put together with another reader's pages. Surya 0.17.1's output root holds its readings alone; Kraken reads only
+the Fraktur jobs, which Surya 2.5 never reads, into Surya 2.5's root (each job has a folder of its own):
+
+| Reader           | What reads                                                                         | Python environment         | Output root              |
+| ---------------- | ---------------------------------------------------------------------------------- | -------------------------- | ------------------------ |
+| `surya-0.17.1`   | Surya 0.17.1 in ocr.py's own process, on torch (layout, line detector, recogniser) | `.cache/ocr/venv/`         | `.cache/ocr/out/`        |
+| `surya-2.5`      | Surya 2.5 on llama.cpp's server, through the surya-ocr 0.24.1 client               | `.cache/ocr/s25/venv/`     | `.cache/ocr/out-s25/`    |
+| `paddle-1.8`     | PaddleOCR-VL 1.8 on llama.cpp's server (the German works' second reading)          | `.cache/ocr/s25/venv/`     | `.cache/ocr/out-paddle/` |
+| `kraken-ppocrv6` | Kraken 7.3 with PP-OCRv6, on the CPU (the Fraktur jobs: [Fraktur](#fraktur))       | `.cache/ocr/fraktur/venv/` | `.cache/ocr/out-s25/`    |
+
+Surya 0.17.1 read the Spanish works and the 8 French works vendored so far, and their readings stay as they are, so
+that the vendored ZIPs can be made again byte for byte (ocr.py still puts them together exactly so). Every other work
+in roman type is read with Surya 2.5: on the OCR pilot's 38 test pages it made about half of Surya 0.17.1's errors
+(13.7 against 33.7 in 1,000 words of French roman type, 7.5 against 14.3 in Spanish, 1.0 against 5.7 in German roman
+type) and kept the old spellings (all 53 forms in -oi-). The works in Fraktur are read with Kraken.
+
+### Surya 0.17.1
 
 Made on Windows 10 with Python 3.10.11 and an NVIDIA GeForce RTX 3060 Laptop GPU (6 GB, driver 561.17, CUDA 12.6):
 
@@ -27,11 +50,128 @@ Made on Windows 10 with Python 3.10.11 and an NVIDIA GeForce RTX 3060 Laptop GPU
 | opencv-python-headless | 4.11.0.86   |
 
 Surya 0.17.1 is the last release that reads in the same process, on torch; from 0.20 on, Surya is a client for a
-separate server, which needs Docker or a native build. Surya 0.17.1 also predates transformers 5, hence the pin.
+separate server. Surya 0.17.1 also predates transformers 5, hence the pin.
 
 On first use Surya fetches its checkpoints from models.datalab.to (about 3 GB) into `MODEL_CACHE_DIR`, which the script
 sets to `.cache/ocr/models`: `text_detection/2025_05_07`, `text_recognition/2025_09_23` and `layout/2025_09_23`. Each
 page's JSON records the Surya, torch and transformers versions and the resolutions it was read at.
+
+### Surya 2.5 and PaddleOCR-VL 1.8
+
+Both run on llama.cpp's `llama-server`, the official Windows build b13852 for CUDA 12.4, which runs on the system's
+CUDA 12.6 runtime. Surya 2.5 is read through the surya-ocr 0.24.1 client (no torch): its full-page reading, which
+returns each page as blocks in reading order, each with its layout label (page header, text, section header,
+footnote...) and its text in HTML. Paddle is sent the page with its card's prompt, `OCR:`, at temperature 0, and
+returns plain text. Everything is under `.cache/ocr/s25/`:
+
+    # the llama.cpp build, unpacked as it is
+    curl -fsSLO https://github.com/ggml-org/llama.cpp/releases/download/b13852/llama-b13852-bin-win-cuda-12.4-x64.zip
+    unzip -q llama-b13852-bin-win-cuda-12.4-x64.zip -d .cache/ocr/s25/llama-b13852
+    # the GGUFs, into .cache/ocr/s25/models/ (the table below)
+    # the client, from the pinned wheels below, saved as .cache/ocr/s25/requirements.txt
+    py -3.10 -m venv .cache/ocr/s25/venv
+    .cache/ocr/s25/venv/Scripts/python.exe -m pip install --no-deps --require-hashes --only-binary=:all: \
+        -r .cache/ocr/s25/requirements.txt
+    node scripts/ocr/servers.mjs check      # the build and every GGUF against their pins
+
+| File                                                     | Source                                                    | Bytes         | SHA-256                                                            |
+| -------------------------------------------------------- | --------------------------------------------------------- | ------------- | ------------------------------------------------------------------ |
+| `llama-b13852-bin-win-cuda-12.4-x64.zip`                 | github.com/ggml-org/llama.cpp, release b13852             | 393,162,362   | `18aaf96afafe7ee07391a04960a06742634fd35abdbd1fdce3939cd8406a8a56` |
+| `s25/models/surya-2.5.gguf`                              | huggingface.co/datalab-to/surya-ocr-2.5-gguf              | 1,180,178,976 | `45fa3e587cf5a475f06e949fbe40e67b759dbcee1830e7effbcb172445d4b6bf` |
+| `s25/models/surya-2.5-mmproj.gguf`                       | the same                                                  | 207,345,920   | `f245dbf784cf73683a273a37fefae0d0d7983b083a5d2fecf9309476f861f659` |
+| `s25/models/PaddleOCR-VL-1.8-GGUF.gguf`                  | huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8-GGUF         | 935,768,736   | `01583c92c074f87c87b6b79f40097848fdc79c752eb312dd77dfed4af61414ac` |
+| `s25/models/PaddleOCR-VL-1.8-GGUF-mmproj.gguf`           | the same                                                  | 881,770,560   | `7562bdda11508e21e988791409a01b2e65a7e7dd97d8ecd5baec475ec76ab567` |
+
+`llama-server --version` reports build 13852, commit 9bee00577. The client's wheels, all from files.pythonhosted.org
+(36 packages; no torch, and no transformers, which only surya-ocr's GGUF-building script imports):
+
+    annotated-types==0.8.0 --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+    anyio==4.16.0 --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
+    beautifulsoup4==4.15.0 --hash=sha256:d6f88de62e1d4e38ecb1077eb9724cd0eff29d2a08ca16a401e9b9e93f117cf9
+    certifi==2026.11.20 --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f
+    click==8.5.1 --hash=sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37
+    colorama==0.4.6 --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
+    distro==1.9.0 --hash=sha256:7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2
+    exceptiongroup==1.3.2 --hash=sha256:41c6a70dfec22050d3d8b43386b059a4dc0bca3f3d40a40971cb206fff1785af
+    filelock==4.1.0 --hash=sha256:2ce9818e3e2d8f284c1a964414447ef148d42a5fd5e2a477a7118e574b293ec1
+    filetype==1.2.0 --hash=sha256:7ce71b6880181241cf7ac8697a2f1eb6a8bd9b429f7ad6d27b8db9ba5f1c2d25
+    fsspec==2026.9.0 --hash=sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f
+    h11==0.16.0 --hash=sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86
+    hf-xet==1.8.2 --hash=sha256:314b8ad7f03acfa754cbe42f4e3776da9b5f5e53ee833a5de529ed098cceaaa2
+    httpcore==1.0.9 --hash=sha256:2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55
+    httpx==0.29.0 --hash=sha256:6734dcf742ced6e8018e45d3f9f7728975b6b3e1085a24f3e2c056069d858bd1
+    huggingface_hub==1.33.0 --hash=sha256:04e434b06e100eddbce9a6e817d72693a7884b10a79bd67ab48080d5c07eb899
+    idna==3.22 --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
+    jiter==0.18.0 --hash=sha256:a447ed784b8013b518e0b1effe05424d5dfaa6974fed69aebdd4c1349d82fc54
+    numpy==2.2.6 --hash=sha256:f0fd6321b839904e15c46e0d257fdd101dd7f530fe03fd6359c1ea63738703f3
+    openai==2.54.0 --hash=sha256:89089789197ccdb87f173a03145ed1598d00795220c93e96cf712b1cbf5e5f2b
+    packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+    pillow==12.3.0 --hash=sha256:300557495eb45ebb8aec96c2da9c4be642fbf7cd937278b4013ba894ea8eb0eb
+    platformdirs==4.12.4 --hash=sha256:78bfb9db2a8471ed7eebe3c3c932da413911042994e699b384fbb4493fa872d7
+    pydantic==2.14.4 --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc
+    pydantic-settings==2.15.0 --hash=sha256:0ba092c291c94baceb5eff768aa0d56400a457585bc0175925a5a5510303da42
+    pydantic_core==2.50.5 --hash=sha256:b7e6a76b77513cd633a08addfda8409623ad884a4d91ee3664fb05cf094b2c35
+    pypdfium2==5.16.1 --hash=sha256:90e3484ee3eec10daddf2d1509e7d7bd06e845437b76941e870720633df13391
+    python-dotenv==1.2.5 --hash=sha256:073c49d7fb901a4825ab4a42bb8c4b18e1a13b7b920344888a6f40dc1f9ae300
+    PyYAML==6.0.5 --hash=sha256:062fea43a552b0ffbf93d8da953736ec9968bae79439e54aefb697e13fd5d954
+    sniffio==1.3.1 --hash=sha256:2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2
+    soupsieve==2.10 --hash=sha256:8596eb8967d744174820280fa62b4542a2e955bfaccca73ed8a13c6eb8e9b502
+    surya-ocr==0.24.1 --hash=sha256:4c76eec3476c69211e83c29e9f1d2dd7429c8352e451c0a7057cbb610b8e58c8
+    tomli==2.5.0 --hash=sha256:32a7b79ac57a2e83670ce329ccf675798bc5a2094783a63676866b70503f2e2b
+    tqdm==4.70.2 --hash=sha256:5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e
+    typing-inspection==0.4.5 --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39
+    typing_extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
+
+`servers.mjs` starts a reader's server on its own port (Surya 2.5 on 8141, Paddle on 8142) with the arguments each
+GGUF's card gives (`--jinja --special` and the alias `datalab-to/surya-ocr-2.5` that the client checks for Surya;
+`--temp 0` for Paddle; every layer on the GPU). It checks the build and the GGUFs against their pins first, and once
+the server answers, that it reports the pinned build, the alias and the slots asked for; then it writes what it
+started to `.cache/ocr/s25/run/<reader>.json`, which ocr.py reads (and checks against the server again):
+
+    node scripts/ocr/servers.mjs start surya-2.5 [--parallel=2]
+    .cache/ocr/s25/venv/Scripts/python.exe scripts/ocr/ocr.py --reader surya-2.5 \
+        --server .cache/ocr/s25/run/surya-2.5.json --out .cache/ocr/out-s25/fr-plays/dom-juan \
+        --pages 70-139 .cache/ocr/dl/fr-plays/uvrescompltesd02moliuoft.pdf
+    node scripts/ocr/servers.mjs status
+    node scripts/ocr/servers.mjs stop
+
+The queue starts and stops the servers itself ([Running it](#running-it)). Neither starts a server while other
+processes hold more than 1 GB of the GPU, which is shared (nvidia-smi on Windows cannot tell whose memory is whose, so
+the card's whole use counts, less the queue's own server), nor while nvidia-smi gives no reading (it failed or did not
+answer; `OCR_NO_NVIDIA=1` is for a machine without an NVIDIA card). What a server holds is the rise in the card's use
+while it loads, which may not pass 1.25 times what it was measured to hold (`heldMiB` in servers.mjs: the figures
+below): a greater rise means another process took memory meanwhile, which would then count as the server's own and
+slip past the 1 GB check, so the server is stopped, and the queue waits for the GPU and starts it again. A server that
+fails any check once started is stopped, so that none is left running without a state file to stop it by.
+
+A PDF page is rendered with pypdfium2 at its scan's own resolution (its finest image's: 400 ppi in archive.org's
+PDFs, 360 in some), on the scan's own pixel grid; images are sent as they are. Neither is whitened. A page whose
+reading holds U+FFFD, a block the client could not read, or a reading cut short fails: it is kept as
+`pages/<n>.failed.json`, not as read, and the run ends with an error once the other pages are read. So does a page
+the server left without answers. The surya-ocr client takes in every request that fails, and a page whose full-page
+reading and the layout pass it then falls back on both went unanswered comes back with no blocks, like a blank page;
+so ocr.py fails a page where no request came back whole, where the layout pass went unanswered, or where there are no
+blocks and the full-page reading went unanswered. After such a page, a run whose server no longer answers `/health`,
+or that has had four such pages in a row, stops at once rather than going through the rest of the job. Each page's JSON
+holds what the reader returned (Surya's blocks with their labels, boxes and HTML; Paddle's text) with the resolution,
+the client's version, the llama.cpp build, both GGUFs' SHA-256s, the server's slots and context, and every request the
+client made, so that a page the client read again at a higher temperature (its first reading looped) or by blocks
+(its full-page reading failed) is known; the page map marks those pages `retried` and `fallback`. How the blocks are
+put together is in ocr.py's docstring; the page map has the same form as Surya 0.17.1's.
+
+Checked on the pilot's pages:
+
+- Given the pilot's own page images, ocr.py's Surya 2.5 reads the 16 French ones exactly as the pilot did (every
+  block's label, box and HTML), and its Paddle the six read (4 of Der Weg ins Freie, 2 French) to the character.
+- Rendered from the PDF by pypdfium2 rather than poppler's pdftoppm, as the pilot's images were, the pages differ in
+  their pixels, and Surya 2.5 reads some words otherwise on 13 of those 16 pages, but as well: 13.9 errors in 1,000
+  words against the pilot's 13.7, on the same 4,388 words scored the pilot's way.
+- One slot reads the same page the same way every time (20 pages of Dom Juan read twice: every block the same).
+  Two slots (`--parallel=2`) read those 20 pages in 104.8 s against 152.9 s for one, with the same text; only some
+  boxes (by up to 2.6 pixels) and the fourth decimal of the confidence differ. The queue uses two.
+- On the GPU above: Surya 2.5's server holds 1,993 MiB with one slot and 2,301 with two, Paddle's 2,149 (the card's
+  idle 297 aside); a page of Dom Juan takes about 7.6 s with one slot and 5.2 s with two, a page of Der Weg ins Freie
+  3.2 s with Paddle.
 
 ## Sources
 
@@ -117,6 +257,8 @@ their own text layer, which correct.mjs reads with pdftotext; there is nothing m
 
 ## Running
 
+These are the runs that read the Spanish works, with Surya 0.17.1 (the queue's are below):
+
     P=.cache/ocr/venv/Scripts/python.exe
     $P scripts/ocr/ocr.py --out .cache/ocr/out/cortes .cache/ocr/dl/cortes/C-*.pdf
     $P scripts/ocr/ocr.py --out .cache/ocr/out/books \
@@ -166,31 +308,39 @@ not read: Surya, and Tesseract 5.4 with `spa_old`, both misread a word in three 
 
 The French and German works whose transcriptions were left out for departing from their scans, and those that never
 had one, are read from scans through a queue: `queue.json` lists the jobs in the order they are read, and
-`run-queue.mjs` reads them with ocr.py, one at a time. Every scan in it is set in roman type: Surya cannot read Fraktur
-(about 250 to 550 wrong words in 1,000), so a work whose old printings are all in Fraktur is not in the queue.
+`run-queue.mjs` reads them with ocr.py (or ocr_fraktur.py), one at a time. Its scans are set in roman type, but for the
+Fraktur jobs at its end: Surya 0.17.1 could not read Fraktur (about 250 to 550 wrong words in 1,000), nor can Surya 2.5
+well enough (about 30 in 1,000 on the pilot's Fraktur pages, even with ſ and aͤ counted as s and ä), so those are read
+with Kraken ([Fraktur](#fraktur)), and the other works whose old printings are all in Fraktur are not in the queue
+(below).
 
-A job is one ocr.py run:
+A job is one reading, or two for a German work (the second, Paddle's, is that work's second reading):
 
 | Field          | What it holds                                                                                                 |
 | -------------- | ------------------------------------------------------------------------------------------------------------- |
 | `id`, `work`   | the job, and the work module its reading is for (a work in several volumes has a job for each, and so has each part of a scan bound out of order or taken from another copy, in the order of the text) |
 | `lang`         | `fr` or `de`                                                                                                  |
-| `group`        | the folder its scan is saved in (`.cache/ocr/dl/<group>/`) and read into (`.cache/ocr/out/<group>/<id>/`)     |
+| `group`        | the folder its scan is saved in (`.cache/ocr/dl/<group>/`) and read into (`<root>/<group>/<id>/`)              |
 | `printing`     | the printing the scan shows                                                                                   |
 | `scan`         | where the scan comes from: an archive.org item, a Commons file or another open host                          |
-| `source`       | the file or folder ocr.py reads                                                                               |
+| `source`       | the file or folder the reader reads                                                                           |
 | `sha256`       | its SHA-256; for a folder of page images, that of the folder's `sha256.txt`, which lists each image's         |
 | `fetch`        | for a scan held only on Commons, the file and the pages fetched (below)                                       |
 | `pages`        | the pages read, numbered as the source numbers them: the work only, not the title pages, an editor's preface or notes, tables, indexes, plates or a leaf the scan holds twice |
 | `pageCount`    | how many                                                                                                      |
-| `options`      | further ocr.py options (`--ppi` for a folder of page images)                                                  |
-| `out`          | the output folder: ocr.py writes the reading to `<out>/<source name>/`                                        |
-| `type`         | `roman` for every job                                                                                         |
-| `witness`      | the second readings for correct.mjs and the measurement: the transcription of the same printing that was left out, archive.org's OCR of the same scan (`<id>_djvu.txt`, beside the PDF), a scan's text layer, a Gutenberg text of the work |
+| `options`      | further options of the readers' scripts (`--ppi` for a folder of page images)                                 |
+| `reader`       | the reader ([Readers](#readers)): `surya-0.17.1` for the 8 vendored works, whose readings are kept, `kraken-ppocrv6` for the Fraktur jobs ([Fraktur](#fraktur)), `surya-2.5` for the rest |
+| `root`         | the reader's output root: `.cache/ocr/out` or `.cache/ocr/out-s25`                                            |
+| `out`          | the output folder, `<root>/<group>/<id>`: the reader writes its reading to `<out>/<source name>/`             |
+| `second`       | a German work's second reading: `reader` `paddle-1.8`, `root` `.cache/ocr/out-paddle`, its own `out`           |
+| `type`         | `roman`, or `fraktur` for a job read with Kraken ([Fraktur](#fraktur))                                        |
+| `witness`      | the witnesses for correct.mjs and the measurement: the transcription of the same printing that was left out, archive.org's OCR of the same scan (`<id>_djvu.txt`, beside the PDF), a scan's text layer, a Gutenberg text of the work |
 | `note`         | what the pages hold and leave out, and anything particular to the scan                                        |
 
 Each job reads into its own folder, so the works of one volume (three Molière plays in tome II of Louandre, four in
-tome III) never write over each other's `text.txt`.
+tome III) never write over each other's `text.txt`. The jobs Surya 0.17.1 read before the switch, the 8 vendored
+works aside, keep that reading under `.cache/ocr/out/`, which the queue no longer uses: Surya 2.5 reads them again
+under `.cache/ocr/out-s25/`, and correct.mjs reads a job from its `out`.
 
 ### The scans
 
@@ -202,20 +352,22 @@ on its images, not on `page_numbers.json`, whose numbers run on smoothly over a 
 in each group's folder lists the SHA-256 of its PDFs. A PDF's pages are not always the DjVu's on Commons that the
 transcription was made from: where the two differ, the ranges were set on the PDF's own text.
 
-Ten scans are read from DjVu or PDF files on Commons, copies of Gallica's and HathiTrust's: seven that exist only
-there, Perrault's Histoires ou contes du temps passé (Barbin 1697), Mme Leprince de Beaumont's Contes moraux (Barba
-1806), La Mare au diable (Quantin 1889), L'Aiguille creuse (Lafitte 1912), Du contrat social (Rey 1762), Les Caves du
-Vatican (NRF 1922) and the Segond Bible (1910); two whose copies on archive.org lack pages, Mémoires d'un âne
-(Hachette 1894) and L'Affaire Lerouge (Dentu 1870); and the eight pages of Les Enfants du capitaine Grant that the
-Toronto scan lacks (below). Commons refuses the files themselves to a client without contact details, and nothing here
-decodes DjVu, so they are read from Commons' own renderings of their pages, 1920 pixels wide
-(`upload.wikimedia.org/wikipedia/commons/thumb/<a>/<ab>/<file>/page<N>-1920px-<file>.jpg`), saved as `p0001.jpg`…
-with the file's page numbers. Commons answers about one such request in ten seconds and says HTTP 429 to more, so
-`run-queue.mjs` fetches the pages still missing in the background while Surya reads the other jobs (a request every
-ten seconds, and after a 429 as long as it asks), reads those jobs once the rest of the queue is done, writes each
-folder's `sha256.txt` when it is complete and logs that file's SHA-256 for queue.json. A folder complete when the
-queue was written is pinned there already. The renderings are 1920 pixels wide whatever the page's size, read at
-`--ppi 400`, or 600 for the small duodecimo of Perrault's 1697 Histoires.
+Ten scans are read from DjVu or PDF files on Commons, copies of Gallica's and HathiTrust's: seven that exist only there,
+Perrault's Histoires ou contes du temps passé (Barbin 1697), Mme Leprince de Beaumont's Contes moraux (Barba 1806), La
+Mare au diable (Quantin 1889), L'Aiguille creuse (Lafitte 1912), Du contrat social (Rey 1762), Les Caves du Vatican (NRF
+1922) and the Segond Bible (1910); two whose copies on archive.org lack pages, Mémoires d'un âne (Hachette 1894) and
+L'Affaire Lerouge (Dentu 1870); and the eight pages of Les Enfants du capitaine Grant that the Toronto scan lacks
+(below). Commons refuses the files themselves to a client without contact details, and nothing here decodes DjVu, so
+they are read from Commons' own renderings of their pages, 1920 pixels wide
+(`upload.wikimedia.org/wikipedia/commons/thumb/<a>/<ab>/<file>/page<N>-1920px-<file>.jpg`), saved as `p0001.jpg`… with
+the file's page numbers, which are the job's: ocr.py reads page n of a folder whose images are all so named from `p<n>`,
+so that a folder that starts further on (Mémoires d'un âne at `p0006`, L'Affaire Lerouge at `p0004`, the Grant pages at
+`p0305`, Les Caves du Vatican at `p0009`) keeps every page at its number. Commons answers about one such request in ten
+seconds and says HTTP 429 to more, so `run-queue.mjs` fetches the pages still missing in the background while Surya
+reads the other jobs (a request every ten seconds, and after a 429 as long as it asks), reads those jobs once the rest
+of the queue is done, writes each folder's `sha256.txt` when it is complete and logs that file's SHA-256 for queue.json.
+A folder complete when the queue was written is pinned there already. The renderings are 1920 pixels wide whatever the
+page's size, read at `--ppi 400`, or 600 for the small duodecimo of Perrault's 1697 Histoires.
 
 Two scans are PDFs of page images: Rilke's Briefe an einen jungen Dichter (Insel-Bücherei 406, from Monoskop; its
 pages claim 72 DPI) and the 1949 constitution of the DDR (twelve one-page PDFs from gvoon.de). Their JPEGs were taken
@@ -224,10 +376,10 @@ out unchanged (`pdfimages -j`) into a folder (`de/rilke-briefe-insel/`, `attempt
 
 ### Checking the page sequence
 
-A scan can lack a leaf, hold one twice or have its gatherings bound out of order, and ocr.py reads and joins whatever
-pages it is given; archive.org's `page_numbers.json` smooths such places over (it numbers the Witiko page after a
-missing leaf as if the leaf were there). So every scan was checked before its job runs, and the outcome is in the
-job's `note`:
+A scan can lack a leaf, hold one twice or have its gatherings bound out of order, and the readers read and join whatever
+pages they are given; archive.org's `page_numbers.json` smooths such places over (it numbers the Witiko page after a
+missing leaf as if the leaf were there). So every scan was checked before its job runs, and the outcome is in the job's
+`note`:
 
     node scripts/ocr/run-queue.mjs --check                  # every job; --only=<id> for some
 
@@ -266,25 +418,46 @@ which has none, on the PDF's text layer as Commons' file metadata gives it). Wha
 ### Running it
 
     node scripts/ocr/run-queue.mjs                          # the whole queue, in order
-    node scripts/ocr/run-queue.mjs --list                   # each job and how many of its pages are read
+    node scripts/ocr/run-queue.mjs --parallel=1             # Surya 2.5's server with one slot, not two
+    node scripts/ocr/run-queue.mjs --list                   # each job's readings and how many of their pages are read
     node scripts/ocr/run-queue.mjs --from=<id>              # from a job on
     node scripts/ocr/run-queue.mjs --only=<id>,<id>         # some jobs
     node scripts/ocr/run-queue.mjs --only=<id> --pages=374-375   # a trial on two pages of one job
     node scripts/ocr/run-queue.mjs --no-fetch               # fetch nothing; jobs waiting for page images are skipped
     node scripts/ocr/run-queue.mjs --check                  # the page-sequence check (above); reads nothing
 
-It is meant to run in the background for days, and to be stopped and started again at will: ocr.py saves every page
-it reads, so a job stopped half-way goes on from where it stopped, and a job whose pages are all read and whose text
-was put together from exactly those pages is skipped without loading Surya. A trial's pages are kept and count
-towards the full run. A job whose source is missing or does not match its pin is skipped and logged, as is one that
-fails; the queue goes on either way. Everything, ocr.py's own output included, goes to `.cache/ocr/queue.log`, with
-the time (UTC) each job starts and ends; `.cache/ocr/queue.lock` keeps a second runner from starting while one runs.
-`OCR_PYTHON` names another Python than `.cache/ocr/venv/Scripts/python.exe`.
+It is meant to run in the background for days, and to be stopped and started again at will: the readers save every page
+they read, so a job stopped half-way goes on from where it stopped, and a reading whose pages are all read and whose
+text was put together from exactly those pages is skipped without loading its reader. A trial's pages are kept and count
+towards the full run. A job whose source is missing or does not match its pin is skipped and logged, as is a reading
+that fails (a page that failed is read again on the next run); the queue goes on either way. Everything, the readers'
+own output included, goes to `.cache/ocr/queue.log`, with the time (UTC) each reading starts and ends;
+`.cache/ocr/queue.lock` keeps a second runner from starting while one runs, and a lock whose runner is gone is taken
+over.
 
-The queue holds 91 jobs and 27,625 pages. At 4 to 9 s a page, and 11 to 14 s for the two-column ones
-(the Segond Bible, the Archives parlementaires), that is about 55 to 60 hours on the GPU above. A trial on pages
-374–375 of the first job read them at 7.2 s a page, and one on the two pages of Der Weg ins Freie that its first scan
-lacked (PDF pp. 430–431 of the complete copy) at 6.6 s.
+Before a reading the runner makes sure its reader's server runs and answers ([Readers](#readers)): it starts it if
+not, on the reader's own port, and stops the other reader's first, so that one model holds the GPU at a time; it
+stops its server when it ends, when it is stopped (Ctrl-C), and while it waits for page images still coming from
+Commons. If other processes hold more than 1 GB of the GPU when a reading is to start, or nvidia-smi gives no reading,
+it stops its server and waits, looking again every minute; so it does when a server is refused for the GPU's sake as
+it starts (the GPU taken meanwhile, or a rise in its use too great for the server alone), and a server refused so three
+times on a free GPU stops the queue, since its measured hold is then wrong. A server that cannot start for another
+reason (its port taken, a GGUF that does not match its pin) stops the queue. A reading stopped because its server went
+away (ocr.py stops at once) is logged as failed, and the next reading starts the server again. Surya 0.17.1 needs no
+server; the runner stops its own before such a reading. ocr.py runs with
+`.cache/ocr/s25/venv/Scripts/python.exe` for Surya 2.5 and Paddle (`OCR_PYTHON` names another) and with
+`.cache/ocr/venv/Scripts/python.exe` for Surya 0.17.1 (`OCR_PYTHON_017`). ocr_fraktur.py runs with
+`.cache/ocr/fraktur/venv/Scripts/python.exe` (`OCR_PYTHON_FRAKTUR`), on the CPU, with no server: the runner stops its
+own while Kraken reads, and does not wait for the GPU.
+
+The queue holds 99 jobs and 32,056 pages: 899 read by Surya 0.17.1 (the 8 vendored works), 26,726 for Surya 2.5
+(among them 4,069 Surya 0.17.1 read before the switch, read again) and, of those, 6,212 German pages for Paddle as
+well; and the 8 Fraktur jobs' 4,431 pages for Kraken and Paddle ([Fraktur](#fraktur)). The pilot measured Surya 2.5
+at about 9 s a page with one slot, and 21 s for the 1,411 two-column pages (the Segond Bible, Tristan, the Cahiers de
+doléances, the Archives parlementaires); two slots take two thirds of the time, so about 49 hours on the GPU above,
+and Paddle about 6 more. A trial of the runner on PDF pp. 120–121 of Der Weg ins Freie read them at 4.9 s a page
+with Surya 2.5 (two slots) and 3.2 s with Paddle, the servers' starts and stops included in its 28 s. Kraken takes
+about 40 s a Fraktur page on the CPU, some 49 hours for the 4,431, and Paddle about 4 more on the GPU.
 
 The pilots (Flaubert's Correspondance, Mommsen, Saint-Simon, the Cahiers de doléances) read about a tenth of a work
 too large to read whole before it is known whether its print can be read well enough. The jobs only read: a reading
@@ -311,6 +484,9 @@ Works with no scan in roman type of a public-domain printing on an open host:
 - The King's trial in the Archives parlementaires: tomes 53 and 57 are on no open host (54 to 56 are on
   archive.org), so only the sessions of 1789 in tome 8 are queued.
 
+Kraken could read those in Fraktur now, but none is queued until the method has held on the Fraktur jobs queued first,
+the May volumes and the 1849 constitution ([Fraktur](#fraktur)).
+
 Where the printing a left-out transcription was made from is only on Commons, as a Gallica DjVu, and archive.org has
 the same work in another printing of its time, that printing is read instead (each job's `note` says so): Les
 Petites Filles modèles (the first edition, 1858, not Hachette 1918), Une vie (another Ollendorff printing) and Le Feu
@@ -318,10 +494,237 @@ Petites Filles modèles (the first edition, 1858, not Hachette 1918), Une vie (a
 until the check found pages missing in both (above). Die Welt als Wille und Vorstellung is read from Berndl's edition
 (Georg Müller, 1912–13), whose first volume prints the text of 1819 and lists every change of 1859.
 
+## Fraktur
+
+The Fraktur jobs at the end of the queue (`type` `fraktur`) are read first by Kraken on the CPU, through
+`ocr_fraktur.py` (reader `kraken-ppocrv6`), then, as their `second`, by PaddleOCR-VL 1.8 through ocr.py, and are to be
+corrected by the German rules against a transcription of the same printing where there is one (not yet: see
+[German](#german)). On the OCR pilot's ten DTA pages of Fraktur (2,163 words) Kraken 7.3 with the PP-OCRv6 model made
+15.7 wrong words in 1,000 on DTA's exact characters and 4.6 with ſ as s, aͤ as ä and J as I before a consonant, keeping
+every ſ (416 of 416), and Kraken and Paddle agreed on a wrong word 0.9 times in 1,000 and disagreed 20.3 times; Surya
+2.5 made 29 in 1,000 and Paddle 23.
+
+### Kraken
+
+Everything is under `.cache/ocr/fraktur/`: the environment, Python 3.10.11 with Kraken 7.3 on torch 2.14.0+cpu and the
+74 packages below, all from files.pythonhosted.org, and the recognition model:
+
+    py -3.10 -m venv .cache/ocr/fraktur/venv
+    # the packages below, saved as .cache/ocr/fraktur/requirements.txt
+    .cache/ocr/fraktur/venv/Scripts/python.exe -m pip install --require-hashes -r .cache/ocr/fraktur/requirements.txt
+    curl -fsSL -o .cache/ocr/fraktur/models/ppocrv6-medium.safetensors \
+        https://zenodo.org/api/records/21788410/files/medium.safetensors/content
+
+coremltools 9.0 has no Windows wheel: pip builds it from its source archive, which is pure Python. The environment
+here is a copy of the one the OCR pilot installed so: its packages are these versions (`pip freeze`), `pip check`
+finds nothing broken, and every installed file matches the hash its package's RECORD gives (one compiled `.pyc`
+aside).
+
+| File                                                     | Source                                                    | Bytes      | SHA-256                                                            |
+| -------------------------------------------------------- | --------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
+| `fraktur/models/ppocrv6-medium.safetensors`              | Zenodo 10.5281/zenodo.21788410 (PP-OCRv6 medium, Apache-2.0, Kraken 7.3's default recognition model) | 63,779,644 | `15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9` |
+| `blla.mlmodel` (in the kraken 7.3 wheel)                  | Kraken's default baseline segmenter                       |            | `a3ccc7309fe8df62d1cbd372706edc73db6a2a32806e3758522ed8528a734073` |
+
+ocr_fraktur.py checks both models against these SHA-256s, and Kraken's and torch's versions, before it reads a page.
+
+    aiohappyeyeballs==2.7.1 --hash=sha256:9243213661e29250eb41368e5daa826fc017156c3b8a11440826b2e3ed376472
+    aiohttp==3.14.5 --hash=sha256:bea559ad70218d230663e4210875735076a9bfea5994cef34a55a25faeaf2544
+    aiosignal==1.4.0 --hash=sha256:053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e
+    async-timeout==5.0.1 --hash=sha256:39e3809566ff85354557ec2398b55e096c8364bacac9405a7a1fa429e77fe76c
+    atpublic==8.0.1 --hash=sha256:8696fe5b26ec7c8ea521cc8e5487495ba1d3530a9b9a9dc350c8f4f82848f77c
+    attrs==26.1.0 --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309
+    cattrs==26.2.1 --hash=sha256:a12aaa3453dc8f633a815293179f08b7421ed18d2575c459c3c736f840beac24
+    certifi==2026.11.20 --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f
+    charset-normalizer==3.5.3 --hash=sha256:2246873913d7db43ed5a3d98ace398b989b2ae20b77c8d761a7bef5fdb9bed42
+    click==8.2.1 --hash=sha256:61a3265b914e850b85317d0b3109c7f8cd35a670f963866005d6ef1d5175a12b
+    cloudpickle==3.1.3 --hash=sha256:1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb
+    colorama==0.4.6 --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
+    coremltools==9.0 --hash=sha256:4ff346b29c31c4b45acd19a20e0f0a1ac65180a96776e62f15bd5c46f4926687
+    exceptiongroup==1.3.2 --hash=sha256:41c6a70dfec22050d3d8b43386b059a4dc0bca3f3d40a40971cb206fff1785af
+    filelock==4.1.0 --hash=sha256:2ce9818e3e2d8f284c1a964414447ef148d42a5fd5e2a477a7118e574b293ec1
+    flufl.lock==9.2.0 --hash=sha256:519f4bb31f375b1b7e16ef8eb1c43f9d87b15d3f93dc1e4e285832e30e766ed9
+    frozenlist==1.8.0 --hash=sha256:667c3777ca571e5dbeb76f331562ff98b957431df140b54c85fd4d52eea8d8f6
+    fsspec==2026.9.0 --hash=sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f
+    htrmopo==0.6 --hash=sha256:adc98d164d81f75e3eb8ffe5ebd8b17d46d38fba8033f97ea051e3e9b433b926
+    idna==3.22 --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
+    ImageIO==2.38.0 --hash=sha256:474ea3a39e36e0e8e02d81d7f10412aaecec7a2825e5fbc4f44cbcd7bb7cebfc
+    iso639-lang==2.6.3 --hash=sha256:a6c2fb9f739dca180dc7f48b098880f303bcce2cdf93a4ca3152ed8bbbb94fbb
+    Jinja2==3.1.6 --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
+    joblib==1.6.0 --hash=sha256:3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba
+    jsonschema==4.26.0 --hash=sha256:d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce
+    jsonschema-specifications==2025.9.1 --hash=sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe
+    kraken==7.3 --hash=sha256:04fe13624e225f94ffe61a943de5c9c814f5a298f00a088d53143b7df0548f94
+    lazy-loader==0.6 --hash=sha256:77253be3391b06124a0e16105bd663b6c54470af1a9ca8e1cf026f38d58ed056
+    lightning==2.6.6 --hash=sha256:2bcbd6ee840071cd076c7dc9953d7ac1040df92f1c5fa76583aae644f037ab85
+    lightning-utilities==0.15.3 --hash=sha256:6c55f1bee70084a1cbeaa41ada96e4b3a0fea5909e844dd335bd80f5a73c5f91
+    lxml==6.2.1 --hash=sha256:758e38bba97a6d461114df22a5a1680e7faf9dbfb591a6c700921bcd9fda890a
+    Markdown==3.10.3 --hash=sha256:fa6c92a00a4a3c98b22728c64a935ae1928250ae65058a6ded814d2cc29a4cea
+    markdown-it-py==4.4.0 --hash=sha256:54aabf22be5c222fb6267aa11bed4c616658c7cee1ba0dc9bd87a1e3258395ad
+    MarkupSafe==3.0.4 --hash=sha256:5c22873ad1f0532ba40fa1727f3c0fc1bbbaab6d373d4cbe3f0dc74b2e2521c7
+    mdurl==0.1.2 --hash=sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8
+    mpmath==1.3.0 --hash=sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c
+    multidict==7.1.0 --hash=sha256:36b14886aa3e0b8786ecdaa196374422c7b1c1dcc8764d02b2409f74d47914bc
+    networkx==3.4.2 --hash=sha256:df5d4365b724cf81b8c6a7312509d0c22386097011ad1abe274afd5e9d3bbc5f
+    numpy==2.2.6 --hash=sha256:f0fd6321b839904e15c46e0d257fdd101dd7f530fe03fd6359c1ea63738703f3
+    packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+    pillow==12.3.0 --hash=sha256:300557495eb45ebb8aec96c2da9c4be642fbf7cd937278b4013ba894ea8eb0eb
+    platformdirs==4.12.4 --hash=sha256:78bfb9db2a8471ed7eebe3c3c932da413911042994e699b384fbb4493fa872d7
+    propcache==0.5.4 --hash=sha256:146f48a9e4812611a7581003b1a39de56c34967046310c4171a68ef908c9a745
+    protobuf==7.37.1 --hash=sha256:95e9203bdda228df098d4edee78602d00d31939189cddebd488e2c3990834cc8
+    psutil==7.2.2 --hash=sha256:eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988
+    pyaml==26.7.0 --hash=sha256:cfa382780c43ae660669b87d394d550a41856ef175f5749f51f753e12d7077ac
+    pyarrow==25.0.1 --hash=sha256:60e89d8f13861a1f7f8d950fa54aebb8023b30734d0ac51ffa80beabe2df4bba
+    Pygments==2.21.1 --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6
+    python-dateutil==3.0.0 --hash=sha256:3c79630202e4152c6add678446984236efe4f57e84d8e892aab0637bab82e9fd
+    pytorch-lightning==2.6.6 --hash=sha256:71f95c7b22f25c4f91cc659e1734bcdc6c69c8b66543f2ed2d78dbe29ce2f167
+    PyYAML==6.0.5 --hash=sha256:062fea43a552b0ffbf93d8da953736ec9968bae79439e54aefb697e13fd5d954
+    referencing==0.37.0 --hash=sha256:381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231
+    regex==2026.9.29 --hash=sha256:23ae6fdad9e63e54038f5ef78aba2933faca61e24d432786589e737bc5522ebb
+    requests==2.34.2 --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0
+    rich==14.0.0 --hash=sha256:1c9491e1951aac09caffd42f448ee3d04e58923ffe14993f6e83068dc395d7e0
+    rpds-py==0.30.0 --hash=sha256:1726859cd0de969f88dc8673bdd954185b9104e05806be64bcd87badbe313169
+    safetensors==0.7.0 --hash=sha256:d1239932053f56f3456f32eb9625590cc7582e905021f94636202a864d470755
+    scikit-image==0.25.2 --hash=sha256:60516257c5a2d2f74387c502aa2f15a0ef3498fbeaa749f730ab18f0a40fd054
+    scikit-learn==1.7.2 --hash=sha256:ca250e6836d10e6f402436d6463d6c0e4d8e0234cfb6a9a47835bd392b852ce5
+    scipy==1.15.3 --hash=sha256:9d61e97b186a57350f6d6fd72640f9e99d5a4a2b8fbf4b9ee9a841eab327dc13
+    shapely==2.1.2 --hash=sha256:1d0bfb4b8f661b3b4ec3565fa36c340bfb1cda82087199711f86a88647d26b2f
+    Sickle==0.7.0 --hash=sha256:6ace7b1d1fc76571fe0dbfefc2c49e5e6c026e2d0dcaae521f4da21e98d4bc85
+    six==1.17.0 --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    sympy==1.14.0 --hash=sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5
+    threadpoolctl==3.6.0 --hash=sha256:43a0b8fd5a2928500110039e43a5eed8480b918967083ea48dc3ab9f13c4a7fb
+    tifffile==2025.5.10 --hash=sha256:e37147123c0542d67bc37ba5cdd67e12ea6fbe6e86c52bee037a9eb6a064e5ad
+    torch==2.14.0 --hash=sha256:d70c2b41bde81efde59fcefb147b9247fd062497e778677661b7de1bee5c8c99
+    torchmetrics==1.9.0 --hash=sha256:bfdcbff3dd1d96b3374bb2496eb39f23c4b28b8a845b6a18c313688e0d2d9ca1
+    torchvision==0.29.2 --hash=sha256:5812c312d4401c3587a045fa4c6228d982ebc4faa9b472275d11afe5852e24f9
+    tqdm==4.70.2 --hash=sha256:5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e
+    typing_extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
+    tzdata==2026.6 --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec
+    urllib3==2.8.1 --hash=sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435
+    yarl==1.25.1 --hash=sha256:3f4d48a6112712973e676bd792121fee470e432d749177162d9949d5c9460a1b
+
+### Reading
+
+    .cache/ocr/fraktur/venv/Scripts/python.exe scripts/ocr/ocr_fraktur.py \
+        --out .cache/ocr/out-s25/de-fraktur/winnetou-1 --ppi 600 --pages 6-635 .cache/ocr/dl/de-fraktur/winnetou-1-pages
+
+ocr_fraktur.py reads a folder of page images (or a ZIP of them) as Kraken's own command line does: its baseline
+segmenter (blla) finds the page's regions and lines in reading order, and PP-OCRv6 reads each line. Its docstring says
+the rest. In short:
+
+- Each page's reading is kept as `pages/<n>.json` (every line's text, box, baseline and confidences, the models'
+  SHA-256s), and the text is put together into `text.txt` and `pages.json` of the form ocr.py writes, under
+  `.cache/ocr/out-s25/`, by ocr.py's own line geometry (Surya 0.17.1's), which Kraken's lines fit.
+- The letters stay as Kraken read them (ſ, aͤ); correct.mjs puts every reading in the project's spelling before lining
+  them up. Fraktur's double hyphen (⸗) is put together as "-".
+- A sheet's signature at a page's foot ("May, Winnetou. 2") is dropped, a line in type smaller than the text's alone
+  (a short speech in the text's type that ends three pages, „Ja.“, stays); footnotes ("*) Irländer.") go to the page
+  map and their calls ("Paddy*)") leave the text.
+- A page Kraken cannot read is kept as `pages/<n>.failed.json`, and the run ends with an error.
+- A PDF is not read: this environment has no PDF renderer, so a PDF's page images are taken out first (below).
+
+Kraken gives the same text on 1, 4 or 8 threads; ocr_fraktur.py uses 4 (`--threads`), and two processes cut the line
+images (`--line-workers`). It takes about 35–40 s a page of these 600 ppi scans here, with the CPU shared, and holds
+about 1.4 GB of memory. The runner gives a Fraktur job's first reading to ocr_fraktur.py and its second to ocr.py, as
+for any job ([Running it](#running-it)).
+
+### The scans
+
+| Job | Printing | Pages read | Scan |
+| --- | --- | --- | --- |
+| `verfassung-des-deutschen-reiches-1849` | Reichs-Gesetz-Blatt 1849, 16. Stück, S. 101–147 | 1–47 (all) | MDZ bsb10516755, canvases 105–151 |
+| `von-bagdad-nach-stambul` | Fehsenfeld 1892, Band III | 6–649 (printed 1–644) | KMG `gr/gr03/gr03-600.pdf` |
+| `in-den-schluchten-des-balkan` | Fehsenfeld 1892, Band IV | 5–611 (1–607) | KMG `gr/gr04/gr04-600.pdf` |
+| `durch-das-land-der-skipetaren` | Fehsenfeld 1892, Band V | 5–601 (1–597) | KMG `gr/gr05/gr05-600.pdf` |
+| `der-schut` | Fehsenfeld 1892, Band VI | 5–649 (1–645) | KMG `gr/gr06/gr06-600.pdf` |
+| `winnetou-1` | Fehsenfeld [1893], Band VII | 6–635 (1–630) | KMG `gr/gr07/gr07-600.pdf` |
+| `winnetou-2` | Fehsenfeld [1893], Band VIII | 6–635 (1–630) | KMG `gr/gr08/gr08-600.pdf` |
+| `winnetou-3` | Fehsenfeld [1893], Band IX | 6–636 (1–631) | KMG `gr/gr09/gr09-600.pdf` |
+
+The Karl-May-Gesellschaft's digital copies of the first book editions
+(`https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/grNN/grNN-600.pdf`) are PDFs made by ABBYY FineReader 15:
+each page one 1-bit JBIG2 image at 600 ppi under the program's own OCR. Their page images are taken out losslessly, as
+PNG, into a folder beside the PDF, named by PDF page, and the folder's `sha256.txt` is written as the runner writes
+one (`run-queue.mjs`, writeManifest), its SHA-256 pinned in queue.json:
+
+    pdfimages -png -p kmg-gr07-600.pdf winnetou-1-pages.tmp/x    # poppler 24.03: x-<page>-<n>.png
+    # each page's image as winnetou-1-pages/p<page>.png (where a front page holds several, the largest)
+
+The page-sequence check of each PDF's text layer (`checkJob`, run on the PDF: `--check` reads no text from a folder of
+page images) found one offset from the first numbered page to the last (printed = PDF − 5 in Bände III, VII, VIII and
+IX, − 4 in IV, V and VI) and no page twice; the first and last pages were read on the text layer. The 1849 constitution
+is read from the MDZ's IIIF images of the BSB's copy at full size, as served, canvases 105–151 saved as
+`rgbl-1849-16-pages/p0001.jpg` … `p0047.jpg`; the paper shows the facing page through it. Its witness is the MDZ's own
+OCR of those images (`rgbl-1849-16-hocr/`), since no transcription of this printing has been found.
+
+The witnesses of the May volumes are the KMG's full texts of the same editions ("Volltext der Bucherstausgabe", by
+Hans-Jürgen Düsing: the text of the Ausgabe letzter Hand collated against these scans; each printed page's number in
+brackets, each note after its call, misprints kept and some put right in brackets), and the scans' own text layers.
+The KMG's texts of the Ausgabe letzter Hand and of the Deutscher Hausschatz are other printings, and no witness.
+
+| File (in `.cache/ocr/dl/de-fraktur/`) | Source (`https://www.karl-may-gesellschaft.de/kmg/primlit/reise/`) | SHA-256 |
+| --- | --- | --- |
+| `kmg-gr03-600.pdf` | `gr/gr03/gr03-600.pdf` | `5d9584136213bb9b628d116ed872b519d680b26b4ebbe5f2dcc5fa9e48fbcbb7` |
+| `kmg-gr04-600.pdf` | `gr/gr04/gr04-600.pdf` | `88d631723f38465694e2cc44064e5a7f358dedafc761a681a6c1da9024ac2d30` |
+| `kmg-gr05-600.pdf` | `gr/gr05/gr05-600.pdf` | `1bfeb683054dfc0659cee1aa767bfbcf1c63787426ba4b4e07036eebcc19b76e` |
+| `kmg-gr06-600.pdf` | `gr/gr06/gr06-600.pdf` | `9bf75cd61b48928fa18e525d524939efa41005871a311336e0ae47b79992004a` |
+| `kmg-gr07-600.pdf` | `gr/gr07/gr07-600.pdf` | `12a0bbfbb9f63fbf84e5ec6210119c5846084a253335c8784f7fef75346a09e8` |
+| `kmg-gr08-600.pdf` | `gr/gr08/gr08-600.pdf` | `9f20ac8cb7ded713f9231119bce5a550eb0aba1138be493513769e661f0e7b40` |
+| `kmg-gr09-600.pdf` | `gr/gr09/gr09-600.pdf` | `fadd653fb579c974bd5c4290bad75df755834fa857d0067fdb5a261713a176d3` |
+| `kmg-gr03-txt.pdf` | `gr/gr03/gr03-txt.pdf` | `aab292757f80ec69ce4266b06274e0421172b7d7ada9241e4fecdaa091857100` |
+| `kmg-gr04-txt.pdf` | `gr/gr04/gr04-txt.pdf` | `1ee37abc39a12fb97def7088d89f30e71ac6d8c0f17d3ef43cec22e35243e01c` |
+| `kmg-gr05-txt.pdf` | `gr/gr05/gr05-txt.pdf` | `93041f601500dc3c7033dc5cb90afe4b34461dab306174ddea0790426090f216` |
+| `kmg-gr06-txt.pdf` | `gr/gr06/gr06-txt.pdf` | `14bb4766c123e9b68ca4e0f95d4695757ec9d05bc0d71dc8f1f184edb08e05ee` |
+| `kmg-gr07-txt.pdf` | `gr07/gr07-txt.pdf` | `836629ae2606963041269e55f8633154efb83ec51df63706a3dcbfc0f22c78da` |
+| `kmg-gr08-txt.pdf` | `gr08/gr08-txt.pdf` | `84e37f94af8413925bf4d1d437c50fc24a1bc6042869f579562612c64be44f88` |
+| `kmg-gr09-txt.pdf` | `gr09/gr09-txt.pdf` | `8633e19b8588fe675a2a8099c73155248f0391b642f8ff016019522ae14120a4` |
+| `kmg-gr07-ea.epub` | `gr07/ebooks/gr07-ea.epub` | `ae22a0713a818188df0b77d6b43448c9d9109c6998a8478ee24853d657343802` |
+| `kmg-gr08-ea.epub` | `gr08/ebooks/gr08-ea.epub` | `bbce34d8a9ed71b324349f1ddb23c78842771dbe6f0c0d875410faf1e578c4e0` |
+| `kmg-gr09-ea.epub` | `gr09/ebooks/gr09-ea.epub` | `cba2d5b12cfc17746f2253e6603f7f9e13aa62447f1116c44274e29ab51936bc` |
+| `mdz-bsb10516755-manifest.json` | `https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb10516755/manifest` | `1e4993ceb5a9c2ee1181fb62aa551ca8502079c0aa17c20481c05c8d2b0f5901` |
+
+### The check on Winnetou I
+
+Ten pages of Winnetou I drawn at random (seed 20270101: printed pp. 4, 56, 200, 225, 228, 265, 333, 425, 595 and 627,
+2,614 words of the KMG's text) were read by Kraken and by Paddle as the job reads them, and lined up with the KMG's
+text of the same edition, word by word and mark by mark, after the pilot's normalisation (ſ as s, aͤ as ä, J as I
+before a consonant, one shape of each quotation mark and of the long dash). Every place where the three do not all
+agree was read on the scan: 37, 14.2 in 1,000 words.
+
+| Reading | Wrong at those places | In 1,000 words | What |
+| --- | --: | --: | --- |
+| Kraken | 17 | 6.5 | marks only: 14 closing quotation marks (12 lost after a line's last word, four of them with the "?" before them: "alles?“" read "alles"; one read “ for ‘; one lost after a comma), a low single quotation mark read as a comma, a lost "— —", a comma read as a stop |
+| Paddle | 14 | 5.4 | ß and tz lost ("Weise", "Fezen"), "Kriegshäupting", "Guern", "hihihih", "Plahé", a sheet's signature kept in the text, three quotation marks |
+| the KMG's text | 10 | 3.8 | its source's later spelling ("tut", "Knie", "beiseite", the print "thut", "Kniee", "bei Seite"), slips ("seine Ernte", "Mehl", "Plane", "Klekih- petra"), the misprint "Sterbette" put right unmarked, two marks |
+| Kraken and Paddle alike | 1 | 0.4 | the low quotation mark before "extra fette", which the KMG's text has |
+
+Kraken's segmenter ends a line's baseline at its last letter, so a closing mark after it ("?“", "!“") is often cut
+off; Paddle and the KMG's text both had every one of them here.
+
+The places fall into four kinds. Where Kraken and the KMG's text read alike and Paddle otherwise (11), Kraken was right
+every time; where Paddle and the KMG's text read alike against Kraken (14), they were right every time. With those two
+rules (Kraken's reading stands in the first case, the other two's is taken in the second), 12 places are left to read,
+4.6 in 1,000: 9 where the two readers agree against the KMG's text (the KMG's text wrong in 8) and 3 where all three
+differ. Two of the pages, pp. 4 and 56 (555 words), were then read whole on the scan against Kraken's text: no error
+lies outside the places listed. So, read this way, Winnetou I meets the bar of 2 in 1,000: once the two rules are
+applied and the 12 places read (4.6 in 1,000), no error is left at the 37 places, and none was found in the 555 words
+read whole. Those 555 words bound the errors the three readings share only loosely (fewer than about 5 in 1,000 at
+95%), so the first vendored volume should be measured on more passages, as the French works are.
+
+Kraken read the pages in 31 to 52 s each (4 threads, the CPU shared with other work), Paddle in 3.3 s. The readings
+are kept in the jobs' folders (`out-s25/de-fraktur/winnetou-1/`, `out-paddle/de-fraktur/winnetou-1/`), with Kraken's
+of PDF pp. 12, 13 and 22 (a chapter's opening, a footnote, a signature), which the rules above were tried on.
+
 ## Correcting and vendoring
 
 What follows, to [French](#french), is how the Spanish works are corrected; the French works, which have more than
-one witness of their printing, are corrected otherwise (below).
+one witness of their printing, are corrected otherwise (below), and the German works as the French are, with German
+letters and Paddle's reading among the witnesses ([German](#german)).
+
+Each text is read from where its reader wrote it. The Spanish works and the eight French works vendored so far are
+Surya 0.17.1's readings under `.cache/ocr/out/`, which their ZIPs are made from: each French work names its `reader`
+(`surya-0.17.1`), and a run fails where the queue's job is read by another. Every other job is read from its `out`,
+Surya 2.5's reading (or a Fraktur job's, Kraken's) under `.cache/ocr/out-s25/`, and a German job's second reading from
+its `second.out` under `.cache/ocr/out-paddle/` (see [Readers](#readers) and the queue's fields).
 
 `correct.mjs` compares each text Surya read with another engine's OCR of the same scan and takes the other reading's
 word only where the work itself shows it is right. Its header comment states the rule in full; in short, the two
@@ -473,7 +876,8 @@ work's jobs, in reading order, and each job's witnesses, every one pinned by SHA
 | ------------ | --------------- | -------------------------------------------------------------------------------------------------- |
 | `archive`    | `ocr`           | archive.org's OCR of the same scan (`.cache/ocr/dl/<group>/<id>_djvu.txt`, pinned as a file), its running heads ("574 LE TARTUFFE.") taken out |
 | `wikisource` | `transcription` | the fr.wikisource transcription of the same printing that was left out, its pages as MediaWiki renders them (`.cache/web/fr/ws/parse-<revid>.json`), pinned by the SHA-256 of the witness text made of them: its marked corrections ({{corr}}) set back to the print's reading, what it hides cut, its headings counted as no reading, and with `nameStop` a stop after each speaker's name, as the print sets one |
-| `gutenberg`  | `transcription` | a Project Gutenberg HTML ebook transcribing the same printing (`.cache/web/fr/gutenberg/pg<n>-images.html`, pinned as a file), read between its start and end markers without its notes and their calls (`gutenbergWitness`): Le Barbier de Séville's |
+| `gutenberg`  | `transcription` | a Project Gutenberg HTML ebook transcribing the same printing (`.cache/web/<language>/gutenberg/pg<n>-images.html`, pinned as a file), read between its start and end markers without its notes and their calls (`gutenbergWitness`): Le Barbier de Séville's |
+| `paddle`     | `ocr`, `second` | the job's second reading, PaddleOCR-VL 1.8's of the same scan (ocr.py's `text.txt` under the job's `second.out`, pinned as a file), made a witness by `paddleWitness`: the German works' (see [German](#german)) |
 
 A text of another printing (`printing: "other"`) has no vote. A rendered page carries the scan pages it transcludes as
 they stood when it was fetched, so a cache fetched again may give another witness text, which fails the run on its pin
@@ -522,6 +926,16 @@ For each job, in this order:
    - Every other disagreement is to be read on the page image. Where an OCR reading agrees with Surya and the
      transcription reads otherwise, it is read too: in this print both OCR readings take a comma at a line's end for a
      stop ("fanfarons de vertu." and "Il est besoin." for "vertu," and "besoin,").
+   - Small capitals, in a text Surya 2.5 read: a word of two letters or more that Surya sets in capitals where a
+     transcription of the same printing has it in lower or mixed case is read on the page image ("small capitals"),
+     whatever the witnesses' letters, since the print's small capitals are put in their own case ("Sire") and Surya 2.5
+     reads them as capitals ("SIRE", "VOTRE MAJESTÉ" in the first placet of Le Tartuffe, 7 of the 12 errors the pilot
+     found left outside the listed places). A speaker's name is not: the books set the names in capitals ("ORGON."),
+     and a word that opens its line in capitals, where it opens five lines of the work or more (`LABEL_LINES`), is taken
+     for one (`smallCapitals`). On the 20 pages of Dom Juan read in the trial (5,621 words) the rule added 17 places to
+     the 176 listed; on Le Tartuffe, tried on Surya 0.17.1's text, 40 to the 689, among them every "SIRE" of the
+     placets and speakers' names misread ("MORINE", "OBGON"). It is not applied to the eight works vendored from Surya
+     0.17.1's texts, whose lists were read before it, so that their texts and ZIPs stay as they are.
 4. The changes are made, and the page index moved to match.
 
 It writes, for each job, `.cache/ocr/corrected/<work id>/<job>.txt` and `<job>.pages.json` (as for Spanish),
@@ -612,7 +1026,8 @@ word by word and mark by mark (faults found so are put right, and counted here):
   the author's own note on p. 173 cut; 1,101 disagreements, of which 117 taken, 613 kept and 371 to read, all read. Built
   book: 2 faults in 1,923 words on twelve stretches, about 1 in 1,000.
 
-Corrected and not vendored, and not in `FRENCH_WORKS`:
+Corrected from Surya 0.17.1's readings and not vendored, and not in `FRENCH_WORKS` (the queue reads their jobs again
+with Surya 2.5, and their lists are to be made again from those readings):
 
 - Dom Juan and L'Avare (Louandre, tomes II and III): their lists (767 and 1,231 places) are not read yet. ocr.py found
   pp. 24, 28 and 43 of L'Avare illegible, which would have to be read on their images.
@@ -625,3 +1040,66 @@ Corrected and not vendored, and not in `FRENCH_WORKS`:
   settled. Surya ran letters of the facing page's margin into the text on 71 pages and lost the openings beside the
   drop capitals, and the transcription writes the long s in Cendrillon and modernises some pages, so the work would
   need its 235 pages read whole.
+
+### German
+
+The German jobs are read twice from the same scan, by Surya 2.5 and, as the job's `second`, by PaddleOCR-VL 1.8 (see
+[Readers](#readers)), and are corrected by the French rules above, with these changes (`GERMAN`, `GERMAN_WORKS`):
+
+- The witnesses: a transcription of the same printing where there is one, Paddle's reading (`paddle` in the table
+  above: an `ocr` witness with `second`) and archive.org's OCR of the scan, each pinned by SHA-256. Where Paddle reads
+  a place as Surya does and no transcription of the printing reads otherwise, Surya's reading stands ("the second
+  reading reads it so"). The pilot found Surya 2.5 and Paddle agreeing on a wrong word nowhere in 1,029 words of Der Weg
+  ins Freie, and differing in 3.9 places in 1,000, while archive.org's OCR of these scans loses umlauts and ß on every
+  page ("fihlte", "ziindete", "lieB"), so that listing each place where it differs would list them all. Where Paddle
+  reads otherwise than Surya, the place is read, unless Paddle and archive.org's OCR read alike and the rules take
+  their reading.
+- Paddle's text: ocr.py reads its note calls, which Paddle writes in LaTeX (`\(^{1}\)`), as superscripts.
+  `paddleWitness` reads any left the same way (`latexCalls`), writes a superscript as ocr.py writes one it keeps (its
+  characters in place, as in Surya 2.5's text), and joins a word Paddle broke with a hyphen inside a line
+  ("allerselt-samsten": it joins the lines itself, and now and then keeps the hyphen). It does so where Surya's
+  reading of the job has the whole word more often than the two halves with a hyphen, as ocr.py joins a word broken
+  across a page in Surya's text, whose hyphen Surya leaves out there. Paddle keeps that hyphen ("une mé-" at the foot
+  of Dom Juan's p. 76, where Surya has "une mé"), and ocr.py joins Paddle's halves by it alone, not by counts: where
+  the counts join two words of Surya's across a page ("so wie" / "der Vater" read "so wieder Vater"; taking every
+  break between two words of Der Zauberberg, Buddenbrooks and Der grüne Heinrich for a page's end, one in 400 would be
+  so joined, "in dem" and "wie der" most), Paddle's reading keeps them apart, and the place is read rather than kept
+  on Paddle's word.
+- The spelling: every witness is put in the spelling the project gives German print before it is lined up
+  (`germanNormal`): ſ as s, aͤ oͤ uͤ as ä ö ü, ꝛ as r, and J before a lower-case consonant at a word's start as I ("Jch",
+  "Jhr": one letter in Fraktur; "JZ" stays). Surya's words are compared in the same spelling.
+- Words are compared with their case, which German spelling makes part of a word (Sie, sie). A difference of case
+  alone is read, never taken.
+- ä, ö, ü and ß are letters. `GERMAN_CONFUSIONS` are:
+  - the Spanish ones;
+  - those of French print that are not French spelling (b/h, B/R, E/F, t/l, f/t, e/o, i/j);
+  - the German ones: a lost umlaut (ä/a, ö/o, ü/u and their capitals), ü read as ii, and ß read as B or fs.
+
+  Of the other marks, which German print sets on foreign words alone, none is put in. One that Surya read on a letter
+  the readings have without it is taken away, where neither the corpus nor the work knows Surya's form ("nîckte" for
+  "nickte", the one error the pilot found in Surya 2.5's German roman type). A foreign word the corpus knows keeps its
+  accent ("Café").
+- The corpus is the German books of public/books at `GERMAN_CORPUS_COMMIT` (127 books, none of them from OCR), in the
+  same spelling.
+- A German work's notes are counted by German law (UrhG §§ 64 and 66: to the end of the 70th year after the
+  note-writer's death, or after unsigned notes were published). Those are `frenchProtectedUntil`'s terms without the
+  French extension.
+
+`GERMAN_WORKS` holds Der Weg ins Freie (job `der-weg-ins-freie`; witnesses archive.org's OCR of the same scan and
+Paddle's reading). It is held back: the queue has read only its trial pages 120–121, so Paddle's reading is not pinned
+(the run prints its SHA-256), and its notes are not named. On those two pages (512 words) there were 71
+disagreements: 70 kept, where Paddle reads as Surya does, and 1 to read ("Psalmen sänge", which Paddle reads "säuge"
+and archive.org's OCR "singe"). A work whose jobs are not all read is left out of a run, and fails a run that names it,
+as this one does now: Surya's text and the second reading a witness is must each have been put together from every
+page the job names (ocr.py's `pages.json` lists them, as run-queue.mjs's `progress()` checks), since a trial run's
+`text.txt` holds the trial's pages alone. The figures above were taken on the trial's texts, before that check.
+
+    node scripts/ocr/correct.mjs --only=der-weg-ins-freie
+
+The Fraktur jobs ([Fraktur](#fraktur)) are in the queue, but not in `GERMAN_WORKS` yet. Their main reading is Kraken's,
+which keeps ſ and aͤ as printed (this same spelling makes them s and ä), with Paddle's as their second, and the KMG's
+texts of the same editions, their transcriptions, have no reader here yet: it will have to take out the text PDFs'
+running feet ("F07 / Winnetou 1 – Seite N", which pdftotext sets inside the paragraphs), the page numbers in brackets,
+the notes ("[*) …]"), the editor's corrections in brackets and the note calls ("*)"). On the ten pages of Winnetou I
+that were checked, two rules held at every place: Kraken's reading stood where the KMG's text read as it did, and
+Paddle's and the KMG's where those two agreed against Kraken.

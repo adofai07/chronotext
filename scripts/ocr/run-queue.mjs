@@ -1,13 +1,28 @@
 #!/usr/bin/env node
-// Reads the OCR queue (queue.json beside this script) with ocr.py, one job at a time, in the queue's order.
+// Reads the OCR queue (queue.json beside this script) with ocr.py (and ocr_fraktur.py for Fraktur), one job at a
+// time, in the queue's order.
 //
-// A job is one ocr.py run: one source (a PDF, an image ZIP or a folder of page images under .cache/ocr/dl/), the pages
-// of the work in it, and the folder its reading goes to. Each job has its own output folder, so that two works read
-// from one volume (the Molière tomes) never overwrite each other's text.txt. ocr.py keeps every page it reads under
-// OUT/<source>/pages/, so a run that stops (a reboot, a crash, Ctrl-C) loses at most the pages being read, and the
-// runner started again goes on where it stopped: a job whose pages are all read and whose text was put together from
-// exactly those pages is skipped without loading Surya, and a job read in part is handed to ocr.py again, which reads
-// only the pages missing.
+// A job is one source (a PDF, an image ZIP or a folder of page images under .cache/ocr/dl/), the pages of the work in
+// it, the reader (`reader`), and the folder its reading goes to (`out`, under the reader's output root `root`); a
+// German work's job has a second reading, Paddle's (`second`: its reader, root and folder), read after the first. Each
+// job has its own output folder, so that two works read from one volume (the Molière tomes) never overwrite each
+// other's text.txt. The readers keep every page they read under OUT/<source>/pages/, so a run that stops (a reboot, a
+// crash, Ctrl-C) loses at most the pages being read, and the runner started again goes on where it stopped: a reading
+// whose pages are all read and whose text was put together from exactly those pages is skipped without loading a
+// reader, and one read in part is handed to its reader again, which reads only the pages missing.
+//
+// The readers (README.md, "Readers"): surya-0.17.1 runs in ocr.py's own process, on torch, with the Python of
+// .cache/ocr/venv (OCR_PYTHON_017 names another); the 8 works vendored from its readings keep them. surya-2.5 and
+// paddle-1.8 read from a llama-server each (servers.mjs), with the Python of .cache/ocr/s25/venv (OCR_PYTHON names
+// another). A Fraktur job (README.md, "Fraktur") is read first by kraken-ppocrv6, ocr_fraktur.py on the CPU with the
+// Python of .cache/ocr/fraktur/venv (OCR_PYTHON_FRAKTUR names another); it needs no server (the runner stops its own
+// while Kraken reads) and does not wait for the GPU. Before each reading the runner makes sure the server it needs runs
+// and answers (starting it, on the reader's own port, if not), having stopped the other reader's first, so that one
+// model holds the GPU at a time; it stops its server when it ends and while it waits for page images. Surya 2.5's
+// server has SURYA_SLOTS slots (--parallel=N), and ocr.py sends it as many pages at once. The GPU is shared: no reading
+// on it starts while other processes hold more than GPU_OTHER_LIMIT MiB of its memory, or while nvidia-smi gives no
+// reading (servers.mjs); the runner stops its server and waits, looking again every minute, and so it does when a
+// server is refused for the GPU's sake as it starts. A server that cannot start for any other reason stops the queue.
 //
 // Before a job runs, its source must be there and match the SHA-256 the queue pins (for a folder of page images, the
 // SHA-256 of its sha256.txt, which lists every image's own, and each image is checked against its line); a job whose
@@ -22,10 +37,11 @@
 // logs that file's SHA-256; a job whose `sha256` is still null runs on that manifest (each image checked against it)
 // and the log gives the value to pin in queue.json.
 //
-// Everything is logged to .cache/ocr/queue.log, ocr.py's own output included, with the time each job started and
+// Everything is logged to .cache/ocr/queue.log, the readers' own output included, with the time each job started and
 // ended. Only one runner may run at a time (.cache/ocr/queue.lock).
 //
 //   node scripts/ocr/run-queue.mjs                     read the whole queue
+//   node scripts/ocr/run-queue.mjs --parallel=1        Surya 2.5's server with one slot (default SURYA_SLOTS)
 //   node scripts/ocr/run-queue.mjs --list              each job, its pages and how many are read; reads nothing
 //   node scripts/ocr/run-queue.mjs --only=a,b          only these jobs (ids as in the queue)
 //   node scripts/ocr/run-queue.mjs --from=a            from this job on
@@ -37,7 +53,7 @@
 //                                                      job whose scan has a text here, where its printed page numbers
 //                                                      break step with the scan's and which pages repeat (below)
 //
-// A scan can lack a leaf, hold one twice or have gatherings bound out of order, and ocr.py joins whatever pages it is
+// A scan can lack a leaf, hold one twice or have gatherings bound out of order, and a reader joins whatever pages it is
 // given. So every scan is checked before its job runs: --check takes each page's text (the PDF's own text layer through
 // pdftotext, else archive.org's hOCR search text or _djvu.xml beside it), finds the printed page number at the head or
 // foot of each page, and groups the pages into runs whose printed number stays the same distance from the PDF's. A
@@ -45,8 +61,6 @@
 // leaves were added (plates, blanks) or repeated. Each one was read at its seam and the outcome is in the job's note.
 // Scans with no text here (the folders of page images, the Commons renderings) were checked on their images or
 // against the Wikisource index of the same file.
-//
-// The Python of the OCR environment (README.md) is .cache/ocr/venv/Scripts/python.exe, or OCR_PYTHON.
 
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -54,13 +68,29 @@ import { appendFileSync, closeSync, createReadStream, existsSync, mkdirSync, ope
 import { gunzipSync } from "node:zlib";
 import { basename, dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { GPU_OTHER_LIMIT, gpuTaken, healthy, otherGpuUse, startServer } from "./servers.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
 const OCR_DIR = resolve(ROOT, ".cache/ocr");
 const LOG = resolve(OCR_DIR, "queue.log");
 const LOCK = resolve(OCR_DIR, "queue.lock");
-const PYTHON = process.env.OCR_PYTHON || resolve(OCR_DIR, "venv/Scripts/python.exe");
+/**
+ * Slots for Surya 2.5's server: two read the 20 test pages of Dom Juan (PDF pp. 70–79, 90–97, 122, 132) in 104.8 s
+ * against 152.9 s for one, with the same text (README.md, "Readers").
+ */
+const SURYA_SLOTS = 2;
+/**
+ * Each reader: the Python that runs it, the script (ocr.py unless `script` says otherwise), the server it reads from
+ * (servers.mjs) and its output root. Kraken (the Fraktur jobs' main reading, ocr_fraktur.py) reads on the CPU, so it
+ * neither needs a server nor waits for the GPU.
+ */
+export const READERS = {
+  "surya-0.17.1": { python: process.env.OCR_PYTHON_017 || resolve(OCR_DIR, "venv/Scripts/python.exe"), root: ".cache/ocr/out" },
+  "surya-2.5": { python: process.env.OCR_PYTHON || resolve(OCR_DIR, "s25/venv/Scripts/python.exe"), server: true, root: ".cache/ocr/out-s25" },
+  "paddle-1.8": { python: process.env.OCR_PYTHON || resolve(OCR_DIR, "s25/venv/Scripts/python.exe"), server: true, root: ".cache/ocr/out-paddle" },
+  "kraken-ppocrv6": { python: process.env.OCR_PYTHON_FRAKTUR || resolve(OCR_DIR, "fraktur/venv/Scripts/python.exe"), script: "ocr_fraktur.py", cpu: true, root: ".cache/ocr/out-s25" },
+};
 const USER_AGENT = "chrono-text-build/1.0 (scan fetch)";
 /** Milliseconds between two requests for page renderings, and the most tries for one page. */
 const FETCH_GAP = 10000;
@@ -85,6 +115,11 @@ export function pageList(spec) {
 }
 
 const pad = (n) => String(n).padStart(4, "0");
+
+/** The readings of a job, in the order they are made: { reader, root, out } for its reader, then for `second`. */
+export function passes(job) {
+  return [{ reader: job.reader, root: job.root, out: job.out }, ...(job.second ? [job.second] : [])];
+}
 
 /** The folder ocr.py writes a source's reading to: OUT/<file name without its extension>, or OUT/<folder name>. */
 export function sourceDir(job) {
@@ -419,21 +454,104 @@ function log(line) {
   console.log(stamped);
 }
 
-/** Runs ocr.py for one job, its output appended to the log; resolves to the exit code. */
-function runOcr(job, spec) {
-  const args = [resolve(HERE, "ocr.py"), "--out", resolve(ROOT, job.out), "--pages", spec, ...(job.options ?? []), resolve(ROOT, job.source)];
-  appendFileSync(LOG, `$ ${PYTHON} ${args.join(" ")}\n`);
+/** The arguments the reader's script is run with for one reading (`pass`) of a job, `server` its server's state file. */
+export function ocrArgs(job, spec, pass, server) {
+  return [
+    resolve(HERE, READERS[pass.reader].script ?? "ocr.py"),
+    "--reader", pass.reader,
+    ...(server ? ["--server", server] : []),
+    "--out", resolve(ROOT, pass.out),
+    "--pages", spec,
+    ...(job.options ?? []),
+    resolve(ROOT, job.source),
+  ];
+}
+
+/** Runs the reader's script for one reading of a job, its output appended to the log; resolves to the exit code. */
+function runOcr(job, spec, pass, server) {
+  const python = READERS[pass.reader].python;
+  const args = ocrArgs(job, spec, pass, server);
+  appendFileSync(LOG, `$ ${python} ${args.join(" ")}\n`);
   return new Promise((done) => {
-    const child = spawn(PYTHON, args, { cwd: ROOT, env: { ...process.env, PYTHONIOENCODING: "utf-8" }, windowsHide: true });
+    const child = spawn(python, args, { cwd: ROOT, env: { ...process.env, PYTHONIOENCODING: "utf-8" }, windowsHide: true });
     const pipe = (data) => appendFileSync(LOG, data);
     child.stdout.on("data", pipe);
     child.stderr.on("data", pipe);
     child.on("error", (error) => {
-      appendFileSync(LOG, `could not start ${PYTHON}: ${error.message}\n`);
+      appendFileSync(LOG, `could not start ${python}: ${error.message}\n`);
       done(-1);
     });
     child.on("close", (code) => done(code ?? -1));
   });
+}
+
+/**
+ * The servers the runner started, at most one at a time: serverFor(reader) resolves to the state file of a healthy
+ * server for `reader` (none for Surya 0.17.1, which reads in ocr.py's own process), after stopping any other, and once
+ * other processes hold no more than GPU_OTHER_LIMIT MiB of the GPU (its own server stopped meanwhile).
+ */
+function serverKeeper(slots) {
+  const running = new Map();
+  const stop = async (name, why) => {
+    await running.get(name).stop();
+    running.delete(name);
+    log(`server ${name} stopped${why ? `: ${why}` : ""}`);
+  };
+  /** Waits until other processes hold no more than GPU_OTHER_LIMIT MiB of the GPU; resolves to whether it waited. */
+  const waitForGpu = async () => {
+    let said = false;
+    for (let others; (others = otherGpuUse(0)) > GPU_OTHER_LIMIT; ) {
+      if (!said) log(`waiting for the GPU: ${gpuTaken(others)}; looking again every minute`);
+      said = true;
+      await sleep(60000);
+    }
+    if (said) log("the GPU is free again");
+    return said;
+  };
+  /**
+   * Starts reader `name`'s server, waiting for the GPU again when it is refused for the GPU's sake (taken between the
+   * wait and the start, or while the server loaded). Refused three times in a row on a GPU that was free each time,
+   * it stops the queue: the rise in the card's use is then the server's own, and its measured `heldMiB` is off.
+   */
+  const start = async (name) => {
+    for (let refused = 0; ; ) {
+      try {
+        return await startServer(name, { parallel: name === "surya-2.5" ? slots : 1, log });
+      } catch (error) {
+        if (!error.gpuBusy) throw error;
+        log(`server ${name} not started: ${error.message}`);
+        refused = (await waitForGpu()) ? 0 : refused + 1;
+        if (refused >= 3) throw new Error(`server ${name} refused three times on a free GPU; measure what it holds again (heldMiB in servers.mjs)`);
+      }
+    }
+  };
+  process.on("exit", () => {
+    for (const handle of running.values()) handle.kill();
+  });
+  return {
+    async serverFor(reader) {
+      const wanted = READERS[reader].server ? reader : null;
+      for (const name of [...running.keys()]) if (name !== wanted) await stop(name, `${reader} reads next`);
+      let handle = wanted && running.get(wanted);
+      if (handle && (handle.exited || !(await healthy(handle.state)))) {
+        await stop(wanted, "it did not answer");
+        handle = null;
+      }
+      if (!READERS[reader].cpu && otherGpuUse(handle?.state.vramMiB ?? 0) > GPU_OTHER_LIMIT) {
+        if (handle) await stop(wanted, "other processes want the GPU");
+        handle = null;
+        await waitForGpu();
+      }
+      if (wanted && !handle) {
+        handle = await start(wanted);
+        running.set(wanted, handle);
+      }
+      return handle?.stateFile ?? null;
+    },
+    async stopAll() {
+      for (const name of [...running.keys()]) await stop(name);
+    },
+  };
 }
 
 function alive(pid) {
@@ -445,12 +563,15 @@ function alive(pid) {
   }
 }
 
+let holdsLock = false;
+
 function takeLock() {
   if (existsSync(LOCK)) {
     const pid = Number(readFileSync(LOCK, "utf8"));
     if (pid && alive(pid)) throw new Error(`another runner (pid ${pid}) holds ${LOCK}`);
   }
   writeFileSync(LOCK, String(process.pid));
+  holdsLock = true;
   const release = () => {
     try {
       if (Number(readFileSync(LOCK, "utf8")) === process.pid) unlinkSync(LOCK);
@@ -472,7 +593,12 @@ export function loadQueue(file = resolve(HERE, "queue.json")) {
   const ids = new Set();
   let total = 0;
   for (const job of queue.jobs) {
-    for (const key of ["id", "source", "pages", "out"]) if (!job[key]) throw new Error(`queue job ${job.id ?? "?"}: no ${key}`);
+    for (const key of ["id", "source", "pages", "reader", "root", "out"]) if (!job[key]) throw new Error(`queue job ${job.id ?? "?"}: no ${key}`);
+    for (const pass of passes(job)) {
+      if (!READERS[pass.reader]) throw new Error(`queue job ${job.id}: no reader ${pass.reader} (${Object.keys(READERS).join(", ")})`);
+      if (!pass.root || !pass.out?.startsWith(`${pass.root}/`)) throw new Error(`queue job ${job.id}: ${pass.reader} reads to ${pass.out}, outside its root ${pass.root}`);
+    }
+    if (job.second && job.second.out === job.out) throw new Error(`queue job ${job.id}: both readings go to ${job.out}`);
     if (ids.has(job.id)) throw new Error(`queue job ${job.id}: id used twice`);
     ids.add(job.id);
     const pages = pageList(job.pages);
@@ -488,12 +614,16 @@ export function loadQueue(file = resolve(HERE, "queue.json")) {
 }
 
 function parseArgs(argv) {
-  const opts = { list: false, check: false, only: null, from: null, pages: null, queue: undefined, fetch: true };
+  const opts = { list: false, check: false, only: null, from: null, pages: null, queue: undefined, fetch: true, parallel: SURYA_SLOTS };
   for (const arg of argv) {
     const [key, value] = arg.replace(/^--/, "").split(/=(.*)/s);
     if (key === "list") opts.list = true;
     else if (key === "check") opts.check = true;
     else if (key === "no-fetch") opts.fetch = false;
+    else if (key === "parallel") {
+      opts.parallel = Number(value);
+      if (!Number.isInteger(opts.parallel) || opts.parallel < 1) throw new Error(`--parallel=${value}: a whole number of slots`);
+    }
     else if (key === "only") opts.only = new Set(value.split(",").map((s) => s.trim()).filter(Boolean));
     else if (key === "from") opts.from = value;
     else if (key === "pages") opts.pages = value;
@@ -528,18 +658,20 @@ async function main() {
   }
 
   if (opts.list) {
-    let total = 0;
-    let done = 0;
+    const totals = new Map();
     for (const job of jobs) {
       const pages = pageList(job.pages);
-      const { read, assembled } = progress(job, pages);
-      total += pages.length;
-      done += read;
-      let state = read === pages.length && assembled ? "done" : read ? `${read}/${pages.length} read` : "to read";
+      const states = passes(job).map((pass) => {
+        const { read, assembled } = progress({ ...job, out: pass.out }, pages);
+        const total = totals.get(pass.reader) ?? { pages: 0, read: 0 };
+        totals.set(pass.reader, { pages: total.pages + pages.length, read: total.read + read });
+        return `${pass.reader} ${read === pages.length && assembled ? "done" : read ? `${read}/${pages.length} read` : "to read"}`;
+      });
+      let state = states.join(", ");
       if (job.fetch && missingPages(job).length) state += `, ${missingPages(job).length} page images to fetch`;
       console.log(`${job.id.padEnd(44)} ${String(pages.length).padStart(5)} pages  ${state}`);
     }
-    console.log(`${jobs.length} jobs, ${total} pages, ${done} read`);
+    console.log(`${jobs.length} jobs; ${[...totals].map(([reader, t]) => `${reader}: ${t.pages} pages, ${t.read} read`).join("; ")}`);
     return;
   }
 
@@ -569,11 +701,15 @@ async function main() {
 
   let failed = 0;
   const later = [];
+  const servers = serverKeeper(opts.parallel);
   const run = async (job) => {
     const spec = opts.pages ?? job.pages;
     const pages = pageList(spec);
-    const { read, assembled } = progress(job, pages);
-    if (read === pages.length && assembled) {
+    const todo = passes(job).filter((pass) => {
+      const { read, assembled } = progress({ ...job, out: pass.out }, pages);
+      return !(read === pages.length && assembled);
+    });
+    if (!todo.length) {
       log(`skip ${job.id}: all ${pages.length} pages read`);
       return;
     }
@@ -584,32 +720,43 @@ async function main() {
       failed++;
       return;
     }
-    log(`start ${job.id}: ${pages.length} pages (${pages.length - read} to read) of ${job.source}`);
-    const began = Date.now();
-    const code = await runOcr(job, spec);
-    const minutes = ((Date.now() - began) / 60000).toFixed(1);
-    if (code === 0) log(`done ${job.id} in ${minutes} min`);
-    else {
-      log(`FAILED ${job.id}: exit ${code} after ${minutes} min`);
-      failed++;
+    for (const pass of todo) {
+      // A server that cannot start stops the queue: every job after this one would need it too.
+      const server = await servers.serverFor(pass.reader);
+      const { read } = progress({ ...job, out: pass.out }, pages);
+      log(`start ${job.id} (${pass.reader}): ${pages.length} pages (${pages.length - read} to read) of ${job.source}`);
+      const began = Date.now();
+      const code = await runOcr(job, spec, pass, server);
+      const minutes = ((Date.now() - began) / 60000).toFixed(1);
+      if (code === 0) log(`done ${job.id} (${pass.reader}) in ${minutes} min`);
+      else {
+        log(`FAILED ${job.id} (${pass.reader}): exit ${code} after ${minutes} min`);
+        failed++;
+      }
     }
   };
-  for (const job of jobs) {
-    if (job.fetch && toFetch.includes(job)) {
-      log(`later ${job.id}: ${missingPages(job).length} of its page images are still to come`);
-      later.push(job);
-      continue;
+  try {
+    for (const job of jobs) {
+      if (job.fetch && toFetch.includes(job)) {
+        log(`later ${job.id}: ${missingPages(job).length} of its page images are still to come`);
+        later.push(job);
+        continue;
+      }
+      await run(job);
     }
-    await run(job);
-  }
-  for (const job of later) {
-    const complete = await fetching.get(job.id).promise;
-    if (!complete) {
-      log(`skip ${job.id}: page images incomplete`);
-      failed++;
-      continue;
+    for (const job of later) {
+      // No model holds the GPU while the runner waits for page images.
+      if (missingPages(job).length) await servers.stopAll();
+      const complete = await fetching.get(job.id).promise;
+      if (!complete) {
+        log(`skip ${job.id}: page images incomplete`);
+        failed++;
+        continue;
+      }
+      await run(job);
     }
-    await run(job);
+  } finally {
+    await servers.stopAll();
   }
   await fetcher;
   log(`== queue end: ${failed} job(s) skipped or failed`);
@@ -618,7 +765,13 @@ async function main() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((error) => {
-    console.error(error.message);
-    process.exitCode = 2;
+    if (!holdsLock) {
+      console.error(error.message);
+      process.exitCode = 2;
+      return;
+    }
+    // Page images may still be coming in the background: the exit stops them, and the lock and servers go with it.
+    log(`== queue stopped: ${error.message}`);
+    process.exit(2);
   });
 }

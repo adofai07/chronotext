@@ -1,7 +1,9 @@
 // Tests for the OCR correction rules, scripts/ocr/correct.mjs: which disagreements between Surya and a second reading
-// (Spanish) or the witnesses of the same printing (French) they settle, and how, and which works they refuse to
-// vendor. The counts are made up here; nothing reads the cache, the corpus or a scan.
+// (Spanish) or the witnesses of the same printing (French, German) they settle, and how, and which works they refuse
+// to vendor. The counts are made up here; nothing reads the cache, the corpus or a scan (queue.json is read, for the
+// jobs the works name).
 
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   align,
@@ -18,6 +20,7 @@ import {
   djvuWitness,
   foreignMark,
   formsBetween,
+  FRENCH,
   frenchConfusion,
   frenchFold,
   frenchProtectedUntil,
@@ -25,12 +28,21 @@ import {
   frenchVendorRefusal,
   FRENCH_WORKS,
   gapKey,
+  GERMAN,
+  germanConfusion,
+  germanNormal,
+  GERMAN_WORKS,
   gutenbergWitness,
   isAbbreviation,
   isRunningHead,
+  labelWords,
+  LABEL_LINES,
+  latexCalls,
   leakedNotes,
+  lineOpeners,
   NONE,
   noteFragments,
+  paddleWitness,
   pairWords,
   prepareSecond,
   protectedUntil,
@@ -556,6 +568,171 @@ describe("French: FRENCH_WORKS and frenchVendorRefusal", () => {
     expect(frenchVendorRefusal(later, named(barbier), 2026)).toMatch(/protected in France \(a later editor's until the end of 2030\)/);
     expect(frenchVendorRefusal(later, named(barbier), 2031)).toBeNull();
     expect(frenchVendorRefusal({ ...barbier, notes: undefined }, named(barbier), 2026)).toMatch(/not named/);
+  });
+});
+
+describe("French: small capitals", () => {
+  // Surya 2.5 reads the print's small capitals as capitals: "SIRE" for the print's "Sire" in the running text, and the
+  // speakers' names, which the books set in capitals, as they are. The transcription has both in its own case.
+  const names = Array.from({ length: LABEL_LINES }, (_, i) => `ORGON.\nRéplique ${"abcde"[i]}.`).join("\n");
+  const text = `Le devoir, SIRE, est de corriger.\n\n${names}\nAdieu, TARTUFFE.`;
+  const transcription = `Le devoir, Sire, est de corriger.\n\n${names.replace(/ORGON/g, "Orgon")}\nAdieu, Tartuffe.`;
+  const ws = [
+    { name: "archive", kind: "ocr", printing: "same", text },
+    { name: "wikisource", kind: "transcription", printing: "same", text: transcription },
+  ];
+  const labels = labelWords([text]);
+  const options = { work: counts({}), corpus: counts({}), agreed: { letters: new Map(), exact: new Map() }, departures: new Map() };
+
+  it("finds the run of capitals a line opens with, and counts how many lines each word opens", () => {
+    const t = "M. DIMANCHE.\nDON JUAN, fils de DON Louis";
+    expect([...lineOpeners(t, words(t))]).toEqual([1, 1, 1, 1, 0, 0, 0, 0]);
+    expect(labels.get("orgon")).toBe(LABEL_LINES);
+    expect(labels.get("sire")).toBeUndefined();
+  });
+
+  it("lists a word in capitals that the transcription has in lower or mixed case, but a speaker's name", () => {
+    const units = frenchUnits(text, ws, { letters: new Map(), exact: new Map() }, { smallCaps: true, labels });
+    expect(units.map((u) => [u.kind, u.surya, u.smallCaps])).toEqual([
+      ["word", "SIRE", true],
+      ["word", "TARTUFFE", true],
+    ]);
+    expect(settleFrench(units[0], ws, options)).toEqual({ read: true, why: "small capitals" });
+  });
+
+  it("is not applied without smallCaps (the texts Surya 0.17.1 read), nor where the transcription has capitals too", () => {
+    expect(frenchUnits(text, ws, { letters: new Map(), exact: new Map() })).toEqual([]);
+    const caps = [ws[0], { ...ws[1], text }];
+    expect(frenchUnits(text, caps, { letters: new Map(), exact: new Map() }, { smallCaps: true, labels })).toEqual([]);
+  });
+});
+
+describe("German: spelling, keys and confusions", () => {
+  it("puts German print in the project's spelling: ſ, aͤ, ꝛ, and J before a lower-case consonant", () => {
+    const print = "Jch weiß, daß ſie aͤrgerlich iſt; Jhr Jrꝛtum. JZ 1958, Jahr, Jena";
+    expect(germanNormal(print)).toBe("Ich weiß, daß sie ärgerlich ist; Ihr Irrtum. JZ 1958, Jahr, Jena");
+    expect(germanNormal("Uͤber")).toBe("Über");
+  });
+
+  it("lines words up without marks or case, compares them with their case, and keeps the umlauts among the letters", () => {
+    expect(GERMAN.fold("Jch")).toBe(GERMAN.fold("ich"));
+    expect(GERMAN.fold("für")).toBe(GERMAN.fold("fur"));
+    expect(GERMAN.key("Sie")).not.toBe(GERMAN.key("sie"));
+    expect(GERMAN.key("ſie")).toBe(GERMAN.key("sie"));
+    expect(GERMAN.letters("Für")).toBe("für");
+    expect(GERMAN.letters("fur")).not.toBe(GERMAN.letters("für"));
+    expect(GERMAN.letters("Café")).toBe(GERMAN.letters("Cafe"));
+    expect(FRENCH.key("Sire")).toBe(FRENCH.key("SIRE"));
+  });
+
+  it("knows the confusions of German letters, an umlaut lost among them", () => {
+    expect(germanConfusion("fur", "für")).toEqual(["ü/u"]);
+    expect(germanConfusion("fiir", "für")).toEqual(["ü/ii"]);
+    expect(germanConfusion("daB", "daß")).toEqual(["ß/B"]);
+    expect(germanConfusion("Arger", "Ärger")).toEqual(["Ä/A"]);
+    expect(germanConfusion("Kaffee", "Café")).toBeNull();
+  });
+
+  it("keys a departure with its case", () => {
+    expect(departureKey("Sie", "sie", GERMAN)).toBe("S→s/i^");
+    expect(departureKey("Sie", "sie")).toBe("→/$");
+  });
+});
+
+describe("German: settleWord", () => {
+  const options = {
+    profile: GERMAN,
+    work: counts({ für: 300, nickte: 12, café: 4 }),
+    corpus: counts({ für: 90000, fur: 1, nickte: 400, café: 30, cafe: 40 }),
+    agreed: { letters: counts({ für: 250, nickte: 10 }), exact: counts({ für: 250, nickte: 10 }) },
+  };
+
+  it("takes an umlaut Surya lost, as a confusion of letters", () => {
+    expect(settleWord("fur", "für", { votes: 2, cased: true, ...options })).toMatchObject({ after: "für", rules: ["ü/u"] });
+  });
+
+  it("takes away a mark Surya read on a letter the readings have without it, and puts in none", () => {
+    expect(settleWord("nîckte", "nickte", { votes: 2, cased: true, ...options })).toMatchObject({ after: "nickte", rules: ["mark"] });
+    expect(settleWord("Cafe", "Café", { votes: 2, cased: true, ...options }).read).toBe("accent");
+    // A foreign word the corpus knows keeps its accent.
+    expect(settleWord("Café", "Cafe", { votes: 2, cased: true, ...options }).read).toBe("Surya's form in the corpus");
+  });
+
+  it("reads a difference of case", () => {
+    expect(settleWord("sie", "Sie", { votes: 2, cased: true, ...options }).read).toBe("case");
+  });
+});
+
+describe("German: Paddle's reading as a witness", () => {
+  it("reads Paddle's LaTeX and superscript note calls as superscripts", () => {
+    expect(latexCalls("public\\(^{1}\\). Et $^{2}$, x²")).toBe("public<sup>1</sup>. Et <sup>2</sup>, x<sup>2</sup>");
+  });
+
+  it("writes a call as ocr.py writes a superscript it keeps, and joins a word Paddle broke where Surya has it whole", () => {
+    const surya = "die allerseltsamsten Beziehungen1, griechisch-römischen Götter";
+    const paddle = "die allerselt-samsten Beziehungen\\(^{1}\\), griechisch-römischen Götter";
+    expect(paddleWitness(paddle, surya)).toBe(surya);
+    expect(paddleWitness("ein Rhein-Main", "ein Rheinmain")).toBe("ein Rhein-Main");
+  });
+
+  const settleWith = (text, readings, extra = []) => {
+    const ws = [
+      { name: "archive", kind: "ocr", printing: "same", text: readings[0] },
+      { name: "paddle", kind: "ocr", printing: "same", second: true, text: readings[1] },
+      ...extra,
+    ];
+    const agreed = { letters: new Map(), exact: new Map() };
+    const units = frenchUnits(text, ws, agreed, { profile: GERMAN });
+    const options = { profile: GERMAN, departures: new Map(), agreed, work: counts({ nickte: 5 }), corpus: counts({ nickte: 400 }) };
+    return units.map((u) => [u.surya, settleFrench(u, ws, options)]);
+  };
+
+  it("keeps Surya's reading where Paddle reads it so, whatever archive.org's OCR reads", () => {
+    expect(settleWith("in dem großen Zimmer hin", ["in dem grofen Zimmer hin", "in dem großen Zimmer hin"])).toEqual([
+      ["großen", { keep: true, why: "the second reading reads it so" }],
+    ]);
+  });
+
+  it("takes what Paddle and archive.org's OCR both read for a confusion, and lists what Paddle alone reads otherwise", () => {
+    expect(settleWith("er nîckte und ging", ["er nickte und ging", "er nickte und ging"])[0][1]).toMatchObject({ take: true, after: "nickte" });
+    expect(settleWith("er nickte und ging", ["er nickte und ging", "er nîckte und ging"])[0][1]).toEqual({ read: true, why: "the readings are split" });
+  });
+
+  it("lists a place where a transcription of the printing reads otherwise than Surya and Paddle", () => {
+    const transcription = { name: "textgrid", kind: "transcription", printing: "same", text: "vor der Tür des Hauses" };
+    expect(settleWith("vor der Thür des Hauses", ["vor der Thür des Hauses", "vor der Thür des Hauses"], [transcription])).toEqual([
+      ["Thür", { read: true, why: "the readings are split" }],
+    ]);
+  });
+});
+
+describe("The works' jobs and readers", () => {
+  const queue = JSON.parse(readFileSync(new URL("./queue.json", import.meta.url), "utf8")).jobs;
+
+  it("reads the vendored French works from Surya 0.17.1's texts under .cache/ocr/out, and the German ones from Surya 2.5's", () => {
+    for (const work of FRENCH_WORKS) {
+      expect(work.reader, work.id).toBe("surya-0.17.1");
+      for (const source of work.sources) {
+        const job = queue.find((j) => j.id === source.job);
+        expect(job.reader, source.job).toBe(work.reader);
+        expect(job.out.startsWith(".cache/ocr/out/"), source.job).toBe(true);
+      }
+    }
+    for (const work of GERMAN_WORKS) {
+      for (const source of work.sources) {
+        const job = queue.find((j) => j.id === source.job);
+        expect(job.reader, source.job).toBe(work.reader);
+        expect(job.lang, source.job).toBe("de");
+        if (source.witnesses.some((w) => w.second)) expect(job.second?.reader, source.job).toBe("paddle-1.8");
+      }
+    }
+  });
+
+  it("holds the German works back until their jobs are read and their witnesses pinned", () => {
+    for (const work of GERMAN_WORKS) expect(frenchVendorRefusal(work, new Map(), 2027, GERMAN.country), work.id).toBeTruthy();
+    const weg = { ...GERMAN_WORKS[0], hold: undefined, notes: [{ by: "an editor", died: 1960 }] };
+    expect(frenchVendorRefusal(weg, new Map(), 2027, GERMAN.country)).toMatch(/protected in Germany \(an editor's until the end of 2030\)/);
+    expect(frenchVendorRefusal({ ...weg, notes: [] }, new Map(), 2031, GERMAN.country)).toMatch(/paddle not pinned/);
   });
 });
 

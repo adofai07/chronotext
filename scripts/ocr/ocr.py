@@ -1,14 +1,29 @@
 #!/usr/bin/env python3
-"""Reads scanned pages with Surya and writes each source as one plain-text file with a page map.
+"""Reads scanned pages with Surya (or PaddleOCR-VL) and writes each source as one plain-text file with a page map.
 
-A source is a PDF, a folder of page images or a ZIP of them (archive.org's *_jp2.zip). Its pages are rendered twice,
-at 96 DPI for Surya's layout pass and line detector and at --dpi (192 by default) for its recogniser, as Surya's own
-command line does. Both are first whitened in grey: the levels are stretched so that everything lighter than a point a
-third of the way from Otsu's threshold (between ink and paper) to the paper's median turns white. Old paper shows the
-facing page through it, and without this the line detector stretches short lines (verse) across the show-through and
-the recogniser reads words into it. The layout pass returns blocks (text, section header, page header, footnote,
-picture...) in reading order, which is what keeps a two-column page in order: every detected line goes to the block it
-overlaps most, the blocks follow the layout's order and the lines in a block go top to bottom.
+There are three readers (--reader), each with its output root: Surya 0.17.1 runs with the Python of .cache/ocr/venv,
+the other two with that of .cache/ocr/s25/venv (README.md, "Readers"; Fraktur is read by ocr_fraktur.py, with Kraken):
+
+- surya-0.17.1: Surya 0.17.1 in this process, on torch, with its layout pass, line detector and recogniser, and the
+  text put together from the geometry of its lines (below). The texts vendored so far were read so (.cache/ocr/out/).
+- surya-2.5: Surya 2.5's full-page reading, through the surya-ocr 0.24.1 client, from a llama-server that servers.mjs
+  started (--server names the file it wrote). Each page comes back as blocks in reading order, each with its layout
+  label and its text in HTML (see "Surya 2.5 and Paddle" below).
+- paddle-1.8: PaddleOCR-VL 1.8's whole-page reading (its prompt "OCR:") from its own llama-server, the German works'
+  second reading: plain text, without labels.
+
+A source is a PDF, a folder of page images or a ZIP of them (archive.org's *_jp2.zip). Page n of a folder whose images
+are all named p0001.jpg… is p<n> (run-queue.mjs names the pages it fetches from Commons by the file's page numbers,
+which may start at p0006); of any other folder or ZIP, its n-th image in name order.
+
+Surya 0.17.1. A source's pages are rendered twice, at 96 DPI for Surya's layout pass and line detector and at --dpi (192
+by default) for its recogniser, as Surya's own command line does. Both are first whitened in grey: the levels are
+stretched so that everything lighter than a point a third of the way from Otsu's threshold (between ink and paper) to
+the paper's median turns white. Old paper shows the facing page through it, and without this the line detector stretches
+short lines (verse) across the show-through and the recogniser reads words into it. The layout pass returns blocks
+(text, section header, page header, footnote, picture...) in reading order, which is what keeps a two-column page in
+order: every detected line goes to the block it overlaps most, the blocks follow the layout's order and the lines in a
+block go top to bottom.
 
 What Surya returns for a page is kept under OUT/<source>/pages/<n>.json, written as soon as the page is read, so a run
 that stops picks up at the first page without one; the text is then put together again from those files alone, and a
@@ -40,15 +55,53 @@ dropped from it, and, to be looked at, any line that sat across two side-by-side
 any kept line holding a character no Spanish text should (another script, a symbol). Characters are kept as Surya read
 them (long s, old abbreviations), in Unicode NFC.
 
-Run it with the Python of the OCR environment (see README.md):
+Surya 2.5 and Paddle. A PDF page is rendered at the resolution of its own scan (its finest image's, 400 ppi in
+archive.org's PDFs, or 300 for a page without one), and an image is sent as it is, neither of them whitened: the client
+and the server scale the page to what the model reads. A page whose reading holds U+FFFD (a character the decoding
+broke), a block the client could not read, or a reading cut short by the token cap, fails: its reading is kept as
+pages/<n>.failed.json, the other pages are read, and the run ends with an error, so that a run started again reads it
+again. So does a page the server left without its answers: the surya-ocr client takes in a request that fails, and
+gives back a page whose full-page reading and the layout pass it falls back on both failed as a page with no blocks,
+so a page fails where no request came back whole, where its layout pass failed, or where it has no blocks and its
+full-page reading failed. A run stops at once when the server no longer answers /health after such a page, or when
+UNANSWERED_RUN pages in a row went unanswered. Each page's JSON records the reader, the client's version, the
+llama.cpp build, the GGUFs' SHA-256s, the server's slots, the resolution and every request the client made; the page
+map marks a page the client read again at a higher temperature (its reading looped) or by blocks after a failed
+full-page reading. Putting the text together:
+
+- Surya's page headers and footers are the furniture, its footnotes the notes, and its pictures go; every other block
+  is text, a section header a paragraph of its own. A block below the text that begins with a superscript the text
+  above calls is a footnote too (the layout labels some of them text). Paddle's text is cut so: its first or last line
+  is furniture when it is a page number, a signature mark (foot) or a running head (the same words at the head of a
+  quarter of the pages, or a line in capitals with a number at either end), and its notes are the lines at the foot
+  from the first that begins with a call made in the text above; its LaTeX calls (\\(^{1}\\)) are read as superscripts.
+- The calls to the notes found on a page leave its text, with the space before them; other superscripts stay, as plain
+  characters.
+- Every paragraph of a block (in Paddle's text, every line) is a paragraph, and every <br> a line break. The last
+  paragraph of a page runs on into the first of the next where it ends without a stop or that one begins in lower
+  case (most pages break a paragraph, and a German one may go on with a noun); two paragraphs of one page, only where
+  both hold (a column broke it). The hyphen of a word broken there goes. Surya leaves none there ("une mé" /
+  "chante"), and its halves are one word if the source has it more often than the two as words in a row, but for a
+  second half elided before an apostrophe ("il" / "s'est"), which joins only a first half the source has nowhere else
+  ("jus" / "qu'ici"). Paddle keeps the hyphen, and its halves are joined by that alone (assemble_served). Where either
+  paragraph holds line breaks (verse), they run on with a line break, not a space, and so do two that both hold them
+  across a page (verse going on over the page). Section headers never run on.
+
+The page map has the same form whichever the reader.
+
+Run it with the Python of the reader's environment (see README.md):
 
     .cache/ocr/venv/Scripts/python.exe scripts/ocr/ocr.py --out .cache/ocr/out/cortes .cache/ocr/dl/cortes/*.pdf
     .cache/ocr/venv/Scripts/python.exe scripts/ocr/ocr.py --out .cache/ocr/out --ppi 400 --pages 41-43 book_jp2.zip
+    .cache/ocr/s25/venv/Scripts/python.exe scripts/ocr/ocr.py --reader surya-2.5 \\
+        --server .cache/ocr/s25/run/surya-2.5.json --out .cache/ocr/out-s25/fr-plays/dom-juan \\
+        --pages 70-139 .cache/ocr/dl/fr-plays/uvrescompltesd02moliuoft.pdf
 
-Surya's checkpoints are read from .cache/ocr/models unless MODEL_CACHE_DIR says otherwise.
+Surya 0.17.1's checkpoints are read from .cache/ocr/models unless MODEL_CACHE_DIR says otherwise.
 """
 
 import argparse
+import base64
 import glob
 import html
 import io
@@ -57,9 +110,13 @@ import os
 import re
 import statistics
 import sys
+import threading
 import time
 import unicodedata
+import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -83,6 +140,7 @@ SMALL_TYPE = 0.8
 LEGIBLE = 0.85
 HYPHENS = "-\u2010\u00ad\u00ac"
 DASHES = "\u2014\u2013"
+APOSTROPHES = "'\u2019\u02bc"
 STOPS = ".:;!?)]\u00bb\u201d\"'\u2026"
 ROMAN = re.compile(r"^[ivxlcdmj]+$", re.I)
 SIGNATURE = re.compile(r"^(?:[A-Z]{1,3}\s*(?:\d{1,2}|[ivxj]{1,5})|[A-Z])\.?$")
@@ -91,22 +149,62 @@ SIGNATURE = re.compile(r"^(?:[A-Z]{1,3}\s*(?:\d{1,2}|[ivxj]{1,5})|[A-Z])\.?$")
 NOTE_MARK = re.compile(r"(?:^|(?<=\s))(?:<sup>\s*([^<\s]{1,4})\s*</sup>|\(\s*(\d{1,3}|\*)\s*\)|([*\u2020\u2021]+))"
                        r"\s*(?=\S)|^\s*(\d{1,3})\s")
 
+READERS = ("surya-0.17.1", "surya-2.5", "paddle-1.8")
+# The surya-ocr release each Surya reader is read with; the servers' build and GGUFs are pinned in servers.mjs.
+CLIENTS = {"surya-0.17.1": "0.17.1", "surya-2.5": "0.24.1"}
+# Surya 2.5's labels for a page's furniture; its other blocks are the text, but for footnotes and pictures.
+FURNITURE = {"PageHeader", "PageFooter"}
+# The surya-ocr client's prompts for a full-page reading and for the layout pass it falls back on (surya.inference's
+# PROMPT_TYPE_HIGH_ACCURACY_BBOX and PROMPT_TYPE_LAYOUT).
+FULL_PAGE_PROMPT = "high_accuracy_bbox"
+LAYOUT_PROMPT = "layout"
+# A served reader whose requests go unanswered on this many pages in a row stops the run.
+UNANSWERED_RUN = 4
+# A PDF page without an image of its own is rendered at this resolution for Surya 2.5 and Paddle, and no page larger
+# than this many pixels (the server reads a page at about 1.7 million).
+DEFAULT_PPI = 300
+MAX_PIXELS = 40_000_000
+PADDLE_PROMPT = "OCR:"
+PADDLE_MAX_TOKENS = 8192
+# A note's call as Paddle writes it, in LaTeX: \(^{1}\) or $^{1}$.
+LATEX_CALL = re.compile(r"\\\(\s*\^\s*\{?\s*([^\s{}\\$]{1,4})\s*\}?\s*\\\)"
+                        r"|\$\s*\^\s*\{?\s*([^\s{}\\$]{1,4})\s*\}?\s*\$")
+SUP = re.compile(r"<sup>\s*([^<\s]{1,4})\s*</sup>")
+# Or as superscript digits.
+SUPERSCRIPTS = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079"
+FROM_SUPERSCRIPT = str.maketrans(SUPERSCRIPTS, "0123456789")
+HTML_BLOCKS = {"p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "ul", "ol", "table", "tr", "pre", "blockquote",
+               "section", "header", "footer", "caption", "figcaption", "math"}
 
-def page_numbers(spec, count):
-    """The 1-based page numbers a --pages spec ("5-8,12") names, or every page."""
+
+def page_numbers(spec, source):
+    """The 1-based page numbers a --pages spec ("5-8,12") names, or every page the source has."""
     if not spec:
-        return list(range(1, count + 1))
+        return source.numbers()
     pages = set()
     for part in spec.split(","):
         first, _, last = part.strip().partition("-")
         pages.update(range(int(first), int(last or first) + 1))
-    if min(pages) < 1 or max(pages) > count:
-        raise SystemExit(f"--pages {spec}: the source has {count} pages")
+    if min(pages) < 1 or max(pages) > source.count:
+        raise SystemExit(f"--pages {spec}: the source has {source.count} pages")
+    missing = [n for n in sorted(pages) if not source.has(n)]
+    if missing:
+        raise SystemExit(f"--pages {spec}: {source.path} has no image of page {missing[0]}"
+                         f"{f' (nor of {len(missing) - 1} more)' if len(missing) > 1 else ''}")
     return sorted(pages)
 
 
+# A folder whose every image is named so (p0006.jpg) holds the pages of those numbers: run-queue.mjs saves the pages
+# fetched from Commons by the file's own page numbers, and the Fraktur folders by the PDF's.
+NUMBERED_IMAGE = re.compile(r"p(\d{4,})")
+
+
 class Source:
-    """The pages of a PDF, an image folder or an image ZIP, rendered at a given DPI."""
+    """The pages of a PDF, an image folder or an image ZIP, rendered at a given DPI.
+
+    Page n of a ZIP, or of a folder of images named otherwise, is its n-th image in name order; page n of a folder of
+    images named p0001.jpg… is p<n>, so that a folder that starts at p0006 (the pages of a Commons file from its sixth)
+    or lacks a page keeps every page at its own number."""
 
     def __init__(self, path, ppi):
         self.path = Path(path)
@@ -114,12 +212,20 @@ class Source:
         self.pdf = self.zip = None
         if self.path.is_dir():
             self.name = self.path.name
-            self.files = sorted(p for p in self.path.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES)
-            self.count = len(self.files)
+            files = sorted(p for p in self.path.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES)
+            numbered = [NUMBERED_IMAGE.fullmatch(p.stem) for p in files]
+            if files and all(numbered):
+                self.files = {int(m.group(1)): p for m, p in zip(numbered, files)}
+                if len(self.files) < len(files):
+                    raise SystemExit(f"{self.path}: two images of one page")
+            else:
+                self.files = dict(enumerate(files, 1))
+            self.count = max(self.files, default=0)
         elif zipfile.is_zipfile(self.path):
             self.name = self.path.stem
             self.zip = zipfile.ZipFile(self.path)
-            self.files = sorted(n for n in self.zip.namelist() if Path(n).suffix.lower() in IMAGE_SUFFIXES)
+            self.files = dict(enumerate(sorted(n for n in self.zip.namelist()
+                                               if Path(n).suffix.lower() in IMAGE_SUFFIXES), 1))
             self.count = len(self.files)
         else:
             import pypdfium2
@@ -129,6 +235,20 @@ class Source:
             self.count = len(self.pdf)
         if not self.count:
             raise SystemExit(f"{self.path}: no pages")
+
+    def has(self, page):
+        """Whether the source holds page `page` (1-based)."""
+        return 1 <= page <= self.count if self.pdf is not None else page in self.files
+
+    def numbers(self):
+        """Every page the source holds."""
+        return list(range(1, self.count + 1)) if self.pdf is not None else sorted(self.files)
+
+    def file(self, page):
+        """The image file (or the ZIP's member) of page `page`."""
+        if page not in self.files:
+            raise SystemExit(f"{self.path}: no image of page {page}")
+        return self.files[page]
 
     def letters(self, page):
         """How many letters the PDF's own text layer holds on page `page` (1-based), or None for an image source."""
@@ -144,13 +264,47 @@ class Source:
         if self.pdf is not None:
             pdf_page = self.pdf[page - 1]
             return [pdf_page.render(scale=dpi / 72, draw_annots=False).to_pil().convert("RGB") for dpi in dpis]
-        name = self.files[page - 1]
+        name = self.file(page)
         image = Image.open(io.BytesIO(self.zip.read(name)) if self.zip else name).convert("RGB")
         out = []
         for dpi in dpis:
             size = (max(1, round(image.width * dpi / self.ppi)), max(1, round(image.height * dpi / self.ppi)))
             out.append(image.resize(size, Image.LANCZOS) if size != image.size else image)
         return out
+
+    def own_scale(self, page):
+        """Pixels per point of PDF page `page`'s own scan: its finest image's that covers a quarter of it or more."""
+        import pypdfium2.raw as pdfium_c
+
+        pdf_page = self.pdf[page - 1]
+        width, height = pdf_page.get_size()
+        best = None
+        for obj in pdf_page.get_objects(filter=(pdfium_c.FPDF_PAGEOBJ_IMAGE,), max_depth=2):
+            px_width = (obj.get_px_size() if hasattr(obj, "get_px_size") else obj.get_size())[0]
+            left, bottom, right, top = obj.get_bounds() if hasattr(obj, "get_bounds") else obj.get_pos()
+            if right > left and (right - left) * (top - bottom) >= 0.25 * width * height:
+                best = max(best or 0, px_width / (right - left))
+        return best
+
+    def render_own(self, page, dpi=None):
+        """Page `page` as one RGB image at its scan's own resolution (or at `dpi`), and that resolution in ppi."""
+        from PIL import Image
+
+        if self.pdf is not None:
+            pdf_page = self.pdf[page - 1]
+            width, height = pdf_page.get_size()
+            scale = dpi / 72 if dpi else self.own_scale(page) or DEFAULT_PPI / 72
+            scale = min(scale, (MAX_PIXELS / (width * height)) ** 0.5)
+            # pdfium rounds the page's size in pixels up: a hair under the scale keeps a float's error (1536.00006
+            # pixels) from adding a row or a column, which would shift the page off its scan's own pixel grid.
+            image = pdf_page.render(scale=scale * (1 - 1e-6), draw_annots=False).to_pil().convert("RGB")
+            return image, round(scale * 72, 1)
+        name = self.file(page)
+        image = Image.open(io.BytesIO(self.zip.read(name)) if self.zip else name).convert("RGB")
+        if dpi and dpi != self.ppi:
+            size = (max(1, round(image.width * dpi / self.ppi)), max(1, round(image.height * dpi / self.ppi)))
+            return image.resize(size, Image.LANCZOS), dpi
+        return image, self.ppi
 
 
 def whiten(image):
@@ -237,12 +391,269 @@ def write_json(path, data):
     os.replace(tmp, path)
 
 
+def check_client(reader):
+    """Exits unless this Python has the surya-ocr release the reader is pinned to (Paddle needs none)."""
+    from importlib.metadata import PackageNotFoundError, version
+
+    if reader not in CLIENTS:
+        return
+    try:
+        have = version("surya-ocr")
+    except PackageNotFoundError:
+        have = None
+    if have != CLIENTS[reader]:
+        venv = ".cache/ocr/venv" if reader == "surya-0.17.1" else ".cache/ocr/s25/venv"
+        raise SystemExit(f"{reader} reads with surya-ocr {CLIENTS[reader]} ({venv}); this Python has {have or 'none'}")
+
+
+def load_server(path, reader):
+    """The state servers.mjs wrote for the reader's server, checked against what the server answers."""
+    if not path:
+        raise SystemExit(f"--reader {reader} needs --server, the file servers.mjs writes "
+                         f"(.cache/ocr/s25/run/{reader}.json)")
+    if not Path(path).exists():
+        raise SystemExit(f"no {path}: start {reader}'s server with node scripts/ocr/servers.mjs start {reader}")
+    server = json.loads(Path(path).read_text(encoding="utf-8"))
+    if server.get("reader") != reader:
+        raise SystemExit(f"{path} is the server of {server.get('reader')}, not of {reader}")
+    try:
+        with urllib.request.urlopen(server["url"] + "/props", timeout=10) as response:
+            props = json.loads(response.read().decode("utf-8"))
+    except OSError as error:
+        raise SystemExit(f"{reader}'s server at {server['url']} does not answer ({error}); start it with servers.mjs")
+    for key, expected in (("build_info", server["build"]), ("model_alias", server["alias"]),
+                          ("total_slots", server["parallel"])):
+        if props.get(key) != expected:
+            raise SystemExit(f"the server at {server['url']} has {key} {props.get(key)!r}, {path} says {expected!r}")
+    return server
+
+
+class Served:
+    """A reader whose model a llama-server holds: reads the pages of a chunk at once, one request a page."""
+
+    def __init__(self, server):
+        from importlib.metadata import version
+
+        self.server = server
+        self.slots = server["parallel"]
+        self.meta = {"reader": self.reader, **({"surya-ocr": version("surya-ocr")} if self.reader in CLIENTS else {}),
+                     "pillow": version("pillow"), "pypdfium2": version("pypdfium2"), "llama.cpp": server["build"],
+                     "gguf": server["gguf"], "slots": server["parallel"], "ctx": server["ctx"], "whitened": False}
+
+    def read(self, images):
+        """The readings of `images`, each a dict; a page that could not be read has "error"."""
+        def one(image):
+            started = time.time()
+            try:
+                page = self.read_one(image)
+            except Exception as error:  # the server gone, say: the caller stops
+                page = {"error": f"{type(error).__name__}: {error}"}
+            return {"size": list(image.size), **page, "seconds": round(time.time() - started, 2)}
+
+        with ThreadPoolExecutor(max_workers=len(images)) as pool:
+            return list(pool.map(one, images))
+
+
+class Surya25(Served):
+    """Surya 2.5's full-page reading through the surya-ocr client (RecognitionPredictor, full_page=True)."""
+
+    reader = "surya-2.5"
+
+    def __init__(self, server):
+        super().__init__(server)
+        # The client's settings are read from the environment when it is imported: its defaults, but for the server.
+        for key in [k for k in os.environ if k.startswith(("SURYA_", "LLAMA_CPP_"))]:
+            del os.environ[key]
+        os.environ.update({"SURYA_INFERENCE_BACKEND": "llamacpp", "SURYA_INFERENCE_URL": server["url"] + "/v1",
+                           "SURYA_INFERENCE_PARALLEL": str(server["parallel"]), "DISABLE_TQDM": "true"})
+        from surya.inference import SuryaInferenceManager
+        from surya.inference.backends import openai_client
+        from surya.recognition import RecognitionPredictor
+        from surya.settings import settings
+
+        if settings.SURYA_MODEL_CHECKPOINT != server["alias"] or settings.SURYA_FULLPAGE_REGEN \
+                or settings.SURYA_MAX_TOKENS_FULL_PAGE != 12288:
+            raise SystemExit("surya-ocr's settings are not its defaults (a local.env?)")
+        # Every request the client makes is noted under its item, and handed to the page whose reading made it.
+        self.calls = {}
+        self.local = threading.local()
+        generate_one = openai_client._generate_one
+
+        def noted(item, *args, **kwargs):
+            result = generate_one(item, *args, **kwargs)
+            call = {"prompt": item.prompt_type, "tokens": result.token_count, "finish": result.finish_reason,
+                    "temperature": item.temperature if item.temperature is not None else kwargs.get("temperature")}
+            if result.error:
+                call["error"] = True
+            self.calls.setdefault(id(item), []).append(call)
+            return result
+
+        openai_client._generate_one = noted
+        self.manager = SuryaInferenceManager(method="llamacpp")
+        self.manager.start()
+        self.predictor = RecognitionPredictor(_Noting(self))
+
+    def read_one(self, image):
+        self.local.calls = calls = []
+        try:
+            page = self.predictor([image], full_page=True)[0]
+        finally:
+            self.local.calls = None
+        blocks = []
+        for b in page.blocks:
+            block = {"label": b.label, "raw_label": b.raw_label, "bbox": rounded(b.bbox),
+                     "confidence": round(b.confidence, 4), "html": b.html}
+            if b.skipped:
+                block["skipped"] = True
+            if b.error:
+                block["error"] = True
+            blocks.append(block)
+        return {"blocks": blocks, "requests": calls}
+
+
+class _Noting:
+    """The client's inference manager, handing the requests of each call to the page the calling thread reads."""
+
+    def __init__(self, reader):
+        self._reader = reader
+
+    def generate(self, batch):
+        out = self._reader.manager.generate(batch)
+        calls = getattr(self._reader.local, "calls", None)
+        for item in batch:
+            made = self._reader.calls.pop(id(item), [])
+            if calls is not None:
+                calls.extend(made)
+        return out
+
+    def __getattr__(self, name):
+        return getattr(self._reader.manager, name)
+
+
+class Paddle18(Served):
+    """PaddleOCR-VL 1.8's whole-page reading, as its GGUF card says: the page and the prompt "OCR:", temperature 0."""
+
+    reader = "paddle-1.8"
+
+    def read_one(self, image):
+        buffer = io.BytesIO()
+        image.save(buffer, format="PNG", compress_level=1)
+        body = {"model": self.server["alias"], "temperature": 0, "max_tokens": PADDLE_MAX_TOKENS, "messages": [
+            {"role": "user", "content": [
+                {"type": "image_url",
+                 "image_url": {"url": "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")}},
+                {"type": "text", "text": PADDLE_PROMPT}]}]}
+        request = urllib.request.Request(self.server["url"] + "/v1/chat/completions", data=json.dumps(body).encode(),
+                                         headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=900) as response:
+            reply = json.loads(response.read().decode("utf-8"))
+        choice = reply["choices"][0]
+        usage = reply.get("usage") or {}
+        return {"text": choice["message"].get("content") or "", "finish": choice.get("finish_reason"),
+                "tokens": usage.get("completion_tokens"), "prompt_tokens": usage.get("prompt_tokens")}
+
+
+def unanswered(page):
+    """Why a served page's reading is not whole for want of the server's answers, or None.
+
+    The surya-ocr client takes in every request that fails (it tries each four times) and goes on: a page whose
+    full-page reading and the layout pass it falls back on both went unanswered comes back with no blocks, as a blank
+    page would, and only its requests tell. A page makes one full-page request and at most one layout request, each
+    tried again after a failure, so the last call of each prompt is how it ended."""
+    if "error" in page:
+        return page["error"]
+    if "blocks" not in page:
+        return None
+    requests = page.get("requests", [])
+    last = {call["prompt"]: call for call in requests}
+    if not any(call.get("finish") == "stop" for call in requests):
+        return "no request of the client's was answered in full"
+    if last.get(LAYOUT_PROMPT, {}).get("error"):
+        return "the layout pass the client fell back on was not answered"
+    if not page["blocks"] and last.get(FULL_PAGE_PROMPT, {}).get("error"):
+        return "no blocks, and the full-page reading was not answered"
+    return None
+
+
+def answers(server):
+    """Whether the server at server["url"] answers /health."""
+    try:
+        with urllib.request.urlopen(server["url"] + "/health", timeout=10) as response:
+            return response.status == 200
+    except OSError:
+        return False
+
+
+def failure(page):
+    """Why a served page's reading cannot be kept, or None."""
+    why = unanswered(page)
+    if why:
+        return why
+    if "blocks" in page:
+        if any(b.get("error") for b in page["blocks"]):
+            return "a block the client could not read"
+        if any("\ufffd" in b.get("html", "") for b in page["blocks"]):
+            return "U+FFFD in the reading"
+        return None
+    if page.get("finish") != "stop":
+        return f"the reading stopped by {page.get('finish')!r}, not at its end"
+    if "\ufffd" in page.get("text", ""):
+        return "U+FFFD in the reading"
+    return None
+
+
+def read_served(source, out, todo, args, reader):
+    """Reads the pages in `todo` with Surya 2.5 or Paddle, as many at once as the server has slots (or --chunk)."""
+    if reader is None:
+        check_client(args.reader)
+        reader = (Surya25 if args.reader == "surya-2.5" else Paddle18)(load_server(args.server, args.reader))
+    chunk = args.chunk or reader.slots
+    started, failed, quiet = time.time(), [], 0
+    for i in range(0, len(todo), chunk):
+        part = todo[i:i + chunk]
+        rendered = [source.render_own(n, args.dpi) for n in part]
+        pages = reader.read([image for image, _ in rendered])
+        for n, (_, ppi), page in zip(part, rendered, pages):
+            record = {"page": n, **page, "ppi": ppi, **reader.meta}
+            why = failure(record)
+            path = out / "pages" / f"{n:04d}.json"
+            if why:
+                write_json(path.with_name(f"{n:04d}.failed.json"), {**record, "failed": why})
+                failed.append(n)
+                print(f"{source.name}: page {n} failed: {why}", flush=True)
+            else:
+                write_json(path, record)
+                path.with_name(f"{n:04d}.failed.json").unlink(missing_ok=True)
+            quiet = quiet + 1 if unanswered(record) else 0
+        broken = [n for n, page in zip(part, pages) if "error" in page]
+        if broken:
+            raise SystemExit(f"{source.name}: stopped at page {broken[0]}, which the server did not read")
+        # A server gone (a crash, or stopped) or failing every request would leave every page after it unread: stop.
+        if quiet:
+            down = not answers(reader.server)
+            if down or quiet >= UNANSWERED_RUN:
+                state = "does not answer" if down else f"left {quiet} pages in a row unanswered"
+                raise SystemExit(f"{source.name}: stopped after page {part[-1]}: the server at {reader.server['url']} "
+                                 f"{state}; the pages it left are in {out / 'pages'}/<n>.failed.json")
+        done = i + len(part)
+        rate = (time.time() - started) / done
+        print(f"{source.name}: {done}/{len(todo)} pages, {rate:.1f} s a page, "
+              f"{rate * (len(todo) - done) / 60:.0f} min left", flush=True)
+    if failed:
+        raise SystemExit(f"{source.name}: {len(failed)} page(s) failed ({', '.join(map(str, failed))}); "
+                         f"their readings are in {out / 'pages'}/<n>.failed.json")
+    return reader
+
+
 def read_pages(source, out, numbers, args, reader):
     """Reads every page in `numbers` that has no saved result yet; returns the Reader, loaded if any page needed it."""
     todo = [n for n in numbers if not (out / "pages" / f"{n:04d}.json").exists()]
     if not todo:
         return reader
+    if args.reader != "surya-0.17.1":
+        return read_served(source, out, todo, args, reader)
     if reader is None:
+        check_client(args.reader)
         reader = Reader(args.batch)
     meta = {**versions(), "dpi": args.dpi, "layout_dpi": LAYOUT_DPI, "whitened": not args.no_whiten}
     started = time.time()
@@ -733,19 +1144,318 @@ def assemble(pages):
     return text + "\n", page_map
 
 
+# Putting together what Surya 2.5 and Paddle read.
+
+class _HtmlText(HTMLParser):
+    """Collects a block's HTML as text: a blank line around each paragraph, a line break for <br>, a tab after a
+    table cell, and superscripts kept as <sup>…</sup>."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "br":
+            self.parts.append("\n")
+        elif tag in HTML_BLOCKS:
+            self.parts.append("\n\n")
+        elif tag == "sup":
+            self.parts.append("<sup>")
+
+    def handle_endtag(self, tag):
+        if tag in HTML_BLOCKS:
+            self.parts.append("\n\n")
+        elif tag in ("td", "th"):
+            self.parts.append("\t")
+        elif tag == "sup":
+            self.parts.append("</sup>")
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+
+def html_text(markup):
+    """A block's HTML as its paragraphs (separated by a blank line) of lines, in NFC; superscripts as <sup>…</sup>."""
+    parser = _HtmlText()
+    parser.feed(markup or "")
+    parser.close()
+    text = re.sub(r"<sup>\s*</sup>", "", "".join(parser.parts))
+    paragraphs = []
+    for chunk in re.split(r"\n\s*\n", text):
+        lines = [re.sub(r"\s+", " ", line).strip() for line in chunk.split("\n")]
+        if any(lines):
+            paragraphs.append("\n".join(line for line in lines if line))
+    return unicodedata.normalize("NFC", "\n\n".join(paragraphs))
+
+
+def flat(text):
+    """Text with its superscripts as plain characters."""
+    return re.sub(r"\s+", " ", SUP.sub(r"\1", text).replace("<sup>", "").replace("</sup>", "")).strip()
+
+
+def numbered_head(text):
+    """Whether a line is a running head in capitals with the page number at one end ("ACTE I, SCÈNE II. 63")."""
+    plain = flat(text)
+    return len(plain.split()) <= 8 and not any(c.islower() for c in plain) and \
+        bool(re.match(r"\d+\b", plain) or re.search(r"\b\d+\.?$", plain))
+
+
+def paddle_heads(pages):
+    """The running heads of a source Paddle read: the words of a first line found at the head of a quarter of its
+    pages, two at the least."""
+    counts = {}
+    for page in pages:
+        lines = [l.strip() for l in page.get("text", "").split("\n") if l.strip()]
+        if lines:
+            key = head_key(lines[0])
+            counts[key] = counts.get(key, 0) + 1
+    return {k for k, n in counts.items() if k and n >= max(2, len(pages) / 4)}
+
+
+def paddle_blocks(text, heads):
+    """Paddle's reading of a page as blocks with Surya's labels: furniture, a block for each line, notes."""
+    text = LATEX_CALL.sub(lambda m: f"<sup>{m.group(1) or m.group(2)}</sup>", text.replace("\r\n", "\n"))
+    text = re.sub(f"[{SUPERSCRIPTS}]+", lambda m: f"<sup>{m.group().translate(FROM_SUPERSCRIPT)}</sup>", text)
+    lines = [re.sub(r"\s+", " ", line).strip() for line in unicodedata.normalize("NFC", text).split("\n")]
+    lines = [line for line in lines if line]
+    top, foot = [], []
+    for _ in range(2):
+        if len(lines) > 1 and (is_page_number(flat(lines[0])) or head_key(lines[0]) in heads
+                               or (not top and numbered_head(lines[0]))):
+            top.append(lines.pop(0))
+    for _ in range(2):
+        if len(lines) > 1 and (is_page_number(flat(lines[-1])) or SIGNATURE.match(flat(lines[-1]))):
+            foot.insert(0, lines.pop())
+    notes = len(lines)
+    for i, line in enumerate(lines):
+        m = re.match(r"<sup>\s*([^<\s]{1,4})\s*</sup>", line)
+        if i and m and any(calls(above, m.group(1)) for above in lines[:i]):
+            notes = i
+            break
+    blocks = [{"label": "PageHeader", "text": line} for line in top]
+    blocks += [{"label": "Text" if i < notes else "Footnote", "text": line} for i, line in enumerate(lines)]
+    blocks += [{"label": "PageFooter", "text": line} for line in foot]
+    return blocks
+
+
+def calls(text, mark):
+    """Whether `text` calls note `mark`: a superscript after a word."""
+    return bool(re.search(r"[^\s>][ \t]*<sup>\s*" + re.escape(mark) + r"\s*</sup>", text))
+
+
+def surya_blocks(page):
+    """Surya 2.5's reading of a page as blocks: a skipped one (a picture, a figure) labelled a picture."""
+    return [{"label": "Picture" if b.get("skipped") else b["label"], "text": html_text(b.get("html", ""))}
+            for b in page["blocks"]]
+
+
+def page_parts(blocks):
+    """A page's text as paragraphs ({"text", "heading"}), its notes, the furniture dropped, and its printed number as
+    (whether it was found at the foot, the number, its place among the furniture dropped), or None."""
+    kinds = []
+    for block in blocks:
+        if not block["text"]:
+            kinds.append(None)
+        elif block["label"] == "Picture":
+            kinds.append("picture")
+        elif block["label"] in FURNITURE:
+            kinds.append("furniture")
+        elif block["label"] == "Footnote":
+            kinds.append("note")
+        else:
+            kinds.append("body")
+    # A footnote the layout took for text, or a note of Paddle's: a block below the text (nothing after it but notes
+    # and furniture) that begins with a call the text above it makes.
+    for i in reversed(range(len(blocks))):
+        if kinds[i] != "body":
+            continue
+        m = re.match(r"<sup>\s*([^<\s]{1,4})\s*</sup>", blocks[i]["text"])
+        if not m or not any(kinds[j] == "body" and calls(blocks[j]["text"], m.group(1)) for j in range(i)):
+            break
+        kinds[i] = "note"
+    notes, marks = [], set()
+    for block, kind in zip(blocks, kinds):
+        if kind != "note":
+            continue
+        for line in block["text"].split("\n"):
+            cuts = list(NOTE_MARK.finditer(line))
+            pieces = [(None, line[:cuts[0].start()] if cuts else line)]
+            for m, after in zip(cuts, cuts[1:] + [None]):
+                pieces.append((next(g for g in m.groups() if g), line[m.start():after.start() if after else len(line)]))
+            for mark, piece in pieces:
+                # A note keeps its mark, as Surya 0.17.1's do ("1 La date de ce premier placet…").
+                piece = flat(re.sub(r"^\s*<sup>\s*([^<\s]{1,4})\s*</sup>\s*", r"\1 ", piece))
+                if mark:
+                    marks.add(mark)
+                if not piece:
+                    continue
+                if mark or not notes:
+                    notes.append(piece)
+                else:
+                    notes[-1] = join(notes[-1], piece, "wrap")
+    # The page number is the number at the head, alone or at either end of the running head. A page with none there
+    # is numbered at the foot (assemble_served checks that number against the heads of the pages nearest), and a
+    # number at the foot of a page numbered at its head is a signature mark.
+    headed = any(kind == "furniture" and block["label"] == "PageHeader" and is_page_number(flat(block["text"]))
+                 for block, kind in zip(blocks, kinds))
+    paragraphs, dropped, numbers = [], [], []
+    for block, kind in zip(blocks, kinds):
+        if kind in ("picture", "furniture"):
+            text = flat(block["text"].replace("\n", " "))
+            foot = block["label"] != "PageHeader"
+            why = "picture" if kind == "picture" else block["label"] if not is_page_number(text) else \
+                "signature" if foot and headed else "page number"
+            dropped.append({"text": text, "why": why})
+            if kind == "furniture" and why != "signature":
+                m = re.fullmatch(r"[\W_]*(\d+|[ivxlcdmj]+)[\W_]*", text, re.I) if is_page_number(text) else \
+                    re.match(r"\s*(\d+)\b", text) or re.search(r"\b(\d+)\.?\s*$", text)
+                if m:
+                    numbers.append((foot, m.group(1), len(dropped) - 1))
+        elif kind == "body":
+            text = block["text"]
+            for mark in marks:
+                text = re.sub(r"[ \t]*<sup>\s*" + re.escape(mark) + r"\s*</sup>", "", text)
+                text = re.sub(r"[ \t]?\(\s*" + re.escape(mark) + r"\s*\)", "", text)
+            for paragraph in text.split("\n\n"):
+                paragraph = "\n".join(flat(line) for line in paragraph.split("\n") if flat(line))
+                if paragraph:
+                    paragraphs.append({"text": paragraph, "heading": block["label"] == "SectionHeader"})
+    return paragraphs, notes, dropped, min(numbers, key=lambda n: n[0]) if numbers else None
+
+
+def boundary_served(a, b):
+    """How paragraph `a` and the paragraph `b` after it join: "wrap", "line" or "para"."""
+    if a["heading"] or b["heading"] or any(n not in a["read"] for n in range(a["page"] + 1, b["page"])):
+        return "para"
+    verse_a, verse_b = "\n" in a["text"], "\n" in b["text"]
+    open_end = ends_in_hyphen(a["text"]) or a["text"][-1] not in STOPS
+    if a["page"] != b["page"]:
+        if verse_a and verse_b:
+            return "line"
+        runs_on = open_end or starts_lower(b["text"])
+    else:
+        runs_on = open_end and starts_lower(b["text"])
+    if runs_on:
+        return "line" if verse_a or verse_b else "wrap"
+    return "para"
+
+
+def broken_word(a, b, words, pairs):
+    """Whether text `a` ends in the first half of a word that `b` begins with the second, its hyphen lost: the
+    source has the whole word (`words`) more often than the two halves as words in a row (`pairs`). A second half
+    that an apostrophe follows is a word elided before the next ("il" / "s'est", "que" / "l'on"), and makes one word
+    only with a first half the source has nowhere else as a word ("jus" / "qu'ici")."""
+    x, y = re.search(r"([^\W\d_]+)$", a), re.match(r"([^\W\d_]+)", b)
+    if not x or not y or not y.group(1)[0].islower():
+        return False
+    elided = y.end() < len(b) and b[y.end()] in APOSTROPHES
+    x, y = x.group(1).lower(), y.group(1).lower()
+    if elided and words.get(x, 0) > 1:  # one is this place's own
+        return False
+    return words.get(x + y, 0) > pairs.get((x, y), 0)
+
+
+def assemble_served(pages):
+    """The source's text and its page map, from what Surya 2.5 or Paddle read of its pages."""
+    read = {page["page"] for page in pages}
+    heads = paddle_heads([p for p in pages if "text" in p])
+    stream, entries, numbered = [], [], {}
+    for page in pages:
+        entry = {"page": page["page"]}
+        if "skipped" in page:
+            entry["skipped"] = page["skipped"]
+            entries.append(entry)
+            continue
+        blocks = surya_blocks(page) if "blocks" in page else paddle_blocks(page.get("text", ""), heads)
+        paragraphs, notes, dropped, number = page_parts(blocks)
+        if number:
+            entry["label"] = number[1]
+            numbered[page["page"]] = (number[0], number[1], dropped[number[2]])
+        for paragraph in paragraphs:
+            stream.append({**paragraph, "page": page["page"], "read": read})
+        if notes:
+            entry["notes"] = notes
+        if dropped:
+            entry["dropped"] = dropped
+        strange = [line for p in paragraphs for line in p["text"].split("\n") if odd(line)]
+        if strange:
+            entry["odd"] = strange
+        requests = page.get("requests", [])
+        if any(r["prompt"] == LAYOUT_PROMPT for r in requests):
+            entry["fallback"] = True
+        if any(r.get("temperature") for r in requests):
+            entry["retried"] = True
+        entries.append(entry)
+    # A number at the foot that is out of step with those at the head of the pages nearest is a signature mark.
+    at_head = {p: int(n) for p, (foot, n, _) in numbered.items() if not foot and n.isdigit()}
+    for entry in entries:
+        foot, n, item = numbered.get(entry["page"], (False, None, None))
+        if foot and at_head:
+            near = min(at_head, key=lambda q: abs(q - entry["page"]))
+            if not n.isdigit() or int(n) != at_head[near] + entry["page"] - near:
+                del entry["label"]
+                item["why"] = "signature"
+    words, pairs = {}, {}
+    for item in stream:
+        for line in item["text"].split("\n"):
+            tokens = re.findall(r"[^\W\d_]+", line.lower())
+            for token in tokens:
+                words[token] = words.get(token, 0) + 1
+            for pair in zip(tokens, tokens[1:]):
+                pairs[pair] = pairs.get(pair, 0) + 1
+    # Surya 2.5 leaves out the hyphen of a word broken at a page's foot or a column's ("une mé" / "chante"), and the
+    # halves are joined by the counts above. Paddle keeps it ("une mé-"), and its reading, the German works' second, is
+    # checked against Surya's: its halves are joined by their hyphen alone, so that where the counts join two words
+    # in Surya's text ("so wie" / "der Vater" as "so wieder Vater"), the two readings differ and the place is read.
+    lost_hyphens = any("blocks" in page for page in pages if "skipped" not in page)
+    text, spans = "", {}
+    for n, item in enumerate(stream):
+        kind = boundary_served(stream[n - 1], item) if n else None
+        if kind == "wrap" and lost_hyphens and broken_word(text, item["text"], words, pairs):
+            text += item["text"]
+        else:
+            text = join(text, item["text"], kind) if n else item["text"]
+        start = len(text) - len(item["text"])
+        if item["page"] not in spans and n:
+            previous = spans[stream[n - 1]["page"]]
+            previous[1] = min(previous[1], start)
+        spans.setdefault(item["page"], [start, 0])[1] = len(text)
+    page_map = []
+    for entry in entries:
+        head = {k: entry.pop(k) for k in ("page", "label") if k in entry}
+        if head["page"] in spans:
+            head["start"], head["end"] = spans[head["page"]]
+        elif "skipped" not in entry:
+            head["blank"] = True
+        page_map.append({**head, **entry})
+    return text + "\n", page_map
+
+
+def page_reader(page):
+    """The reader a saved page was read with (pages read before there were others name none: Surya 0.17.1)."""
+    return page.get("reader", "surya-0.17.1")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Read scanned pages with Surya into one text file per source.")
     parser.add_argument("sources", nargs="+", help="PDFs, image folders or image ZIPs (wildcards allowed)")
     parser.add_argument("--out", required=True, help="output folder; each source gets OUT/<its name>/")
+    parser.add_argument("--reader", choices=READERS, default="surya-0.17.1", help="the reader (default surya-0.17.1)")
+    parser.add_argument("--server", help="surya-2.5 and paddle-1.8: the file servers.mjs wrote for the reader's server")
     parser.add_argument("--pages", help="1-based pages to read and put together, as 5-8,12 (default: all)")
     parser.add_argument("--ppi", type=int, default=300, help="resolution of the scans in an image source")
-    parser.add_argument("--dpi", type=int, default=192, help="resolution the recogniser reads at")
-    parser.add_argument("--batch", type=int, default=64, help="lines the recogniser reads at once")
-    parser.add_argument("--chunk", type=int, default=2, help="pages read together")
-    parser.add_argument("--no-whiten", action="store_true", help="read the pages as rendered")
+    parser.add_argument("--dpi", type=int,
+                        help="resolution pages are read at (surya-0.17.1's recogniser: 192; others: the scan's own)")
+    parser.add_argument("--batch", type=int, default=64, help="surya-0.17.1: lines the recogniser reads at once")
+    parser.add_argument("--chunk", type=int,
+                        help="pages read together (surya-0.17.1: 2; the others: as many as the server has slots)")
+    parser.add_argument("--no-whiten", action="store_true", help="surya-0.17.1: read the pages as rendered")
     parser.add_argument("--skip-unlettered", type=int, default=0, metavar="N",
                         help="leave out PDF pages whose own text layer holds fewer than N letters (plates, facsimiles)")
     args = parser.parse_args()
+    if args.reader == "surya-0.17.1":
+        args.dpi = args.dpi or 192
+        args.chunk = args.chunk or 2
     reader = None
     # PowerShell and cmd hand wildcards over as they are.
     paths = [p for a in args.sources for p in (sorted(glob.glob(a)) if any(c in a for c in "*?[") else [a])]
@@ -753,19 +1463,27 @@ def main():
         source = Source(path, args.ppi)
         out = Path(args.out) / source.name
         (out / "pages").mkdir(parents=True, exist_ok=True)
-        numbers = page_numbers(args.pages, source.count)
+        numbers = page_numbers(args.pages, source)
         # A scan's own text layer finds next to nothing on a manuscript facsimile or a plate, which Surya would spend
         # many times a printed page's time misreading (the 1873 Teresa sets two facsimile pages after every two).
         skipped = {}
         if args.skip_unlettered and source.pdf is not None:
             skipped = {n: c for n in numbers if (c := source.letters(n)) < args.skip_unlettered}
+        # One folder holds the readings of one reader: another's would be put together by the wrong rules.
+        saved = next(iter(sorted((out / "pages").glob("[0-9][0-9][0-9][0-9].json"))), None)
+        if saved and page_reader(json.loads(saved.read_text(encoding="utf-8"))) != args.reader:
+            raise SystemExit(f"{out} holds pages read by "
+                             f"{page_reader(json.loads(saved.read_text(encoding='utf-8')))}, not {args.reader}")
         reader = read_pages(source, out, [n for n in numbers if n not in skipped], args, reader)
         pages = [
             {"page": n, "skipped": skipped[n], "size": [0, 0], "blocks": [], "lines": []} if n in skipped
             else json.loads((out / "pages" / f"{n:04d}.json").read_text(encoding="utf-8"))
             for n in numbers
         ]
-        text, page_map = assemble(pages)
+        others = {page_reader(p) for p in pages if "skipped" not in p} - {args.reader}
+        if others:
+            raise SystemExit(f"{out} holds pages read by {', '.join(sorted(others))}, not {args.reader}")
+        text, page_map = assemble(pages) if args.reader == "surya-0.17.1" else assemble_served(pages)
         (out / "text.txt").write_text(text, encoding="utf-8", newline="\n")
         write_json(out / "pages.json", {"source": source.path.name, "pages": page_map})
         blank = sum(1 for p in page_map if p.get("blank"))

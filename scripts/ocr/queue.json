@@ -1,6 +1,6 @@
 {
-  "about": "The OCR queue: one job per ocr.py run, read in this order by scripts/ocr/run-queue.mjs (see scripts/ocr/README.md, \"The queue\").",
-  "pages": 27625,
+  "about": "The OCR queue: each job the pages of one source read for one work, naming its reader (ocr.py's, or ocr_fraktur.py's Kraken for Fraktur) and output root (a German work's also a second reading, by Paddle), read in this order by scripts/ocr/run-queue.mjs (see scripts/ocr/README.md, \"The queue\").",
+  "pages": 32056,
   "jobs": [
     {
       "id": "le-tartuffe",
@@ -13,6 +13,8 @@
       "sha256": "44e9761014d7032c210c575657e3217b9b770351b8536c8d455c7549b3fa968b",
       "pages": "374-462",
       "pageCount": 89,
+      "reader": "surya-0.17.1",
+      "root": ".cache/ocr/out",
       "out": ".cache/ocr/out/fr-plays/le-tartuffe",
       "type": "roman",
       "witness": [
@@ -33,7 +35,9 @@
       "sha256": "8d524e259443cb85d793ba0a6d266f626becb1626f7d6ec024c1e12bfe981465",
       "pages": "16-108",
       "pageCount": 93,
-      "out": ".cache/ocr/out/fr-plays/l-avare",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-plays/l-avare",
       "type": "roman",
       "witness": [
         "fr.wikisource 'L’Avare (Molière)/Édition Louandre, 1910' (rev 13176540; Molière - Édition Louandre, 1910, tome 3.djvu/16–108), the transcription of this printing that was left out",
@@ -53,6 +57,8 @@
       "sha256": "44e9761014d7032c210c575657e3217b9b770351b8536c8d455c7549b3fa968b",
       "pages": "180-249",
       "pageCount": 70,
+      "reader": "surya-0.17.1",
+      "root": ".cache/ocr/out",
       "out": ".cache/ocr/out/fr-plays/le-misanthrope",
       "type": "roman",
       "witness": [
@@ -73,7 +79,9 @@
       "sha256": "44e9761014d7032c210c575657e3217b9b770351b8536c8d455c7549b3fa968b",
       "pages": "70-139",
       "pageCount": 70,
-      "out": ".cache/ocr/out/fr-plays/dom-juan",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-plays/dom-juan",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Don Juan ou le Festin de pierre/Édition Louandre, 1910' (rev 12958563; Molière - Édition Louandre, 1910, tome 2.djvu/70–139), the transcription of this printing that was left out",
@@ -93,6 +101,8 @@
       "sha256": "8d524e259443cb85d793ba0a6d266f626becb1626f7d6ec024c1e12bfe981465",
       "pages": "237-337",
       "pageCount": 101,
+      "reader": "surya-0.17.1",
+      "root": ".cache/ocr/out",
       "out": ".cache/ocr/out/fr-plays/le-bourgeois-gentilhomme",
       "type": "roman",
       "witness": [
@@ -112,6 +122,8 @@
       "sha256": "8d524e259443cb85d793ba0a6d266f626becb1626f7d6ec024c1e12bfe981465",
       "pages": "421-486",
       "pageCount": 66,
+      "reader": "surya-0.17.1",
+      "root": ".cache/ocr/out",
       "out": ".cache/ocr/out/fr-plays/les-fourberies-de-scapin",
       "type": "roman",
       "witness": [
@@ -131,6 +143,8 @@
       "sha256": "8d524e259443cb85d793ba0a6d266f626becb1626f7d6ec024c1e12bfe981465",
       "pages": "515-591",
       "pageCount": 77,
+      "reader": "surya-0.17.1",
+      "root": ".cache/ocr/out",
       "out": ".cache/ocr/out/fr-plays/les-femmes-savantes",
       "type": "roman",
       "witness": [
@@ -150,6 +164,8 @@
       "sha256": "724bc58f35680fe074a607000241454a382d7293a0c4e70a1145a9b01c6daf6a",
       "pages": "353-438",
       "pageCount": 86,
+      "reader": "surya-0.17.1",
+      "root": ".cache/ocr/out",
       "out": ".cache/ocr/out/fr-plays/le-jeu-de-l-amour-et-du-hasard",
       "type": "roman",
       "witness": [
@@ -169,7 +185,9 @@
       "sha256": "1386c8e9f2f6f69b0446c4c831c90c7a1387eddc71a6d3214afa56a7c53941ad",
       "pages": "114-401",
       "pageCount": 288,
-      "out": ".cache/ocr/out/fr-plays/le-mariage-de-figaro",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-plays/le-mariage-de-figaro",
       "type": "roman",
       "witness": [
         "Gutenberg #20577 (a copy of the 1785 Ruault edition this volume reprints)",
@@ -188,6 +206,8 @@
       "sha256": "5b6ef5bcbad4aac76f6ff18a7704b04580c73ae096acd6abe8adefc75820bd03",
       "pages": "91-254",
       "pageCount": 164,
+      "reader": "surya-0.17.1",
+      "root": ".cache/ocr/out",
       "out": ".cache/ocr/out/fr-plays/le-barbier-de-seville",
       "type": "roman",
       "witness": [
@@ -207,7 +227,9 @@
       "sha256": "86b8ac7770e3b4c4b38f3551b43c534cd49b1c72a869301788df37eb456fd8c9",
       "pages": "9-288",
       "pageCount": 280,
-      "out": ".cache/ocr/out/fr-plays/la-puce-a-l-oreille",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-plays/la-puce-a-l-oreille",
       "type": "roman",
       "witness": [
         "fr.wikisource 'La Puce à l’oreille' (rev 13577407; Feydeau - La Puce à l’oreille, 1910.djvu/9–288), the transcription of this printing that was left out",
@@ -226,7 +248,9 @@
       "sha256": "bf2a96fbadb86143300999f6ebf3a9318ded7da57f880f61c3d838ac3f83fb0c",
       "pages": "13-256",
       "pageCount": 244,
-      "out": ".cache/ocr/out/fr-plays/un-fil-a-la-patte",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-plays/un-fil-a-la-patte",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Un fil à la patte' (rev 16167370; Feydeau - Un fil à la patte, 1903.djvu/13–256), the transcription of this printing that was left out",
@@ -253,7 +277,9 @@
         "--ppi",
         "600"
       ],
-      "out": ".cache/ocr/out/fr-kids/contes-de-ma-mere-l-oye",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-kids/contes-de-ma-mere-l-oye",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Histoires ou Contes du temps passé (1697)/Original' (rev 13123598; the same DjVu, pp. 5–239), the transcription of this printing that was left out"
@@ -271,6 +297,8 @@
       "sha256": "03e06d044568485ed6f5cb55f53d4b6f6ed580c8bffdb2d5b9f262dd4cac7782",
       "pages": "11-256",
       "pageCount": 246,
+      "reader": "surya-0.17.1",
+      "root": ".cache/ocr/out",
       "out": ".cache/ocr/out/fr-kids/les-malheurs-de-sophie",
       "type": "roman",
       "witness": [
@@ -291,7 +319,9 @@
       "sha256": "d2fecf316ffe2b8609cb743c8cb25350a19e7c677294d4b5e39237db240108c2",
       "pages": "21,23-46,49-52,55-82,85-88,91-92,95-96,99-100,103-124,127-132,135-204,207-216,219-220,223-226,229-230,233-272,275-284,287-292,295-296,299-304,307-310,313-314,317-336",
       "pageCount": 273,
-      "out": ".cache/ocr/out/fr-kids/les-petites-filles-modeles",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-kids/les-petites-filles-modeles",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Petites Filles modèles' (rev 9860915; Hachette 1918, Gallica bpt6k65974f), the transcription that was left out, of another printing (for its words)",
@@ -308,7 +338,7 @@
       "printing": "Comtesse de Ségur, Mémoires d'un âne, ill. Castelli, Paris, Hachette, 1894 (BnF copy, Gallica bpt6k64155q)",
       "scan": "https://commons.wikimedia.org/wiki/File:Ségur_-_Mémoires_d’un_âne.djvu",
       "source": ".cache/ocr/dl/fr-kids/segur-memoires-d-un-ane-1894",
-      "sha256": null,
+      "sha256": "f05b209c9dd01898291f42d139d6bb083c8bf84b11ff2048ab290959bdb3854b",
       "fetch": {
         "commons": "Ségur - Mémoires d’un âne.djvu",
         "pages": "6-384"
@@ -319,7 +349,9 @@
         "--ppi",
         "400"
       ],
-      "out": ".cache/ocr/out/fr-kids/memoires-d-un-ane",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-kids/memoires-d-un-ane",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Mémoires d’un âne' (rev 9860932; the same DjVu, pp. 7–382), the transcription of this printing that was left out",
@@ -347,7 +379,9 @@
         "--ppi",
         "400"
       ],
-      "out": ".cache/ocr/out/fr-kids/la-belle-et-la-bete",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-kids/la-belle-et-la-bete",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Contes moraux pour l’instruction de la jeunesse/La Belle et la Bête' (rev 13172823; the same DjVu, pp. 5–36), the transcription of this printing that was left out"
@@ -362,7 +396,7 @@
       "printing": "George Sand, La Mare au diable, ill. Rudaux, Paris, Quantin, 1889 (BnF copy, Gallica bpt6k103320m)",
       "scan": "https://commons.wikimedia.org/wiki/File:Sand_-_La_Mare_au_Diable.djvu",
       "source": ".cache/ocr/dl/fr-novels/sand-mare-au-diable-1889",
-      "sha256": null,
+      "sha256": "57a094108ca7a6fb366b42af1cdb1bba505bcb9c40d785418951eea884a654be",
       "fetch": {
         "commons": "Sand - La Mare au Diable.djvu",
         "pages": "1-214"
@@ -373,7 +407,9 @@
         "--ppi",
         "400"
       ],
-      "out": ".cache/ocr/out/fr-novels/la-mare-au-diable",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/la-mare-au-diable",
       "type": "roman",
       "witness": [
         "fr.wikisource 'La Mare au diable' (rev 14207338; the same DjVu, pp. 6–209), the transcription of this printing that was left out",
@@ -392,7 +428,9 @@
       "sha256": "d724511bf38ad476274b97cce9804d06b48968444ce560f8f3e52131f1781018",
       "pages": "10-304",
       "pageCount": 295,
-      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-1",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/les-liaisons-dangereuses-1",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 1.djvu, the same Google copy), the transcription of this printing that was left out",
@@ -412,7 +450,9 @@
       "sha256": "82853624c6db9fb6e6408d8971478b2e4b1d5a07b75159a7b3a6e168ec9701e4",
       "pages": "13-128",
       "pageCount": 116,
-      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-2a",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/les-liaisons-dangereuses-2a",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 2.djvu, made from this scan), the transcription of this printing that was left out",
@@ -432,7 +472,9 @@
       "sha256": "82853624c6db9fb6e6408d8971478b2e4b1d5a07b75159a7b3a6e168ec9701e4",
       "pages": "145-152",
       "pageCount": 8,
-      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-2b",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/les-liaisons-dangereuses-2b",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 2.djvu, made from this scan), the transcription of this printing that was left out",
@@ -452,7 +494,9 @@
       "sha256": "82853624c6db9fb6e6408d8971478b2e4b1d5a07b75159a7b3a6e168ec9701e4",
       "pages": "137-144",
       "pageCount": 8,
-      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-2c",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/les-liaisons-dangereuses-2c",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 2.djvu, made from this scan), the transcription of this printing that was left out",
@@ -472,7 +516,9 @@
       "sha256": "82853624c6db9fb6e6408d8971478b2e4b1d5a07b75159a7b3a6e168ec9701e4",
       "pages": "129-136",
       "pageCount": 8,
-      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-2d",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/les-liaisons-dangereuses-2d",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 2.djvu, made from this scan), the transcription of this printing that was left out",
@@ -492,7 +538,9 @@
       "sha256": "82853624c6db9fb6e6408d8971478b2e4b1d5a07b75159a7b3a6e168ec9701e4",
       "pages": "153-299",
       "pageCount": 147,
-      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-2e",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/les-liaisons-dangereuses-2e",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 2.djvu, made from this scan), the transcription of this printing that was left out",
@@ -512,7 +560,9 @@
       "sha256": "7c63f8dadc7d8875271ccc4fd6ad6d74cc101e164150f45320aa6bd8d050707e",
       "pages": "12-516",
       "pageCount": 505,
-      "out": ".cache/ocr/out/fr-novels/le-rouge-et-le-noir",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/le-rouge-et-le-noir",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Le Rouge et le Noir' (rev 14128714; Le Rouge et le Noir.djvu, made from this scan), the transcription of this printing that was left out",
@@ -531,7 +581,9 @@
       "sha256": "b133f00f8d8984ae0744bf167f64ee6649086e35893a3bea8f6ffe3e92b9a63a",
       "pages": "19-364",
       "pageCount": 346,
-      "out": ".cache/ocr/out/fr-novels/quatrevingt-treize",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/quatrevingt-treize",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Quatrevingt-treize' (rev 14073028; Hugo - Œuvres complètes, Impr. nat., Roman, tome IX.djvu/19–364, made from this scan), the transcription of this printing that was left out",
@@ -551,7 +603,9 @@
       "sha256": "0789899c5324055aab61175c655933843143f92ee621417933ddb042ff703c59",
       "pages": "14-358",
       "pageCount": 345,
-      "out": ".cache/ocr/out/fr-novels/une-vie",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/une-vie",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Une vie' (rev 15968330; Ollendorff 1901, Gallica bpt6k103113s), the transcription that was left out, of another printing (for its words)",
@@ -571,7 +625,9 @@
       "sha256": "1b6b40fb714e91fa9ceecb7cc9a476876d1a12647f7a9f8d3fcdb5ef959043ca",
       "pages": "9-326",
       "pageCount": 318,
-      "out": ".cache/ocr/out/fr-novels/les-filles-du-feu",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/les-filles-du-feu",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Filles du feu' (rev 14366993; Nerval - Les Filles du feu.djvu/9–318, made from this scan; Les Chimères, pp. 319–326, are not transcribed), the transcription of this printing that was left out",
@@ -590,7 +646,9 @@
       "sha256": "7a450e79d7380be44939b00a9b98f40a8b3b266c743a6dcf5c56251fb83b065f",
       "pages": "13-86",
       "pageCount": 74,
-      "out": ".cache/ocr/out/fr-novels/aurelia",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/aurelia",
       "type": "roman",
       "witness": [
         "Gutenberg #55554 (a transcription of this edition)",
@@ -607,7 +665,7 @@
       "printing": "Maurice Leblanc, L'Aiguille creuse, Paris, Pierre Lafitte, 1912 (HathiTrust copy)",
       "scan": "https://commons.wikimedia.org/wiki/File:Leblanc_-_L’Aiguille_creuse,_1912.djvu",
       "source": ".cache/ocr/dl/fr-novels/leblanc-aiguille-creuse-1912",
-      "sha256": null,
+      "sha256": "5be343352eb7bbbe28700af7379c83db710ce23434cdfe0f1e568d8a8bd7215a",
       "fetch": {
         "commons": "Leblanc - L’Aiguille creuse, 1912.djvu",
         "pages": "1-358"
@@ -618,7 +676,9 @@
         "--ppi",
         "400"
       ],
-      "out": ".cache/ocr/out/fr-novels/l-aiguille-creuse",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/l-aiguille-creuse",
       "type": "roman",
       "witness": [
         "fr.wikisource 'L’Aiguille creuse' (rev 13795726; the same DjVu, pp. 15–358), the transcription of this printing that was left out"
@@ -633,7 +693,7 @@
       "printing": "Émile Gaboriau, L'Affaire Lerouge, Paris, E. Dentu, 1870 (Gallica copy)",
       "scan": "https://commons.wikimedia.org/wiki/File:Gaboriau_-_L’Affaire_Lerouge.djvu",
       "source": ".cache/ocr/dl/fr-novels/gaboriau-affaire-lerouge-1870",
-      "sha256": null,
+      "sha256": "b92a56a6c3d554fd97a2da474d194faf5fa6c33221cd6f0023932502f2af9bb0",
       "fetch": {
         "commons": "Gaboriau - L’Affaire Lerouge.djvu",
         "pages": "4-587"
@@ -644,7 +704,9 @@
         "--ppi",
         "400"
       ],
-      "out": ".cache/ocr/out/fr-novels/l-affaire-lerouge",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/l-affaire-lerouge",
       "type": "roman",
       "witness": [
         "fr.wikisource 'L’Affaire Lerouge' (rev 14272627; the same DjVu, pp. 4–587), the transcription of this printing that was left out",
@@ -664,7 +726,9 @@
       "sha256": "4f14fcc961657349f56288c58bb0e96e870d8f49a26abd9400514a7dd7381d87",
       "pages": "8-386",
       "pageCount": 379,
-      "out": ".cache/ocr/out/fr-novels/le-feu",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/le-feu",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Le Feu (Barbusse)' (rev 16287975; the 1916 first edition, Gallica bpt6k65983d), the transcription that was left out, of another printing (for its words)",
@@ -684,7 +748,9 @@
       "sha256": "75fe8f9d2033e2f51d3b33e2b33bcd05f31f1f7ff573be338f4e3f7110cd7d42",
       "pages": "9-622",
       "pageCount": 614,
-      "out": ".cache/ocr/out/fr-novels/les-enfants-du-capitaine-grant",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/les-enfants-du-capitaine-grant",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Enfants du capitaine Grant' (rev 13466420; Verne - Les Enfants du capitaine Grant.djvu, made from this scan, with printed pp. 297–304, which the scan lacks, put in from another copy as its pp. 305–312, so that from there its pages run eight ahead of the PDF's), the transcription of this printing that was left out",
@@ -701,7 +767,7 @@
       "printing": "Jules Verne, Les Enfants du capitaine Grant, Paris, J. Hetzel, [1868]: printed pp. 297–304 (Gallica btv1b8600254s, as the Commons DjVu of the Toronto copy holds them)",
       "scan": "https://commons.wikimedia.org/wiki/File:Verne_-_Les_Enfants_du_capitaine_Grant.djvu",
       "source": ".cache/ocr/dl/fr-novels/verne-capitaine-grant-297-304",
-      "sha256": null,
+      "sha256": "b6947d7e0bd248eac71e23f3f86d29120fb83a1c9e36d2ea37123076673700a8",
       "fetch": {
         "commons": "Verne - Les Enfants du capitaine Grant.djvu",
         "pages": "305-312"
@@ -712,7 +778,9 @@
         "--ppi",
         "400"
       ],
-      "out": ".cache/ocr/out/fr-novels/les-enfants-du-capitaine-grant-297-304",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/les-enfants-du-capitaine-grant-297-304",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Enfants du capitaine Grant' (rev 13466420; the same DjVu, pp. 305–312, validated)"
@@ -738,7 +806,9 @@
         "--ppi",
         "400"
       ],
-      "out": ".cache/ocr/out/fr-novels/les-caves-du-vatican",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/les-caves-du-vatican",
       "type": "roman",
       "witness": [
         "Gutenberg #6739 (printing not named)"
@@ -756,7 +826,9 @@
       "sha256": "9dfbeb021358aaa147ad01ee489c077a41579bc26cadc98d5c4f776de66f1a67",
       "pages": "11-315",
       "pageCount": 305,
-      "out": ".cache/ocr/out/fr-novels/la-confession-d-un-enfant-du-siecle",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-novels/la-confession-d-un-enfant-du-siecle",
       "type": "roman",
       "witness": [
         "fr.wikisource's transcription of this printing (Musset - La Confession d’un enfant du siècle, 1840.djvu, a Google copy, a quarter proofread)",
@@ -776,7 +848,9 @@
       "sha256": "7b5fd72d4e82c9ae05bd1857afc58011b7a43e43988abce16666c3520788a759",
       "pages": "329-427",
       "pageCount": 99,
-      "out": ".cache/ocr/out/fr-nonfiction/pensees-1",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/pensees-1",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Pensées (Pascal, éd. Brunschvicg)' (rev 15966846; Œuvres de Blaise Pascal, XII.djvu, made from this scan), the transcription of this printing that was left out",
@@ -795,7 +869,9 @@
       "sha256": "949db229ca74d87434a6112078c200e4ddc8aa6f162b91b0fce2275b7b81560b",
       "pages": "17-176,191-457",
       "pageCount": 427,
-      "out": ".cache/ocr/out/fr-nonfiction/pensees-2",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/pensees-2",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Pensées (Pascal, éd. Brunschvicg)' (rev 15966846; Œuvres de Blaise Pascal, XIII.djvu, made from this scan), the transcription of this printing that was left out",
@@ -814,7 +890,9 @@
       "sha256": "fd8470f2d04b66160b713c9fd2f511789e83e1365341c3ccf441825fdc024e03",
       "pages": "17-308,317-421",
       "pageCount": 397,
-      "out": ".cache/ocr/out/fr-nonfiction/pensees-3",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/pensees-3",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Pensées (Pascal, éd. Brunschvicg)' (rev 15966846; Œuvres de Blaise Pascal, XIV.djvu, made from this scan), the transcription of this printing that was left out",
@@ -841,7 +919,9 @@
         "--ppi",
         "400"
       ],
-      "out": ".cache/ocr/out/fr-nonfiction/du-contrat-social",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/du-contrat-social",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Du contrat social/Édition 1762' (rev 13175491; the same DjVu: Livre I, ch. 1 at p. 13, printed p. 1), the transcription of this printing that was left out"
@@ -859,7 +939,9 @@
       "sha256": "faa738561ae10f5b8f29f2b61798d27e03cbe479a8949783d9667d73847aea5f",
       "pages": "45-218,221-222",
       "pageCount": 176,
-      "out": ".cache/ocr/out/fr-nonfiction/le-neveu-de-rameau",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/le-neveu-de-rameau",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/leneveuderameau00monvgoog_djvu.txt (it skips about a third of the pages)",
@@ -887,7 +969,9 @@
         "--ppi",
         "400"
       ],
-      "out": ".cache/ocr/out/fr-nonfiction/la-sainte-bible-segond",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/la-sainte-bible-segond",
       "type": "roman",
       "witness": [
         "eBible fraLSG USFM (.cache/web/fr/ebible/fraLSG_usfm.zip), the text that was left out",
@@ -906,7 +990,9 @@
       "sha256": "a5c755b5a9a09ffe84d8c39fd8d10ba917b7be3f29f29425105b3efb4163c799",
       "pages": "9-327",
       "pageCount": 319,
-      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-1",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/souvenirs-entomologiques-1",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, première série, 1916.djvu, made from this scan; its text is that of the definitive edition), the transcription of this printing that was left out",
@@ -925,7 +1011,9 @@
       "sha256": "c46804c43c281faf109f146bb83617a16ce77265b76c41f1f798e48f61c67e5f",
       "pages": "9-361",
       "pageCount": 353,
-      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-2",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/souvenirs-entomologiques-2",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, deuxième série, 1894.pdf, made from this scan, pp. 13–361), the transcription of this printing that was left out",
@@ -944,7 +1032,9 @@
       "sha256": "ff50fa7535b56bcce7da419e916b9aa40db645ee8313ce2fba5b4f9d6efbfb00",
       "pages": "11-444",
       "pageCount": 434,
-      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-3",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/souvenirs-entomologiques-3",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, troisième série, 1890.pdf, made from this scan), the transcription of this printing that was left out",
@@ -963,7 +1053,9 @@
       "sha256": "34bfa583eb8f810e84e6371b595d7ef4d631114d52bfc6c02167de8501d36643",
       "pages": "9-335",
       "pageCount": 327,
-      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-4",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/souvenirs-entomologiques-4",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, quatrième série, 1891 (IA souvenirsentomol04fabr).pdf, made from this scan), the transcription of this printing that was left out",
@@ -982,7 +1074,9 @@
       "sha256": "64753f7443b606f78adbf223262fd8cd0ecdb0e3a49a86ead6def20a6a5c9f36",
       "pages": "11-365",
       "pageCount": 355,
-      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-5",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/souvenirs-entomologiques-5",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, cinquième série, 1897 (IA souvenirsentomol05fabr).pdf, made from this scan), the transcription of this printing that was left out",
@@ -1001,7 +1095,9 @@
       "sha256": "b97096bf816a4a6991a362b29239a88527adf8e9224640ce8b97387e76d8c08f",
       "pages": "11-428",
       "pageCount": 418,
-      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-6",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/souvenirs-entomologiques-6",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, sixième série, 1897 (IA souvenirsentomol06fabr).djvu, made from this scan), the transcription of this printing that was left out",
@@ -1020,7 +1116,9 @@
       "sha256": "5c3b7dc4d0dd5e0c1253c108b46b66d2f1f7179fc21e8acef8eb4950f8e1879a",
       "pages": "11-404",
       "pageCount": 394,
-      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-7",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/souvenirs-entomologiques-7",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques edition7 Serie 7.djvu, made from this scan), the transcription of this printing that was left out",
@@ -1039,7 +1137,9 @@
       "sha256": "8ba3aa71773d7a8312c6989fa02cabdf19dc68d8511139e98ad4280dd2e58b8c",
       "pages": "11-388",
       "pageCount": 378,
-      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-8",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/souvenirs-entomologiques-8",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques edition7 Serie 8.djvu, made from this scan), the transcription of this printing that was left out",
@@ -1058,7 +1158,9 @@
       "sha256": "56b96989cd72ca024adeccf42462d24dff94627eb7223fce86dc92178a99838a",
       "pages": "11-380",
       "pageCount": 370,
-      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-9",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/souvenirs-entomologiques-9",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques edition7 Serie 9.djvu, made from this scan), the transcription of this printing that was left out",
@@ -1077,7 +1179,9 @@
       "sha256": "961e5f54c4b3c6e6ff3f896a234198257bd8538f23c0d2a57a9606e0c016d927",
       "pages": "11-360",
       "pageCount": 350,
-      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-10",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/souvenirs-entomologiques-10",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques edition7 Serie 10.djvu, made from this scan), the transcription of this printing that was left out",
@@ -1096,7 +1200,9 @@
       "sha256": "82a5e000054d29c6cc319c3f31898cb969288075908f8804af8eaa5a8f72306c",
       "pages": "21-404",
       "pageCount": 384,
-      "out": ".cache/ocr/out/fr-nonfiction/gargantua-et-pantagruel-1",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/gargantua-et-pantagruel-1",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Œuvres de François Rabelais (Éditions Marty-Laveaux)' (rev 16020439; Rabelais marty-laveaux 01.djvu, made from this scan), the transcription of this printing that was left out",
@@ -1115,7 +1221,9 @@
       "sha256": "3de22f3f7e957b07aaf491ab049caf3cc051c244956ab41af0ee8239ed82adb1",
       "pages": "9-10,13-518",
       "pageCount": 508,
-      "out": ".cache/ocr/out/fr-nonfiction/gargantua-et-pantagruel-2",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/gargantua-et-pantagruel-2",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Œuvres de François Rabelais (Éditions Marty-Laveaux)' (rev 16020439; Rabelais marty-laveaux 02.djvu, made from this scan), the transcription of this printing that was left out",
@@ -1134,7 +1242,9 @@
       "sha256": "11df9fe731986e28f08e22d46f37c65382da32e1c2173a4fe886add0f4743fbc",
       "pages": "9-188",
       "pageCount": 180,
-      "out": ".cache/ocr/out/fr-nonfiction/gargantua-et-pantagruel-3",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/gargantua-et-pantagruel-3",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Les Œuvres de François Rabelais (Éditions Marty-Laveaux)' (rev 16020439; Rabelais marty-laveaux 03.djvu, made from this scan), the transcription of this printing that was left out",
@@ -1153,7 +1263,9 @@
       "sha256": "71aed05c5c92bef5d69c5da352681c51dfd2c2f4e67d5bf915454a12818d9652",
       "pages": "75-322,325-788,791-797",
       "pageCount": 719,
-      "out": ".cache/ocr/out/fr-nonfiction/discours-de-danton",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/discours-de-danton",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/discoursdedanton00dantuoft_djvu.txt",
@@ -1172,7 +1284,9 @@
       "sha256": "c0cb89b4348d74cbe94f7d721bebaf0f9fe961f8480dc517fa36305dcbfd56aa",
       "pages": "90-590",
       "pageCount": 501,
-      "out": ".cache/ocr/out/fr-nonfiction/discours-de-mirabeau-1",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/discours-de-mirabeau-1",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/discoursetopini01bartgoog_djvu.txt"
@@ -1190,7 +1304,9 @@
       "sha256": "ccc435ef14cd3e30bb26c8e756a880f26d0a5a0e9d492641bd77c0d90e68ad27",
       "pages": "9-576",
       "pageCount": 568,
-      "out": ".cache/ocr/out/fr-nonfiction/discours-de-mirabeau-2",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/discours-de-mirabeau-2",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/bub_gb_j8umihhfNswC_djvu.txt"
@@ -1208,7 +1324,9 @@
       "sha256": "6a31a45b2f1317797f9011559a485ee33e7f91826e04f0f6399d64d582fbdbcd",
       "pages": "11-546",
       "pageCount": 536,
-      "out": ".cache/ocr/out/fr-nonfiction/discours-de-mirabeau-3",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/fr-nonfiction/discours-de-mirabeau-3",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/discoursetopini00bartgoog_djvu.txt",
@@ -1231,7 +1349,14 @@
         "--ppi",
         "225"
       ],
-      "out": ".cache/ocr/out/de/briefe-an-einen-jungen-dichter",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de/briefe-an-einen-jungen-dichter",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de/briefe-an-einen-jungen-dichter"
+      },
       "type": "roman",
       "witness": [
         "no transcription of a printing exists, and the scan has no text layer: a Tesseract 5.4 (deu) reading of the same pages (.cache/ocr/tesseract)"
@@ -1249,7 +1374,14 @@
       "sha256": "53428497f81307b77800648c4646f36d9ce8b30ff7e72b668b3ffdb11a2b2823",
       "pages": "11-134",
       "pageCount": 124,
-      "out": ".cache/ocr/out/de/ecce-homo",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de/ecce-homo",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de/ecce-homo"
+      },
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/de/eccehomo00niet_0_djvu.txt"
@@ -1267,7 +1399,14 @@
       "sha256": "0343472f8f7f14cdf75c2951cd66da2d4b78712e9ba37f505fc39ac218f89c11",
       "pages": "11-462",
       "pageCount": 452,
-      "out": ".cache/ocr/out/de/der-weg-ins-freie",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de/der-weg-ins-freie",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de/der-weg-ins-freie"
+      },
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/de/gesammeltewerkee0003arth_djvu.txt",
@@ -1287,7 +1426,14 @@
       "sha256": "793d95c9f9155141425260502067100a756128c0ae7aaf139621635660d848e4",
       "pages": "3,5-11,13-435",
       "pageCount": 431,
-      "out": ".cache/ocr/out/de/die-traumdeutung",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de/die-traumdeutung",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de/die-traumdeutung"
+      },
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/de/freud1930traumdeutung8_djvu.txt",
@@ -1306,7 +1452,14 @@
       "sha256": "ef088db695a279ccf9d7f28c5b0ec134e45f7c877f02ed582dfced98f086ffca",
       "pages": "5-8,10-270",
       "pageCount": 265,
-      "out": ".cache/ocr/out/de/jenseits-von-gut-und-boese",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de/jenseits-von-gut-und-boese",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de/jenseits-von-gut-und-boese"
+      },
       "type": "roman",
       "witness": [
         "Gutenberg #7204 (the 1886 text by way of Projekt Gutenberg-DE, the text left unshipped without a collation)",
@@ -1325,7 +1478,14 @@
       "sha256": "7bcf6b1a3957f3ce0830a292ca58608c722c34eefb9678c513bbdf97f4f23fed",
       "pages": "6-90",
       "pageCount": 85,
-      "out": ".cache/ocr/out/de/ueber-die-spezielle-und-die-allgemeine-relativitaetstheorie",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de/ueber-die-spezielle-und-die-allgemeine-relativitaetstheorie",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de/ueber-die-spezielle-und-die-allgemeine-relativitaetstheorie"
+      },
       "type": "roman",
       "witness": [
         "Gutenberg #77850 (the 1917 first edition, Distributed Proofreaders: the text the 1920 one enlarges)",
@@ -1344,7 +1504,14 @@
       "sha256": "67fdb557a5929d271ca923b47a73ed4171e05ac6d444945e3ac2aaa680a5f4d3",
       "pages": "27-216",
       "pageCount": 190,
-      "out": ".cache/ocr/out/de/die-protestantische-ethik",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de/die-protestantische-ethik",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de/die-protestantische-ethik"
+      },
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/de/in.ernet.dli.2015.358182_djvu.txt (with its _djvu.xml, by page)"
@@ -1362,7 +1529,14 @@
       "sha256": "774d86b4bbc3f02584c33516c4d1dce825c71448836190d5cfd1ef2f0b1af794",
       "pages": "11-759",
       "pageCount": 749,
-      "out": ".cache/ocr/out/de/die-welt-als-wille-und-vorstellung-1",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de/die-welt-als-wille-und-vorstellung-1",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de/die-welt-als-wille-und-vorstellung-1"
+      },
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/de/dieweltalswilleu00scho_djvu.txt"
@@ -1380,7 +1554,14 @@
       "sha256": "29c39e2e056330f64441e7250d77a5cdccede07a33b0b7ff3588ac29b3624c51",
       "pages": "13-74,77-847",
       "pageCount": 833,
-      "out": ".cache/ocr/out/de/die-welt-als-wille-und-vorstellung-2",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de/die-welt-als-wille-und-vorstellung-2",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de/die-welt-als-wille-und-vorstellung-2"
+      },
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/de/dieweltalswilleu02scho_djvu.txt"
@@ -1398,7 +1579,14 @@
       "sha256": "761e08d7a829c58e34da0f816ceb248dee5dd17af6f4d4480b520a8c4c4e1591",
       "pages": "9,11,13-717,720-994",
       "pageCount": 982,
-      "out": ".cache/ocr/out/de/witiko",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de/witiko",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de/witiko"
+      },
       "type": "roman",
       "witness": [
         "TextGrid textgrid:vs2k.0 (keyed from this printing, the text that was left out)",
@@ -1417,7 +1605,9 @@
       "sha256": "cf1596d6ea53f4c5889ba9cf67eaa4f5ebca2ee20842bf2690f55345b3b13842",
       "pages": "11-482",
       "pageCount": 472,
-      "out": ".cache/ocr/out/attempts/correspondance-de-flaubert-pilot",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/correspondance-de-flaubert-pilot",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Correspondance de Gustave Flaubert/Tome 2' (Flaubert Édition Conard Correspondance 2.djvu, Gallica's copy of this printing), the transcription of this printing that was left out",
@@ -1436,7 +1626,14 @@
       "sha256": "c5ab1085a60082d3c9aaf7f112c7c09caa1bd9622f5c7370710fe568bfbcf928",
       "pages": "13-15,19-252",
       "pageCount": 237,
-      "out": ".cache/ocr/out/attempts/roemische-geschichte-pilot",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/roemische-geschichte-pilot",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/attempts/roemische-geschichte-pilot"
+      },
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/rmischegeschic01mommuoft_djvu.txt",
@@ -1455,7 +1652,14 @@
       "sha256": "983b8616eb3f424f03850254a4c2ff36266b8abf2577848688b2c67aeb5a1d7b",
       "pages": "5-826",
       "pageCount": 822,
-      "out": ".cache/ocr/out/attempts/das-kapital",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/das-kapital",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/attempts/das-kapital"
+      },
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/bub_gb_xCMpAAAAYAAJ_djvu.txt",
@@ -1474,7 +1678,14 @@
       "sha256": "6bcb3df5a20a71bed806fa63ac36b8a1b41cff2cb8376153a046c7d66639bed1",
       "pages": "65-440",
       "pageCount": 376,
-      "out": ".cache/ocr/out/attempts/parzival",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/parzival",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/attempts/parzival"
+      },
       "type": "roman",
       "witness": [
         "the Oxford Text Archive keying of this edition, as hs-augsburg.de shows it (germanica/Chronologie/13Jh/Wolfram/wol_pa00.html; for flagging only)",
@@ -1493,7 +1704,14 @@
       "sha256": "181818de7fce18e9a7f781f83f167eebfcb44de8df43a54f755b00bb4eaa5ef7",
       "pages": "78-348",
       "pageCount": 271,
-      "out": ".cache/ocr/out/attempts/tristan",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/tristan",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/attempts/tristan"
+      },
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/gottfriedvonstr01marogoog_djvu.txt"
@@ -1511,7 +1729,14 @@
       "sha256": "0da73b95aa0535cf43fb4747d5615beb8dbaa25c2ad70987aa1d37aa4757829c",
       "pages": "31-367",
       "pageCount": 337,
-      "out": ".cache/ocr/out/attempts/kudrun",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/kudrun",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/attempts/kudrun"
+      },
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/kudrun0000unse_t5z0_djvu.txt"
@@ -1529,7 +1754,9 @@
       "sha256": "ae29415258d6ec4768994dfe9d0e832d8c3073698688684bfe1d05cf4515abb2",
       "pages": "9-109",
       "pageCount": 101,
-      "out": ".cache/ocr/out/attempts/perceval",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/perceval",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/crestiensvontroyescontesdelgraa_djvu.txt"
@@ -1547,7 +1774,9 @@
       "sha256": "13f99f5031663f5491efac65e3033d80d36131dc6c3322c23a144706d9e4c5d2",
       "pages": "75-259",
       "pageCount": 185,
-      "out": ".cache/ocr/out/attempts/yvain",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/yvain",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/KristianVTroyesYvainFoerster4ed_djvu.txt"
@@ -1565,7 +1794,9 @@
       "sha256": "eed7e44d2f4cc1c86c31c7b1154507df780794e660b29a352a2229c577ec3728",
       "pages": "11-302",
       "pageCount": 292,
-      "out": ".cache/ocr/out/attempts/le-roman-de-la-rose-2",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/le-roman-de-la-rose-2",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/romandelarose02guiluoft_djvu.txt",
@@ -1584,7 +1815,9 @@
       "sha256": "a06a4ac925c78e31b774aa20a038207f25c8592eb0f389156cf7bd234f8e2cb2",
       "pages": "11-274",
       "pageCount": 264,
-      "out": ".cache/ocr/out/attempts/le-roman-de-la-rose-3",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/le-roman-de-la-rose-3",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/romandelarose03guiluoft_djvu.txt",
@@ -1603,7 +1836,9 @@
       "sha256": "1e2f50a281eed54a2614cfbcdc43e5122cd88d514fd70eb5ed79db33329b52b1",
       "pages": "11-280",
       "pageCount": 270,
-      "out": ".cache/ocr/out/attempts/le-roman-de-la-rose-4",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/le-roman-de-la-rose-4",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/romandelarose04guiluoft_djvu.txt",
@@ -1622,7 +1857,9 @@
       "sha256": "454121e1dc4845002c318e267890f6de292ef8c5751f0c0064c18921619fd968",
       "pages": "8-104",
       "pageCount": 97,
-      "out": ".cache/ocr/out/attempts/le-roman-de-la-rose-5",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/le-roman-de-la-rose-5",
       "type": "roman",
       "witness": [
         "the PDF's own text layer (Gallica's OCR)",
@@ -1641,7 +1878,9 @@
       "sha256": "1763a81a944ab5da1fb2d8373a3f24dc9925d907bdf5020536213056297000cd",
       "pages": "44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,96,98,100,102,104,106,108,110,112,114,116,118,120,122,124,126,128,130,132,134,136,138,140,142,144,146,148,150,152,154,156,158,160,162,164,166,168,170,172,174,176,178,180,182,184,186,188,190,192,194,196,198,200,202,204,206,208,210,212,214,216,218,220,222,224,226,228,230,232,234,236,238,240,242,244,246,248,250,252,254,256,258,260,262,264,266,268,270,272,274,276,278,280,282,284,286,288,290,292,294,296,298,300,302,304,306,308,310,312,314,316,318,320,322,324,326,328,330,332,334,336,338,340,342",
       "pageCount": 150,
-      "out": ".cache/ocr/out/attempts/la-conquete-de-constantinople",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/la-conquete-de-constantinople",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/conqutedeconst00villuoft_djvu.txt",
@@ -1660,7 +1899,9 @@
       "sha256": "fd5ddbcdc5599b798c78e5bb76fdb746de9cea6489fa4e66b719b099b542ef96",
       "pages": "45-130,133-444,447-459",
       "pageCount": 411,
-      "out": ".cache/ocr/out/attempts/histoire-de-saint-louis",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/histoire-de-saint-louis",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/jeansiredejoinv00join_djvu.txt",
@@ -1679,7 +1920,9 @@
       "sha256": "f0e1f777320d69ecbfd624e1b09a50561f753702707bf02a73ec0d654bda2a06",
       "pages": "124-190,193-449",
       "pageCount": 324,
-      "out": ".cache/ocr/out/attempts/journal-de-voyage-en-italie-1",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/journal-de-voyage-en-italie-1",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Journal du voyage de Montaigne' (rev 16337023; Montaigne - Journal du Voyage en Italie, 1774, vol1.djvu, made from this scan, partly proofread), the transcription of this printing that was left out",
@@ -1698,7 +1941,9 @@
       "sha256": "ca5ed320e2adf17cc11ec9c1b4132ae1b4a2e53523f73847ff2ffd5b2c9e1be2",
       "pages": "10-608",
       "pageCount": 599,
-      "out": ".cache/ocr/out/attempts/journal-de-voyage-en-italie-2",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/journal-de-voyage-en-italie-2",
       "type": "roman",
       "witness": [
         "fr.wikisource 'Journal du voyage de Montaigne' (rev 16337023; Montaigne - Journal du Voyage en Italie, 1775, vol2.djvu, made from this scan, mostly unproofread), the transcription of this printing that was left out",
@@ -1717,7 +1962,9 @@
       "sha256": "e748d1e834a4ce4d2fff91a4d940c0eb41291b3f157e79d86f6ae9fec665a997",
       "pages": "9-128",
       "pageCount": 120,
-      "out": ".cache/ocr/out/attempts/memoires-saint-simon-pilot",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/memoires-saint-simon-pilot",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/memoirescomplet06sain_djvu.txt",
@@ -1736,7 +1983,9 @@
       "sha256": "49abff8a44c27e6e5538a906733c19ede166edd1080ad23ef15baa524a83d4c6",
       "pages": "11-58,61-82,85-100,103-282,285-330,333-342,345-398",
       "pageCount": 376,
-      "out": ".cache/ocr/out/attempts/voyage-autour-du-monde-1",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/voyage-autour-du-monde-1",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/voyageautourdumo01boug_0_djvu.txt",
@@ -1755,7 +2004,9 @@
       "sha256": "822d35a0d534ab47d938459db0278f7073f7943220978e1be1541aad1db349ea",
       "pages": "11-18,21-32,35-102,105-138,141-146,149-154,157-182,185-206,209-212,215-216,219-224,227-250,253-262,265-276,279-286,289-324,327-366,369-424,427-458",
       "pageCount": 412,
-      "out": ".cache/ocr/out/attempts/voyage-autour-du-monde-2",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/voyage-autour-du-monde-2",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/voyageautourdumo02boug_0_djvu.txt"
@@ -1773,7 +2024,9 @@
       "sha256": "05cd27c3e8060a648ec66e90537799daaf529a29d632c6be6bcdf648ffdef675",
       "pages": "271-326",
       "pageCount": 56,
-      "out": ".cache/ocr/out/attempts/cahiers-de-doleances-pilot",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/cahiers-de-doleances-pilot",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/archivesparlemen05pariuoft_djvu.txt",
@@ -1792,7 +2045,9 @@
       "sha256": "a9b66ab33aeb6c399e11a3ce25815b60cc555a00ad7ac5b0c1c58e9061373e32",
       "pages": "200-203,211-213,216-220,413-424,536-562",
       "pageCount": 51,
-      "out": ".cache/ocr/out/attempts/archives-parlementaires-1789",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/archives-parlementaires-1789",
       "type": "roman",
       "witness": [
         "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/archivesparlemen08pariuoft_djvu.txt",
@@ -1815,12 +2070,262 @@
         "--ppi",
         "300"
       ],
-      "out": ".cache/ocr/out/attempts/verfassung-der-ddr-1949",
+      "reader": "surya-2.5",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/attempts/verfassung-der-ddr-1949",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/attempts/verfassung-der-ddr-1949"
+      },
       "type": "roman",
       "witness": [
         "each page PDF's own text layer (.cache/ocr/dl/attempts/ddr-gbl-1949/*.pdf, pinned in its sha256.txt)"
       ],
       "note": "Pages 1–12 of the folder are GBl. pp. 5–16, one 300 DPI JPEG each, taken unchanged out of the twelve page PDFs (pdfimages -j). For a book of the constitutions work."
+    },
+    {
+      "id": "verfassung-des-deutschen-reiches-1849",
+      "work": "grundgesetz-und-verfassungen",
+      "lang": "de",
+      "group": "de-fraktur",
+      "printing": "Reichs-Gesetz-Blatt 1849, 16. Stück (ausgegeben Frankfurt a. M., 28. April 1849), S. 101–147: Verfassung des deutschen Reiches vom 28. März 1849, in Fraktur",
+      "scan": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb10516755_00105/full/full/0/default.jpg (… _00151): the MDZ's scan of the Bayerische Staatsbibliothek's copy, 4 J.publ.g. 946 u-1/18 (bsb10516755, Reichs-Gesetz-Blatt 1848/49)",
+      "source": ".cache/ocr/dl/de-fraktur/rgbl-1849-16-pages",
+      "sha256": "db52a27fbe710efd5222c03bbc1a268cb4ff707ab430a681d44f2dfd3d91c767",
+      "pages": "1-47",
+      "pageCount": 47,
+      "options": [
+        "--ppi",
+        "300"
+      ],
+      "reader": "kraken-ppocrv6",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de-fraktur/verfassung-des-deutschen-reiches-1849",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de-fraktur/verfassung-des-deutschen-reiches-1849"
+      },
+      "type": "fraktur",
+      "witness": [
+        "no transcription of this printing has been found: the MDZ's own OCR of the same images (hOCR, https://api.digitale-sammlungen.de/ocr/bsb10516755/<canvas>), saved as .cache/ocr/dl/de-fraktur/rgbl-1849-16-hocr/p0001.hocr … p0047.hocr and pinned in its sha256.txt (SHA-256 47b3e9ccb6c276ab4b078958820bcb63af7b385f1a2ba850fb92fb1b4728c2bf)"
+      ],
+      "note": "Pages 1–47 of the folder are the manifest's canvases 105–151 (.cache/ocr/dl/de-fraktur/mdz-bsb10516755-manifest.json, SHA-256 1e4993ce…), RGBl. 1849 S. 101–147: the 16. Stück's head and Inhalt, the constitution and the signatures of the Nationalversammlung's president and members, to the publisher's line at the foot of S. 147. Each is the IIIF image at its full size (about 2,220 × 2,840 pixels, colour JPEG; the MDZ does not state the resolution), as served. The paper shows the facing page through it, and the pages are read as they are. For a book of the constitutions work."
+    },
+    {
+      "id": "von-bagdad-nach-stambul",
+      "work": "orientzyklus",
+      "lang": "de",
+      "group": "de-fraktur",
+      "printing": "Carl May, Von Bagdad nach Stambul (Carl May's gesammelte Reiseromane, Band III), Freiburg i. B., Friedrich Ernst Fehsenfeld, 1892, the first book edition (Plaul 230.1), in Fraktur, as the Karl-May-Gesellschaft's digital copy shows it",
+      "scan": "https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/gr03/gr03-600.pdf",
+      "source": ".cache/ocr/dl/de-fraktur/von-bagdad-nach-stambul-pages",
+      "sha256": "d2d46de27f8dd08305890f179dfa2fccf94f278f47978a57b781dc7a9769f669",
+      "pages": "6-649",
+      "pageCount": 644,
+      "options": [
+        "--ppi",
+        "600"
+      ],
+      "reader": "kraken-ppocrv6",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de-fraktur/von-bagdad-nach-stambul",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de-fraktur/von-bagdad-nach-stambul"
+      },
+      "type": "fraktur",
+      "witness": [
+        "the KMG's full text of this edition (Volltext der Bucherstausgabe: made by collating the text of the Ausgabe letzter Hand against this scan, misprints kept and some put right in brackets, each printed page's number in brackets, each note after its call): .cache/ocr/dl/de-fraktur/kmg-gr03-txt.pdf (https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/gr03/gr03-txt.pdf, SHA-256 aab292757f80ec69ce4266b06274e0421172b7d7ada9241e4fecdaa091857100)",
+        "the scan PDF's own text layer, ABBYY FineReader 15's OCR of the same images: .cache/ocr/dl/de-fraktur/kmg-gr03-600.pdf (SHA-256 5d9584136213bb9b628d116ed872b519d680b26b4ebbe5f2dcc5fa9e48fbcbb7)",
+        "not a witness: the KMG's texts of the Ausgabe letzter Hand and of the Deutscher Hausschatz serial, other printings"
+      ],
+      "note": "The text, printed pp. 1–644 (PDF pp. 6–649): the eight chapters; not the cover, the title pages, the author's portrait or the Inhalt (PDF pp. 1–5). The folder von-bagdad-nach-stambul-pages holds the page images of .cache/ocr/dl/de-fraktur/kmg-gr03-600.pdf (SHA-256 5d958413…), one 1-bit JBIG2 image at 600 ppi a page, taken out losslessly as PNG (pdfimages -png -p, poppler 24.03) and named by PDF page (p0001.png…; where a front page holds several images, the largest). The page-sequence check of the PDF's text layer found one offset throughout (printed = PDF − 5) and no page twice. The foot of the first page of each sheet carries its signature (the book's short title and the sheet's number, “May, Winnetou. 2” in Winnetou I), which ocr_fraktur.py drops."
+    },
+    {
+      "id": "in-den-schluchten-des-balkan",
+      "work": "orientzyklus",
+      "lang": "de",
+      "group": "de-fraktur",
+      "printing": "Carl May, In den Schluchten des Balkan (Carl May's gesammelte Reiseromane, Band IV), Freiburg i. B., Friedrich Ernst Fehsenfeld, 1892, the first book edition (Plaul 232.1), in Fraktur, as the Karl-May-Gesellschaft's digital copy shows it",
+      "scan": "https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/gr04/gr04-600.pdf",
+      "source": ".cache/ocr/dl/de-fraktur/in-den-schluchten-des-balkan-pages",
+      "sha256": "b9082cc28098aa9cfc8949aecc308c8cdc0ae07face1c3527628e824ff103b93",
+      "pages": "5-611",
+      "pageCount": 607,
+      "options": [
+        "--ppi",
+        "600"
+      ],
+      "reader": "kraken-ppocrv6",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de-fraktur/in-den-schluchten-des-balkan",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de-fraktur/in-den-schluchten-des-balkan"
+      },
+      "type": "fraktur",
+      "witness": [
+        "the KMG's full text of this edition (Volltext der Bucherstausgabe: made by collating the text of the Ausgabe letzter Hand against this scan, misprints kept and some put right in brackets, each printed page's number in brackets, each note after its call): .cache/ocr/dl/de-fraktur/kmg-gr04-txt.pdf (https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/gr04/gr04-txt.pdf, SHA-256 1ee37abc39a12fb97def7088d89f30e71ac6d8c0f17d3ef43cec22e35243e01c)",
+        "the scan PDF's own text layer, ABBYY FineReader 15's OCR of the same images: .cache/ocr/dl/de-fraktur/kmg-gr04-600.pdf (SHA-256 88d631723f38465694e2cc44064e5a7f358dedafc761a681a6c1da9024ac2d30)",
+        "not a witness: the KMG's texts of the Ausgabe letzter Hand and of the Deutscher Hausschatz serial, other printings"
+      ],
+      "note": "The text, printed pp. 1–607 (PDF pp. 5–611): the eight chapters; not the cover, the title pages or the Inhalt (PDF pp. 1–4). The folder in-den-schluchten-des-balkan-pages holds the page images of .cache/ocr/dl/de-fraktur/kmg-gr04-600.pdf (SHA-256 88d63172…), one 1-bit JBIG2 image at 600 ppi a page, taken out losslessly as PNG (pdfimages -png -p, poppler 24.03) and named by PDF page (p0001.png…; where a front page holds several images, the largest). The page-sequence check of the PDF's text layer found one offset throughout (printed = PDF − 4) and no page twice. The foot of the first page of each sheet carries its signature (the book's short title and the sheet's number, “May, Winnetou. 2” in Winnetou I), which ocr_fraktur.py drops."
+    },
+    {
+      "id": "durch-das-land-der-skipetaren",
+      "work": "orientzyklus",
+      "lang": "de",
+      "group": "de-fraktur",
+      "printing": "Carl May, Durch das Land der Skipetaren (Carl May's gesammelte Reiseromane, Band V), Freiburg i. B., Friedrich Ernst Fehsenfeld, 1892, the first book edition (Plaul 237.1), in Fraktur, as the Karl-May-Gesellschaft's digital copy shows it",
+      "scan": "https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/gr05/gr05-600.pdf",
+      "source": ".cache/ocr/dl/de-fraktur/durch-das-land-der-skipetaren-pages",
+      "sha256": "d1cefeab6a0e077cc64bb7c791c4af310b6ad08f77031e3fd5c7a18bea320b32",
+      "pages": "5-601",
+      "pageCount": 597,
+      "options": [
+        "--ppi",
+        "600"
+      ],
+      "reader": "kraken-ppocrv6",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de-fraktur/durch-das-land-der-skipetaren",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de-fraktur/durch-das-land-der-skipetaren"
+      },
+      "type": "fraktur",
+      "witness": [
+        "the KMG's full text of this edition (Volltext der Bucherstausgabe: made by collating the text of the Ausgabe letzter Hand against this scan, misprints kept and some put right in brackets, each printed page's number in brackets, each note after its call): .cache/ocr/dl/de-fraktur/kmg-gr05-txt.pdf (https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/gr05/gr05-txt.pdf, SHA-256 93041f601500dc3c7033dc5cb90afe4b34461dab306174ddea0790426090f216)",
+        "the scan PDF's own text layer, ABBYY FineReader 15's OCR of the same images: .cache/ocr/dl/de-fraktur/kmg-gr05-600.pdf (SHA-256 1bfeb683054dfc0659cee1aa767bfbcf1c63787426ba4b4e07036eebcc19b76e)",
+        "not a witness: the KMG's texts of the Ausgabe letzter Hand and of the Deutscher Hausschatz serial, other printings"
+      ],
+      "note": "The text, printed pp. 1–597 (PDF pp. 5–601): the seven chapters; not the cover, the title pages or the Inhalt (PDF pp. 1–4). The folder durch-das-land-der-skipetaren-pages holds the page images of .cache/ocr/dl/de-fraktur/kmg-gr05-600.pdf (SHA-256 1bfeb683…), one 1-bit JBIG2 image at 600 ppi a page, taken out losslessly as PNG (pdfimages -png -p, poppler 24.03) and named by PDF page (p0001.png…; where a front page holds several images, the largest). The page-sequence check of the PDF's text layer found one offset throughout (printed = PDF − 4) and no page twice. The foot of the first page of each sheet carries its signature (the book's short title and the sheet's number, “May, Winnetou. 2” in Winnetou I), which ocr_fraktur.py drops."
+    },
+    {
+      "id": "der-schut",
+      "work": "orientzyklus",
+      "lang": "de",
+      "group": "de-fraktur",
+      "printing": "Carl May, Der Schut (Carl May's gesammelte Reiseromane, Band VI), Freiburg i. B., Friedrich Ernst Fehsenfeld, 1892, the first book edition (Plaul 238.1), in Fraktur, as the Karl-May-Gesellschaft's digital copy shows it",
+      "scan": "https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/gr06/gr06-600.pdf",
+      "source": ".cache/ocr/dl/de-fraktur/der-schut-pages",
+      "sha256": "d3a3d70c4b10c99ab426b6d429d37cc822983ea794e0727db6d18b83458b6580",
+      "pages": "5-649",
+      "pageCount": 645,
+      "options": [
+        "--ppi",
+        "600"
+      ],
+      "reader": "kraken-ppocrv6",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de-fraktur/der-schut",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de-fraktur/der-schut"
+      },
+      "type": "fraktur",
+      "witness": [
+        "the KMG's full text of this edition (Volltext der Bucherstausgabe: made by collating the text of the Ausgabe letzter Hand against this scan, misprints kept and some put right in brackets, each printed page's number in brackets, each note after its call): .cache/ocr/dl/de-fraktur/kmg-gr06-txt.pdf (https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/gr06/gr06-txt.pdf, SHA-256 14bb4766c123e9b68ca4e0f95d4695757ec9d05bc0d71dc8f1f184edb08e05ee)",
+        "the scan PDF's own text layer, ABBYY FineReader 15's OCR of the same images: .cache/ocr/dl/de-fraktur/kmg-gr06-600.pdf (SHA-256 9bf75cd61b48928fa18e525d524939efa41005871a311336e0ae47b79992004a)",
+        "not a witness: the KMG's texts of the Ausgabe letzter Hand and of the Deutscher Hausschatz serial, other printings"
+      ],
+      "note": "The text, printed pp. 1–645 (PDF pp. 5–649): the seven chapters; not the cover, the title page, the imprint or the Inhalt (PDF pp. 1–4). The folder der-schut-pages holds the page images of .cache/ocr/dl/de-fraktur/kmg-gr06-600.pdf (SHA-256 9bf75cd6…), one 1-bit JBIG2 image at 600 ppi a page, taken out losslessly as PNG (pdfimages -png -p, poppler 24.03) and named by PDF page (p0001.png…; where a front page holds several images, the largest). The page-sequence check of the PDF's text layer found one offset throughout (printed = PDF − 4) and no page twice. The foot of the first page of each sheet carries its signature (the book's short title and the sheet's number, “May, Winnetou. 2” in Winnetou I), which ocr_fraktur.py drops."
+    },
+    {
+      "id": "winnetou-1",
+      "work": "winnetou",
+      "lang": "de",
+      "group": "de-fraktur",
+      "printing": "Carl May, Winnetou der Rote Gentleman. 1. Band (Carl May's gesammelte Reiseromane, Band VII), Freiburg i. B., Friedrich Ernst Fehsenfeld, [1893], the first book edition (Plaul 240.1), in Fraktur, as the Karl-May-Gesellschaft's digital copy shows it",
+      "scan": "https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/gr07/gr07-600.pdf",
+      "source": ".cache/ocr/dl/de-fraktur/winnetou-1-pages",
+      "sha256": "34a6799c78cd59b7d22ed5b4e99409a85ef03c33a834c44a1b957d04796b1011",
+      "pages": "6-635",
+      "pageCount": 630,
+      "options": [
+        "--ppi",
+        "600"
+      ],
+      "reader": "kraken-ppocrv6",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de-fraktur/winnetou-1",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de-fraktur/winnetou-1"
+      },
+      "type": "fraktur",
+      "witness": [
+        "the KMG's full text of this edition (Volltext der Bucherstausgabe: made by collating the text of the Ausgabe letzter Hand against this scan, misprints kept and some put right in brackets, each printed page's number in brackets, each note after its call): .cache/ocr/dl/de-fraktur/kmg-gr07-txt.pdf (https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr07/gr07-txt.pdf, SHA-256 836629ae2606963041269e55f8633154efb83ec51df63706a3dcbfc0f22c78da); the same text as an EPUB, .cache/ocr/dl/de-fraktur/kmg-gr07-ea.epub (https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr07/ebooks/gr07-ea.epub, SHA-256 ae22a0713a818188df0b77d6b43448c9d9109c6998a8478ee24853d657343802)",
+        "the scan PDF's own text layer, ABBYY FineReader 15's OCR of the same images: .cache/ocr/dl/de-fraktur/kmg-gr07-600.pdf (SHA-256 12a0bbfbb9f63fbf84e5ec6210119c5846084a253335c8784f7fef75346a09e8)"
+      ],
+      "note": "The text, printed pp. 1–630 (PDF pp. 6–635): the Einleitung and the six chapters, to “Ende des 1. Bandes.”; not the cover, the title pages or the Inhalt (PDF pp. 1–5). The folder winnetou-1-pages holds the page images of .cache/ocr/dl/de-fraktur/kmg-gr07-600.pdf (SHA-256 12a0bbfb…), one 1-bit JBIG2 image at 600 ppi a page, taken out losslessly as PNG (pdfimages -png -p, poppler 24.03) and named by PDF page (p0001.png…; where a front page holds several images, the largest). The page-sequence check of the PDF's text layer found one offset throughout (printed = PDF − 5) and no page twice. The foot of the first page of each sheet carries its signature (the book's short title and the sheet's number, “May, Winnetou. 2” in Winnetou I), which ocr_fraktur.py drops. The check of the Fraktur path (README.md, \"Fraktur\") read PDF pp. 9, 61, 205, 230, 233, 270, 338, 430, 600 and 632 with Kraken and Paddle, and pp. 12, 13 and 22 with Kraken; those readings are kept."
+    },
+    {
+      "id": "winnetou-2",
+      "work": "winnetou",
+      "lang": "de",
+      "group": "de-fraktur",
+      "printing": "Carl May, Winnetou der Rote Gentleman. 2. Band (Carl May's gesammelte Reiseromane, Band VIII), Freiburg i. B., Friedrich Ernst Fehsenfeld, [1893], the first book edition (Plaul 242.1), in Fraktur, as the Karl-May-Gesellschaft's digital copy shows it",
+      "scan": "https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/gr08/gr08-600.pdf",
+      "source": ".cache/ocr/dl/de-fraktur/winnetou-2-pages",
+      "sha256": "08126cc2e5668c566840e9612e5e839a6a995e4a0ed38916b8fb3e85660573ca",
+      "pages": "6-635",
+      "pageCount": 630,
+      "options": [
+        "--ppi",
+        "600"
+      ],
+      "reader": "kraken-ppocrv6",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de-fraktur/winnetou-2",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de-fraktur/winnetou-2"
+      },
+      "type": "fraktur",
+      "witness": [
+        "the KMG's full text of this edition (Volltext der Bucherstausgabe: made by collating the text of the Ausgabe letzter Hand against this scan, misprints kept and some put right in brackets, each printed page's number in brackets, each note after its call): .cache/ocr/dl/de-fraktur/kmg-gr08-txt.pdf (https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr08/gr08-txt.pdf, SHA-256 84e37f94af8413925bf4d1d437c50fc24a1bc6042869f579562612c64be44f88); the same text as an EPUB, .cache/ocr/dl/de-fraktur/kmg-gr08-ea.epub (https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr08/ebooks/gr08-ea.epub, SHA-256 bbce34d8a9ed71b324349f1ddb23c78842771dbe6f0c0d875410faf1e578c4e0)",
+        "the scan PDF's own text layer, ABBYY FineReader 15's OCR of the same images: .cache/ocr/dl/de-fraktur/kmg-gr08-600.pdf (SHA-256 9f20ac8cb7ded713f9231119bce5a550eb0aba1138be493513769e661f0e7b40)"
+      ],
+      "note": "The text, printed pp. 1–630 (PDF pp. 6–635): the seven chapters, to “Schluß des 2. Bandes.”; not the cover, the title pages or the Inhalt (PDF pp. 1–5). The folder winnetou-2-pages holds the page images of .cache/ocr/dl/de-fraktur/kmg-gr08-600.pdf (SHA-256 9f20ac8c…), one 1-bit JBIG2 image at 600 ppi a page, taken out losslessly as PNG (pdfimages -png -p, poppler 24.03) and named by PDF page (p0001.png…; where a front page holds several images, the largest). The page-sequence check of the PDF's text layer found one offset throughout (printed = PDF − 5) and no page twice. The foot of the first page of each sheet carries its signature (the book's short title and the sheet's number, “May, Winnetou. 2” in Winnetou I), which ocr_fraktur.py drops."
+    },
+    {
+      "id": "winnetou-3",
+      "work": "winnetou",
+      "lang": "de",
+      "group": "de-fraktur",
+      "printing": "Carl May, Winnetou der Rote Gentleman. 3. Band (Carl May's gesammelte Reiseromane, Band IX), Freiburg i. B., Friedrich Ernst Fehsenfeld, [1893], the first book edition (Plaul 245.1), in Fraktur, as the Karl-May-Gesellschaft's digital copy shows it",
+      "scan": "https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr/gr09/gr09-600.pdf",
+      "source": ".cache/ocr/dl/de-fraktur/winnetou-3-pages",
+      "sha256": "5ecab6d26372f7a174eb43ccf11c2edf047d7ac62fa8880d01e82e0eb54a2a21",
+      "pages": "6-636",
+      "pageCount": 631,
+      "options": [
+        "--ppi",
+        "600"
+      ],
+      "reader": "kraken-ppocrv6",
+      "root": ".cache/ocr/out-s25",
+      "out": ".cache/ocr/out-s25/de-fraktur/winnetou-3",
+      "second": {
+        "reader": "paddle-1.8",
+        "root": ".cache/ocr/out-paddle",
+        "out": ".cache/ocr/out-paddle/de-fraktur/winnetou-3"
+      },
+      "type": "fraktur",
+      "witness": [
+        "the KMG's full text of this edition (Volltext der Bucherstausgabe: made by collating the text of the Ausgabe letzter Hand against this scan, misprints kept and some put right in brackets, each printed page's number in brackets, each note after its call): .cache/ocr/dl/de-fraktur/kmg-gr09-txt.pdf (https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr09/gr09-txt.pdf, SHA-256 8633e19b8588fe675a2a8099c73155248f0391b642f8ff016019522ae14120a4); the same text as an EPUB, .cache/ocr/dl/de-fraktur/kmg-gr09-ea.epub (https://www.karl-may-gesellschaft.de/kmg/primlit/reise/gr09/ebooks/gr09-ea.epub, SHA-256 cba2d5b12cfc17746f2253e6603f7f9e13aa62447f1116c44274e29ab51936bc)",
+        "the scan PDF's own text layer, ABBYY FineReader 15's OCR of the same images: .cache/ocr/dl/de-fraktur/kmg-gr09-600.pdf (SHA-256 fadd653fb579c974bd5c4290bad75df755834fa857d0067fdb5a261713a176d3)"
+      ],
+      "note": "The text, printed pp. 1–631 (PDF pp. 6–636): the eight chapters, to the closing words signed “Oberlößnitz-Dresden. Dr. Karl May.”; not the cover, the title pages or the Inhalt (PDF pp. 1–5). The folder winnetou-3-pages holds the page images of .cache/ocr/dl/de-fraktur/kmg-gr09-600.pdf (SHA-256 fadd653f…), one 1-bit JBIG2 image at 600 ppi a page, taken out losslessly as PNG (pdfimages -png -p, poppler 24.03) and named by PDF page (p0001.png…; where a front page holds several images, the largest). The page-sequence check of the PDF's text layer found one offset throughout (printed = PDF − 5) and no page twice. The foot of the first page of each sheet carries its signature (the book's short title and the sheet's number, “May, Winnetou. 2” in Winnetou I), which ocr_fraktur.py drops."
     }
   ]
 }
