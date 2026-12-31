@@ -1,0 +1,1826 @@
+{
+  "about": "The OCR queue: one job per ocr.py run, read in this order by scripts/ocr/run-queue.mjs (see scripts/ocr/README.md, \"The queue\").",
+  "pages": 27625,
+  "jobs": [
+    {
+      "id": "le-tartuffe",
+      "work": "le-tartuffe",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Œuvres complètes de Molière, éd. Charles Louandre, Paris, Charpentier, [1910], tome II",
+      "scan": "https://archive.org/details/uvrescompltesd02moliuoft",
+      "source": ".cache/ocr/dl/fr-plays/uvrescompltesd02moliuoft.pdf",
+      "sha256": "44e9761014d7032c210c575657e3217b9b770351b8536c8d455c7549b3fa968b",
+      "pages": "374-462",
+      "pageCount": 89,
+      "out": ".cache/ocr/out/fr-plays/le-tartuffe",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Tartuffe ou l’Imposteur/Édition Louandre, 1910' (rev 14163409; Molière - Édition Louandre, 1910, tome 2.djvu/374–462), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/uvrescompltesd02moliuoft_djvu.txt",
+        "Gutenberg #50173 (Chasles 1888, another edition: words only)"
+      ],
+      "note": "Préface, the three Placets and the five acts; the PDF's pages are the DjVu's."
+    },
+    {
+      "id": "l-avare",
+      "work": "l-avare",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Œuvres complètes de Molière, éd. Charles Louandre, Paris, Charpentier, [1910], tome III",
+      "scan": "https://archive.org/details/uvrescompltesd03moliuoft",
+      "source": ".cache/ocr/dl/fr-plays/uvrescompltesd03moliuoft.pdf",
+      "sha256": "8d524e259443cb85d793ba0a6d266f626becb1626f7d6ec024c1e12bfe981465",
+      "pages": "16-108",
+      "pageCount": 93,
+      "out": ".cache/ocr/out/fr-plays/l-avare",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'L’Avare (Molière)/Édition Louandre, 1910' (rev 13176540; Molière - Édition Louandre, 1910, tome 3.djvu/16–108), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/uvrescompltesd03moliuoft_djvu.txt",
+        "Gutenberg #57270 (Chasles 1888, another edition: words only)"
+      ],
+      "note": "The five acts, without Louandre's Notice and the cast list (p. 15)."
+    },
+    {
+      "id": "le-misanthrope",
+      "work": "le-misanthrope",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Œuvres complètes de Molière, éd. Charles Louandre, Paris, Charpentier, [1910], tome II",
+      "scan": "https://archive.org/details/uvrescompltesd02moliuoft",
+      "source": ".cache/ocr/dl/fr-plays/uvrescompltesd02moliuoft.pdf",
+      "sha256": "44e9761014d7032c210c575657e3217b9b770351b8536c8d455c7549b3fa968b",
+      "pages": "180-249",
+      "pageCount": 70,
+      "out": ".cache/ocr/out/fr-plays/le-misanthrope",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Le Misanthrope/Édition Louandre, 1910' (rev 14163408; Molière - Édition Louandre, 1910, tome 2.djvu/180–249), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/uvrescompltesd02moliuoft_djvu.txt",
+        "Gutenberg #50173 (Chasles 1888, another edition: words only)"
+      ],
+      "note": "Cast list and five acts; p. 180 also holds the end of Louandre's Notice."
+    },
+    {
+      "id": "dom-juan",
+      "work": "dom-juan",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Œuvres complètes de Molière, éd. Charles Louandre, Paris, Charpentier, [1910], tome II",
+      "scan": "https://archive.org/details/uvrescompltesd02moliuoft",
+      "source": ".cache/ocr/dl/fr-plays/uvrescompltesd02moliuoft.pdf",
+      "sha256": "44e9761014d7032c210c575657e3217b9b770351b8536c8d455c7549b3fa968b",
+      "pages": "70-139",
+      "pageCount": 70,
+      "out": ".cache/ocr/out/fr-plays/dom-juan",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Don Juan ou le Festin de pierre/Édition Louandre, 1910' (rev 12958563; Molière - Édition Louandre, 1910, tome 2.djvu/70–139), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/uvrescompltesd02moliuoft_djvu.txt",
+        "Gutenberg #50173 (Chasles 1888, another edition: words only)"
+      ],
+      "note": "Cast list and five acts. Pages 71–139 of the jp2 ZIP read earlier (.cache/ocr/out/moliere-louandre) are numbered one higher and are not reused."
+    },
+    {
+      "id": "le-bourgeois-gentilhomme",
+      "work": "le-bourgeois-gentilhomme",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Œuvres complètes de Molière, éd. Charles Louandre, Paris, Charpentier, [1910], tome III",
+      "scan": "https://archive.org/details/uvrescompltesd03moliuoft",
+      "source": ".cache/ocr/dl/fr-plays/uvrescompltesd03moliuoft.pdf",
+      "sha256": "8d524e259443cb85d793ba0a6d266f626becb1626f7d6ec024c1e12bfe981465",
+      "pages": "237-337",
+      "pageCount": 101,
+      "out": ".cache/ocr/out/fr-plays/le-bourgeois-gentilhomme",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Le Bourgeois gentilhomme/Édition Louandre, 1910' (rev 13172958; Molière - Édition Louandre, 1910, tome 3.djvu/237–337), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/uvrescompltesd03moliuoft_djvu.txt"
+      ],
+      "note": "The five acts with the ballets; not the Notice, the cast lists (pp. 235–236) or the names of the singers and dancers (pp. 338–339)."
+    },
+    {
+      "id": "les-fourberies-de-scapin",
+      "work": "les-fourberies-de-scapin",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Œuvres complètes de Molière, éd. Charles Louandre, Paris, Charpentier, [1910], tome III",
+      "scan": "https://archive.org/details/uvrescompltesd03moliuoft",
+      "source": ".cache/ocr/dl/fr-plays/uvrescompltesd03moliuoft.pdf",
+      "sha256": "8d524e259443cb85d793ba0a6d266f626becb1626f7d6ec024c1e12bfe981465",
+      "pages": "421-486",
+      "pageCount": 66,
+      "out": ".cache/ocr/out/fr-plays/les-fourberies-de-scapin",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Fourberies de Scapin/Édition Louandre, 1910' (rev 15070600; Molière - Édition Louandre, 1910, tome 3.djvu/421–486), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/uvrescompltesd03moliuoft_djvu.txt"
+      ],
+      "note": "The three acts."
+    },
+    {
+      "id": "les-femmes-savantes",
+      "work": "les-femmes-savantes",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Œuvres complètes de Molière, éd. Charles Louandre, Paris, Charpentier, [1910], tome III",
+      "scan": "https://archive.org/details/uvrescompltesd03moliuoft",
+      "source": ".cache/ocr/dl/fr-plays/uvrescompltesd03moliuoft.pdf",
+      "sha256": "8d524e259443cb85d793ba0a6d266f626becb1626f7d6ec024c1e12bfe981465",
+      "pages": "515-591",
+      "pageCount": 77,
+      "out": ".cache/ocr/out/fr-plays/les-femmes-savantes",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Femmes savantes/Édition Louandre, 1910' (rev 15110917; Molière - Édition Louandre, 1910, tome 3.djvu/515–591), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/uvrescompltesd03moliuoft_djvu.txt"
+      ],
+      "note": "Cast list and five acts."
+    },
+    {
+      "id": "le-jeu-de-l-amour-et-du-hasard",
+      "work": "le-jeu-de-l-amour-et-du-hasard",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Marivaux, Théâtre, introd. Émile Faguet, Londres/Paris, Nelson, [1915], tome I",
+      "scan": "https://archive.org/details/thtreparmari01mariuoft",
+      "source": ".cache/ocr/dl/fr-plays/thtreparmari01mariuoft.pdf",
+      "sha256": "724bc58f35680fe074a607000241454a382d7293a0c4e70a1145a9b01c6daf6a",
+      "pages": "353-438",
+      "pageCount": 86,
+      "out": ".cache/ocr/out/fr-plays/le-jeu-de-l-amour-et-du-hasard",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Le Jeu de l’amour et du hasard' (rev 10985316; Marivaux - Théâtre, vol. I.djvu/353–438), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/thtreparmari01mariuoft_djvu.txt"
+      ],
+      "note": "The three acts; not the title and cast pages (351–352)."
+    },
+    {
+      "id": "le-mariage-de-figaro",
+      "work": "le-mariage-de-figaro",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Théâtre complet de Beaumarchais, réimpression des éditions princeps, éd. G. d'Heylli et F. de Marescot, Paris, Académie des bibliophiles, 1869–1871: La Folle Journée (Ruault 1785)",
+      "scan": "https://archive.org/details/thtrecompletdeb00beaugoog",
+      "source": ".cache/ocr/dl/fr-plays/thtrecompletdeb00beaugoog.pdf",
+      "sha256": "1386c8e9f2f6f69b0446c4c831c90c7a1387eddc71a6d3214afa56a7c53941ad",
+      "pages": "114-401",
+      "pageCount": 288,
+      "out": ".cache/ocr/out/fr-plays/le-mariage-de-figaro",
+      "type": "roman",
+      "witness": [
+        "Gutenberg #20577 (a copy of the 1785 Ruault edition this volume reprints)",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/thtrecompletdeb00beaugoog_djvu.txt"
+      ],
+      "note": "Préface, Caractères et habillements, Personnages and the five acts; not the editors' introduction, the publisher's Avis, the approbations or the variants (pp. 402–)."
+    },
+    {
+      "id": "le-barbier-de-seville",
+      "work": "le-barbier-de-seville",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Théâtre complet de Beaumarchais, réimpression des éditions princeps, éd. G. d'Heylli et F. de Marescot, Paris, Académie des bibliophiles, 1869–1871: Le Barbier de Séville (Ruault 1775)",
+      "scan": "https://archive.org/details/thtrecompletdeb01beaugoog",
+      "source": ".cache/ocr/dl/fr-plays/thtrecompletdeb01beaugoog.pdf",
+      "sha256": "5b6ef5bcbad4aac76f6ff18a7704b04580c73ae096acd6abe8adefc75820bd03",
+      "pages": "91-254",
+      "pageCount": 164,
+      "out": ".cache/ocr/out/fr-plays/le-barbier-de-seville",
+      "type": "roman",
+      "witness": [
+        "Gutenberg #36826 (the transcription of this reprint that was left out)",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/thtrecompletdeb01beaugoog_djvu.txt"
+      ],
+      "note": "Lettre modérée and the four acts; not the editors' introduction, the approbation, the variants or the appendices."
+    },
+    {
+      "id": "la-puce-a-l-oreille",
+      "work": "la-puce-a-l-oreille",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Georges Feydeau, La Puce à l'oreille, Paris, Librairie théâtrale, 1910",
+      "scan": "https://archive.org/details/lapuceloreille00feyduoft",
+      "source": ".cache/ocr/dl/fr-plays/lapuceloreille00feyduoft.pdf",
+      "sha256": "86b8ac7770e3b4c4b38f3551b43c534cd49b1c72a869301788df37eb456fd8c9",
+      "pages": "9-288",
+      "pageCount": 280,
+      "out": ".cache/ocr/out/fr-plays/la-puce-a-l-oreille",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'La Puce à l’oreille' (rev 13577407; Feydeau - La Puce à l’oreille, 1910.djvu/9–288), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/lapuceloreille00feyduoft_djvu.txt"
+      ],
+      "note": "The three acts with the print's stage plans."
+    },
+    {
+      "id": "un-fil-a-la-patte",
+      "work": "un-fil-a-la-patte",
+      "lang": "fr",
+      "group": "fr-plays",
+      "printing": "Georges Feydeau, Un fil à la patte, Paris, Société d'éditions littéraires et artistiques, 1903",
+      "scan": "https://archive.org/details/unfillapatteco00feyd",
+      "source": ".cache/ocr/dl/fr-plays/unfillapatteco00feyd.pdf",
+      "sha256": "bf2a96fbadb86143300999f6ebf3a9318ded7da57f880f61c3d838ac3f83fb0c",
+      "pages": "13-256",
+      "pageCount": 244,
+      "out": ".cache/ocr/out/fr-plays/un-fil-a-la-patte",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Un fil à la patte' (rev 16167370; Feydeau - Un fil à la patte, 1903.djvu/13–256), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-plays/unfillapatteco00feyd_djvu.txt"
+      ],
+      "note": "The three acts; not the publisher's Avis (pp. 257–258)."
+    },
+    {
+      "id": "contes-de-ma-mere-l-oye",
+      "work": "contes-de-ma-mere-l-oye",
+      "lang": "fr",
+      "group": "fr-kids",
+      "printing": "Charles Perrault, Histoires ou contes du temps passé, avec des moralitez, Paris, Claude Barbin, 1697 (BnF copy, Gallica bpt6k10545223)",
+      "scan": "https://commons.wikimedia.org/wiki/File:Perrault_-_Histoires_ou_contes_du_temps_passé,_avec_des_moralitez,_1697.djvu",
+      "source": ".cache/ocr/dl/fr-kids/perrault-contes-1697",
+      "sha256": "3381878de4138e390c4d4c10dac013bb59394641aab3c92f8c162baf13877bab",
+      "fetch": {
+        "commons": "Perrault - Histoires ou contes du temps passé, avec des moralitez, 1697.djvu",
+        "pages": "1-243"
+      },
+      "pages": "5-239",
+      "pageCount": 235,
+      "options": [
+        "--ppi",
+        "600"
+      ],
+      "out": ".cache/ocr/out/fr-kids/contes-de-ma-mere-l-oye",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Histoires ou Contes du temps passé (1697)/Original' (rev 13123598; the same DjVu, pp. 5–239), the transcription of this printing that was left out"
+      ],
+      "note": "Dedication and the eight tales; the print's own 'Fautes à corriger' (p. 243) is fetched for the module. Seventeenth-century roman with long s, about fourteen lines to a duodecimo page (hence --ppi 600 for the 1920-pixel renderings): a risk."
+    },
+    {
+      "id": "les-malheurs-de-sophie",
+      "work": "les-malheurs-de-sophie",
+      "lang": "fr",
+      "group": "fr-kids",
+      "printing": "Comtesse de Ségur, Les Malheurs de Sophie, ill. Castelli, Paris, Hachette, Bibliothèque rose illustrée (printed 1929)",
+      "scan": "https://archive.org/details/lesmalheursdesop00comt",
+      "source": ".cache/ocr/dl/fr-kids/lesmalheursdesop00comt.pdf",
+      "sha256": "03e06d044568485ed6f5cb55f53d4b6f6ed580c8bffdb2d5b9f262dd4cac7782",
+      "pages": "11-256",
+      "pageCount": 246,
+      "out": ".cache/ocr/out/fr-kids/les-malheurs-de-sophie",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Malheurs de Sophie' (rev 16061585; Ségur - Les Malheurs de Sophie.djvu/13–256), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-kids/lesmalheursdesop00comt_djvu.txt",
+        "Gutenberg #15058 (an e-text of another printing: words only)"
+      ],
+      "note": "Dedication 'À ma petite-fille' and the 22 chapters."
+    },
+    {
+      "id": "les-petites-filles-modeles",
+      "work": "les-petites-filles-modeles",
+      "lang": "fr",
+      "group": "fr-kids",
+      "printing": "Comtesse de Ségur, Les Petites Filles modèles, ill. Bertall, Paris, L. Hachette, 1858 (the first edition; BnF copy)",
+      "scan": "https://archive.org/details/bnf-bpt6k6513581s",
+      "source": ".cache/ocr/dl/fr-kids/bnf-bpt6k6513581s.pdf",
+      "sha256": "d2fecf316ffe2b8609cb743c8cb25350a19e7c677294d4b5e39237db240108c2",
+      "pages": "21,23-46,49-52,55-82,85-88,91-92,95-96,99-100,103-124,127-132,135-204,207-216,219-220,223-226,229-230,233-272,275-284,287-292,295-296,299-304,307-310,313-314,317-336",
+      "pageCount": 273,
+      "out": ".cache/ocr/out/fr-kids/les-petites-filles-modeles",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Petites Filles modèles' (rev 9860915; Hachette 1918, Gallica bpt6k65974f), the transcription that was left out, of another printing (for its words)",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-kids/bnf-bpt6k6513581s_djvu.txt",
+        "Gutenberg #35404 (Distributed Proofreaders, a Hachette printing of 1871 or later: words only)"
+      ],
+      "note": "The Préface and the chapters (printed pp. 1–272); not the blank after the Préface (PDF p. 22) or Bertall's twenty-one plates and their blank backs, bound between the pages (PDF pp. 47–48, 53–54, 83–84, 89–90, 93–94, 97–98, 101–102, 125–126, 133–134, 205–206, 217–218, 221–222, 227–228, 231–232, 273–274, 285–286, 293–294, 297–298, 305–306, 311–312, 315–316). The Wikisource printing (Hachette 1918) exists only as a Gallica DjVu on Commons; the first edition is read instead."
+    },
+    {
+      "id": "memoires-d-un-ane",
+      "work": "memoires-d-un-ane",
+      "lang": "fr",
+      "group": "fr-kids",
+      "printing": "Comtesse de Ségur, Mémoires d'un âne, ill. Castelli, Paris, Hachette, 1894 (BnF copy, Gallica bpt6k64155q)",
+      "scan": "https://commons.wikimedia.org/wiki/File:Ségur_-_Mémoires_d’un_âne.djvu",
+      "source": ".cache/ocr/dl/fr-kids/segur-memoires-d-un-ane-1894",
+      "sha256": null,
+      "fetch": {
+        "commons": "Ségur - Mémoires d’un âne.djvu",
+        "pages": "6-384"
+      },
+      "pages": "7-382",
+      "pageCount": 376,
+      "options": [
+        "--ppi",
+        "400"
+      ],
+      "out": ".cache/ocr/out/fr-kids/memoires-d-un-ane",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Mémoires d’un âne' (rev 9860932; the same DjVu, pp. 7–382), the transcription of this printing that was left out",
+        "archive.org's OCR of the Toronto copy of this printing: .cache/ocr/dl/fr-kids/mmoiresdunne00sg_djvu.txt (that scan lacks leaves in six places: see the note)",
+        "Gutenberg #12783 (Distributed Proofreaders, printing not stated: words only)"
+      ],
+      "note": "Dedication 'À mon petit maître', the chapters and the Conclusion (printed pp. 1–376 at DjVu pp. 7–382, the page list of the Wikisource index; Castelli's full-page pictures are numbered pages and stay in the range); the table (pp. 383–384) is fetched, not read. The Toronto copy first queued (archive.org mmoiresdunne00sg) lacks leaves after printed pp. 14, 30, 174, 194, 204 and 368 (its pages run 13, 14, 21; 30, 33; 174, 179; 194, 197; 204, 207; 368, 371, and the text breaks at each), so the BnF copy is read from Commons' renderings."
+    },
+    {
+      "id": "la-belle-et-la-bete",
+      "work": "la-belle-et-la-bete",
+      "lang": "fr",
+      "group": "fr-kids",
+      "printing": "Mme Leprince de Beaumont, Contes moraux pour l'instruction de la jeunesse, Paris, Barba, 1806, tome I (BnF copy, Gallica bpt6k56883806)",
+      "scan": "https://commons.wikimedia.org/wiki/File:Beaumont_-_Contes_moraux,_tome_1,_Barba,_1806.djvu",
+      "source": ".cache/ocr/dl/fr-kids/beaumont-contes-moraux-1806-t1",
+      "sha256": "54f10d842bdb994c8b408be71d14154c0799ab07a6ee9fa8fde5a6b496ad82f6",
+      "fetch": {
+        "commons": "Beaumont - Contes moraux, tome 1, Barba, 1806.djvu",
+        "pages": "1-36"
+      },
+      "pages": "5-36",
+      "pageCount": 32,
+      "options": [
+        "--ppi",
+        "400"
+      ],
+      "out": ".cache/ocr/out/fr-kids/la-belle-et-la-bete",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Contes moraux pour l’instruction de la jeunesse/La Belle et la Bête' (rev 13172823; the same DjVu, pp. 5–36), the transcription of this printing that was left out"
+      ],
+      "note": "The tale (pp. 1–32 of the print)."
+    },
+    {
+      "id": "la-mare-au-diable",
+      "work": "la-mare-au-diable",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "George Sand, La Mare au diable, ill. Rudaux, Paris, Quantin, 1889 (BnF copy, Gallica bpt6k103320m)",
+      "scan": "https://commons.wikimedia.org/wiki/File:Sand_-_La_Mare_au_Diable.djvu",
+      "source": ".cache/ocr/dl/fr-novels/sand-mare-au-diable-1889",
+      "sha256": null,
+      "fetch": {
+        "commons": "Sand - La Mare au Diable.djvu",
+        "pages": "1-214"
+      },
+      "pages": "6-40,42-43,45-52,54-61,63-64,66-67,69-84,86-111,113-130,132-149,151-152,154-207,209",
+      "pageCount": 192,
+      "options": [
+        "--ppi",
+        "400"
+      ],
+      "out": ".cache/ocr/out/fr-novels/la-mare-au-diable",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'La Mare au diable' (rev 14207338; the same DjVu, pp. 6–209), the transcription of this printing that was left out",
+        "Gutenberg #23582 (Calmann-Lévy 1929, another text: words only)"
+      ],
+      "note": "Sand's Notice, the novel and its appendix (Les Noces de campagne); not the list of engravings or the twelve unnumbered plates between the pages (DjVu pp. 41, 44, 53, 62, 65, 68, 85, 112, 131, 150, 153, 208, as the Wikisource index's page list has them)."
+    },
+    {
+      "id": "les-liaisons-dangereuses-1",
+      "work": "les-liaisons-dangereuses",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Choderlos de Laclos, Les Liaisons dangereuses, Bruxelles, J. Rozez, 1869, tome I (Oxford copy, Google)",
+      "scan": "https://archive.org/details/bub_gb_6d4FAAAAQAAJ",
+      "source": ".cache/ocr/dl/fr-novels/bub_gb_6d4FAAAAQAAJ.pdf",
+      "sha256": "d724511bf38ad476274b97cce9804d06b48968444ce560f8f3e52131f1781018",
+      "pages": "10-304",
+      "pageCount": 295,
+      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-1",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 1.djvu, the same Google copy), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/bub_gb_6d4FAAAAQAAJ_djvu.txt",
+        "Gutenberg #52006 (the 1913 Maîtres de l'Amour edition: words only)"
+      ],
+      "note": "Avertissement de l'éditeur, Préface du rédacteur and letters 1–88 (Laclos's own fiction and notes)."
+    },
+    {
+      "id": "les-liaisons-dangereuses-2a",
+      "work": "les-liaisons-dangereuses",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Choderlos de Laclos, Les Liaisons dangereuses, Bruxelles, J. Rozez, 1869, tome II (Oxford copy, Google)",
+      "scan": "https://archive.org/details/lesliaisonsdang02laclgoog",
+      "source": ".cache/ocr/dl/fr-novels/lesliaisonsdang02laclgoog.pdf",
+      "sha256": "82853624c6db9fb6e6408d8971478b2e4b1d5a07b75159a7b3a6e168ec9701e4",
+      "pages": "13-128",
+      "pageCount": 116,
+      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-2a",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 2.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/lesliaisonsdang02laclgoog_djvu.txt",
+        "Gutenberg #52006 (words only)"
+      ],
+      "note": "Letters 89–175 to the FIN, part 1 of 5: printed pp. 5–120. The copy is misbound: after printed p. 120 (PDF p. 128) come pp. 137–144 (PDF pp. 129–136), 129–136 (PDF pp. 137–144) and 121–128 (PDF pp. 145–152), then p. 145 (PDF p. 153) on. ocr.py reads a job's pages in the PDF's order and joins them, so the tome is read as five jobs in the order of the text, les-liaisons-dangereuses-2a to -2e, and the module joins their texts in that order."
+    },
+    {
+      "id": "les-liaisons-dangereuses-2b",
+      "work": "les-liaisons-dangereuses",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Choderlos de Laclos, Les Liaisons dangereuses, Bruxelles, J. Rozez, 1869, tome II (Oxford copy, Google)",
+      "scan": "https://archive.org/details/lesliaisonsdang02laclgoog",
+      "source": ".cache/ocr/dl/fr-novels/lesliaisonsdang02laclgoog.pdf",
+      "sha256": "82853624c6db9fb6e6408d8971478b2e4b1d5a07b75159a7b3a6e168ec9701e4",
+      "pages": "145-152",
+      "pageCount": 8,
+      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-2b",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 2.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/lesliaisonsdang02laclgoog_djvu.txt",
+        "Gutenberg #52006 (words only)"
+      ],
+      "note": "Part 2 of 5: printed pp. 121–128. The copy is misbound: after printed p. 120 (PDF p. 128) come pp. 137–144 (PDF pp. 129–136), 129–136 (PDF pp. 137–144) and 121–128 (PDF pp. 145–152), then p. 145 (PDF p. 153) on. ocr.py reads a job's pages in the PDF's order and joins them, so the tome is read as five jobs in the order of the text, les-liaisons-dangereuses-2a to -2e, and the module joins their texts in that order."
+    },
+    {
+      "id": "les-liaisons-dangereuses-2c",
+      "work": "les-liaisons-dangereuses",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Choderlos de Laclos, Les Liaisons dangereuses, Bruxelles, J. Rozez, 1869, tome II (Oxford copy, Google)",
+      "scan": "https://archive.org/details/lesliaisonsdang02laclgoog",
+      "source": ".cache/ocr/dl/fr-novels/lesliaisonsdang02laclgoog.pdf",
+      "sha256": "82853624c6db9fb6e6408d8971478b2e4b1d5a07b75159a7b3a6e168ec9701e4",
+      "pages": "137-144",
+      "pageCount": 8,
+      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-2c",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 2.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/lesliaisonsdang02laclgoog_djvu.txt",
+        "Gutenberg #52006 (words only)"
+      ],
+      "note": "Part 3 of 5: printed pp. 129–136. The copy is misbound: after printed p. 120 (PDF p. 128) come pp. 137–144 (PDF pp. 129–136), 129–136 (PDF pp. 137–144) and 121–128 (PDF pp. 145–152), then p. 145 (PDF p. 153) on. ocr.py reads a job's pages in the PDF's order and joins them, so the tome is read as five jobs in the order of the text, les-liaisons-dangereuses-2a to -2e, and the module joins their texts in that order."
+    },
+    {
+      "id": "les-liaisons-dangereuses-2d",
+      "work": "les-liaisons-dangereuses",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Choderlos de Laclos, Les Liaisons dangereuses, Bruxelles, J. Rozez, 1869, tome II (Oxford copy, Google)",
+      "scan": "https://archive.org/details/lesliaisonsdang02laclgoog",
+      "source": ".cache/ocr/dl/fr-novels/lesliaisonsdang02laclgoog.pdf",
+      "sha256": "82853624c6db9fb6e6408d8971478b2e4b1d5a07b75159a7b3a6e168ec9701e4",
+      "pages": "129-136",
+      "pageCount": 8,
+      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-2d",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 2.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/lesliaisonsdang02laclgoog_djvu.txt",
+        "Gutenberg #52006 (words only)"
+      ],
+      "note": "Part 4 of 5: printed pp. 137–144. The copy is misbound: after printed p. 120 (PDF p. 128) come pp. 137–144 (PDF pp. 129–136), 129–136 (PDF pp. 137–144) and 121–128 (PDF pp. 145–152), then p. 145 (PDF p. 153) on. ocr.py reads a job's pages in the PDF's order and joins them, so the tome is read as five jobs in the order of the text, les-liaisons-dangereuses-2a to -2e, and the module joins their texts in that order."
+    },
+    {
+      "id": "les-liaisons-dangereuses-2e",
+      "work": "les-liaisons-dangereuses",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Choderlos de Laclos, Les Liaisons dangereuses, Bruxelles, J. Rozez, 1869, tome II (Oxford copy, Google)",
+      "scan": "https://archive.org/details/lesliaisonsdang02laclgoog",
+      "source": ".cache/ocr/dl/fr-novels/lesliaisonsdang02laclgoog.pdf",
+      "sha256": "82853624c6db9fb6e6408d8971478b2e4b1d5a07b75159a7b3a6e168ec9701e4",
+      "pages": "153-299",
+      "pageCount": 147,
+      "out": ".cache/ocr/out/fr-novels/les-liaisons-dangereuses-2e",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Liaisons dangereuses' (rev 13888940; Choderlos de Laclos - Les Liaisons dangereuses, 1869, Tome 2.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/lesliaisonsdang02laclgoog_djvu.txt",
+        "Gutenberg #52006 (words only)"
+      ],
+      "note": "Part 5 of 5: printed p. 145 to the FIN. The copy is misbound: after printed p. 120 (PDF p. 128) come pp. 137–144 (PDF pp. 129–136), 129–136 (PDF pp. 137–144) and 121–128 (PDF pp. 145–152), then p. 145 (PDF p. 153) on. ocr.py reads a job's pages in the PDF's order and joins them, so the tome is read as five jobs in the order of the text, les-liaisons-dangereuses-2a to -2e, and the module joins their texts in that order."
+    },
+    {
+      "id": "le-rouge-et-le-noir",
+      "work": "le-rouge-et-le-noir",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Stendhal, Le Rouge et le Noir, chronique du XIXe siècle, nouvelle édition, Paris, Michel Lévy frères, 1854 (Google)",
+      "scan": "https://archive.org/details/lerougeetlenoir02stengoog",
+      "source": ".cache/ocr/dl/fr-novels/lerougeetlenoir02stengoog.pdf",
+      "sha256": "7c63f8dadc7d8875271ccc4fd6ad6d74cc101e164150f45320aa6bd8d050707e",
+      "pages": "12-516",
+      "pageCount": 505,
+      "out": ".cache/ocr/out/fr-novels/le-rouge-et-le-noir",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Le Rouge et le Noir' (rev 14128714; Le Rouge et le Noir.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/lerougeetlenoir02stengoog_djvu.txt"
+      ],
+      "note": "From the epigraph (Danton) to Stendhal's closing note; the PDF runs two pages ahead of the DjVu."
+    },
+    {
+      "id": "quatrevingt-treize",
+      "work": "quatrevingt-treize",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Victor Hugo, Œuvres complètes, Roman IX: Quatrevingt-treize, Paris, Imprimerie nationale/Ollendorff, 1924 (Toronto copy)",
+      "scan": "https://archive.org/details/oeuvrescomplte28hugouoft",
+      "source": ".cache/ocr/dl/fr-novels/oeuvrescomplte28hugouoft.pdf",
+      "sha256": "b133f00f8d8984ae0744bf167f64ee6649086e35893a3bea8f6ffe3e92b9a63a",
+      "pages": "19-364",
+      "pageCount": 346,
+      "out": ".cache/ocr/out/fr-novels/quatrevingt-treize",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Quatrevingt-treize' (rev 14073028; Hugo - Œuvres complètes, Impr. nat., Roman, tome IX.djvu/19–364, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/oeuvrescomplte28hugouoft_djvu.txt",
+        "Gutenberg #9645 (printing not named: words only)"
+      ],
+      "note": "The three parts; not the Reliquat or the editor's matter (pp. 367–)."
+    },
+    {
+      "id": "une-vie",
+      "work": "une-vie",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Guy de Maupassant, Une vie (L'Humble Vérité), Paris, Ollendorff (Google, dated 1896)",
+      "scan": "https://archive.org/details/unevielhumblevr00maupgoog",
+      "source": ".cache/ocr/dl/fr-novels/unevielhumblevr00maupgoog.pdf",
+      "sha256": "0789899c5324055aab61175c655933843143f92ee621417933ddb042ff703c59",
+      "pages": "14-358",
+      "pageCount": 345,
+      "out": ".cache/ocr/out/fr-novels/une-vie",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Une vie' (rev 15968330; Ollendorff 1901, Gallica bpt6k103113s), the transcription that was left out, of another printing (for its words)",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/unevielhumblevr00maupgoog_djvu.txt",
+        "Gutenberg #17457 (printing not named: words only)"
+      ],
+      "note": "Dedication 'À Madame Brainne' and the fourteen chapters. The Wikisource printing exists only as a Gallica DjVu on Commons."
+    },
+    {
+      "id": "les-filles-du-feu",
+      "work": "les-filles-du-feu",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Gérard de Nerval, Les Filles du feu, nouvelles, Paris, Michel Lévy frères, 1856 (Toronto copy)",
+      "scan": "https://archive.org/details/lesfillesdufeu00nervuoft",
+      "source": ".cache/ocr/dl/fr-novels/lesfillesdufeu00nervuoft.pdf",
+      "sha256": "1b6b40fb714e91fa9ceecb7cc9a476876d1a12647f7a9f8d3fcdb5ef959043ca",
+      "pages": "9-326",
+      "pageCount": 318,
+      "out": ".cache/ocr/out/fr-novels/les-filles-du-feu",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Filles du feu' (rev 14366993; Nerval - Les Filles du feu.djvu/9–318, made from this scan; Les Chimères, pp. 319–326, are not transcribed), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/lesfillesdufeu00nervuoft_djvu.txt"
+      ],
+      "note": "From the dedication to Alexandre Dumas to the end of Les Chimères; the volume's second work (pp. 327–) is not read."
+    },
+    {
+      "id": "aurelia",
+      "work": "aurelia",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Gérard de Nerval, Œuvres complètes, tome V: Le Rêve et la Vie, Les Filles du feu, La Bohème galante, Paris, Michel Lévy frères, 1868 (Google)",
+      "scan": "https://archive.org/details/faustetlesecond00goetgoog",
+      "source": ".cache/ocr/dl/fr-novels/faustetlesecond00goetgoog.pdf",
+      "sha256": "7a450e79d7380be44939b00a9b98f40a8b3b266c743a6dcf5c56251fb83b065f",
+      "pages": "13-86",
+      "pageCount": 74,
+      "out": ".cache/ocr/out/fr-novels/aurelia",
+      "type": "roman",
+      "witness": [
+        "Gutenberg #55554 (a transcription of this edition)",
+        "fr.wikisource 'Œuvres complètes de Gérard de Nerval - Tome V/Aurélia' (rev 2265657; Nerval - Le Rêve et la Vie, Lévy, 1868.djvu/13–86, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/faustetlesecond00goetgoog_djvu.txt"
+      ],
+      "note": "Aurélia, both parts and the Mémorables. archive.org files the volume under a wrong title."
+    },
+    {
+      "id": "l-aiguille-creuse",
+      "work": "l-aiguille-creuse",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Maurice Leblanc, L'Aiguille creuse, Paris, Pierre Lafitte, 1912 (HathiTrust copy)",
+      "scan": "https://commons.wikimedia.org/wiki/File:Leblanc_-_L’Aiguille_creuse,_1912.djvu",
+      "source": ".cache/ocr/dl/fr-novels/leblanc-aiguille-creuse-1912",
+      "sha256": null,
+      "fetch": {
+        "commons": "Leblanc - L’Aiguille creuse, 1912.djvu",
+        "pages": "1-358"
+      },
+      "pages": "15-358",
+      "pageCount": 344,
+      "options": [
+        "--ppi",
+        "400"
+      ],
+      "out": ".cache/ocr/out/fr-novels/l-aiguille-creuse",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'L’Aiguille creuse' (rev 13795726; the same DjVu, pp. 15–358), the transcription of this printing that was left out"
+      ],
+      "note": "The ten chapters."
+    },
+    {
+      "id": "l-affaire-lerouge",
+      "work": "l-affaire-lerouge",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Émile Gaboriau, L'Affaire Lerouge, Paris, E. Dentu, 1870 (Gallica copy)",
+      "scan": "https://commons.wikimedia.org/wiki/File:Gaboriau_-_L’Affaire_Lerouge.djvu",
+      "source": ".cache/ocr/dl/fr-novels/gaboriau-affaire-lerouge-1870",
+      "sha256": null,
+      "fetch": {
+        "commons": "Gaboriau - L’Affaire Lerouge.djvu",
+        "pages": "4-587"
+      },
+      "pages": "4-587",
+      "pageCount": 584,
+      "options": [
+        "--ppi",
+        "400"
+      ],
+      "out": ".cache/ocr/out/fr-novels/l-affaire-lerouge",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'L’Affaire Lerouge' (rev 14272627; the same DjVu, pp. 4–587), the transcription of this printing that was left out",
+        "archive.org's OCR of a Google copy of the same setting, dated 1872: .cache/ocr/dl/fr-novels/bub_gb_phNsnNRPep0C_djvu.txt (that scan lacks printed pp. 430, 436 and 583)",
+        "Gutenberg #15579 (printing not named: words only)"
+      ],
+      "note": "The dedication and the twenty-one chapters (printed pp. 1–583 at DjVu pp. 5–587). The Google copy first queued (archive.org bub_gb_phNsnNRPep0C) lacks printed pp. 430 and 436 and the novel's last page, so the Gallica copy the Wikisource text was made from is read from Commons' renderings."
+    },
+    {
+      "id": "le-feu",
+      "work": "le-feu",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Henri Barbusse, Le Feu (journal d'une escouade), Paris, Flammarion, 1917 (Toronto copy)",
+      "scan": "https://archive.org/details/lefeujournaldune00barb",
+      "source": ".cache/ocr/dl/fr-novels/lefeujournaldune00barb.pdf",
+      "sha256": "4f14fcc961657349f56288c58bb0e96e870d8f49a26abd9400514a7dd7381d87",
+      "pages": "8-386",
+      "pageCount": 379,
+      "out": ".cache/ocr/out/fr-novels/le-feu",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Le Feu (Barbusse)' (rev 16287975; the 1916 first edition, Gallica bpt6k65983d), the transcription that was left out, of another printing (for its words)",
+        "Gutenberg #48212 (Distributed Proofreaders, Flammarion, 'Copyright 1917')",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/lefeujournaldune00barb_djvu.txt"
+      ],
+      "note": "Dedication and the twenty-four chapters. The Wikisource printing exists only as a Gallica DjVu on Commons; this is the same Flammarion setting a year on."
+    },
+    {
+      "id": "les-enfants-du-capitaine-grant",
+      "work": "les-enfants-du-capitaine-grant",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Jules Verne, Les Enfants du capitaine Grant, Paris, J. Hetzel, [1868] (Toronto copy)",
+      "scan": "https://archive.org/details/lesenfantsducapi00vern",
+      "source": ".cache/ocr/dl/fr-novels/lesenfantsducapi00vern.pdf",
+      "sha256": "75fe8f9d2033e2f51d3b33e2b33bcd05f31f1f7ff573be338f4e3f7110cd7d42",
+      "pages": "9-622",
+      "pageCount": 614,
+      "out": ".cache/ocr/out/fr-novels/les-enfants-du-capitaine-grant",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Enfants du capitaine Grant' (rev 13466420; Verne - Les Enfants du capitaine Grant.djvu, made from this scan, with printed pp. 297–304, which the scan lacks, put in from another copy as its pp. 305–312, so that from there its pages run eight ahead of the PDF's), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/lesenfantsducapi00vern_djvu.txt",
+        "Gutenberg #14163 (printing not named: words only)"
+      ],
+      "note": "The three parts. The scan lacks a gathering, printed pp. 297–304 (PDF p. 304 is printed 296 and ends 'vers ces contrées immenses', in Part II ch. IX; PDF p. 305 is printed 305, in ch. X), and archive.org's scandata has no leaf for them: the next job reads them."
+    },
+    {
+      "id": "les-enfants-du-capitaine-grant-297-304",
+      "work": "les-enfants-du-capitaine-grant",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Jules Verne, Les Enfants du capitaine Grant, Paris, J. Hetzel, [1868]: printed pp. 297–304 (Gallica btv1b8600254s, as the Commons DjVu of the Toronto copy holds them)",
+      "scan": "https://commons.wikimedia.org/wiki/File:Verne_-_Les_Enfants_du_capitaine_Grant.djvu",
+      "source": ".cache/ocr/dl/fr-novels/verne-capitaine-grant-297-304",
+      "sha256": null,
+      "fetch": {
+        "commons": "Verne - Les Enfants du capitaine Grant.djvu",
+        "pages": "305-312"
+      },
+      "pages": "305-312",
+      "pageCount": 8,
+      "options": [
+        "--ppi",
+        "400"
+      ],
+      "out": ".cache/ocr/out/fr-novels/les-enfants-du-capitaine-grant-297-304",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Enfants du capitaine Grant' (rev 13466420; the same DjVu, pp. 305–312, validated)"
+      ],
+      "note": "The eight pages the Toronto scan of the previous job lacks: the rest of Part II ch. IX (Red-Gum station) and the start of ch. X. The Commons DjVu put them in from Gallica btv1b8600254s in 2011 (its upload note: 'added missing pages'), as its pp. 305–312; DjVu p. 304 ends 'ces contrées immenses' as PDF p. 304 does, and DjVu p. 313 is PDF p. 305. The module puts their text between the previous job's PDF pp. 304 and 305."
+    },
+    {
+      "id": "les-caves-du-vatican",
+      "work": "les-caves-du-vatican",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "André Gide, Les Caves du Vatican, Paris, Éditions de la Nouvelle Revue française, 1922, 23e éd. (Cornell copy, HathiTrust coo.31924100500283)",
+      "scan": "https://commons.wikimedia.org/wiki/File:Gide_-_Les_Caves_du_Vatican.pdf",
+      "source": ".cache/ocr/dl/fr-novels/gide-caves-du-vatican-1922",
+      "sha256": null,
+      "fetch": {
+        "commons": "Gide - Les Caves du Vatican.pdf",
+        "pages": "9-307"
+      },
+      "pages": "15,17-304",
+      "pageCount": 289,
+      "options": [
+        "--ppi",
+        "400"
+      ],
+      "out": ".cache/ocr/out/fr-novels/les-caves-du-vatican",
+      "type": "roman",
+      "witness": [
+        "Gutenberg #6739 (printing not named)"
+      ],
+      "note": "Commons refuses the PDF itself to a generic client, so its pages are fetched as renderings. The dedication to Jacques Copeau (p. 15) and the five books (printed pp. 9–296 at pp. 17–304, checked on the PDF's text layer as Commons' file metadata gives it); the title page (p. 9) and the table (pp. 305–307) are fetched, not read."
+    },
+    {
+      "id": "la-confession-d-un-enfant-du-siecle",
+      "work": "la-confession-d-un-enfant-du-siecle",
+      "lang": "fr",
+      "group": "fr-novels",
+      "printing": "Alfred de Musset, La Confession d'un enfant du siècle, nouvelle édition revue et corrigée, Paris, Charpentier, 1840 (Google)",
+      "scan": "https://archive.org/details/laconfessiondun01mussgoog",
+      "source": ".cache/ocr/dl/fr-novels/laconfessiondun01mussgoog.pdf",
+      "sha256": "9dfbeb021358aaa147ad01ee489c077a41579bc26cadc98d5c4f776de66f1a67",
+      "pages": "11-315",
+      "pageCount": 305,
+      "out": ".cache/ocr/out/fr-novels/la-confession-d-un-enfant-du-siecle",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource's transcription of this printing (Musset - La Confession d’un enfant du siècle, 1840.djvu, a Google copy, a quarter proofread)",
+        "fr.wikisource 'La Confession d’un enfant du siècle (Charpentier, 1888)' (rev 13652188), which prints the 1836 text with the 1840 readings in its notes, the transcription that was left out, of another printing (for its words)",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-novels/laconfessiondun01mussgoog_djvu.txt"
+      ],
+      "note": "The five parts of the 1840 text."
+    },
+    {
+      "id": "pensees-1",
+      "work": "pensees",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "Œuvres de Blaise Pascal, éd. L. Brunschvicg, P. Boutroux et F. Gazier, tome XII: Pensées, Paris, Hachette (Grands Écrivains de la France), 1904 (Toronto copy, printed 1925)",
+      "scan": "https://archive.org/details/uvresdeblaisepas12pasc",
+      "source": ".cache/ocr/dl/fr-nonfiction/uvresdeblaisepas12pasc.pdf",
+      "sha256": "7b5fd72d4e82c9ae05bd1857afc58011b7a43e43988abce16666c3520788a759",
+      "pages": "329-427",
+      "pageCount": 99,
+      "out": ".cache/ocr/out/fr-nonfiction/pensees-1",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Pensées (Pascal, éd. Brunschvicg)' (rev 15966846; Œuvres de Blaise Pascal, XII.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/uvresdeblaisepas12pasc_djvu.txt"
+      ],
+      "note": "The Mémorial and Sections I and II (to fr. 165); not Brunschvicg's Avertissement. The PDF runs two pages behind the DjVu."
+    },
+    {
+      "id": "pensees-2",
+      "work": "pensees",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "Œuvres de Blaise Pascal, éd. L. Brunschvicg, P. Boutroux et F. Gazier, tome XIII: Pensées, Paris, Hachette (Grands Écrivains de la France), 1904 (Toronto copy, printed 1925)",
+      "scan": "https://archive.org/details/uvresdeblaisepas13pasc",
+      "source": ".cache/ocr/dl/fr-nonfiction/uvresdeblaisepas13pasc.pdf",
+      "sha256": "949db229ca74d87434a6112078c200e4ddc8aa6f162b91b0fce2275b7b81560b",
+      "pages": "17-176,191-457",
+      "pageCount": 427,
+      "out": ".cache/ocr/out/fr-nonfiction/pensees-2",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Pensées (Pascal, éd. Brunschvicg)' (rev 15966846; Œuvres de Blaise Pascal, XIII.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/uvresdeblaisepas13pasc_djvu.txt"
+      ],
+      "note": "Sections II (fr. 166–) to VII; not Brunschvicg's appendix to fr. 233 (pp. 177–190)."
+    },
+    {
+      "id": "pensees-3",
+      "work": "pensees",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "Œuvres de Blaise Pascal, éd. L. Brunschvicg, P. Boutroux et F. Gazier, tome XIV: Pensées, Paris, Hachette (Grands Écrivains de la France), 1904 (Toronto copy, printed 1925)",
+      "scan": "https://archive.org/details/uvresdeblaisepas14pasc",
+      "source": ".cache/ocr/dl/fr-nonfiction/uvresdeblaisepas14pasc.pdf",
+      "sha256": "fd8470f2d04b66160b713c9fd2f511789e83e1365341c3ccf441825fdc024e03",
+      "pages": "17-308,317-421",
+      "pageCount": 397,
+      "out": ".cache/ocr/out/fr-nonfiction/pensees-3",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Pensées (Pascal, éd. Brunschvicg)' (rev 15966846; Œuvres de Blaise Pascal, XIV.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/uvresdeblaisepas14pasc_djvu.txt"
+      ],
+      "note": "Sections VIII to XIV; not the appendix to Section XIII (Saint-Cyran's answers, pp. 309–316) or the index."
+    },
+    {
+      "id": "du-contrat-social",
+      "work": "du-contrat-social",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "J.-J. Rousseau, Du contract social; ou, Principes du droit politique, Amsterdam, Marc-Michel Rey, 1762 (BnF copy, Gallica bpt6k202715b)",
+      "scan": "https://commons.wikimedia.org/wiki/File:Rousseau_-_Du_contrat_social_1762a.djvu",
+      "source": ".cache/ocr/dl/fr-nonfiction/rousseau-contrat-social-1762a",
+      "sha256": null,
+      "fetch": {
+        "commons": "Rousseau - Du contrat social 1762a.djvu",
+        "pages": "1-340"
+      },
+      "pages": "5-334,339-340",
+      "pageCount": 332,
+      "options": [
+        "--ppi",
+        "400"
+      ],
+      "out": ".cache/ocr/out/fr-nonfiction/du-contrat-social",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Du contrat social/Édition 1762' (rev 13175491; the same DjVu: Livre I, ch. 1 at p. 13, printed p. 1), the transcription of this printing that was left out"
+      ],
+      "note": "The four books (printed pp. 1–324 at DjVu pp. 13–334 and 339–340) and the front pages numbered i–viii (pp. 5–12), which hold the Avertissement and the table of chapters: the module keeps the Avertissement only. This copy has printed pp. 321–323 twice: DjVu pp. 333–334 and 339–340 give pp. 321–324 with Rousseau's long note on marriage (Book IV, ch. 8), as the Wikisource text reads them; DjVu pp. 335–337 are the other state of pp. 321–323, without it, and p. 338 is Rey's catalogue: they are not read."
+    },
+    {
+      "id": "le-neveu-de-rameau",
+      "work": "le-neveu-de-rameau",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "Diderot, Le Neveu de Rameau, satyre publiée pour la première fois sur le manuscrit original autographe, éd. Georges Monval, Paris, Plon, Nourrit et Cie, 1891 (Google)",
+      "scan": "https://archive.org/details/leneveuderameau00monvgoog",
+      "source": ".cache/ocr/dl/fr-nonfiction/leneveuderameau00monvgoog.pdf",
+      "sha256": "faa738561ae10f5b8f29f2b61798d27e03cbe479a8949783d9667d73847aea5f",
+      "pages": "45-218,221-222",
+      "pageCount": 176,
+      "out": ".cache/ocr/out/fr-nonfiction/le-neveu-de-rameau",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/leneveuderameau00monvgoog_djvu.txt (it skips about a third of the pages)",
+        "Gutenberg #13862 (the autograph's readings in modern spelling, source not named: words only)",
+        "fr.wikisource 'Le Neveu de Rameau (édition Assézat)/Texte' (rev 4641819; another text: words only)"
+      ],
+      "note": "The dialogue with its epigraph (printed pp. 1–176); Monval's notes are footnotes. Not his introduction, Thoinan's notice, the Vie de Rameau or the index, nor the blank leaf and the tissue bound between printed pp. 174 and 175 (PDF pp. 219–220). The print keeps Diderot's unaccented spelling."
+    },
+    {
+      "id": "la-sainte-bible-segond",
+      "work": "la-sainte-bible-segond",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "La Sainte Bible, traduite par Louis Segond, édition revue (1910) (HathiTrust copies cub.u183036404711 and uva.x000597108)",
+      "scan": "https://commons.wikimedia.org/wiki/File:La_Sainte_Bible,_trad._Segond,_ed._1910.djvu",
+      "source": ".cache/ocr/dl/fr-nonfiction/segond-bible-1910",
+      "sha256": null,
+      "fetch": {
+        "commons": "La Sainte Bible, trad. Segond, ed. 1910.djvu",
+        "pages": "1-1041"
+      },
+      "pages": "7-792,795-1041",
+      "pageCount": 1033,
+      "options": [
+        "--ppi",
+        "400"
+      ],
+      "out": ".cache/ocr/out/fr-nonfiction/la-sainte-bible-segond",
+      "type": "roman",
+      "witness": [
+        "eBible fraLSG USFM (.cache/web/fr/ebible/fraLSG_usfm.zip), the text that was left out",
+        "fr.wikisource 'Livre:La Sainte Bible, trad. Segond, ed. 1910.djvu' (unproofread page texts)"
+      ],
+      "note": "Old Testament (pp. 7–792) and New Testament (pp. 795–1041), as the index's page list numbers them; not the revisers' Avertissement or the maps. Two columns."
+    },
+    {
+      "id": "souvenirs-entomologiques-1",
+      "work": "souvenirs-entomologiques",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "J.-H. Fabre, Souvenirs entomologiques, première série, Paris, Delagrave, 1916 (18e éd.)",
+      "scan": "https://archive.org/details/souvenirsentomol01fabruoft",
+      "source": ".cache/ocr/dl/fr-nonfiction/souvenirsentomol01fabruoft.pdf",
+      "sha256": "a5c755b5a9a09ffe84d8c39fd8d10ba917b7be3f29f29425105b3efb4163c799",
+      "pages": "9-327",
+      "pageCount": 319,
+      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-1",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, première série, 1916.djvu, made from this scan; its text is that of the definitive edition), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/souvenirsentomol01fabruoft_djvu.txt"
+      ],
+      "note": "The chapters of the première série. Not Fabre's notes on the species (pp. 328–331)."
+    },
+    {
+      "id": "souvenirs-entomologiques-2",
+      "work": "souvenirs-entomologiques",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "J.-H. Fabre, Souvenirs entomologiques, deuxième série, Paris, Delagrave, 1894",
+      "scan": "https://archive.org/details/souvenirsentomol02fabr",
+      "source": ".cache/ocr/dl/fr-nonfiction/souvenirsentomol02fabr.pdf",
+      "sha256": "c46804c43c281faf109f146bb83617a16ce77265b76c41f1f798e48f61c67e5f",
+      "pages": "9-361",
+      "pageCount": 353,
+      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-2",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, deuxième série, 1894.pdf, made from this scan, pp. 13–361), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/souvenirsentomol02fabr_djvu.txt"
+      ],
+      "note": "The chapters of the deuxième série. With the dedication to Fabre's son Jules and the epigraph."
+    },
+    {
+      "id": "souvenirs-entomologiques-3",
+      "work": "souvenirs-entomologiques",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "J.-H. Fabre, Souvenirs entomologiques, troisième série, Paris, Delagrave, 1890",
+      "scan": "https://archive.org/details/souvenirsentomol03fabr",
+      "source": ".cache/ocr/dl/fr-nonfiction/souvenirsentomol03fabr.pdf",
+      "sha256": "ff50fa7535b56bcce7da419e916b9aa40db645ee8313ce2fba5b4f9d6efbfb00",
+      "pages": "11-444",
+      "pageCount": 434,
+      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-3",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, troisième série, 1890.pdf, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/souvenirsentomol03fabr_djvu.txt"
+      ],
+      "note": "The chapters of the troisième série."
+    },
+    {
+      "id": "souvenirs-entomologiques-4",
+      "work": "souvenirs-entomologiques",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "J.-H. Fabre, Souvenirs entomologiques, quatrième série, Paris, Delagrave, 1891",
+      "scan": "https://archive.org/details/souvenirsentomol04fabr",
+      "source": ".cache/ocr/dl/fr-nonfiction/souvenirsentomol04fabr.pdf",
+      "sha256": "34bfa583eb8f810e84e6371b595d7ef4d631114d52bfc6c02167de8501d36643",
+      "pages": "9-335",
+      "pageCount": 327,
+      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-4",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, quatrième série, 1891 (IA souvenirsentomol04fabr).pdf, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/souvenirsentomol04fabr_djvu.txt"
+      ],
+      "note": "The chapters of the quatrième série."
+    },
+    {
+      "id": "souvenirs-entomologiques-5",
+      "work": "souvenirs-entomologiques",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "J.-H. Fabre, Souvenirs entomologiques, cinquième série, Paris, Delagrave, 1897",
+      "scan": "https://archive.org/details/souvenirsentomol05fabr",
+      "source": ".cache/ocr/dl/fr-nonfiction/souvenirsentomol05fabr.pdf",
+      "sha256": "64753f7443b606f78adbf223262fd8cd0ecdb0e3a49a86ead6def20a6a5c9f36",
+      "pages": "11-365",
+      "pageCount": 355,
+      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-5",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, cinquième série, 1897 (IA souvenirsentomol05fabr).pdf, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/souvenirsentomol05fabr_djvu.txt"
+      ],
+      "note": "The chapters of the cinquième série."
+    },
+    {
+      "id": "souvenirs-entomologiques-6",
+      "work": "souvenirs-entomologiques",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "J.-H. Fabre, Souvenirs entomologiques, sixième série, Paris, Delagrave, 1897",
+      "scan": "https://archive.org/details/souvenirsentomol06fabr",
+      "source": ".cache/ocr/dl/fr-nonfiction/souvenirsentomol06fabr.pdf",
+      "sha256": "b97096bf816a4a6991a362b29239a88527adf8e9224640ce8b97387e76d8c08f",
+      "pages": "11-428",
+      "pageCount": 418,
+      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-6",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques, sixième série, 1897 (IA souvenirsentomol06fabr).djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/souvenirsentomol06fabr_djvu.txt"
+      ],
+      "note": "The chapters of the sixième série."
+    },
+    {
+      "id": "souvenirs-entomologiques-7",
+      "work": "souvenirs-entomologiques",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "J.-H. Fabre, Souvenirs entomologiques, septième série, Paris, Delagrave, n.d.",
+      "scan": "https://archive.org/details/souvenirsentomol07fabr",
+      "source": ".cache/ocr/dl/fr-nonfiction/souvenirsentomol07fabr.pdf",
+      "sha256": "5c3b7dc4d0dd5e0c1253c108b46b66d2f1f7179fc21e8acef8eb4950f8e1879a",
+      "pages": "11-404",
+      "pageCount": 394,
+      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-7",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques edition7 Serie 7.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/souvenirsentomol07fabr_djvu.txt"
+      ],
+      "note": "The chapters of the septième série."
+    },
+    {
+      "id": "souvenirs-entomologiques-8",
+      "work": "souvenirs-entomologiques",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "J.-H. Fabre, Souvenirs entomologiques, huitième série, Paris, Delagrave, n.d.",
+      "scan": "https://archive.org/details/souvenirsentomol08fabr",
+      "source": ".cache/ocr/dl/fr-nonfiction/souvenirsentomol08fabr.pdf",
+      "sha256": "8ba3aa71773d7a8312c6989fa02cabdf19dc68d8511139e98ad4280dd2e58b8c",
+      "pages": "11-388",
+      "pageCount": 378,
+      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-8",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques edition7 Serie 8.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/souvenirsentomol08fabr_djvu.txt"
+      ],
+      "note": "The chapters of the huitième série."
+    },
+    {
+      "id": "souvenirs-entomologiques-9",
+      "work": "souvenirs-entomologiques",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "J.-H. Fabre, Souvenirs entomologiques, neuvième série, Paris, Delagrave, 1916",
+      "scan": "https://archive.org/details/souvenirsentomol09fabruoft",
+      "source": ".cache/ocr/dl/fr-nonfiction/souvenirsentomol09fabruoft.pdf",
+      "sha256": "56b96989cd72ca024adeccf42462d24dff94627eb7223fce86dc92178a99838a",
+      "pages": "11-380",
+      "pageCount": 370,
+      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-9",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques edition7 Serie 9.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/souvenirsentomol09fabruoft_djvu.txt"
+      ],
+      "note": "The chapters of the neuvième série."
+    },
+    {
+      "id": "souvenirs-entomologiques-10",
+      "work": "souvenirs-entomologiques",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "J.-H. Fabre, Souvenirs entomologiques, dixième série, Paris, Delagrave, n.d.",
+      "scan": "https://archive.org/details/souvenirsentomol10fabr",
+      "source": ".cache/ocr/dl/fr-nonfiction/souvenirsentomol10fabr.pdf",
+      "sha256": "961e5f54c4b3c6e6ff3f896a234198257bd8538f23c0d2a57a9606e0c016d927",
+      "pages": "11-360",
+      "pageCount": 350,
+      "out": ".cache/ocr/out/fr-nonfiction/souvenirs-entomologiques-10",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Souvenirs entomologiques' (rev 16217205; Fabre - Souvenirs entomologiques edition7 Serie 10.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/souvenirsentomol10fabr_djvu.txt"
+      ],
+      "note": "The chapters of the dixième série."
+    },
+    {
+      "id": "gargantua-et-pantagruel-1",
+      "work": "gargantua-et-pantagruel",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "Les Œuvres de maistre François Rabelais, éd. Ch. Marty-Laveaux, Paris, Alphonse Lemerre, tome I, 1868 (Toronto copy)",
+      "scan": "https://archive.org/details/lesoeuvresdemais01rabeuoft",
+      "source": ".cache/ocr/dl/fr-nonfiction/lesoeuvresdemais01rabeuoft.pdf",
+      "sha256": "82a5e000054d29c6cc319c3f31898cb969288075908f8804af8eaa5a8f72306c",
+      "pages": "21-404",
+      "pageCount": 384,
+      "out": ".cache/ocr/out/fr-nonfiction/gargantua-et-pantagruel-1",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Œuvres de François Rabelais (Éditions Marty-Laveaux)' (rev 16020439; Rabelais marty-laveaux 01.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/lesoeuvresdemais01rabeuoft_djvu.txt"
+      ],
+      "note": "Gargantua and Pantagruel; not Marty-Laveaux's Avertissement or the table. Sixteenth-century spelling with long s."
+    },
+    {
+      "id": "gargantua-et-pantagruel-2",
+      "work": "gargantua-et-pantagruel",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "Les Œuvres de maistre François Rabelais, éd. Ch. Marty-Laveaux, Paris, Alphonse Lemerre, tome II, 1870 (Toronto copy)",
+      "scan": "https://archive.org/details/lesoeuvresdemais02rabeuoft",
+      "source": ".cache/ocr/dl/fr-nonfiction/lesoeuvresdemais02rabeuoft.pdf",
+      "sha256": "3de22f3f7e957b07aaf491ab049caf3cc051c244956ab41af0ee8239ed82adb1",
+      "pages": "9-10,13-518",
+      "pageCount": 508,
+      "out": ".cache/ocr/out/fr-nonfiction/gargantua-et-pantagruel-2",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Œuvres de François Rabelais (Éditions Marty-Laveaux)' (rev 16020439; Rabelais marty-laveaux 02.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/lesoeuvresdemais02rabeuoft_djvu.txt"
+      ],
+      "note": "The Tiers Livre and the Quart Livre; not the Tiers Livre's privilège (pp. 11–12) or the table."
+    },
+    {
+      "id": "gargantua-et-pantagruel-3",
+      "work": "gargantua-et-pantagruel",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "Les Œuvres de maistre François Rabelais, éd. Ch. Marty-Laveaux, Paris, Alphonse Lemerre, tome III, 1873 (Toronto copy)",
+      "scan": "https://archive.org/details/lesoeuvresdemais03rabeuoft",
+      "source": ".cache/ocr/dl/fr-nonfiction/lesoeuvresdemais03rabeuoft.pdf",
+      "sha256": "11df9fe731986e28f08e22d46f37c65382da32e1c2173a4fe886add0f4743fbc",
+      "pages": "9-188",
+      "pageCount": 180,
+      "out": ".cache/ocr/out/fr-nonfiction/gargantua-et-pantagruel-3",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Les Œuvres de François Rabelais (Éditions Marty-Laveaux)' (rev 16020439; Rabelais marty-laveaux 03.djvu, made from this scan), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/lesoeuvresdemais03rabeuoft_djvu.txt"
+      ],
+      "note": "The Cinquiesme livre; not its Épigramme, the appendix, the Prognostication or the letters."
+    },
+    {
+      "id": "discours-de-danton",
+      "work": "discours-de-danton",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "Discours de Danton, édition critique par André Fribourg, Paris, Société de l'histoire de la Révolution française, 1910 (Toronto copy)",
+      "scan": "https://archive.org/details/discoursdedanton00dantuoft",
+      "source": ".cache/ocr/dl/fr-nonfiction/discoursdedanton00dantuoft.pdf",
+      "sha256": "71aed05c5c92bef5d69c5da352681c51dfd2c2f4e67d5bf915454a12818d9652",
+      "pages": "75-322,325-788,791-797",
+      "pageCount": 719,
+      "out": ".cache/ocr/out/fr-nonfiction/discours-de-danton",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/discoursdedanton00dantuoft_djvu.txt",
+        "Gutenberg #6691 (Fleischmann's edition, the transcription that was left out: words only)"
+      ],
+      "note": "The speeches with Fribourg's headnotes and variants (he died in 1948, so they are free; the module keeps Danton's words only); not his introduction (pp. 15–74), the two plates and their blank backs (pp. 323–324, 789–790) or the index."
+    },
+    {
+      "id": "discours-de-mirabeau-1",
+      "work": "discours-de-mirabeau",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "Discours et opinions de Mirabeau, précédés d'une notice historique sur sa vie par M. Barthe, Paris, Kleffer et A. Caunes, 1820, tome I (Google)",
+      "scan": "https://archive.org/details/discoursetopini01bartgoog",
+      "source": ".cache/ocr/dl/fr-nonfiction/discoursetopini01bartgoog.pdf",
+      "sha256": "c0cb89b4348d74cbe94f7d721bebaf0f9fe961f8480dc517fa36305dcbfd56aa",
+      "pages": "90-590",
+      "pageCount": 501,
+      "out": ".cache/ocr/out/fr-nonfiction/discours-de-mirabeau-1",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/discoursetopini01bartgoog_djvu.txt"
+      ],
+      "note": "Tome I: the speeches of 1789–90; not the editors' Avertissement, Barthe's notice, Cérutti's funeral oration, the parallel with Retz or the judgements of Garat and Chénier (pp. 13–86). The work is to be a selection of about 100,000 words; all the speeches are read so that the module can choose. The scan lacks six leaves, printed pp. 62–63, 148–149, 356–357, 394–395, 420–421 and 440–441 (between PDF pp. 136/137, 220/221, 426/427, 462/463, 486/487 and 504/505, where the printed numbers jump and the text breaks), and archive.org has no other copy of this tome: the selection leaves out the speeches these pages cut."
+    },
+    {
+      "id": "discours-de-mirabeau-2",
+      "work": "discours-de-mirabeau",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "Discours et opinions de Mirabeau, précédés d'une notice historique sur sa vie par M. Barthe, Paris, Kleffer et A. Caunes, 1820, tome II (Google)",
+      "scan": "https://archive.org/details/bub_gb_j8umihhfNswC",
+      "source": ".cache/ocr/dl/fr-nonfiction/bub_gb_j8umihhfNswC.pdf",
+      "sha256": "ccc435ef14cd3e30bb26c8e756a880f26d0a5a0e9d492641bd77c0d90e68ad27",
+      "pages": "9-576",
+      "pageCount": 568,
+      "out": ".cache/ocr/out/fr-nonfiction/discours-de-mirabeau-2",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/bub_gb_j8umihhfNswC_djvu.txt"
+      ],
+      "note": "Tome II: the speeches from 5 November 1789 (printed pp. 1–569), not the table (PDF pp. 577–). The work is to be a selection of about 100,000 words; all the speeches are read so that the module can choose. The scan lacks printed p. 132 (PDF p. 139 is p. 131 and ends 'du simple au', PDF p. 140 is p. 133), and archive.org has no other copy of this tome: the selection leaves out the speech it cuts."
+    },
+    {
+      "id": "discours-de-mirabeau-3",
+      "work": "discours-de-mirabeau",
+      "lang": "fr",
+      "group": "fr-nonfiction",
+      "printing": "Discours et opinions de Mirabeau, précédés d'une notice historique sur sa vie par M. Barthe, Paris, Kleffer et A. Caunes, 1820, tome III (Google)",
+      "scan": "https://archive.org/details/discoursetopini00bartgoog",
+      "source": ".cache/ocr/dl/fr-nonfiction/discoursetopini00bartgoog.pdf",
+      "sha256": "6a31a45b2f1317797f9011559a485ee33e7f91826e04f0f6399d64d582fbdbcd",
+      "pages": "11-546",
+      "pageCount": 536,
+      "out": ".cache/ocr/out/fr-nonfiction/discours-de-mirabeau-3",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/fr-nonfiction/discoursetopini00bartgoog_djvu.txt",
+        "archive.org's OCR of another Google copy of this tome: .cache/ocr/dl/fr-nonfiction/bub_gb_EhDGoNVBiwcC_djvu.txt (it lacks printed p. 326)"
+      ],
+      "note": "Tome III: the speeches from 2 October 1790 (printed pp. 1–536); not the table. The copy first queued (archive.org bub_gb_EhDGoNVBiwcC) lacks printed p. 326, so this complete copy of the tome is read. The work is to be a selection of about 100,000 words; all the speeches are read so that the module can choose."
+    },
+    {
+      "id": "briefe-an-einen-jungen-dichter",
+      "work": "briefe-an-einen-jungen-dichter",
+      "lang": "de",
+      "group": "de",
+      "printing": "Rainer Maria Rilke, Briefe an einen jungen Dichter, Leipzig, Insel-Verlag (Insel-Bücherei Nr. 406), 101.–120. Tausend, the 1929 text",
+      "scan": "https://monoskop.org/images/5/57/Rilke_Rainer_Maria_Briefe_an_einen_jungen_Dichter.pdf",
+      "source": ".cache/ocr/dl/de/rilke-briefe-insel",
+      "sha256": "e57c2bee51ad9bdbdabcf1351dec925aea24d0f9c6685386d867c4964a9a9306",
+      "pages": "8-53",
+      "pageCount": 46,
+      "options": [
+        "--ppi",
+        "225"
+      ],
+      "out": ".cache/ocr/out/de/briefe-an-einen-jungen-dichter",
+      "type": "roman",
+      "witness": [
+        "no transcription of a printing exists, and the scan has no text layer: a Tesseract 5.4 (deu) reading of the same pages (.cache/ocr/tesseract)"
+      ],
+      "note": "The ten letters (printed pp. 9–54); not Kappus's Einleitung (pp. 5–7). The folder holds the PDF's own page images (extracted with pdfimages -j, the JPEG bytes unchanged) of .cache/ocr/dl/de/rilke-briefe-an-einen-jungen-dichter-insel.pdf (SHA-256 2acb9826…5640), whose pages claim 72 DPI."
+    },
+    {
+      "id": "ecce-homo",
+      "work": "ecce-homo",
+      "lang": "de",
+      "group": "de",
+      "printing": "Friedrich Nietzsche, Ecce homo, hrsg. von Raoul Richter, Leipzig, Insel-Verlag, 1908 (copy 965 of 1250)",
+      "scan": "https://archive.org/details/eccehomo00niet_0",
+      "source": ".cache/ocr/dl/de/eccehomo00niet_0.pdf",
+      "sha256": "53428497f81307b77800648c4646f36d9ce8b30ff7e72b668b3ffdb11a2b2823",
+      "pages": "11-134",
+      "pageCount": 124,
+      "out": ".cache/ocr/out/de/ecce-homo",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/de/eccehomo00niet_0_djvu.txt"
+      ],
+      "note": "Vorwort to 'Warum ich ein Schicksal bin' and 'Ruhm und Ewigkeit' as printed; not Richter's Nachwort (pp. 135–)."
+    },
+    {
+      "id": "der-weg-ins-freie",
+      "work": "der-weg-ins-freie",
+      "lang": "de",
+      "group": "de",
+      "printing": "Arthur Schnitzler, Der Weg ins Freie, Roman = Gesammelte Werke, Erste Abteilung: Die erzählenden Schriften, Dritter Band, Berlin, S. Fischer, 1912 (an Internet Archive copy)",
+      "scan": "https://archive.org/details/gesammeltewerkee0003arth",
+      "source": ".cache/ocr/dl/de/gesammeltewerkee0003arth.pdf",
+      "sha256": "0343472f8f7f14cdf75c2951cd66da2d4b78712e9ba37f505fc39ac218f89c11",
+      "pages": "11-462",
+      "pageCount": 452,
+      "out": ".cache/ocr/out/de/der-weg-ins-freie",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/de/gesammeltewerkee0003arth_djvu.txt",
+        "archive.org's OCR of the Stanford copy of this printing (Google): .cache/ocr/dl/de/bub_gb_sQkPAAAAIAAJ_djvu.txt (it lacks printed pp. 428–429)",
+        "archive.org's OCR of the 1908 first edition (derweginsfreie00schngoog_djvu.txt: another setting of the same text)"
+      ],
+      "note": "The nine chapters (printed pp. 9–460); not the series title pages or the publisher's advertisements. The Stanford copy first queued (archive.org bub_gb_sQkPAAAAIAAJ) lacks the leaf of printed pp. 428–429 (its p. 427 ends '„Ich', its next page, 430, opens '„Aber doch nur'), so this complete copy of the same printing, page for page the same setting, is read."
+    },
+    {
+      "id": "die-traumdeutung",
+      "work": "die-traumdeutung",
+      "lang": "de",
+      "group": "de",
+      "printing": "Sigmund Freud, Die Traumdeutung, 8., veränderte Auflage, Leipzig und Wien, Franz Deuticke, 1930",
+      "scan": "https://archive.org/details/freud1930traumdeutung8",
+      "source": ".cache/ocr/dl/de/freud1930traumdeutung8.pdf",
+      "sha256": "793d95c9f9155141425260502067100a756128c0ae7aaf139621635660d848e4",
+      "pages": "3,5-11,13-435",
+      "pageCount": 431,
+      "out": ".cache/ocr/out/de/die-traumdeutung",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/de/freud1930traumdeutung8_djvu.txt",
+        "Gutenberg #40739 (the 1914 4th edition, Distributed Proofreaders: the text the 8th edition revises)"
+      ],
+      "note": "The title page with its motto, Freud's Vorbemerkung and his prefaces to the second to eighth editions, and chapters I–VII; not the table (p. 12) or the Literaturverzeichnis (pp. 436–447)."
+    },
+    {
+      "id": "jenseits-von-gut-und-boese",
+      "work": "jenseits-von-gut-und-boese",
+      "lang": "de",
+      "group": "de",
+      "printing": "Friedrich Nietzsche, Jenseits von Gut und Böse. Vorspiel einer Philosophie der Zukunft, Leipzig, C. G. Naumann, 1886 (Harvard copy, Google)",
+      "scan": "https://archive.org/details/bub_gb_YIURAAAAYAAJ",
+      "source": ".cache/ocr/dl/de/bub_gb_YIURAAAAYAAJ.pdf",
+      "sha256": "ef088db695a279ccf9d7f28c5b0ec134e45f7c877f02ed582dfced98f086ffca",
+      "pages": "5-8,10-270",
+      "pageCount": 265,
+      "out": ".cache/ocr/out/de/jenseits-von-gut-und-boese",
+      "type": "roman",
+      "witness": [
+        "Gutenberg #7204 (the 1886 text by way of Projekt Gutenberg-DE, the text left unshipped without a collation)",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/de/bub_gb_YIURAAAAYAAJ_djvu.txt"
+      ],
+      "note": "Vorrede, the nine Hauptstücke and 'Aus hohen Bergen. Nachgesang'; not the Inhalt (p. 9) or the print's Berichtigungen (p. 271), which the module applies. The scan leaves out the blank page that ends each Hauptstück (printed pp. 32, 61, 85, 103, 132, 159, 193, 225), so the printed numbers step by one there; the text runs on."
+    },
+    {
+      "id": "ueber-die-spezielle-und-die-allgemeine-relativitaetstheorie",
+      "work": "ueber-die-spezielle-und-die-allgemeine-relativitaetstheorie",
+      "lang": "de",
+      "group": "de",
+      "printing": "Albert Einstein, Über die spezielle und die allgemeine Relativitätstheorie (gemeinverständlich), 5. Auflage (10.–14. Tausend), Braunschweig, Vieweg, 1920 (Wisconsin copy, Google)",
+      "scan": "https://archive.org/details/bub_gb_kTdWAAAAMAAJ",
+      "source": ".cache/ocr/dl/de/bub_gb_kTdWAAAAMAAJ.pdf",
+      "sha256": "7bcf6b1a3957f3ce0830a292ca58608c722c34eefb9678c513bbdf97f4f23fed",
+      "pages": "6-90",
+      "pageCount": 85,
+      "out": ".cache/ocr/out/de/ueber-die-spezielle-und-die-allgemeine-relativitaetstheorie",
+      "type": "roman",
+      "witness": [
+        "Gutenberg #77850 (the 1917 first edition, Distributed Proofreaders: the text the 1920 one enlarges)",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/de/bub_gb_kTdWAAAAMAAJ_djvu.txt"
+      ],
+      "note": "The whole 1920 text, from the Vorwort and the Nachtrag zur dritten Auflage to the Anhang, so that the module can check the text it shares with 1917 and take the additions (the Nachtrag, §§ 30–32, the Anhang) from this reading."
+    },
+    {
+      "id": "die-protestantische-ethik",
+      "work": "die-protestantische-ethik",
+      "lang": "de",
+      "group": "de",
+      "printing": "Max Weber, Gesammelte Aufsätze zur Religionssoziologie, Band I, Tübingen, J. C. B. Mohr (Paul Siebeck), 1920: Die protestantische Ethik und der Geist des Kapitalismus, pp. 17–206 (Digital Library of India copy)",
+      "scan": "https://archive.org/details/in.ernet.dli.2015.358182",
+      "source": ".cache/ocr/dl/de/in.ernet.dli.2015.358182.pdf",
+      "sha256": "67fdb557a5929d271ca923b47a73ed4171e05ac6d444945e3ac2aaa680a5f4d3",
+      "pages": "27-216",
+      "pageCount": 190,
+      "out": ".cache/ocr/out/de/die-protestantische-ethik",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/de/in.ernet.dli.2015.358182_djvu.txt (with its _djvu.xml, by page)"
+      ],
+      "note": "Weber's 1920 text with his notes (set as footnotes); not the Vorbemerkung to the collection (pp. 1–16) or Die protestantischen Sekten (pp. 207–)."
+    },
+    {
+      "id": "die-welt-als-wille-und-vorstellung-1",
+      "work": "die-welt-als-wille-und-vorstellung",
+      "lang": "de",
+      "group": "de",
+      "printing": "Schopenhauer, Die Welt als Wille und Vorstellung, hrsg. von Ludwig Berndl, Erster Band (Bibliothek der Philosophen 3), München, Georg Müller, 1912 (Wellesley copy)",
+      "scan": "https://archive.org/details/dieweltalswilleu00scho",
+      "source": ".cache/ocr/dl/de/dieweltalswilleu00scho.pdf",
+      "sha256": "774d86b4bbc3f02584c33516c4d1dce825c71448836190d5cfd1ef2f0b1af794",
+      "pages": "11-759",
+      "pageCount": 749,
+      "out": ".cache/ocr/out/de/die-welt-als-wille-und-vorstellung-1",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/de/dieweltalswilleu00scho_djvu.txt"
+      ],
+      "note": "Berndl prints the first edition of 1819 as it stands (pp. 11–642: the Vorrede, the four books and the Anhang) and then lists every change of the third edition of 1859 (pp. 643–759), which lets the module build the 1859 text, Schopenhauer's last; not his Vorbemerkung (p. 9). The 1859 printing itself is in Fraktur."
+    },
+    {
+      "id": "die-welt-als-wille-und-vorstellung-2",
+      "work": "die-welt-als-wille-und-vorstellung",
+      "lang": "de",
+      "group": "de",
+      "printing": "Schopenhauer, Die Welt als Wille und Vorstellung, hrsg. von Ludwig Berndl, Zweiter Band (Bibliothek der Philosophen 10), München, Georg Müller, 1913 (Wellesley copy)",
+      "scan": "https://archive.org/details/dieweltalswilleu02scho",
+      "source": ".cache/ocr/dl/de/dieweltalswilleu02scho.pdf",
+      "sha256": "29c39e2e056330f64441e7250d77a5cdccede07a33b0b7ff3588ac29b3624c51",
+      "pages": "13-74,77-847",
+      "pageCount": 833,
+      "out": ".cache/ocr/out/de/die-welt-als-wille-und-vorstellung-2",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/de/dieweltalswilleu02scho_djvu.txt"
+      ],
+      "note": "The Ergänzungen to the four books (Kapitel 1–50); not the table of contents. Berndl gives no list of changes here, so which edition's text he prints for this volume (1844 or 1859) is to be read in his Vorbemerkung. Kapitel 4's folding table 'Praedicabilia a priori' (zu Seite 61) is shot as PDF pp. 73 (§§ 1–16) and 74 (§§ 17–28), each in three columns, which the module sets as a table; PDF p. 75 is blank and p. 76 shoots the third column of p. 74 again: neither is read."
+    },
+    {
+      "id": "witiko",
+      "work": "witiko",
+      "lang": "de",
+      "group": "de",
+      "printing": "Adalbert Stifter, Gesammelte Werke in sechs Bänden, hrsg. von Max Stefl, Fünfter Band: Witiko, Wiesbaden, Insel-Verlag, 1959 (6.–10. Tausend)",
+      "scan": "https://archive.org/details/gesammeltewerkef0005adal",
+      "source": ".cache/ocr/dl/de/gesammeltewerkef0005adal.pdf",
+      "sha256": "761e08d7a829c58e34da0f816ceb248dee5dd17af6f4d4480b520a8c4c4e1591",
+      "pages": "9,11,13-717,720-994",
+      "pageCount": 982,
+      "out": ".cache/ocr/out/de/witiko",
+      "type": "roman",
+      "witness": [
+        "TextGrid textgrid:vs2k.0 (keyed from this printing, the text that was left out)",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/de/gesammeltewerkef0005adal_djvu.txt"
+      ],
+      "note": "Stifter's dedication and Vorwort and the three volumes of the novel (printed pp. 5–990); not the blank PDF p. 12, the half-title of Stefl's Nachwort (PDF p. 995), the Nachwort (PDF pp. 997–1003) or the list of persons. The scan holds the leaf of printed pp. 714–715 twice (PDF pp. 716–717 and 718–719; the second is not read) and lacks the leaf of printed pp. 704–705 (PDF p. 707 is p. 703 and ends 'und haben täglich bei der Op-', PDF p. 708 is p. 706). No other open copy of this printing has been found (archive.org's other Insel Witikos are in Fraktur, its other 1959 volumes lending copies), so those two pages can come only from TextGrid's keying of this printing, the text left out for its departures: a choice for the module to make or leave."
+    },
+    {
+      "id": "correspondance-de-flaubert-pilot",
+      "work": "correspondance-de-flaubert",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Gustave Flaubert, Œuvres complètes: Correspondance, nouvelle édition augmentée, Paris, Louis Conard, 1926, deuxième série (1847–1852) (Trent University copy)",
+      "scan": "https://archive.org/details/correspondance0002flau",
+      "source": ".cache/ocr/dl/attempts/correspondance0002flau.pdf",
+      "sha256": "cf1596d6ea53f4c5889ba9cf67eaa4f5ebca2ee20842bf2690f55345b3b13842",
+      "pages": "11-482",
+      "pageCount": 472,
+      "out": ".cache/ocr/out/attempts/correspondance-de-flaubert-pilot",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Correspondance de Gustave Flaubert/Tome 2' (Flaubert Édition Conard Correspondance 2.djvu, Gallica's copy of this printing), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/correspondance0002flau_djvu.txt"
+      ],
+      "note": "A pilot: tome 2 of the eight (about an eighth of the work), the letters only; not the appendix of Louise Colet's poems or the table."
+    },
+    {
+      "id": "roemische-geschichte-pilot",
+      "work": "roemische-geschichte",
+      "lang": "de",
+      "group": "attempts",
+      "printing": "Theodor Mommsen, Römische Geschichte, Erster Band, 8. Auflage, Berlin, Weidmann, 1888 (Toronto copy)",
+      "scan": "https://archive.org/details/rmischegeschic01mommuoft",
+      "source": ".cache/ocr/dl/attempts/rmischegeschic01mommuoft.pdf",
+      "sha256": "c5ab1085a60082d3c9aaf7f112c7c09caa1bd9622f5c7370710fe568bfbcf928",
+      "pages": "13-15,19-252",
+      "pageCount": 237,
+      "out": ".cache/ocr/out/attempts/roemische-geschichte-pilot",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/rmischegeschic01mommuoft_djvu.txt",
+        "DTA mommsen_roemische01_1854 (the first edition: the passages Mommsen left unchanged)"
+      ],
+      "note": "A pilot of about a tenth of the work: Mommsen's prefaces (PDF pp. 13–15) and the first 234 pages of Book I (PDF pp. 19–252, from its title page); not the table of contents (PDF pp. 16–18)."
+    },
+    {
+      "id": "das-kapital",
+      "work": "das-kapital",
+      "lang": "de",
+      "group": "attempts",
+      "printing": "Karl Marx, Das Kapital. Kritik der politischen Oekonomie, Erster Band, Zweite verbesserte Auflage, Hamburg, Otto Meissner, 1872 (Google)",
+      "scan": "https://archive.org/details/bub_gb_xCMpAAAAYAAJ",
+      "source": ".cache/ocr/dl/attempts/bub_gb_xCMpAAAAYAAJ.pdf",
+      "sha256": "983b8616eb3f424f03850254a4c2ff36266b8abf2577848688b2c67aeb5a1d7b",
+      "pages": "5-826",
+      "pageCount": 822,
+      "out": ".cache/ocr/out/attempts/das-kapital",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/bub_gb_xCMpAAAAYAAJ_djvu.txt",
+        "DTA marx_kapital01_1867 (the first edition: the passages Marx left unchanged)"
+      ],
+      "note": "The dedication to Wilhelm Wolff, the Vorwort, the seven Abschnitte and the Nachwort (1873); not the table or the Druckfehler list (pp. 833–834), which the module applies."
+    },
+    {
+      "id": "parzival",
+      "work": "parzival",
+      "lang": "de",
+      "group": "attempts",
+      "printing": "Wolfram von Eschenbach, hrsg. von Karl Lachmann, fünfte Ausgabe, Berlin, G. Reimer, 1891 (Boston University copy)",
+      "scan": "https://archive.org/details/wolframvoneschen00wolf",
+      "source": ".cache/ocr/dl/attempts/wolframvoneschen00wolf.pdf",
+      "sha256": "6bcb3df5a20a71bed806fa63ac36b8a1b41cff2cb8376153a046c7d66639bed1",
+      "pages": "65-440",
+      "pageCount": 376,
+      "out": ".cache/ocr/out/attempts/parzival",
+      "type": "roman",
+      "witness": [
+        "the Oxford Text Archive keying of this edition, as hs-augsburg.de shows it (germanica/Chronologie/13Jh/Wolfram/wol_pa00.html; for flagging only)",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/wolframvoneschen00wolf_djvu.txt (it drops the circumflexes)"
+      ],
+      "note": "The sixteen books; not the Vorrede, the Lieder, Titurel or Willehalm. Lachmann's apparatus is set at each page's foot."
+    },
+    {
+      "id": "tristan",
+      "work": "tristan",
+      "lang": "de",
+      "group": "attempts",
+      "printing": "Gottfried von Strassburg, Tristan, hrsg. von Karl Marold, Erster Teil: Text, Leipzig, E. Avenarius, 1906 (Google)",
+      "scan": "https://archive.org/details/gottfriedvonstr01marogoog",
+      "source": ".cache/ocr/dl/attempts/gottfriedvonstr01marogoog.pdf",
+      "sha256": "181818de7fce18e9a7f781f83f167eebfcb44de8df43a54f755b00bb4eaa5ef7",
+      "pages": "78-348",
+      "pageCount": 271,
+      "out": ".cache/ocr/out/attempts/tristan",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/gottfriedvonstr01marogoog_djvu.txt"
+      ],
+      "note": "The poem (vv. 1–19548, printed pp. 1–271), roman in two columns; not the plate before it (PDF p. 77, a facsimile of the Heidelberg manuscript, Cod. Pal. germ. 360), Marold's Einleitung (Fraktur, pp. 10–73) or the index of names. The running heads (Massmann's page numbers) are in Fraktur."
+    },
+    {
+      "id": "kudrun",
+      "work": "kudrun",
+      "lang": "de",
+      "group": "attempts",
+      "printing": "Kudrun, hrsg. und erklärt von Karl Bartsch (Deutsche Classiker des Mittelalters 2), 4. Auflage, Leipzig, F. A. Brockhaus, 1880",
+      "scan": "https://archive.org/details/kudrun0000unse_t5z0",
+      "source": ".cache/ocr/dl/attempts/kudrun0000unse_t5z0.pdf",
+      "sha256": "0da73b95aa0535cf43fb4747d5615beb8dbaa25c2ad70987aa1d37aa4757829c",
+      "pages": "31-367",
+      "pageCount": 337,
+      "out": ".cache/ocr/out/attempts/kudrun",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/kudrun0000unse_t5z0_djvu.txt"
+      ],
+      "note": "The thirty-two Aventiuren; not Bartsch's Einleitung, the word index or the index of names. His glosses are set at each page's foot."
+    },
+    {
+      "id": "perceval",
+      "work": "perceval",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Crestien's von Troyes Contes del Graal (Percevaus li galois), Abdruck der Handschrift Paris, français 794, hrsg. von Gottfried Baist, Freiburg i. B., 1909 (Minnesota copy, Google)",
+      "scan": "https://archive.org/details/crestiensvontroyescontesdelgraa",
+      "source": ".cache/ocr/dl/attempts/crestiensvontroyescontesdelgraa.pdf",
+      "sha256": "ae29415258d6ec4768994dfe9d0e832d8c3073698688684bfe1d05cf4515abb2",
+      "pages": "9-109",
+      "pageCount": 101,
+      "out": ".cache/ocr/out/attempts/perceval",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/crestiensvontroyescontesdelgraa_djvu.txt"
+      ],
+      "note": "The poem to its explicit (printed pp. 3–103: p. 3 is unnumbered, p. 103 ends 'Explycyt Percevax le viel'); not the title page and the library's notice (PDF pp. 7–8), the blanks around them or Baist's Hergestellte Lesung, notes and glossary (PDF pp. 111–)."
+    },
+    {
+      "id": "yvain",
+      "work": "yvain",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Kristian von Troyes, Yvain (der Löwenritter), Textausgabe, hrsg. von Wendelin Foerster, 4. Auflage, Halle, Max Niemeyer, 1912 (Princeton copy)",
+      "scan": "https://archive.org/details/KristianVTroyesYvainFoerster4ed",
+      "source": ".cache/ocr/dl/attempts/KristianVTroyesYvainFoerster4ed.pdf",
+      "sha256": "13f99f5031663f5491efac65e3033d80d36131dc6c3322c23a144706d9e4c5d2",
+      "pages": "75-259",
+      "pageCount": 185,
+      "out": ".cache/ocr/out/attempts/yvain",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/KristianVTroyesYvainFoerster4ed_djvu.txt"
+      ],
+      "note": "The poem with Foerster's selected variants at the page's foot; not his Einleitung, Anmerkungen or Glossar."
+    },
+    {
+      "id": "le-roman-de-la-rose-2",
+      "work": "le-roman-de-la-rose",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Guillaume de Lorris et Jean de Meun, Le Roman de la Rose, publié par Ernest Langlois, Paris, Firmin-Didot (Société des anciens textes français), tome II (1920) (Toronto copy)",
+      "scan": "https://archive.org/details/romandelarose02guiluoft",
+      "source": ".cache/ocr/dl/attempts/romandelarose02guiluoft.pdf",
+      "sha256": "eed7e44d2f4cc1c86c31c7b1154507df780794e660b29a352a2229c577ec3728",
+      "pages": "11-302",
+      "pageCount": 292,
+      "out": ".cache/ocr/out/attempts/le-roman-de-la-rose-2",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/romandelarose02guiluoft_djvu.txt",
+        "Gutenberg #16816, #17140, #44403, #44713 (Marteau's edition, another text: words only)"
+      ],
+      "note": "The verse with the variants at the page's foot (Guillaume de Lorris and the start of Jean de Meun); not the notes at the end of the volume."
+    },
+    {
+      "id": "le-roman-de-la-rose-3",
+      "work": "le-roman-de-la-rose",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Guillaume de Lorris et Jean de Meun, Le Roman de la Rose, publié par Ernest Langlois, Paris, Firmin-Didot (Société des anciens textes français), tome III (1921) (Toronto copy)",
+      "scan": "https://archive.org/details/romandelarose03guiluoft",
+      "source": ".cache/ocr/dl/attempts/romandelarose03guiluoft.pdf",
+      "sha256": "a06a4ac925c78e31b774aa20a038207f25c8592eb0f389156cf7bd234f8e2cb2",
+      "pages": "11-274",
+      "pageCount": 264,
+      "out": ".cache/ocr/out/attempts/le-roman-de-la-rose-3",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/romandelarose03guiluoft_djvu.txt",
+        "Gutenberg #16816, #17140, #44403, #44713 (Marteau's edition, another text: words only)"
+      ],
+      "note": "The verse with the variants at the page's foot (Jean de Meun, continued); not the notes at the end of the volume."
+    },
+    {
+      "id": "le-roman-de-la-rose-4",
+      "work": "le-roman-de-la-rose",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Guillaume de Lorris et Jean de Meun, Le Roman de la Rose, publié par Ernest Langlois, Paris, Firmin-Didot (Société des anciens textes français), tome IV (1922) (Toronto copy)",
+      "scan": "https://archive.org/details/romandelarose04guiluoft",
+      "source": ".cache/ocr/dl/attempts/romandelarose04guiluoft.pdf",
+      "sha256": "1e2f50a281eed54a2614cfbcdc43e5122cd88d514fd70eb5ed79db33329b52b1",
+      "pages": "11-280",
+      "pageCount": 270,
+      "out": ".cache/ocr/out/attempts/le-roman-de-la-rose-4",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/romandelarose04guiluoft_djvu.txt",
+        "Gutenberg #16816, #17140, #44403, #44713 (Marteau's edition, another text: words only)"
+      ],
+      "note": "The verse with the variants at the page's foot (Jean de Meun, continued); not the notes at the end of the volume."
+    },
+    {
+      "id": "le-roman-de-la-rose-5",
+      "work": "le-roman-de-la-rose",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Guillaume de Lorris et Jean de Meun, Le Roman de la Rose, publié par Ernest Langlois, Paris, Champion (Société des anciens textes français), tome V, 1924 (BnF copy, as the Warburg Institute serves it)",
+      "scan": "https://resources.warburg.sas.ac.uk/pdf/ebh100b2451934E.pdf",
+      "source": ".cache/ocr/dl/attempts/warburg-roman-de-la-rose-t5.pdf",
+      "sha256": "454121e1dc4845002c318e267890f6de292ef8c5751f0c0064c18921619fd968",
+      "pages": "8-104",
+      "pageCount": 97,
+      "out": ".cache/ocr/out/attempts/le-roman-de-la-rose-5",
+      "type": "roman",
+      "witness": [
+        "the PDF's own text layer (Gallica's OCR)",
+        "Gutenberg #44713 (Marteau's edition, another text: words only)"
+      ],
+      "note": "The end of the poem (to v. 21780) with its variants; not the notes, the glossary or the tables."
+    },
+    {
+      "id": "la-conquete-de-constantinople",
+      "work": "la-conquete-de-constantinople",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Geoffroi de Ville-Hardouin, Conquête de Constantinople, avec la continuation de Henri de Valenciennes, texte original… et traduction par Natalis de Wailly, 3e édition, Paris, Firmin-Didot, 1882 (Toronto copy)",
+      "scan": "https://archive.org/details/conqutedeconst00villuoft",
+      "source": ".cache/ocr/dl/attempts/conqutedeconst00villuoft.pdf",
+      "sha256": "1763a81a944ab5da1fb2d8373a3f24dc9925d907bdf5020536213056297000cd",
+      "pages": "44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,96,98,100,102,104,106,108,110,112,114,116,118,120,122,124,126,128,130,132,134,136,138,140,142,144,146,148,150,152,154,156,158,160,162,164,166,168,170,172,174,176,178,180,182,184,186,188,190,192,194,196,198,200,202,204,206,208,210,212,214,216,218,220,222,224,226,228,230,232,234,236,238,240,242,244,246,248,250,252,254,256,258,260,262,264,266,268,270,272,274,276,278,280,282,284,286,288,290,292,294,296,298,300,302,304,306,308,310,312,314,316,318,320,322,324,326,328,330,332,334,336,338,340,342",
+      "pageCount": 150,
+      "out": ".cache/ocr/out/attempts/la-conquete-de-constantinople",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/conqutedeconst00villuoft_djvu.txt",
+        "fr.wikisource 'Mémoires de Geoffroi de Villehardouin/Histoire de la conquête de Constantinople' (rev 15135097; Petitot's reprint of Du Cange's text: words only)"
+      ],
+      "note": "The Old French text, set on the left-hand (even) pages 44–342 opposite Wailly's translation; not the translation, Henri de Valenciennes (pp. 345–), the éclaircissements or the glossary."
+    },
+    {
+      "id": "histoire-de-saint-louis",
+      "work": "histoire-de-saint-louis",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Jean, sire de Joinville, Histoire de saint Louis, Credo et Lettre à Louis X, texte original accompagné d'une traduction par Natalis de Wailly, Paris, Firmin-Didot, 1874 (Toronto copy)",
+      "scan": "https://archive.org/details/jeansiredejoinv00join",
+      "source": ".cache/ocr/dl/attempts/jeansiredejoinv00join.pdf",
+      "sha256": "fd5ddbcdc5599b798c78e5bb76fdb746de9cea6489fa4e66b719b099b542ef96",
+      "pages": "45-130,133-444,447-459",
+      "pageCount": 411,
+      "out": ".cache/ocr/out/attempts/histoire-de-saint-louis",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/jeansiredejoinv00join_djvu.txt",
+        "archive.org's OCR of the Hachette 1888 printing of the same text without the translation (histoiredesainl00joinuoft_djvu.txt)"
+      ],
+      "note": "The Histoire (§§ 1–769), the Old French set opposite the translation, both read; not the two plates (facsimiles of the manuscript) and their blank backs (PDF pp. 131–132, 445–446), the Credo, the letter to Louis X, Wailly's introduction or his éclaircissements."
+    },
+    {
+      "id": "journal-de-voyage-en-italie-1",
+      "work": "journal-de-voyage-en-italie",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Journal du voyage de Michel de Montaigne en Italie, par la Suisse et l'Allemagne, en 1580 et 1581, avec des notes par M. de Querlon, Rome et Paris, Le Jay, 1774, tome premier (Google)",
+      "scan": "https://archive.org/details/MontaignJournVoyag1774goog01",
+      "source": ".cache/ocr/dl/attempts/MontaignJournVoyag1774goog01.pdf",
+      "sha256": "f0e1f777320d69ecbfd624e1b09a50561f753702707bf02a73ec0d654bda2a06",
+      "pages": "124-190,193-449",
+      "pageCount": 324,
+      "out": ".cache/ocr/out/attempts/journal-de-voyage-en-italie-1",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Journal du voyage de Montaigne' (rev 16337023; Montaigne - Journal du Voyage en Italie, 1774, vol1.djvu, made from this scan, partly proofread), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/MontaignJournVoyag1774goog01_djvu.txt"
+      ],
+      "note": "The Journal to the end of the first volume; not Querlon's Discours préliminaire (pp. 15–123). Querlon's notes are footnotes. Eighteenth-century type with long s. The scan holds the leaf of printed pp. 66–67 twice (PDF pp. 189–190 and 191–192); the second is not read."
+    },
+    {
+      "id": "journal-de-voyage-en-italie-2",
+      "work": "journal-de-voyage-en-italie",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Journal du voyage de Michel de Montaigne en Italie, Rome et Paris, Le Jay, 1774 [1775], tome second (Google)",
+      "scan": "https://archive.org/details/MontaignJournVoyag1774goog02",
+      "source": ".cache/ocr/dl/attempts/MontaignJournVoyag1774goog02.pdf",
+      "sha256": "ca5ed320e2adf17cc11ec9c1b4132ae1b4a2e53523f73847ff2ffd5b2c9e1be2",
+      "pages": "10-608",
+      "pageCount": 599,
+      "out": ".cache/ocr/out/attempts/journal-de-voyage-en-italie-2",
+      "type": "roman",
+      "witness": [
+        "fr.wikisource 'Journal du voyage de Montaigne' (rev 16337023; Montaigne - Journal du Voyage en Italie, 1775, vol2.djvu, made from this scan, mostly unproofread), the transcription of this printing that was left out",
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/MontaignJournVoyag1774goog02_djvu.txt"
+      ],
+      "note": "The Journal to its end, the part Montaigne wrote in Italian with the French translation printed with it; not the publisher's list (pp. 610–616). The printed numbers skip 122–123 and 532–533, the printer's slips: the text and the signatures (F ij–F iij, Z iij–Z iv) run on."
+    },
+    {
+      "id": "memoires-saint-simon-pilot",
+      "work": "memoires-saint-simon",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Mémoires complets et authentiques du duc de Saint-Simon sur le siècle de Louis XIV et la Régence, éd. Adolphe Chéruel, Paris, L. Hachette, 1857, tome VI (1711)",
+      "scan": "https://archive.org/details/memoirescomplet06sain",
+      "source": ".cache/ocr/dl/attempts/memoirescomplet06sain.pdf",
+      "sha256": "e748d1e834a4ce4d2fff91a4d940c0eb41291b3f157e79d86f6ae9fec665a997",
+      "pages": "9-128",
+      "pageCount": 120,
+      "out": ".cache/ocr/out/attempts/memoires-saint-simon-pilot",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/memoirescomplet06sain_djvu.txt",
+        "fr.wikisource 'Mémoires (Saint-Simon)' (rev 12585429; Chéruel's octavo printing of 1856–57, tome 9, Gallica's copy, mostly unproofread), the transcription that was left out, of another printing (for its words)"
+      ],
+      "note": "A pilot of about a tenth of the years 1711–1715, which this printing gives in tomes VI to VIII (the octavo printing on Wikisource in tomes 9 to 12): the first 120 pages of tome VI, from the death of Monseigneur. Chéruel's notes are footnotes."
+    },
+    {
+      "id": "voyage-autour-du-monde-1",
+      "work": "voyage-autour-du-monde",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Louis-Antoine de Bougainville, Voyage autour du monde, par la frégate du roi la Boudeuse et la flûte l'Étoile, seconde édition augmentée, Paris, Saillant & Nyon, 1772, tome premier",
+      "scan": "https://archive.org/details/voyageautourdumo01boug_0",
+      "source": ".cache/ocr/dl/attempts/voyageautourdumo01boug_0.pdf",
+      "sha256": "49abff8a44c27e6e5538a906733c19ede166edd1080ad23ef15baa524a83d4c6",
+      "pages": "11-58,61-82,85-100,103-282,285-330,333-342,345-398",
+      "pageCount": 376,
+      "out": ".cache/ocr/out/attempts/voyage-autour-du-monde-1",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/voyageautourdumo01boug_0_djvu.txt",
+        "fr.wikisource 'Livre:De Bougainville - Voyage autour du monde, 1771.djvu' (the first edition, mostly unproofread page texts: words only)"
+      ],
+      "note": "The epistle to the King, the Discours préliminaire and the first part; not the six folding maps and the blank leaves bound before them (PDF pp. 59–60, 83–84, 101–102, 283–284, 331–332, 343–344) or the table. Long s."
+    },
+    {
+      "id": "voyage-autour-du-monde-2",
+      "work": "voyage-autour-du-monde",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Louis-Antoine de Bougainville, Voyage autour du monde, seconde édition augmentée, Paris, Saillant & Nyon, 1772, tome second",
+      "scan": "https://archive.org/details/voyageautourdumo02boug_0",
+      "source": ".cache/ocr/dl/attempts/voyageautourdumo02boug_0.pdf",
+      "sha256": "822d35a0d534ab47d938459db0278f7073f7943220978e1be1541aad1db349ea",
+      "pages": "11-18,21-32,35-102,105-138,141-146,149-154,157-182,185-206,209-212,215-216,219-224,227-250,253-262,265-276,279-286,289-324,327-366,369-424,427-458",
+      "pageCount": 412,
+      "out": ".cache/ocr/out/attempts/voyage-autour-du-monde-2",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/voyageautourdumo02boug_0_djvu.txt"
+      ],
+      "note": "The second part to the end of the voyage; not the eighteen maps and plates with their blank leaves (PDF pp. 19–20, 33–34, 103–104, 139–140, 147–148, 155–156, 183–184, 207–208, 213–214, 217–218, 225–226, 251–252, 263–264, 277–278, 287–288, 325–326, 367–368, 425–426), the Tahitian vocabulary and its observations (pp. 459–490) or the table."
+    },
+    {
+      "id": "cahiers-de-doleances-pilot",
+      "work": "cahiers-de-doleances",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Archives parlementaires de 1787 à 1860, première série, tome V (cahiers des états généraux), 2e édition, Paris, Paul Dupont, 1879 (Toronto copy)",
+      "scan": "https://archive.org/details/archivesparlemen05pariuoft",
+      "source": ".cache/ocr/dl/attempts/archivesparlemen05pariuoft.pdf",
+      "sha256": "05cd27c3e8060a648ec66e90537799daaf529a29d632c6be6bcdf648ffdef675",
+      "pages": "271-326",
+      "pageCount": 56,
+      "out": ".cache/ocr/out/attempts/cahiers-de-doleances-pilot",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/archivesparlemen05pariuoft_djvu.txt",
+        "Persée's OCR of the same tome (arcpa_0000-0000_1879_num_5_1)"
+      ],
+      "note": "A pilot: the cahiers of Paris intra muros, the three orders (about 60,000 words in two columns), before a selection of some 250,000 words from ten to fifteen bailliages is read."
+    },
+    {
+      "id": "archives-parlementaires-1789",
+      "work": "archives-parlementaires",
+      "lang": "fr",
+      "group": "attempts",
+      "printing": "Archives parlementaires de 1787 à 1860, première série, tome VIII (5 mai – 15 septembre 1789), Paris, Paul Dupont, 1875 (Toronto copy)",
+      "scan": "https://archive.org/details/archivesparlemen08pariuoft",
+      "source": ".cache/ocr/dl/attempts/archivesparlemen08pariuoft.pdf",
+      "sha256": "a9b66ab33aeb6c399e11a3ce25815b60cc555a00ad7ac5b0c1c58e9061373e32",
+      "pages": "200-203,211-213,216-220,413-424,536-562",
+      "pageCount": 51,
+      "out": ".cache/ocr/out/attempts/archives-parlementaires-1789",
+      "type": "roman",
+      "witness": [
+        "archive.org's OCR of the same scan: .cache/ocr/dl/attempts/archivesparlemen08pariuoft_djvu.txt",
+        "Persée's OCR of the same tome (arcpa_0000-0000_1875_num_8_1)"
+      ],
+      "note": "The landmark sessions of 1789: 17, 20 and 23 June, the 4th of August (day and night, printed pp. 339–350) and 20–26 August (the Declaration); the pages at either end also hold parts of the sessions before and after, which the module cuts. The King's trial (tomes 53–57) is not queued: tomes 53 and 57 are on no open host."
+    },
+    {
+      "id": "verfassung-der-ddr-1949",
+      "work": "grundgesetz-und-verfassungen",
+      "lang": "de",
+      "group": "attempts",
+      "printing": "Gesetzblatt der Deutschen Demokratischen Republik 1949, Nr. 1, S. 5–16: Die Verfassung der Deutschen Demokratischen Republik vom 7. Oktober 1949",
+      "scan": "https://www.gvoon.de/art/dokumente/1949/gesetzblatt-gbl-ddr-1949/pdf/gesetzblatt-gbl-ddr-1949-seite_005.pdf (… seite_016.pdf)",
+      "source": ".cache/ocr/dl/attempts/ddr-gbl-1949-pages",
+      "sha256": "88ffbe0a17e9bc09b52c03627519d6d99a510536270470492284cff09e2e60dc",
+      "pages": "1-12",
+      "pageCount": 12,
+      "options": [
+        "--ppi",
+        "300"
+      ],
+      "out": ".cache/ocr/out/attempts/verfassung-der-ddr-1949",
+      "type": "roman",
+      "witness": [
+        "each page PDF's own text layer (.cache/ocr/dl/attempts/ddr-gbl-1949/*.pdf, pinned in its sha256.txt)"
+      ],
+      "note": "Pages 1–12 of the folder are GBl. pp. 5–16, one 300 DPI JPEG each, taken unchanged out of the twelve page PDFs (pdfimages -j). For a book of the constitutions work."
+    }
+  ]
+}

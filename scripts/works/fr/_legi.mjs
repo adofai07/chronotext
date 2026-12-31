@@ -1,6 +1,7 @@
 // The DILA's LEGI base (the consolidated codes and laws Légifrance serves) for the French work modules (a helper,
 // not a work: the name starts with "_"): the four codes (Code de procédure pénale, Code pénal, Code de procédure
-// civile, Code du travail) and the Constitution of 4 October 1958.
+// civile, Code du travail), the Déclaration des droits de l'homme et du citoyen of 1789 and the Constitution of 4
+// October 1958.
 //
 // LEGI holds every version every article has had. A text is a tree: its struct file (texte/struct/<LEGITEXT>.xml)
 // links its top sections and articles, each section file (section_ta/<LEGISCTA>.xml) links its own, and each
@@ -52,13 +53,16 @@ export const LEGI_AS_OF = "2026-11-08";
  * publication), and the parts taken, by their headings (all, where none are named). The French corpus takes the Code
  * de procédure pénale and the Code du travail in their parties législatives, the codes as Parliament enacts them
  * (their parties réglementaires, the decrees, would double them), and the Code pénal and the Code de procédure civile
- * whole.
+ * whole; and, for one work, the Déclaration des droits de l'homme et du citoyen of 26 August 1789 and the Constitution
+ * of 4 October 1958, each under the JORFTEXT of its publication.
  */
 export const LEGI_EXTRACTS = [
   { work: "code-de-procedure-penale", text: "LEGITEXT000006071154", parts: ["Partie législative"] },
   { work: "code-penal", text: "LEGITEXT000006070719" },
   { work: "code-de-procedure-civile", text: "LEGITEXT000006070716" },
   { work: "code-du-travail", text: "LEGITEXT000006072050", parts: ["Partie législative"] },
+  { work: "constitution-de-1958", text: "LEGITEXT000006071192", dir: "JORFTEXT000000697056" },
+  { work: "constitution-de-1958", text: "LEGITEXT000006071194", dir: "JORFTEXT000000571356" },
 ];
 
 // ── One file ─────────────────────────────────────────────────────────────────
@@ -419,7 +423,9 @@ async function main(args) {
   const stock = resolve(option("stock") ?? resolve(ROOT, ".cache/dila", LEGI_STOCK.file));
   const only = option("only")?.split(",");
   const extracts = only ? LEGI_EXTRACTS.filter((e) => only.includes(e.work)) : LEGI_EXTRACTS;
-  if (only && extracts.length !== only.length) throw new Error(`--only: no extract for ${only.filter((w) => !extracts.some((e) => e.work === w)).join(", ")}`);
+  // A work may have more than one extract (constitution-de-1958 has two), so a name is checked, not a count.
+  const missing = only?.filter((w) => !LEGI_EXTRACTS.some((e) => e.work === w)) ?? [];
+  if (missing.length) throw new Error(`--only: no extract for ${missing.join(", ")}`);
   await extractLegi(stock, extracts, { asOf: option("as-of") ?? LEGI_AS_OF, outDir: resolve(option("out") ?? resolve(ROOT, "scripts/sources")), stockSha256: LEGI_STOCK.sha256, log: console.log });
 }
 

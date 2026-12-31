@@ -4343,6 +4343,31 @@
     "bytes": 1173934
   },
   {
+    "id": "constitution-de-1958",
+    "title": "La Constitution de 1958 et la Déclaration des droits de l'homme et du citoyen",
+    "englishTitle": "The Constitution of 1958 and the Declaration of the Rights of Man and of the Citizen",
+    "language": "fr",
+    "author": "France",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1789 / 1958",
+    "description": "La Déclaration des droits de l'homme et du citoyen de 1789, puis la Constitution de la Ve République telle qu'elle est en vigueur, de la formule qui la promulgue aux signatures de 1958.",
+    "credit": {
+      "text": "DILA, base LEGI, fichier Freemium_legi_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
+      "url": "https://echanges.dila.gouv.fr/OPENDATA/LEGI/Freemium_legi_global_20261108-140000.tar.gz"
+    },
+    "passageCount": 243,
+    "unitCount": 243,
+    "bookCount": 2,
+    "books": [
+      "Déclaration du 26 août 1789 des droits de l'homme et du citoyen",
+      "Constitution du 4 octobre 1958"
+    ],
+    "file": "books/constitution-de-1958.json",
+    "bytes": 84108
+  },
+  {
     "id": "la-cousine-bette",
     "title": "La Cousine Bette",
     "englishTitle": "Cousin Bette",
@@ -5956,6 +5981,31 @@
     ],
     "file": "books/max-und-moritz.json",
     "bytes": 14889
+  },
+  {
+    "id": "memoires-d-outre-tombe",
+    "title": "Mémoires d'outre-tombe",
+    "englishTitle": "Memoirs from Beyond the Grave",
+    "language": "fr",
+    "author": "François-René de Chateaubriand",
+    "category": "memoirs-letters",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1849–1850 / 1910",
+    "description": "De son enfance à Saint-Malo et à Combourg jusqu'à sa vieillesse, Chateaubriand raconte sa vie de voyageur, d'écrivain et d'homme d'État : l'Amérique, l'émigration à Londres, le Génie du christianisme, Napoléon, les ambassades de Berlin, de Londres et de Rome, la chute de Charles X et l'exil des Bourbons.",
+    "passageCount": 14732,
+    "unitCount": 14736,
+    "bookCount": 6,
+    "books": [
+      "Tome premier",
+      "Tome deuxième",
+      "Tome troisième",
+      "Tome quatrième",
+      "Tome cinquième",
+      "Tome sixième"
+    ],
+    "file": "books/memoires-d-outre-tombe.json",
+    "bytes": 4382488
   },
   {
     "id": "michael-kohlhaas",

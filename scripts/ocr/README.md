@@ -162,6 +162,162 @@ Bécquer's two tomes, the Comentarios and the two Gacetas took two hours togethe
 The Lisbon 1609 Comentarios Reales on archive.org (a 2020 facsimile, two-page spreads in 150 DPI black and white) is
 not read: Surya, and Tesseract 5.4 with `spa_old`, both misread a word in three or four there.
 
+## The queue
+
+The French and German works whose transcriptions were left out for departing from their scans, and those that never
+had one, are read from scans through a queue: `queue.json` lists the jobs in the order they are read, and
+`run-queue.mjs` reads them with ocr.py, one at a time. Every scan in it is set in roman type: Surya cannot read Fraktur
+(about 250 to 550 wrong words in 1,000), so a work whose old printings are all in Fraktur is not in the queue.
+
+A job is one ocr.py run:
+
+| Field          | What it holds                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `id`, `work`   | the job, and the work module its reading is for (a work in several volumes has a job for each, and so has each part of a scan bound out of order or taken from another copy, in the order of the text) |
+| `lang`         | `fr` or `de`                                                                                                  |
+| `group`        | the folder its scan is saved in (`.cache/ocr/dl/<group>/`) and read into (`.cache/ocr/out/<group>/<id>/`)     |
+| `printing`     | the printing the scan shows                                                                                   |
+| `scan`         | where the scan comes from: an archive.org item, a Commons file or another open host                          |
+| `source`       | the file or folder ocr.py reads                                                                               |
+| `sha256`       | its SHA-256; for a folder of page images, that of the folder's `sha256.txt`, which lists each image's         |
+| `fetch`        | for a scan held only on Commons, the file and the pages fetched (below)                                       |
+| `pages`        | the pages read, numbered as the source numbers them: the work only, not the title pages, an editor's preface or notes, tables, indexes, plates or a leaf the scan holds twice |
+| `pageCount`    | how many                                                                                                      |
+| `options`      | further ocr.py options (`--ppi` for a folder of page images)                                                  |
+| `out`          | the output folder: ocr.py writes the reading to `<out>/<source name>/`                                        |
+| `type`         | `roman` for every job                                                                                         |
+| `witness`      | the second readings for correct.mjs and the measurement: the transcription of the same printing that was left out, archive.org's OCR of the same scan (`<id>_djvu.txt`, beside the PDF), a scan's text layer, a Gutenberg text of the work |
+| `note`         | what the pages hold and leave out, and anything particular to the scan                                        |
+
+Each job reads into its own folder, so the works of one volume (three Molière plays in tome II of Louandre, four in
+tome III) never write over each other's `text.txt`.
+
+### The scans
+
+The archive.org items are saved in each group's folder as `<identifier>.pdf`, the item's main PDF, checked against
+the SHA-1 archive.org lists for it, with `meta-<identifier>.json` (the item's metadata), `<identifier>_djvu.txt`
+(archive.org's OCR) and, where the item has them, its hOCR page index and search text and `page_numbers.json`. The
+page ranges were set on the PDF's own text (a Google scan with no text layer on its hOCR or `_djvu.xml`) and checked
+on its images, not on `page_numbers.json`, whose numbers run on smoothly over a missing or misbound leaf. `sha256.txt`
+in each group's folder lists the SHA-256 of its PDFs. A PDF's pages are not always the DjVu's on Commons that the
+transcription was made from: where the two differ, the ranges were set on the PDF's own text.
+
+Ten scans are read from DjVu or PDF files on Commons, copies of Gallica's and HathiTrust's: seven that exist only
+there, Perrault's Histoires ou contes du temps passé (Barbin 1697), Mme Leprince de Beaumont's Contes moraux (Barba
+1806), La Mare au diable (Quantin 1889), L'Aiguille creuse (Lafitte 1912), Du contrat social (Rey 1762), Les Caves du
+Vatican (NRF 1922) and the Segond Bible (1910); two whose copies on archive.org lack pages, Mémoires d'un âne
+(Hachette 1894) and L'Affaire Lerouge (Dentu 1870); and the eight pages of Les Enfants du capitaine Grant that the
+Toronto scan lacks (below). Commons refuses the files themselves to a client without contact details, and nothing here
+decodes DjVu, so they are read from Commons' own renderings of their pages, 1920 pixels wide
+(`upload.wikimedia.org/wikipedia/commons/thumb/<a>/<ab>/<file>/page<N>-1920px-<file>.jpg`), saved as `p0001.jpg`…
+with the file's page numbers. Commons answers about one such request in ten seconds and says HTTP 429 to more, so
+`run-queue.mjs` fetches the pages still missing in the background while Surya reads the other jobs (a request every
+ten seconds, and after a 429 as long as it asks), reads those jobs once the rest of the queue is done, writes each
+folder's `sha256.txt` when it is complete and logs that file's SHA-256 for queue.json. A folder complete when the
+queue was written is pinned there already. The renderings are 1920 pixels wide whatever the page's size, read at
+`--ppi 400`, or 600 for the small duodecimo of Perrault's 1697 Histoires.
+
+Two scans are PDFs of page images: Rilke's Briefe an einen jungen Dichter (Insel-Bücherei 406, from Monoskop; its
+pages claim 72 DPI) and the 1949 constitution of the DDR (twelve one-page PDFs from gvoon.de). Their JPEGs were taken
+out unchanged (`pdfimages -j`) into a folder (`de/rilke-briefe-insel/`, `attempts/ddr-gbl-1949-pages/`), read at
+`--ppi 225` and `--ppi 300`; the PDFs stay beside them, pinned.
+
+### Checking the page sequence
+
+A scan can lack a leaf, hold one twice or have its gatherings bound out of order, and ocr.py reads and joins whatever
+pages it is given; archive.org's `page_numbers.json` smooths such places over (it numbers the Witiko page after a
+missing leaf as if the leaf were there). So every scan was checked before its job runs, and the outcome is in the
+job's `note`:
+
+    node scripts/ocr/run-queue.mjs --check                  # every job; --only=<id> for some
+
+reads each page's text (the PDF's own text layer through pdftotext, else archive.org's hOCR search text or `_djvu.xml`
+beside it), finds the printed page number at the head or foot of each page, groups the pages into runs whose printed
+number keeps one distance from the PDF's, and prints each step between two runs, with the words on either side of it,
+and each page whose text repeats one a few pages before. A step forward means pages missing or misnumbered, a step
+back plates, blanks or a leaf twice. OCR misreads page numbers too ("566" for 366 on page after page), so every step
+was read at its seam, in the text and on the page images. The scans with no text here were checked on their images
+(the page numbers of Perceval, Tristan, Les Petites Filles modèles, Rilke and the DDR's page PDFs) and the Commons
+files against the page list of the Wikisource index of the same file and its proofread pages (Les Caves du Vatican,
+which has none, on the PDF's text layer as Commons' file metadata gives it). What was found:
+
+- Pages missing. Mémoires d'un âne (archive.org mmoiresdunne00sg, leaves gone in six places) and L'Affaire Lerouge
+  (bub_gb_phNsnNRPep0C: pp. 430, 436 and the last) are read instead from the Gallica copies on Commons that the
+  left-out transcriptions were made from; Der Weg ins Freie (bub_gb_sQkPAAAAIAAJ: pp. 428–429) and Mirabeau's tome III
+  (bub_gb_EhDGoNVBiwcC: p. 326) from complete copies of the same printings (gesammeltewerkee0003arth,
+  discoursetopini00bartgoog). Les Enfants du capitaine Grant lacks a gathering, pp. 297–304, which a second job reads
+  from the Commons DjVu of the same scan, into which they were put from a Gallica copy. Mirabeau's tomes I (six leaves)
+  and II (p. 132) have no other copy: their notes list the pages, so that the selection leaves out the speeches they
+  cut. Witiko lacks pp. 704–705, and no other open copy of the Insel printing of 1959 has been found (its note).
+- A leaf twice: Witiko (pp. 714–715) and Montaigne's Journal, tome I (pp. 66–67); the second is not read.
+- Gatherings out of order: Les Liaisons dangereuses, tome II (pp. 121–144), read as five jobs in the order of the text.
+- Plates and blank leaves bound between the pages, now left out: Les Petites Filles modèles (21 plates), La Mare au
+  diable (12), Bougainville (6 maps in tome I, 18 maps and plates in tome II), Danton (2), Joinville (2), the
+  manuscript facsimile before Tristan, a blank leaf and a tissue in Le Neveu de Rameau, and the part of Schopenhauer's
+  folding table that the scan of Die Welt als Wille und Vorstellung II shoots twice.
+- Edges: Perceval's range began on blanks, the title page and a library notice, Les Malheurs de Sophie's in the middle
+  of the dedication; Mommsen's took in the table of contents, Mirabeau's tome II its table and Witiko's the half-title
+  of the Nachwort. The copy of Du contrat social holds two states of pp. 321–323 and Rey's catalogue: the job reads
+  the state the Wikisource text reads.
+- Steps that are no gap: the printer's misnumbering in Montaigne's tome II (pp. 122–123 and 532–533 skipped, the text
+  and the signatures running on), and the blank page that Google's scan of Jenseits von Gut und Böse leaves out at the
+  end of each Hauptstück.
+
+### Running it
+
+    node scripts/ocr/run-queue.mjs                          # the whole queue, in order
+    node scripts/ocr/run-queue.mjs --list                   # each job and how many of its pages are read
+    node scripts/ocr/run-queue.mjs --from=<id>              # from a job on
+    node scripts/ocr/run-queue.mjs --only=<id>,<id>         # some jobs
+    node scripts/ocr/run-queue.mjs --only=<id> --pages=374-375   # a trial on two pages of one job
+    node scripts/ocr/run-queue.mjs --no-fetch               # fetch nothing; jobs waiting for page images are skipped
+    node scripts/ocr/run-queue.mjs --check                  # the page-sequence check (above); reads nothing
+
+It is meant to run in the background for days, and to be stopped and started again at will: ocr.py saves every page
+it reads, so a job stopped half-way goes on from where it stopped, and a job whose pages are all read and whose text
+was put together from exactly those pages is skipped without loading Surya. A trial's pages are kept and count
+towards the full run. A job whose source is missing or does not match its pin is skipped and logged, as is one that
+fails; the queue goes on either way. Everything, ocr.py's own output included, goes to `.cache/ocr/queue.log`, with
+the time (UTC) each job starts and ends; `.cache/ocr/queue.lock` keeps a second runner from starting while one runs.
+`OCR_PYTHON` names another Python than `.cache/ocr/venv/Scripts/python.exe`.
+
+The queue holds 91 jobs and 27,625 pages. At 4 to 9 s a page, and 11 to 14 s for the two-column ones
+(the Segond Bible, the Archives parlementaires), that is about 55 to 60 hours on the GPU above. A trial on pages
+374–375 of the first job read them at 7.2 s a page, and one on the two pages of Der Weg ins Freie that its first scan
+lacked (PDF pp. 430–431 of the complete copy) at 6.6 s.
+
+The pilots (Flaubert's Correspondance, Mommsen, Saint-Simon, the Cahiers de doléances) read about a tenth of a work
+too large to read whole before it is known whether its print can be read well enough. The jobs only read: the
+readings still have to be corrected (correct.mjs knows the Spanish works only) and measured against the scans before
+any of them is vendored.
+
+### Not in the queue
+
+Works with no scan in roman type of a public-domain printing on an open host:
+
+- Italienische Reise: the Ausgabe letzter Hand (1829) and the Weimar edition (I/30–32, 1903–06) are in Fraktur.
+- Deutsche Sagen: the Nicolai volumes of 1816 and 1818 are in Fraktur.
+- Der Schatz im Silbersee: the serial in Der Gute Kamerad (1890–91) and the Union book of 1894 (the KMG's scans of
+  both) are in Fraktur.
+- Vom Kriege: the first edition (1832–34) is in Fraktur; the one roman-type scan (Wilhelmi 1883 and 1888, archive.org
+  bub_gb_hjjbntg0_UgC) is Scherff's annotated edition, with his commentary set between the chapters.
+- Hiob: archive.org has only the Allert de Lange printing of 1933, for lending; the HathiTrust and DNB copies cannot
+  be reached.
+- Hotel Savoy, Mario und der Zauberer: only HathiTrust (and Google, in the US) have scans.
+- Der Verschollene (Amerika, 1927): ULB Düsseldorf's scan cannot be reached; archive.org has only the cover.
+- Sternstunden der Menschheit: no scan of the 1927 Insel-Bücherei volume; archive.org has the 1943 edition, for
+  lending.
+- Brief an den Vater: no scan of the 1952 Neue Rundschau or of the 1953 book.
+- The King's trial in the Archives parlementaires: tomes 53 and 57 are on no open host (54 to 56 are on
+  archive.org), so only the sessions of 1789 in tome 8 are queued.
+
+Where the printing a left-out transcription was made from is only on Commons, as a Gallica DjVu, and archive.org has
+the same work in another printing of its time, that printing is read instead (each job's `note` says so): Les
+Petites Filles modèles (the first edition, 1858, not Hachette 1918), Une vie (another Ollendorff printing) and Le Feu
+(Flammarion 1917, not 1916). Mémoires d'un âne and L'Affaire Lerouge were queued so too, from archive.org's copies,
+until the check found pages missing in both (above). Die Welt als Wille und Vorstellung is read from Berndl's edition
+(Georg Müller, 1912–13), whose first volume prints the text of 1819 and lists every change of 1859.
+
 ## Correcting and vendoring
 
 `correct.mjs` compares each text Surya read with another engine's OCR of the same scan and takes the other reading's

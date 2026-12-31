@@ -1214,7 +1214,8 @@ description and section labels are French. A module's `units` helpers are bound 
     officiel does, where the data writes "I.-", "I. -" or "II. ―"; `ITEM` and `FIRST_ITEM` (1°, a), I. –, 1., a dash) are
     `groupStatute`'s `item` and `firstItem`; `legiBlocks` builds its blocks. `extractLegi`, run as `node
     scripts/works/fr/_legi.mjs`, reads the stock once and vendors each text of `LEGI_EXTRACTS` (the CPP and the Code du
-    travail in their parties législatives, the Code pénal and the CPC whole, the 1958 Constitution) as
+    travail in their parties législatives, the Code pénal and the CPC whole, and for constitution-de-1958 the Déclaration
+    des droits de l'homme et du citoyen of 1789 and the 1958 Constitution, each under the JORFTEXT of its publication) as
     `scripts/sources/<work>/legi-<text>.tar.gz`, reporting the articles that hold a table; `legiWork(file, sha256,
     options)` reads one back, checked against its pin and its manifest.
   - `_dila-juri.mjs`: the decisions of the CONSTIT and CASS bases, their text only (BLOC_TEXTUEL/CONTENU): never the
@@ -1275,7 +1276,7 @@ description and section labels are French. A module's `units` helpers are bound 
     templates (`preparedPage`, `readWsPlay`, `playPages`, `pinnedPages`, `proseUnits`, `sceneUnits`). For the law:
     `code-penal.mjs` for the LEGI codes (`readCode`, `codeSections`, `codeSentences`, `codeUnits`, `uniqueUnits`,
     `codeBook`, `PASSAGE_END`, the corpus tests' rule that a passage may end on an item of a list, `LEGI_CREDIT`: the
-    Code de procédure pénale, the Code de procédure civile, the Code du travail, and the grouping of the Code civil of
-    1804) and `decisions-du-conseil-constitutionnel.mjs` for court decisions (`decisionLines`, `decisionUnits`,
+    Code de procédure pénale, the Code de procédure civile, the Code du travail, the Constitution de 1958, and the
+    grouping of the Code civil of 1804) and `decisions-du-conseil-constitutionnel.mjs` for court decisions (`decisionLines`, `decisionUnits`,
     `uniqueUnits`, `guillemets`, which reads each straight quotation mark as opening or closing by what stands on
     either side of it, `ABBREVIATIONS`, `ABBREVIATION_END`: the Arrêts de la Cour de cassation).

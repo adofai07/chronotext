@@ -110,6 +110,7 @@ const START_LIMIT_MODULES = [
   "fr/a-la-recherche-du-temps-perdu", "fr/adolphe", "fr/les-chants-de-maldoror", "fr/code-penal",
   "fr/code-de-procedure-penale",
   "fr/code-du-travail", "fr/decisions-du-conseil-constitutionnel", "fr/arrets-de-la-cour-de-cassation",
+  "fr/constitution-de-1958",
 ];
 const START_LIMITS: Record<string, number> = Object.fromEntries(
   await Promise.all(START_LIMIT_MODULES.map(async (module) => [module.split("/")[1], await fromModule<number>(module, "START_LIMIT")] as const)),
@@ -320,16 +321,17 @@ const SHORT_TALES = new Set([
  * Büchner's Leonce und Lena and Woyzeck, in their scenes, Kant's Zum ewigen Frieden, in its sections and articles,
  * Busch's Max und Moritz, in its seven Streiche with the Vorwort and the Schluß, Maupassant's Le Horla, in the dated
  * entries of its diary, Rimbaud's Une saison en enfer, in its nine pieces, and his Illuminations, in their pieces,
- * Voltaire's Micromégas, in its seven chapters, Marivaux's L'Île des esclaves, in its eleven scenes, and the eight
- * judgments of the Arrêts de la Cour de cassation. Each has at least 100 passages as cut and 3 sections, its first and
- * last passages within 2% of the ends (a passage is up to 1% of such a work), and the length and median rules of its
- * language (`node scripts/check-book.mjs <id> --short`).
+ * Voltaire's Micromégas, in its seven chapters, Marivaux's L'Île des esclaves, in its eleven scenes, the eight
+ * judgments of the Arrêts de la Cour de cassation, and the Déclaration of 1789 with the Constitution of 1958, in the
+ * préambule and articles of the one and the titres of the other. Each has at least 100 passages as cut and 3
+ * sections, its first and last passages within 2% of the ends (a passage is up to 1% of such a work), and the length
+ * and median rules of its language (`node scripts/check-book.mjs <id> --short`).
  */
 const SHORT_WORKS = new Set([
   "yongbieocheonga", "worincheongangjigok", "hunminjeongeum",
   "jigokuhen", "takekurabe", "sakura-no-mori-no-mankai-no-shita", "oku-no-hosomichi", "taketori-monogatari",
   "leonce-und-lena", "woyzeck", "zum-ewigen-frieden", "max-und-moritz", "le-horla", "une-saison-en-enfer", "micromegas",
-  "illuminations", "l-ile-des-esclaves", "arrets-de-la-cour-de-cassation",
+  "illuminations", "l-ile-des-esclaves", "arrets-de-la-cour-de-cassation", "constitution-de-1958",
 ]);
 /**
  * The works whose text may hold errors, by the reason their card's warning sign gives (`caution`, which the build
@@ -1066,9 +1068,10 @@ describe("French works", () => {
       "arsene-lupin-gentleman-cambrioleur", "au-bonheur-des-dames", "bel-ami", "berenice", "boule-de-suif",
       "bouvard-et-pecuchet", "britannicus", "candide", "carmen", "cheri", "chroniques-froissart", "cinna",
       "cinq-semaines-en-ballon", "claudine-a-l-ecole", "code-civil-des-francais", "code-de-procedure-civile",
-      "code-de-procedure-penale", "code-du-travail", "code-penal", "contes-cruels", "contes-de-la-becasse",
-      "cyrano-de-bergerac", "de-l-esprit-des-lois", "de-la-democratie-en-amerique", "de-la-terre-a-la-lune",
-      "decisions-du-conseil-constitutionnel", "discours-de-la-methode", "essais-montaigne", "eugenie-grandet",
+      "code-de-procedure-penale", "code-du-travail", "code-penal", "constitution-de-1958", "contes-cruels",
+      "contes-de-la-becasse", "cyrano-de-bergerac", "de-l-esprit-des-lois", "de-la-democratie-en-amerique",
+      "de-la-terre-a-la-lune", "decisions-du-conseil-constitutionnel", "discours-de-la-methode", "essais-montaigne",
+      "eugenie-grandet",
       "fables-la-fontaine", "germinal", "gobseck", "histoire-de-la-revolution-francaise", "histoire-de-ma-vie",
       "horace", "illuminations", "illusions-perdues", "indiana", "jacques-le-fataliste", "jean-christophe",
       "journal-de-delacroix", "journal-des-goncourt", "l-ancien-regime-et-la-revolution", "l-assommoir",
@@ -1084,7 +1087,7 @@ describe("French works", () => {
       "les-chants-de-maldoror", "les-confessions", "les-dieux-ont-soif", "les-faux-monnayeurs", "les-fleurs-du-mal",
       "les-miserables-fr", "les-reveries-du-promeneur-solitaire", "les-travailleurs-de-la-mer",
       "les-trois-mousquetaires", "lettres-de-mon-moulin", "lettres-persanes", "lorenzaccio", "madame-bovary",
-      "mademoiselle-de-maupin", "manon-lescaut", "michel-strogoff", "micromegas", "nana",
+      "mademoiselle-de-maupin", "manon-lescaut", "memoires-d-outre-tombe", "michel-strogoff", "micromegas", "nana",
       "notre-dame-de-paris", "on-ne-badine-pas-avec-l-amour", "phedre", "pierre-et-jean", "poil-de-carotte", "ruy-blas",
       "salammbo", "sans-famille", "splendeurs-et-miseres-des-courtisanes", "tartarin-de-tarascon", "therese-raquin",
       "traite-elementaire-de-chimie", "trois-contes", "ubu-roi", "une-saison-en-enfer", "vingt-ans-apres",
@@ -1126,25 +1129,26 @@ describe("French works", () => {
     expect(filterCatalog(FRENCH, "fairy-tales-kids").map((w) => w.id).sort()).toEqual(["fables-la-fontaine", "sans-famille"]);
     expect(filterCatalog(FRENCH, "memoirs-letters").map((w) => w.id).sort()).toEqual([
       "essais-montaigne", "histoire-de-ma-vie", "journal-de-delacroix", "journal-des-goncourt", "les-confessions",
-      "les-reveries-du-promeneur-solitaire",
+      "les-reveries-du-promeneur-solitaire", "memoires-d-outre-tombe",
     ]);
     // Histories, works of philosophy and science, and the codes and court decisions, as the statutes sit among the
     // Spanish and German documents.
     expect(filterCatalog(FRENCH, "history-documents").map((w) => w.id).sort()).toEqual([
       "arrets-de-la-cour-de-cassation", "chroniques-froissart", "code-civil-des-francais", "code-de-procedure-civile",
-      "code-de-procedure-penale", "code-du-travail", "code-penal", "de-l-esprit-des-lois",
+      "code-de-procedure-penale", "code-du-travail", "code-penal", "constitution-de-1958", "de-l-esprit-des-lois",
       "de-la-democratie-en-amerique", "decisions-du-conseil-constitutionnel", "discours-de-la-methode",
       "histoire-de-la-revolution-francaise", "l-ancien-regime-et-la-revolution", "la-verite-en-marche",
       "traite-elementaire-de-chimie",
     ]);
     // The French short works (SHORT_WORKS): Le Horla, in the dated entries of its diary, Une saison en enfer, in its
     // nine pieces, the Illuminations, in theirs, Micromégas, in its seven chapters, L'Île des esclaves, in its eleven
-    // scenes, and the eight judgments of the Arrêts de la Cour de cassation. No French work is a short tale
-    // (SHORT_TALES): Boule de suif, which has no parts of its own, is long enough for the rules of a full text, which
-    // it is held to, cited by the stages of a tale.
+    // scenes, the eight judgments of the Arrêts de la Cour de cassation, and the Déclaration of 1789 with the
+    // Constitution of 1958, in 243 passages. No French work is a short tale (SHORT_TALES): Boule de suif, which has
+    // no parts of its own, is long enough for the rules of a full text, which it is held to, cited by the stages of a
+    // tale.
     expect(FRENCH.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual([
-      "arrets-de-la-cour-de-cassation", "illuminations", "l-ile-des-esclaves", "le-horla", "micromegas",
-      "une-saison-en-enfer",
+      "arrets-de-la-cour-de-cassation", "constitution-de-1958", "illuminations", "l-ile-des-esclaves", "le-horla",
+      "micromegas", "une-saison-en-enfer",
     ]);
     expect(FRENCH.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id)).toEqual([]);
   });
@@ -1802,6 +1806,10 @@ describe("no cut-off sentences across the catalog", () => {
       "code-du-travail": START_LIMITS["code-du-travail"],
       "decisions-du-conseil-constitutionnel": START_LIMITS["decisions-du-conseil-constitutionnel"],
       "arrets-de-la-cour-de-cassation": START_LIMITS["arrets-de-la-cour-de-cassation"],
+      // The clause after the semicolon at which the préambule of the Déclaration of 1789, one sentence longer than a
+      // card, is cut ("afin que les actes du pouvoir législatif…"): 1 of the 243 passages of the Constitution de 1958
+      // with the Déclaration (0.41%), as its module gives it (START_LIMIT).
+      "constitution-de-1958": START_LIMITS["constitution-de-1958"],
     };
     const limit = limits[id] ?? 0.003;
     const share = lower.length / unitCountOf(id);
