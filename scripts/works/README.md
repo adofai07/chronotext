@@ -912,9 +912,9 @@ title, author, description and section labels are German. A module's `units` hel
   `PASSAGE_END`.
 - Credits (`credit`, in German): the DTA ("Deutsches Textarchiv", linked: its XML is CC BY-SA 4.0 or CC BY 4.0, the
   texts themselves public domain), TextGrid ("TextGrid Repository"), gesetze-im-internet.de, the Bundestag (§ 63 UrhG
-  asks that the source be named) and the Karl-May-Gesellschaft for Der Schatz im Silbersee. None for Gutenberg,
-  Wikisource or eBible. A
-  credit that opens "Quelle: …" is shown without the label.
+  asks that the source be named). A work taken from two of them names both, unlinked ("Deutsches Textarchiv · TextGrid
+  Repository": Heidi). None for Gutenberg, Wikisource, eBible or the C-BVerfGE dataset (CC0). A credit that opens
+  "Quelle: …" is shown without the label.
 - Fonts and layout: Allo draws modern German whole (ä ö ü ß ẞ „ “ ‚ ‘ » « › ‹ § and the no-break and thin spaces). The
   characters of a medieval or early printed text that Allo lacks (ȝ ꝛ ⁊ ꝯ, ‛ ‟ ⸗, and the small letters printed over a
   vowel: the combining marks U+0364–036F and U+1DC0–1DFF, and the double acute U+030B) come from Noto Sans, through
@@ -1004,8 +1004,9 @@ title, author, description and section labels are German. A module's `units` hel
     the headings of the structure it is the first under and its own heading, "§ 823 Schadensersatzpflicht"; the first
     `depth` levels of structure apart as `section`, the module's citation label), and `ITEM` and `FIRST_ITEM` ("1.",
     "1a.", "a)", "aa)", "aaa)", "I.", "A."; an Absatz's "(1)" is none) are its `item` and `firstItem`; `unitLabel` cites
-    a unit as German law does ("Art 1" → "Art. 1"). A sentence longer than a card with no comma to cut at (one of the
-    HGB's) makes `groupStatute` throw, for the module to settle.
+    a unit as German law does ("Art 1" → "Art. 1"). A sentence longer than a card with no comma to cut at makes
+    `groupStatute` throw, for the module to settle: the 795 characters of § 340n Abs. 1 HGB are cut before "oder als"
+    by the codes' `codeSentences` (buergerliches-gesetzbuch.mjs, below).
   - `_bverfg.mjs`: decisions of the Bundesverfassungsgericht, the court's own HTML as the CC0 dataset C-BVerfGE holds it
     (Zenodo record 16898303). The nine chosen are vendored unchanged under scripts/sources/bverfg/ and checked by SHA-256
     on every read (`DECISIONS`, `decisionHtml(key)`; `vendorDecisions()` extracts them again from the dataset's pinned
@@ -1051,7 +1052,27 @@ title, author, description and section labels are German. A module's `units` hel
     `errataFor`: Die Verwandlung, In der Strafkolonie, Das Urteil, Bahnwärter Thiel); and `der-golem.mjs` for
     transcriptions of Fraktur prints whose quotation marks must be set back (`readPrint`, `printMarks`,
     `straightSingles`, which tells a straight single quotation mark from an apostrophe, `printUnits`, `blocksOf`,
-    `applyErrata`: Die Biene Maja, Zum ewigen Frieden, Das Nibelungenlied, the Orientzyklus).
+    `applyErrata`: Die Biene Maja, Zum ewigen Frieden, Das Nibelungenlied, the Orientzyklus). For TextGrid's texts,
+    whose en dashes, straight apostrophes and »…« the modules set as the print's marks, counting each kind they set:
+    `der-gruene-heinrich.mjs` (`keyedEvents`, `keyedTypography`, `readKeyed`, `keyedUnits`, `checkCounts`: Die Leute
+    von Seldwyla, Jürg Jenatsch); `nussknacker-und-mausekoenig.mjs` for Hoffmann (`keyedRuns`, `keyedTypography`,
+    `keyedScenes`, `keyedUnits`, which groups ›…‹ as „…“, since `DE_BOUNDARY` ends no sentence at the 』 that
+    der-untertan.mjs's `guillemetUnits` turns ‹ into: Das Fräulein von Scuderi, Kater Murr); `siebenkaes.mjs`
+    (`keyedDocument`, `keyedTypography`, `keyedUnits`, `checkCounts`, `BLANK`: Der arme Spielmann, Malte Laurids
+    Brigge); `lichtenstein.mjs` for Hauff (`hauffBlocks`, `hauffTypography`, `keyedRuns`, `mottos`: the
+    Märchen-Almanache); `wilhelm-meisters-wanderjahre.mjs` for Goethe (`keyedTypography`, `checkCounts`: Egmont,
+    Reineke Fuchs); and for Kleist `michael-kohlhaas.mjs` (`storyWork`, `keyedParagraphs`, `printedMarks`,
+    `joinLines`: Die Marquise von O...., Das Erdbeben in Chili) and `penthesilea.mjs` (`keyedPlay`, `printedScenes`,
+    `playUnits`: Prinz Friedrich von Homburg). For the statutes of gesetze-im-internet.de: `strafprozessordnung.mjs`
+    (`giiLaw`, which sets GII's straight quotation marks as the print's „…“, `giiSections`, `statuteUnits`,
+    `uniqueUnits`, `passageEnd` and `PASSAGE_END`, the corpus tests' rule that a passage may end on an item of a
+    list, `STATUTE_ABBREVIATIONS`: the Verwaltungsverfahrensgesetz, the Grundgesetz with the constitutions of 1867 and
+    1919) and `buergerliches-gesetzbuch.mjs` for the codes (`codeLaw`, `codeSections`, `codeSentences`, which cuts a
+    sentence longer than a card at ; or : first, then at a comma, but not at one before a figure or a § ("§§ 107,
+    108"), and before an und or oder that opens a phrase only in a stretch of more than 504 characters with no comma,
+    `codeUnits`, `glueLines`, which keeps an item's caption or bare label with the line after it: the StGB, the ZPO
+    and the HGB). `max-und-moritz.mjs` reads Gutenberg's verse (`readVerse`, `verseUnits`, `applyCorrections`,
+    `checkLines`: Der Struwwelpeter).
 
 ## French conventions
 
@@ -1232,4 +1253,29 @@ description and section labels are French. A module's `units` helpers are bound 
     de Carotte). `candide.mjs` reads Moland's Garnier edition of Voltaire (`molandPages`, `molandRead`, `molandSections`,
     `molandUnits`, `MOLAND_ABBREVIATIONS`: Zadig, Micromégas, L'Ingénu, and Manon Lescaut's Charpentier edition).
     `le-mystere-de-la-chambre-jaune.mjs` reads Lafitte's editions (`lafittePages`, `lafitteSections`, `lafitteGrouped`:
-    Arsène Lupin, gentleman-cambrioleur).
+    Arsène Lupin, gentleman-cambrioleur). `le-capitaine-fracasse.mjs` (`readPages`, `paragraphsOf`, with speakers'
+    names on a line over their speech, quiet blanks and cuts of its own, `glueSpeeches`, `stanzas`: Mademoiselle de
+    Maupin, Indiana); `adolphe.mjs` (`withoutFurniture`, a Wikisource page's navigation block taken out, which the
+    reader of cheri.mjs throws on: Lettres de mon moulin); `_illustrated.mjs` (`illustratedSections`,
+    `illustratedUnits`, `ABBREVIATIONS`: pictures and their captions, speaker headings, paragraphs a picture splits,
+    verse and lines set apart: Sans famille); `les-confessions.mjs` (`readMarked`, `styleMark`, `styleMarks`,
+    `withoutHidden`, `joinSplit`, `kindOf`: Histoire de ma vie, whose module adds `settleQuotations`). For verse:
+    `les-fleurs-du-mal.mjs` (`groupStanzas`, which keeps whole stanzas to a passage, cuts a longer one at its lines'
+    ends and reopens a quotation a cut leaves open, `VERSE_BUDGET`, `markedParagraphs`, `poemBlocks`,
+    `wikiPoemPages`, `withoutFurniture`, `MARK`, `checkQuotes`, `titleCase`, `fold`, `romanValue`: Le Spleen de
+    Paris, the Illuminations, the Chants de Maldoror) and `la-chanson-de-roland.mjs` (`versePassages`, `laisseUnits`,
+    `carriedSpeeches`, which reopens a speech a laisse carries on from the one before, `quoteDepths`, `roman`: Le
+    Roman de Renart). For plays: `phedre.mjs` for Didot's Racine on fr.wikisource (`didotPages`, `pinnedPages`,
+    `preparedPage`, `readPlay`, `playUnits`: Andromaque, Britannicus, Bérénice); `le-cid.mjs` for Marty-Laveaux's
+    Corneille, from Gutenberg's HTML read against its plain text (`loadVolume`, `readPlay`, `checkPlain`,
+    `corneilleUnits`, `corneilleBook`: Horace, Cinna, L'Illusion comique); `on-ne-badine-pas-avec-l-amour.mjs`
+    (`sceneUnits`, `ROMAN`: L'Île des esclaves); and, used by no other work yet, `le-malade-imaginaire.mjs` for
+    Louandre's Molière on fr.wikisource (`markedPage`, `pageItems`, `playScenes`, `louandrePages`, `scenesDigest`,
+    `playUnits`) and `cyrano-de-bergerac.mjs` for a fr.wikisource play set with the {{Personnage}} and {{didascalie}}
+    templates (`preparedPage`, `readWsPlay`, `playPages`, `pinnedPages`, `proseUnits`, `sceneUnits`). For the law:
+    `code-penal.mjs` for the LEGI codes (`readCode`, `codeSections`, `codeSentences`, `codeUnits`, `uniqueUnits`,
+    `codeBook`, `PASSAGE_END`, the corpus tests' rule that a passage may end on an item of a list, `LEGI_CREDIT`: the
+    Code de procédure pénale, the Code de procédure civile, the Code du travail, and the grouping of the Code civil of
+    1804) and `decisions-du-conseil-constitutionnel.mjs` for court decisions (`decisionLines`, `decisionUnits`,
+    `uniqueUnits`, `guillemets`, which reads each straight quotation mark as opening or closing by what stands on
+    either side of it, `ABBREVIATIONS`, `ABBREVIATION_END`: the Arrêts de la Cour de cassation).

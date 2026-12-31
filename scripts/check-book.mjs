@@ -78,8 +78,18 @@ const languageOf = ([section]) => bookLanguages[work.sections[section][0]] ?? la
 
 // The corpus tests' rule (BOILERPLATE in src/data/books.test.ts): three asterisks are Gutenberg's (its *** START /
 // *** END markers, a row of asterisks), but not where they stand for a name the print suppresses ("el señor de M***",
-// "la condesa de ***", "M. ***", "« *** »", "der *** Kirche") or follow a comma or more asterisks.
-const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|(?<!\p{L} ?|\bM\. |[„«‚‹(][ \u202F]?|, |\*)\*\*\*(?![ \u202F]*»)/iu;
+// "la condesa de ***", "M. ***", "« *** »", "der *** Kirche"), follow a comma or more asterisks, or follow a question
+// or an exclamation mark and its space where a comma or a word in lower case comes next ("ne compte plus ? ***, qui",
+// "une grande création ! *** vint"); the last is matched apart (ASTERISKS_AFTER_MARK), without the flag i, under which
+// \p{Ll} would take a capital too.
+const BOILERPLATE = /project gutenberg|gutenberg\.org|\bebook\b|start of (the|this) project|end of (the|this) project|(?<!\p{L} ?|\bM\. |[„«‚‹(][ \u202F]?|, |\*|[?!] )\*\*\*(?![ \u202F]*»)/iu;
+const ASTERISKS_AFTER_MARK = /(?<=[?!] )\*\*\*(?!,| \p{Ll})/u;
+const isBoilerplate = (text) => BOILERPLATE.test(text) || ASTERISKS_AFTER_MARK.test(text);
+// The corpus tests' allowance for the Bundesverfassungsgericht (COURT_BRACKETS in src/data/books.test.ts): the page of
+// a decision it quotes, in square brackets after a figure, a full stop or an outline's letters ("BVerfGE 35, 263
+// [274]"), and its asides in angle brackets ("<insbesondere S. 15 ff.>"), taken out before the markup rule is applied.
+const COURT_BRACKETS = /(?<=[\d.] |\b\p{Ll}{1,3} )\[\d+\]|<[^<>="/\n]*[ .][^<>="/\n]*>/gu;
+const COURT_BRACKETS_WORKS = new Set(["entscheidungen-des-bundesverfassungsgerichts"]);
 // Code works are checked outside their code, as in the corpus tests.
 const CODE_BLOCKS = /\n```\n[\s\S]*?\n```/g;
 const withoutCode = (text) => text.replace(CODE_BLOCKS, " [code]").replace(/`[^`\n]*`/g, "code");
@@ -115,7 +125,9 @@ const unbalanced = work.passages
 // Where a passage may end and what markup it must not keep depend on its language (scripts/lib/corpus-rules.mjs).
 const complete = ends ? (t) => ends.test(t) : endsComplete;
 const cut = work.passages.map((passage) => [withoutCode(passage[2]).trim(), languageOf(passage)]).filter(([t, language]) => !complete(t, language)).map(([t]) => t);
-const marked = work.passages.filter((passage) => markupFor(languageOf(passage)).test(prose(passage[2]))).map(([, , t]) => t);
+const marked = work.passages
+  .filter((passage) => markupFor(languageOf(passage)).test(COURT_BRACKETS_WORKS.has(id) ? prose(passage[2]).replace(COURT_BRACKETS, "") : prose(passage[2])))
+  .map(([, , t]) => t);
 // A French passage sets its marks with French spacing, as the corpus tests require (spacingFault); no other language has
 // such a rule, so the rule is shown only for a work with French passages.
 const unspaced = work.passages
@@ -158,7 +170,7 @@ const rules = [
   }),
   ["≤ 0.5% unbalanced quotation marks", fraction(unbalanced), fraction(unbalanced) <= 0.005, unbalanced],
   [`≤ ${+(cutLimit * 100).toFixed(2)}% ending mid-sentence`, fraction(cut), poems || fraction(cut) <= cutLimit, cut.map((t) => `…${t.slice(-50)}`)],
-  ["no boilerplate", texts.filter((t) => BOILERPLATE.test(t)).length, !texts.some((t) => BOILERPLATE.test(t)), texts.filter((t) => BOILERPLATE.test(t))],
+  ["no boilerplate", texts.filter(isBoilerplate).length, !texts.some(isBoilerplate), texts.filter(isBoilerplate)],
   ["no markup", marked.length, marked.length === 0, marked],
   ...(languages.includes("fr") ? [["French spacing throughout", unspaced.length, unspaced.length === 0, unspaced]] : []),
   [`spans 0–${edge}% to ${100 - edge}–100%`, `${percents[0]}–${percents.at(-1)}`, percents[0] <= edge && percents.at(-1) >= 100 - edge && percents.every((p, i) => i === 0 || p >= percents[i - 1])],

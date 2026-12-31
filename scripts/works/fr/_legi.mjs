@@ -59,7 +59,6 @@ export const LEGI_EXTRACTS = [
   { work: "code-penal", text: "LEGITEXT000006070719" },
   { work: "code-de-procedure-civile", text: "LEGITEXT000006070716" },
   { work: "code-du-travail", text: "LEGITEXT000006072050", parts: ["Partie législative"] },
-  { work: "constitutions-de-la-france", text: "LEGITEXT000006071194", dir: "JORFTEXT000000571356" },
 ];
 
 // ── One file ─────────────────────────────────────────────────────────────────

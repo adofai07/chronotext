@@ -351,7 +351,6 @@ describe("extractLegi and legiWork", () => {
       ["code-penal", "LEGITEXT000006070719", null],
       ["code-de-procedure-civile", "LEGITEXT000006070716", null],
       ["code-du-travail", "LEGITEXT000006072050", ["Partie législative"]],
-      ["constitutions-de-la-france", "LEGITEXT000006071194", null],
     ]);
   });
 });

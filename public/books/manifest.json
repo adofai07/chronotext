@@ -122,6 +122,26 @@
     "bytes": 787134
   },
   {
+    "id": "adolphe",
+    "title": "Adolphe",
+    "englishTitle": "Adolphe",
+    "language": "fr",
+    "author": "Benjamin Constant",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1816",
+    "description": "Le jeune Adolphe séduit par vanité Ellénore, la compagne du comte de P***, qui quitte tout pour le suivre ; il n'ose ni l'aimer ni la quitter, et elle meurt d'apprendre qu'il voulait rompre.",
+    "passageCount": 663,
+    "unitCount": 663,
+    "bookCount": 1,
+    "books": [
+      "Adolphe"
+    ],
+    "file": "books/adolphe.json",
+    "bytes": 186871
+  },
+  {
     "id": "huckleberry-finn",
     "title": "Adventures of Huckleberry Finn",
     "language": "en",
@@ -226,6 +246,26 @@
     "bytes": 565358
   },
   {
+    "id": "andromaque",
+    "title": "Andromaque",
+    "englishTitle": "Andromache",
+    "language": "fr",
+    "author": "Jean Racine",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1668",
+    "description": "À Buthrote, Oreste aime Hermione, qui aime Pyrrhus, qui aime Andromaque, fidèle à Hector ; la captive consent à épouser Pyrrhus pour sauver son fils, et Oreste tue le roi sur l'ordre d'Hermione avant de sombrer dans la folie, la tragédie avec l'épître à Madame et les deux préfaces de Racine.",
+    "passageCount": 334,
+    "unitCount": 334,
+    "bookCount": 1,
+    "books": [
+      "Andromaque"
+    ],
+    "file": "books/andromaque.json",
+    "bytes": 103779
+  },
+  {
     "id": "anna-karenina",
     "title": "Anna Karenina",
     "language": "en",
@@ -281,6 +321,30 @@
     ],
     "file": "books/around-the-world-in-eighty-days.json",
     "bytes": 379475
+  },
+  {
+    "id": "arrets-de-la-cour-de-cassation",
+    "title": "Arrêts de la Cour de cassation",
+    "englishTitle": "Judgments of the French Court of Cassation",
+    "language": "fr",
+    "author": "Cour de cassation",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1930–2019",
+    "description": "Huit arrêts qui ont fait la jurisprudence de la Cour de cassation, de la responsabilité du gardien de la chose en 1930 à l'arrêt de 2019 sur l'arrêt des traitements d'un patient, en passant par la clause limitative de responsabilité, le préjudice de l'enfant né handicapé et l'avocat en garde à vue.",
+    "credit": {
+      "text": "DILA, base CASS, fichier Freemium_cass_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
+      "url": "https://echanges.dila.gouv.fr/OPENDATA/CASS/Freemium_cass_global_20261108-140000.tar.gz"
+    },
+    "passageCount": 102,
+    "unitCount": 102,
+    "bookCount": 1,
+    "books": [
+      "Arrêts de la Cour de cassation"
+    ],
+    "file": "books/arrets-de-la-cour-de-cassation.json",
+    "bytes": 36198
   },
   {
     "id": "arsene-lupin-gentleman-cambrioleur",
@@ -473,6 +537,26 @@
     "bytes": 694734
   },
   {
+    "id": "berenice",
+    "title": "Bérénice",
+    "englishTitle": "Berenice",
+    "language": "fr",
+    "author": "Jean Racine",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1671",
+    "description": "Devenu empereur, Titus doit renvoyer de Rome la reine Bérénice, qu'il aime et dont il est aimé, tandis qu'Antiochus l'aime en silence ; tous trois se séparent sans que le sang coule, la tragédie avec l'épître à Colbert et la préface de Racine.",
+    "passageCount": 295,
+    "unitCount": 295,
+    "bookCount": 1,
+    "books": [
+      "Bérénice"
+    ],
+    "file": "books/berenice.json",
+    "bytes": 94733
+  },
+  {
     "id": "bluebeard",
     "title": "Bluebeard",
     "language": "en",
@@ -552,6 +636,26 @@
     "bytes": 92388
   },
   {
+    "id": "britannicus",
+    "title": "Britannicus",
+    "englishTitle": "Britannicus",
+    "language": "fr",
+    "author": "Jean Racine",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1670",
+    "description": "Néron fait enlever Junie, la fiancée de son frère Britannicus, s'affranchit de sa mère Agrippine et, poussé par Narcisse contre les conseils de Burrhus, empoisonne son rival, la tragédie avec l'épître au duc de Chevreuse et les deux préfaces de Racine.",
+    "passageCount": 382,
+    "unitCount": 384,
+    "bookCount": 1,
+    "books": [
+      "Britannicus"
+    ],
+    "file": "books/britannicus.json",
+    "bytes": 118304
+  },
+  {
     "id": "buddenbrooks",
     "title": "Buddenbrooks",
     "englishTitle": "Buddenbrooks",
@@ -603,6 +707,34 @@
     "bytes": 648665
   },
   {
+    "id": "buergerliches-gesetzbuch",
+    "title": "Bürgerliches Gesetzbuch",
+    "englishTitle": "German Civil Code",
+    "language": "de",
+    "author": "Deutschland",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1896",
+    "description": "Vom Allgemeinen Teil über das Recht der Schuldverhältnisse, das Sachenrecht und das Familienrecht bis zum Erbrecht, das deutsche bürgerliche Recht in seiner geltenden Fassung.",
+    "credit": {
+      "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
+      "url": "https://www.gesetze-im-internet.de/bgb/"
+    },
+    "passageCount": 4544,
+    "unitCount": 4544,
+    "bookCount": 5,
+    "books": [
+      "Buch 1: Allgemeiner Teil",
+      "Buch 2: Recht der Schuldverhältnisse",
+      "Buch 3: Sachenrecht",
+      "Buch 4: Familienrecht",
+      "Buch 5: Erbrecht"
+    ],
+    "file": "books/buergerliches-gesetzbuch.json",
+    "bytes": 1692132
+  },
+  {
     "id": "candide",
     "title": "Candide, ou l'Optimisme",
     "englishTitle": "Candide, or Optimism",
@@ -621,6 +753,26 @@
     ],
     "file": "books/candide.json",
     "bytes": 209051
+  },
+  {
+    "id": "carmen",
+    "title": "Carmen",
+    "englishTitle": "Carmen",
+    "language": "fr",
+    "author": "Prosper Mérimée",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1847",
+    "description": "En Andalousie, un archéologue rencontre le bandit don José, qui lui conte avant d'être garrotté comment il a déserté pour la bohémienne Carmen, est devenu contrebandier, puis l'a tuée parce qu'elle ne l'aimait plus.",
+    "passageCount": 502,
+    "unitCount": 502,
+    "bookCount": 1,
+    "books": [
+      "Carmen"
+    ],
+    "file": "books/carmen.json",
+    "bytes": 133348
   },
   {
     "id": "cartas-de-relacion",
@@ -733,6 +885,26 @@
     "bytes": 14193
   },
   {
+    "id": "cinna",
+    "title": "Cinna ou la Clémence d'Auguste",
+    "englishTitle": "Cinna",
+    "language": "fr",
+    "author": "Pierre Corneille",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1643",
+    "description": "Poussé par Émilie, qui veut venger son père, Cinna conspire avec Maxime contre l'empereur Auguste ; trahi et démasqué, il reçoit d'Auguste un pardon qui désarme les conjurés.",
+    "passageCount": 300,
+    "unitCount": 300,
+    "bookCount": 1,
+    "books": [
+      "Cinna ou la Clémence d'Auguste"
+    ],
+    "file": "books/cinna.json",
+    "bytes": 99289
+  },
+  {
     "id": "cinq-semaines-en-ballon",
     "title": "Cinq semaines en ballon",
     "englishTitle": "Five Weeks in a Balloon",
@@ -790,6 +962,148 @@
     ],
     "file": "books/claudine-a-l-ecole.json",
     "bytes": 493404
+  },
+  {
+    "id": "code-civil-des-francais",
+    "title": "Code civil des Français",
+    "englishTitle": "Civil Code of the French (Napoleonic Code)",
+    "language": "fr",
+    "author": "France",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1804",
+    "description": "Du titre préliminaire sur les lois aux personnes, au mariage et au divorce, à la propriété, aux successions, aux contrats et aux hypothèques, le code civil de 1804 dans son édition originale et seule officielle.",
+    "passageCount": 2325,
+    "unitCount": 2325,
+    "bookCount": 5,
+    "books": [
+      "Titre préliminaire",
+      "Livre premier. Des personnes",
+      "Livre II. Des biens, et des différentes modifications de la propriété",
+      "Livre III. Des différentes manières dont on acquiert la propriété",
+      "Loi sur la réunion des lois civiles en un seul corps"
+    ],
+    "file": "books/code-civil-des-francais.json",
+    "bytes": 717738
+  },
+  {
+    "id": "code-de-procedure-civile",
+    "title": "Code de procédure civile",
+    "englishTitle": "Code of Civil Procedure",
+    "language": "fr",
+    "author": "France",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1975",
+    "description": "Des principes directeurs du procès à l'instance devant chaque juridiction, aux voies de recours, à l'arbitrage et à la résolution amiable des différends, la procédure civile française telle qu'elle est en vigueur.",
+    "credit": {
+      "text": "DILA, base LEGI, fichier Freemium_legi_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
+      "url": "https://echanges.dila.gouv.fr/OPENDATA/LEGI/Freemium_legi_global_20261108-140000.tar.gz"
+    },
+    "passageCount": 2830,
+    "unitCount": 2830,
+    "bookCount": 7,
+    "books": [
+      "Livre Ier : Dispositions communes à toutes les juridictions",
+      "Livre II : Dispositions particulières à chaque juridiction",
+      "Livre III : Dispositions particulières à certaines matières",
+      "Livre IV : L'arbitrage",
+      "Livre V : La résolution amiable des différends",
+      "Livre VI : Dispositions relatives à l'outre-mer",
+      "Annexes"
+    ],
+    "file": "books/code-de-procedure-civile.json",
+    "bytes": 950735
+  },
+  {
+    "id": "code-de-procedure-penale",
+    "title": "Code de procédure pénale",
+    "englishTitle": "Code of Criminal Procedure",
+    "language": "fr",
+    "author": "France",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1958",
+    "description": "De l'action publique et de l'enquête à l'instruction, au jugement des crimes, des délits et des contraventions et à l'exécution des peines, la procédure pénale française dans la partie législative de son code en vigueur.",
+    "credit": {
+      "text": "DILA, base LEGI, fichier Freemium_legi_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
+      "url": "https://echanges.dila.gouv.fr/OPENDATA/LEGI/Freemium_legi_global_20261108-140000.tar.gz"
+    },
+    "passageCount": 5893,
+    "unitCount": 5893,
+    "bookCount": 8,
+    "books": [
+      "Article préliminaire",
+      "Titre préliminaire : Dispositions générales",
+      "Livre Ier : De la conduite de la politique pénale, de l'exercice de l'action publique et de l'instruction",
+      "Livre II : Des juridictions de jugement",
+      "Livre III : Des voies de recours extraordinaires",
+      "Livre IV : De quelques procédures particulières",
+      "Livre V : Des procédures d'exécution",
+      "Livre VI : Dispositions relatives à l'outre-mer"
+    ],
+    "file": "books/code-de-procedure-penale.json",
+    "bytes": 2369136
+  },
+  {
+    "id": "code-du-travail",
+    "title": "Code du travail",
+    "englishTitle": "Labour Code",
+    "language": "fr",
+    "author": "France",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "2007",
+    "description": "Du contrat de travail et de sa rupture aux syndicats, à la négociation collective, à la durée du travail, au salaire, à la santé au travail et à la formation professionnelle, le droit du travail français dans la partie législative de son code en vigueur.",
+    "credit": {
+      "text": "DILA, base LEGI, fichier Freemium_legi_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
+      "url": "https://echanges.dila.gouv.fr/OPENDATA/LEGI/Freemium_legi_global_20261108-140000.tar.gz"
+    },
+    "passageCount": 7596,
+    "unitCount": 7596,
+    "bookCount": 9,
+    "books": [
+      "Chapitre préliminaire : Dialogue social",
+      "Première partie : Les relations individuelles de travail",
+      "Deuxième partie : Les relations collectives de travail",
+      "Troisième partie : Durée du travail, salaire, intéressement, participation et épargne salariale",
+      "Quatrième partie : Santé et sécurité au travail",
+      "Cinquième partie : L'emploi",
+      "Sixième partie : La formation professionnelle tout au long de la vie",
+      "Septième partie : Dispositions particulières à certaines professions et activités",
+      "Huitième partie : Contrôle de l'application de la législation du travail"
+    ],
+    "file": "books/code-du-travail.json",
+    "bytes": 2981225
+  },
+  {
+    "id": "code-penal",
+    "title": "Code pénal",
+    "englishTitle": "Penal Code",
+    "language": "fr",
+    "author": "France",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1992",
+    "description": "De la loi pénale et de la responsabilité aux crimes contre l'humanité, aux atteintes aux personnes, aux biens et à la nation, puis aux contraventions de la partie réglementaire, le droit pénal français tel qu'il est en vigueur.",
+    "credit": {
+      "text": "DILA, base LEGI, fichier Freemium_legi_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
+      "url": "https://echanges.dila.gouv.fr/OPENDATA/LEGI/Freemium_legi_global_20261108-140000.tar.gz"
+    },
+    "passageCount": 2365,
+    "unitCount": 2365,
+    "bookCount": 2,
+    "books": [
+      "Partie législative",
+      "Partie réglementaire - Décrets en Conseil d'Etat"
+    ],
+    "file": "books/code-penal.json",
+    "bytes": 964885
   },
   {
     "id": "constituciones-espanolas",
@@ -991,6 +1305,26 @@
     "bytes": 105222
   },
   {
+    "id": "cyrano-de-bergerac",
+    "title": "Cyrano de Bergerac",
+    "englishTitle": "Cyrano de Bergerac",
+    "language": "fr",
+    "author": "Edmond Rostand",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1898",
+    "description": "Cadet de Gascogne, poète et bretteur au nez démesuré, Cyrano prête ses mots au beau Christian pour séduire Roxane, sa cousine, qu'il aime en secret, et ne se trahit qu'au soir de sa mort, quinze ans plus tard, la comédie héroïque en cinq actes en vers.",
+    "passageCount": 729,
+    "unitCount": 729,
+    "bookCount": 1,
+    "books": [
+      "Cyrano de Bergerac"
+    ],
+    "file": "books/cyrano-de-bergerac.json",
+    "bytes": 177493
+  },
+  {
     "id": "daddy-long-legs",
     "title": "Daddy-Long-Legs",
     "language": "en",
@@ -1032,6 +1366,80 @@
     ],
     "file": "books/dantons-tod.json",
     "bytes": 138835
+  },
+  {
+    "id": "das-erdbeben-in-chili",
+    "title": "Das Erdbeben in Chili",
+    "englishTitle": "The Earthquake in Chile",
+    "language": "de",
+    "author": "Heinrich von Kleist",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1810",
+    "description": "Das große Erdbeben von 1647 rettet in St. Jago den Hauslehrer Jeronimo vor dem Strick und die Novizin Josephe vor dem Richtschwert, doch als die Liebenden mit ihrem Kind zum Dankgottesdienst in die Kirche gehen, erschlägt sie die vom Prediger aufgehetzte Menge.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:r0tx.0"
+    },
+    "passageCount": 127,
+    "unitCount": 127,
+    "bookCount": 1,
+    "books": [
+      "Das Erdbeben in Chili"
+    ],
+    "file": "books/das-erdbeben-in-chili.json",
+    "bytes": 37100
+  },
+  {
+    "id": "das-fraeulein-von-scuderi",
+    "title": "Das Fräulein von Scuderi",
+    "englishTitle": "Mademoiselle de Scudéri",
+    "language": "de",
+    "author": "E. T. A. Hoffmann",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1819",
+    "description": "Im Paris Ludwigs XIV. versetzt eine Mordserie an nächtlichen Kavalieren die Stadt in Schrecken, und die alte Dichterin Magdaleine von Scuderi kämpft für den Gesellen Olivier Brusson, der seinen Meister ermordet haben soll, bis sie erfährt, dass der berühmte Goldschmied René Cardillac selbst seine Kunden um ihres Schmucks willen tötete.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:q5r4.0"
+    },
+    "passageCount": 506,
+    "unitCount": 506,
+    "bookCount": 1,
+    "books": [
+      "Das Fräulein von Scuderi"
+    ],
+    "file": "books/das-fraeulein-von-scuderi.json",
+    "bytes": 160653
+  },
+  {
+    "id": "grundgesetz-und-verfassungen",
+    "title": "Das Grundgesetz und die Verfassungen von 1867 und 1919",
+    "englishTitle": "The Basic Law and the German Constitutions of 1867 and 1919",
+    "language": "de",
+    "author": "Deutschland",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1867–1949",
+    "description": "Das Grundgesetz für die Bundesrepublik Deutschland in seiner geltenden Fassung, mit den Artikeln der Weimarer Verfassung, die es übernimmt, und die Verfassungen des Norddeutschen Bundes von 1867 und des Deutschen Reichs von 1919, jede vom Eingang bis zu den Unterschriften.",
+    "credit": {
+      "text": "gesetze-im-internet.de (Grundgesetz)",
+      "url": "https://www.gesetze-im-internet.de/gg/"
+    },
+    "passageCount": 863,
+    "unitCount": 863,
+    "bookCount": 3,
+    "books": [
+      "Grundgesetz für die Bundesrepublik Deutschland",
+      "Verfassung des Norddeutschen Bundes (1867)",
+      "Verfassung des Deutschen Reichs (1919)"
+    ],
+    "file": "books/grundgesetz-und-verfassungen.json",
+    "bytes": 313059
   },
   {
     "id": "das-nibelungenlied",
@@ -1094,6 +1502,26 @@
     "bytes": 26748
   },
   {
+    "id": "de-l-esprit-des-lois",
+    "title": "De l'esprit des lois",
+    "englishTitle": "The Spirit of the Laws",
+    "language": "fr",
+    "author": "Montesquieu",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1748",
+    "description": "Montesquieu y rapporte les lois de chaque peuple à la nature et au principe de son gouvernement, au climat, au sol, au commerce, à la religion et aux mœurs, distingue les trois pouvoirs dont la séparation garantit la liberté et retrace l'histoire des lois féodales des Francs.",
+    "passageCount": 5134,
+    "unitCount": 5134,
+    "bookCount": 1,
+    "books": [
+      "De l'esprit des lois"
+    ],
+    "file": "books/de-l-esprit-des-lois.json",
+    "bytes": 1405162
+  },
+  {
     "id": "de-la-democratie-en-amerique",
     "title": "De la démocratie en Amérique",
     "englishTitle": "Democracy in America",
@@ -1133,6 +1561,30 @@
     ],
     "file": "books/de-la-terre-a-la-lune.json",
     "bytes": 748830
+  },
+  {
+    "id": "decisions-du-conseil-constitutionnel",
+    "title": "Décisions du Conseil constitutionnel",
+    "englishTitle": "Decisions of the French Constitutional Council",
+    "language": "fr",
+    "author": "Conseil constitutionnel",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1962–2024",
+    "description": "Dix-huit décisions qui ont fait la jurisprudence du Conseil constitutionnel, du référendum de 1962 à la loi sur l'immigration de 2024, en passant par la liberté d'association, l'interruption volontaire de grossesse, les nationalisations, le pluralisme de la presse, le traité de Maastricht, le pacte civil de solidarité, la garde à vue, le mariage des couples de même sexe et le principe de fraternité.",
+    "credit": {
+      "text": "DILA, base CONSTIT, fichier Freemium_constit_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
+      "url": "https://echanges.dila.gouv.fr/OPENDATA/CONSTIT/Freemium_constit_global_20261108-140000.tar.gz"
+    },
+    "passageCount": 1951,
+    "unitCount": 1951,
+    "bookCount": 1,
+    "books": [
+      "Décisions du Conseil constitutionnel"
+    ],
+    "file": "books/decisions-du-conseil-constitutionnel.json",
+    "bytes": 748564
   },
   {
     "id": "simplicissimus",
@@ -1177,6 +1629,30 @@
     ],
     "file": "books/der-amoklaeufer.json",
     "bytes": 122739
+  },
+  {
+    "id": "der-arme-spielmann",
+    "title": "Der arme Spielmann",
+    "englishTitle": "The Poor Musician (The Poor Fiddler)",
+    "language": "de",
+    "author": "Franz Grillparzer",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1847",
+    "description": "Ein Erzähler trifft beim Wiener Volksfest in der Brigittenau den alten Geiger Jakob, den verstoßenen Sohn eines Hofrats, der ihm von seinem Scheitern und seiner Liebe zur Greißlerstochter Barbara erzählt und später bei der Überschwemmung der Leopoldstadt stirbt, nachdem er anderen das Leben gerettet hat.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:nq0f.0"
+    },
+    "passageCount": 361,
+    "unitCount": 361,
+    "bookCount": 1,
+    "books": [
+      "Der arme Spielmann"
+    ],
+    "file": "books/der-arme-spielmann.json",
+    "bytes": 100567
   },
   {
     "id": "der-biberpelz",
@@ -1271,6 +1747,26 @@
     "bytes": 117043
   },
   {
+    "id": "der-goldne-topf",
+    "title": "Der goldne Topf",
+    "englishTitle": "The Golden Pot",
+    "language": "de",
+    "author": "E. T. A. Hoffmann",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1814",
+    "description": "Der ungeschickte Student Anselmus verliebt sich in Dresden in eine goldgrüne Schlange im Holunderbusch, die Tochter des Archivarius Lindhorst, der in Wahrheit ein verbannter Salamander aus Atlantis ist, und gewinnt sie beim Abschreiben geheimnisvoller Handschriften gegen die Ränke eines alten Äpfelweibs und die bürgerlichen Hoffnungen der Konrektorstochter Veronika.",
+    "passageCount": 654,
+    "unitCount": 654,
+    "bookCount": 1,
+    "books": [
+      "Der goldne Topf"
+    ],
+    "file": "books/der-goldne-topf.json",
+    "bytes": 200915
+  },
+  {
     "id": "der-golem",
     "title": "Der Golem",
     "englishTitle": "The Golem",
@@ -1289,6 +1785,33 @@
     ],
     "file": "books/der-golem.json",
     "bytes": 492910
+  },
+  {
+    "id": "der-gruene-heinrich",
+    "title": "Der grüne Heinrich",
+    "englishTitle": "Green Henry",
+    "language": "de",
+    "author": "Gottfried Keller",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1854–1855",
+    "description": "Heinrich Lee, Sohn einer früh verwitweten Mutter in Zürich, wird nach seinem Schulausschluss Maler, liebt die zarte Anna und die sinnliche Judith, scheitert in der deutschen Kunststadt an seiner Kunst und kehrt zu spät zur Mutter heim, von ihm selbst erzählt in der zweiten Fassung des Romans.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:qt4g.0"
+    },
+    "passageCount": 5909,
+    "unitCount": 5909,
+    "bookCount": 4,
+    "books": [
+      "Erster Band",
+      "Zweiter Band",
+      "Dritter Band",
+      "Vierter Band"
+    ],
+    "file": "books/der-gruene-heinrich.json",
+    "bytes": 1729979
   },
   {
     "id": "der-nachsommer",
@@ -1407,6 +1930,26 @@
     ],
     "file": "books/der-stechlin.json",
     "bytes": 853522
+  },
+  {
+    "id": "der-struwwelpeter",
+    "title": "Der Struwwelpeter",
+    "englishTitle": "Struwwelpeter (Shock-Headed Peter)",
+    "language": "de",
+    "author": "Heinrich Hoffmann",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1845",
+    "description": "Vom Struwwelpeter mit den langen Nägeln über den bösen Friederich, Paulinchen und das Feuerzeug, den Daumenlutscher und den Suppen-Kaspar bis zum Zappel-Philipp, Hanns Guck-in-die-Luft und dem fliegenden Robert: die gereimten Geschichten von Kindern, die nicht hören wollen.",
+    "passageCount": 93,
+    "unitCount": 93,
+    "bookCount": 1,
+    "books": [
+      "Der Struwwelpeter"
+    ],
+    "file": "books/der-struwwelpeter.json",
+    "bytes": 11650
   },
   {
     "id": "der-tod-in-venedig",
@@ -1533,6 +2076,31 @@
     ],
     "file": "books/diario-de-a-bordo.json",
     "bytes": 304333
+  },
+  {
+    "id": "die-aufzeichnungen-des-malte-laurids-brigge",
+    "title": "Die Aufzeichnungen des Malte Laurids Brigge",
+    "englishTitle": "The Notebooks of Malte Laurids Brigge",
+    "language": "de",
+    "author": "Rainer Maria Rilke",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1910",
+    "description": "Der junge dänische Dichter Malte Laurids Brigge, letzter seines Geschlechts, schreibt in Paris auf, was er an Armut, Krankheit und Tod sieht, und erinnert sich an seine Kindheit auf den Gütern der Familie, an die Mutter, an Abelone und an die Gestalten der Geschichte, bis er zuletzt die Legende vom verlorenen Sohn erzählt, der nicht geliebt werden wollte.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:tbvd.0"
+    },
+    "passageCount": 1493,
+    "unitCount": 1493,
+    "bookCount": 2,
+    "books": [
+      "Erstes Bändchen",
+      "Zweites Bändchen"
+    ],
+    "file": "books/die-aufzeichnungen-des-malte-laurids-brigge.json",
+    "bytes": 384914
   },
   {
     "id": "die-biene-maja-und-ihre-abenteuer",
@@ -1682,6 +2250,55 @@
     ],
     "file": "books/die-leiden-des-jungen-werthers.json",
     "bytes": 227076
+  },
+  {
+    "id": "die-leute-von-seldwyla",
+    "title": "Die Leute von Seldwyla",
+    "englishTitle": "The People of Seldwyla",
+    "language": "de",
+    "author": "Gottfried Keller",
+    "category": "series-canons",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1856–1874",
+    "description": "Zehn Erzählungen aus der erfundenen Schweizer Kleinstadt Seldwyla, deren Bürger mehr Schulden als Fleiß haben, darunter Romeo und Julia auf dem Dorfe, Kleider machen Leute und Die drei gerechten Kammacher, mit Kellers Einleitungen zu beiden Bänden.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:qsth.0"
+    },
+    "passageCount": 4226,
+    "unitCount": 4226,
+    "bookCount": 2,
+    "books": [
+      "Erster Band",
+      "Zweiter Band"
+    ],
+    "file": "books/die-leute-von-seldwyla.json",
+    "bytes": 1250343
+  },
+  {
+    "id": "die-marquise-von-o",
+    "title": "Die Marquise von O....",
+    "englishTitle": "The Marquise of O",
+    "language": "de",
+    "author": "Heinrich von Kleist",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1810",
+    "description": "Eine verwitwete Marquise in Oberitalien, die ohne ihr Wissen schwanger geworden ist, wird von ihren Eltern verstoßen und fordert in den Zeitungen den Vater ihres Kindes auf, sich zu melden, bis sich der russische Graf, der sie bei der Erstürmung der Zitadelle vor seinen Soldaten gerettet hat, als dieser zu erkennen gibt.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:r0zb.0"
+    },
+    "passageCount": 354,
+    "unitCount": 354,
+    "bookCount": 1,
+    "books": [
+      "Die Marquise von O...."
+    ],
+    "file": "books/die-marquise-von-o.json",
+    "bytes": 98870
   },
   {
     "id": "die-raeuber",
@@ -1840,6 +2457,50 @@
     "bytes": 172861
   },
   {
+    "id": "discours-de-la-methode",
+    "title": "Discours de la méthode",
+    "englishTitle": "Discourse on the Method",
+    "language": "fr",
+    "author": "René Descartes",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1637",
+    "description": "Descartes raconte comment, déçu par ce qu'il avait appris au collège, il s'est fait une méthode pour bien conduire sa raison, en a tiré une morale par provision et, doutant de tout, a trouvé dans sa propre pensée le premier principe de sa philosophie.",
+    "passageCount": 350,
+    "unitCount": 350,
+    "bookCount": 1,
+    "books": [
+      "Discours de la méthode"
+    ],
+    "file": "books/discours-de-la-methode.json",
+    "bytes": 134010
+  },
+  {
+    "id": "don-karlos",
+    "title": "Dom Karlos, Infant von Spanien",
+    "englishTitle": "Don Carlos",
+    "language": "de",
+    "author": "Friedrich Schiller",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1787",
+    "description": "Von den Tagen in Aranjuez über den Bund des Infanten mit dem Marquis von Posa und Posas Opfer bis zur Auslieferung des Prinzen an den Großinquisitor, das dramatische Gedicht in seiner ersten Ausgabe von 1787.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/schiller_domkarlos_1787"
+    },
+    "passageCount": 1144,
+    "unitCount": 1144,
+    "bookCount": 1,
+    "books": [
+      "Dom Karlos, Infant von Spanien"
+    ],
+    "file": "books/don-karlos.json",
+    "bytes": 314257
+  },
+  {
     "id": "don-quijote",
     "title": "Don Quijote de la Mancha",
     "englishTitle": "Don Quixote",
@@ -1961,6 +2622,30 @@
     ],
     "file": "books/effi-briest.json",
     "bytes": 636385
+  },
+  {
+    "id": "egmont",
+    "title": "Egmont",
+    "englishTitle": "Egmont",
+    "language": "de",
+    "author": "Johann Wolfgang von Goethe",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1788",
+    "description": "Vom Armbrustschießen der Brüsseler Bürger bis zu Egmonts Gang aus dem Gefängnis zum Schafott, das Trauerspiel vom Grafen, der Albas Kommen nicht fürchtet, und von Klärchen, in seinen fünf Aufzügen.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:11g9w.0"
+    },
+    "passageCount": 610,
+    "unitCount": 610,
+    "bookCount": 1,
+    "books": [
+      "Egmont"
+    ],
+    "file": "books/egmont.json",
+    "bytes": 163920
   },
   {
     "id": "ein-hungerkuenstler",
@@ -2154,6 +2839,34 @@
     ],
     "file": "books/emilia-galotti.json",
     "bytes": 136162
+  },
+  {
+    "id": "entscheidungen-des-bundesverfassungsgerichts",
+    "title": "Entscheidungen des Bundesverfassungsgerichts",
+    "englishTitle": "Decisions of the Federal Constitutional Court of Germany",
+    "language": "de",
+    "author": "Bundesverfassungsgericht",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1957–2021",
+    "description": "Neun Entscheidungen, die das Verfassungsrecht der Bundesrepublik geprägt haben, von der allgemeinen Handlungsfreiheit im Elfes-Urteil über die Ausstrahlungswirkung der Grundrechte, die informationelle Selbstbestimmung, „Soldaten sind Mörder“, die Mauerschützen, den Abschuss entführter Flugzeuge, den Vertrag von Lissabon und das NPD-Verbotsverfahren bis zum Klimaschutz.",
+    "passageCount": 6737,
+    "unitCount": 6737,
+    "bookCount": 9,
+    "books": [
+      "Elfes (1957)",
+      "Lüth (1958)",
+      "Volkszählung (1983)",
+      "Soldaten sind Mörder (1995)",
+      "Mauerschützen (1996)",
+      "Luftsicherheitsgesetz (2006)",
+      "Lissabon (2009)",
+      "NPD-Verbot (2017)",
+      "Klimaschutz (2021)"
+    ],
+    "file": "books/entscheidungen-des-bundesverfassungsgerichts.json",
+    "bytes": 2024928
   },
   {
     "id": "episodios-nacionales-primera-serie",
@@ -2666,6 +3379,30 @@
     "bytes": 180399
   },
   {
+    "id": "handelsgesetzbuch",
+    "title": "Handelsgesetzbuch",
+    "englishTitle": "German Commercial Code",
+    "language": "de",
+    "author": "Deutschland",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1897",
+    "description": "Vom Handelsstand und dem Handelsregister über die Handelsgesellschaften, die Handelsbücher und die Handelsgeschäfte bis zum Seehandel, das deutsche Handelsrecht in seiner geltenden Fassung.",
+    "credit": {
+      "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
+      "url": "https://www.gesetze-im-internet.de/hgb/"
+    },
+    "passageCount": 2071,
+    "unitCount": 2071,
+    "bookCount": 1,
+    "books": [
+      "Handelsgesetzbuch"
+    ],
+    "file": "books/handelsgesetzbuch.json",
+    "bytes": 850585
+  },
+  {
     "id": "hansel-and-gretel",
     "title": "Hansel and Gretel",
     "language": "en",
@@ -2686,27 +3423,27 @@
   },
   {
     "id": "heidi",
-    "title": "Heidis Lehr- und Wanderjahre",
+    "title": "Heidi",
     "englishTitle": "Heidi",
     "language": "de",
     "author": "Johanna Spyri",
     "category": "fairy-tales-kids",
-    "isSeries": false,
+    "isSeries": true,
     "format": "prose",
-    "yearLabel": "1880",
-    "description": "Die verwaiste Heidi wächst beim grimmigen Alm-Oehi in den Bündner Bergen auf, hütet mit dem Geißenpeter die Ziegen, wird als Gespielin der gelähmten Klara nach Frankfurt geholt und kehrt, krank vor Heimweh, auf die Alm zurück.",
+    "yearLabel": "1880 / 1881",
+    "description": "Die verwaiste Heidi wächst beim grimmigen Alm-Oehi in den Bündner Bergen auf, wird als Gespielin der gelähmten Klara nach Frankfurt geholt, kehrt krank vor Heimweh auf die Alm zurück und lehrt im zweiten Teil die Freundin, die sie dort besucht, wieder gehen.",
     "credit": {
-      "text": "Deutsches Textarchiv",
-      "url": "https://www.deutschestextarchiv.de/spyri_heidi_1880"
+      "text": "Deutsches Textarchiv · TextGrid Repository"
     },
-    "passageCount": 1173,
-    "unitCount": 1173,
-    "bookCount": 1,
+    "passageCount": 2051,
+    "unitCount": 2051,
+    "bookCount": 2,
     "books": [
-      "Heidis Lehr- und Wanderjahre"
+      "Heidis Lehr- und Wanderjahre",
+      "Heidi kann brauchen, was es gelernt hat"
     ],
     "file": "books/heidi.json",
-    "bytes": 330612
+    "bytes": 567494
   },
   {
     "id": "heinrich-von-ofterdingen",
@@ -2731,6 +3468,55 @@
     ],
     "file": "books/heinrich-von-ofterdingen.json",
     "bytes": 313549
+  },
+  {
+    "id": "histoire-de-la-revolution-francaise",
+    "title": "Histoire de la Révolution française",
+    "englishTitle": "History of the French Revolution",
+    "language": "fr",
+    "author": "Jules Michelet",
+    "category": "history-documents",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1847–1853",
+    "description": "Des élections de 1789 et de la prise de la Bastille aux fédérations, à la Terreur et à la chute de Robespierre au 9 thermidor, Michelet raconte la Révolution comme l'œuvre du peuple de France.",
+    "passageCount": 19740,
+    "unitCount": 19740,
+    "bookCount": 7,
+    "books": [
+      "Tome premier",
+      "Tome deuxième",
+      "Tome troisième",
+      "Tome quatrième",
+      "Tome cinquième",
+      "Tome sixième",
+      "Tome septième"
+    ],
+    "file": "books/histoire-de-la-revolution-francaise.json",
+    "bytes": 5326650
+  },
+  {
+    "id": "histoire-de-ma-vie",
+    "title": "Histoire de ma vie",
+    "englishTitle": "Story of My Life",
+    "language": "fr",
+    "author": "George Sand",
+    "category": "memoirs-letters",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1854–1855",
+    "description": "Des lettres de son père, l'officier Maurice Dupin, à l'enfance à Nohant auprès de sa grand-mère, au couvent des Anglaises, au mariage et à la vie littéraire à Paris, George Sand raconte sa famille et sa vie jusqu'en 1848.",
+    "passageCount": 13140,
+    "unitCount": 13146,
+    "bookCount": 4,
+    "books": [
+      "Tome premier",
+      "Tome deuxième",
+      "Tome troisième",
+      "Tome quatrième"
+    ],
+    "file": "books/histoire-de-ma-vie.json",
+    "bytes": 3716451
   },
   {
     "id": "el-buscon",
@@ -2771,6 +3557,67 @@
     ],
     "file": "books/historia-verdadera-de-la-conquista.json",
     "bytes": 2104529
+  },
+  {
+    "id": "horace",
+    "title": "Horace",
+    "englishTitle": "Horace",
+    "language": "fr",
+    "author": "Pierre Corneille",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1641",
+    "description": "Rome et Albe remettent leur sort à trois frères chacune ; seul survivant, le jeune Horace tue les trois Curiaces, puis sa sœur Camille, fiancée de l'un d'eux, qui maudit Rome devant lui.",
+    "passageCount": 324,
+    "unitCount": 324,
+    "bookCount": 1,
+    "books": [
+      "Horace"
+    ],
+    "file": "books/horace.json",
+    "bytes": 108129
+  },
+  {
+    "id": "hyperion",
+    "title": "Hyperion oder der Eremit in Griechenland",
+    "englishTitle": "Hyperion, or the Hermit in Greece",
+    "language": "de",
+    "author": "Friedrich Hölderlin",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1797–1799",
+    "description": "Der junge Grieche Hyperion erzählt seinem Freund Bellarmin in Briefen von seinem Lehrer Adamas, von der Freundschaft mit Alabanda, von seiner Liebe zu Diotima und vom gescheiterten Aufstand der Griechen gegen die Türken 1770, nach dem er, Diotima verloren, als Einsiedler in die Natur heimkehrt.",
+    "passageCount": 1192,
+    "unitCount": 1192,
+    "bookCount": 2,
+    "books": [
+      "Erster Band",
+      "Zweiter Band"
+    ],
+    "file": "books/hyperion.json",
+    "bytes": 308063
+  },
+  {
+    "id": "illuminations",
+    "title": "Illuminations",
+    "englishTitle": "Illuminations",
+    "language": "fr",
+    "author": "Arthur Rimbaud",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1886–1895",
+    "description": "Les poèmes en prose où Rimbaud fait surgir, après le Déluge, des enfances, des aubes, des villes et des parades, du Barbare au Génie, tels que les publièrent La Vogue en 1886 et Vanier en 1895.",
+    "passageCount": 225,
+    "unitCount": 225,
+    "bookCount": 1,
+    "books": [
+      "Illuminations"
+    ],
+    "file": "books/illuminations.json",
+    "bytes": 54467
   },
   {
     "id": "illusions-perdues",
@@ -2835,6 +3682,26 @@
     ],
     "file": "books/in-der-strafkolonie.json",
     "bytes": 69460
+  },
+  {
+    "id": "indiana",
+    "title": "Indiana",
+    "englishTitle": "Indiana",
+    "language": "fr",
+    "author": "George Sand",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1832",
+    "description": "Mariée à un vieux colonel qu'elle n'aime pas, la créole Indiana se donne au séduisant Raymon de Ramière, qui la trahit, avant de trouver auprès de son cousin, le taciturne sir Ralph, l'amour qu'il lui cachait.",
+    "passageCount": 2132,
+    "unitCount": 2132,
+    "bookCount": 1,
+    "books": [
+      "Indiana"
+    ],
+    "file": "books/indiana.json",
+    "bytes": 626518
   },
   {
     "id": "iphigenie-auf-tauris",
@@ -3043,6 +3910,30 @@
     "bytes": 4243081
   },
   {
+    "id": "juerg-jenatsch",
+    "title": "Jürg Jenatsch",
+    "englishTitle": "Jürg Jenatsch",
+    "language": "de",
+    "author": "Conrad Ferdinand Meyer",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1876",
+    "description": "Der Bündner Pfarrer Jürg Jenatsch wird im Dreißigjährigen Krieg zum Freiheitskämpfer und Obersten, verrät, um sein Land von den Fremden zu befreien, seinen Gönner, den Herzog Rohan, an Spanien und wird von Lucretia Planta, die ihn liebt und deren Vater er erschlagen hat, mit demselben Beil getötet.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:sd2m.0"
+    },
+    "passageCount": 1784,
+    "unitCount": 1784,
+    "bookCount": 1,
+    "books": [
+      "Jürg Jenatsch"
+    ],
+    "file": "books/juerg-jenatsch.json",
+    "bytes": 514614
+  },
+  {
     "id": "kabale-und-liebe",
     "title": "Kabale und Liebe",
     "englishTitle": "Intrigue and Love",
@@ -3191,6 +4082,26 @@
     "bytes": 1053438
   },
   {
+    "id": "l-ecole-des-femmes",
+    "title": "L'École des femmes",
+    "englishTitle": "The School for Wives",
+    "language": "fr",
+    "author": "Molière",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1663",
+    "description": "Arnolphe, qui a fait élever Agnès dans l'ignorance pour l'épouser sans crainte, reçoit les confidences du jeune Horace, son rival, sans pouvoir empêcher leur amour, la comédie en cinq actes avec l'épître à Madame et la préface de Molière.",
+    "passageCount": 374,
+    "unitCount": 374,
+    "bookCount": 1,
+    "books": [
+      "L'École des femmes"
+    ],
+    "file": "books/l-ecole-des-femmes.json",
+    "bytes": 106441
+  },
+  {
     "id": "l-education-sentimentale",
     "title": "L'Éducation sentimentale",
     "englishTitle": "Sentimental Education",
@@ -3231,6 +4142,27 @@
     "bytes": 1318142
   },
   {
+    "id": "l-ile-des-esclaves",
+    "title": "L'Île des esclaves",
+    "englishTitle": "The Island of Slaves",
+    "language": "fr",
+    "author": "Marivaux",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1725",
+    "description": "Jetés par un naufrage sur l'île où les esclaves révoltés font changer de condition maîtres et serviteurs, Iphicrate et Euphrosine doivent servir Arlequin et Cléanthis, la comédie en un acte où Marivaux renverse les rôles pour corriger l'orgueil des maîtres.",
+    "caution": "unproofread",
+    "passageCount": 186,
+    "unitCount": 186,
+    "bookCount": 1,
+    "books": [
+      "L'Île des esclaves"
+    ],
+    "file": "books/l-ile-des-esclaves.json",
+    "bytes": 53541
+  },
+  {
     "id": "l-ile-des-pingouins",
     "title": "L'Île des Pingouins",
     "englishTitle": "Penguin Island",
@@ -3269,6 +4201,26 @@
     ],
     "file": "books/l-ile-mysterieuse.json",
     "bytes": 1353387
+  },
+  {
+    "id": "l-illusion-comique",
+    "title": "L'Illusion comique",
+    "englishTitle": "The Comic Illusion",
+    "language": "fr",
+    "author": "Pierre Corneille",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1639",
+    "description": "Dans la grotte du magicien Alcandre, Pridamant, qui cherche son fils Clindor, voit les aventures du jeune homme auprès du capitan Matamore et d'Isabelle, puis sa mort, avant de découvrir qu'il regardait des comédiens jouer une tragédie.",
+    "passageCount": 338,
+    "unitCount": 338,
+    "bookCount": 1,
+    "books": [
+      "L'Illusion comique"
+    ],
+    "file": "books/l-illusion-comique.json",
+    "bytes": 96757
   },
   {
     "id": "l-immoraliste",
@@ -3349,6 +4301,26 @@
     ],
     "file": "books/la-celestina.json",
     "bytes": 402090
+  },
+  {
+    "id": "la-chanson-de-roland",
+    "title": "La Chanson de Roland",
+    "englishTitle": "The Song of Roland",
+    "language": "fr",
+    "author": "Anonyme",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "c. 1100 / 1922",
+    "description": "Dans le texte en ancien français du manuscrit d'Oxford édité par Joseph Bédier, Roland, trahi par Ganelon, meurt à Roncevaux avec l'arrière-garde de Charlemagne, qui le venge sur les Sarrasins de Marsile et de Baligant puis fait juger le traître.",
+    "passageCount": 555,
+    "unitCount": 555,
+    "bookCount": 1,
+    "books": [
+      "La Chanson de Roland"
+    ],
+    "file": "books/la-chanson-de-roland.json",
+    "bytes": 181834
   },
   {
     "id": "la-chartreuse-de-parme",
@@ -3848,6 +4820,46 @@
     "bytes": 202271
   },
   {
+    "id": "le-capitaine-fracasse",
+    "title": "Le Capitaine Fracasse",
+    "englishTitle": "Captain Fracasse",
+    "language": "fr",
+    "author": "Théophile Gautier",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1863",
+    "description": "Sous Louis XIII, le baron de Sigognac quitte son château en ruine pour suivre une troupe de comédiens ambulants, joue les Matamores sous le nom de capitaine Fracasse et dispute la jeune Isabelle au duc de Vallombreuse.",
+    "passageCount": 4266,
+    "unitCount": 4266,
+    "bookCount": 1,
+    "books": [
+      "Le Capitaine Fracasse"
+    ],
+    "file": "books/le-capitaine-fracasse.json",
+    "bytes": 1242202
+  },
+  {
+    "id": "le-cid",
+    "title": "Le Cid",
+    "englishTitle": "The Cid",
+    "language": "fr",
+    "author": "Pierre Corneille",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1637",
+    "description": "Pour venger l'affront fait à son vieux père, Rodrigue tue en duel le comte de Gormas, père de Chimène qu'il aime ; elle demande sa mort au roi de Castille, jusqu'à ce que sa victoire sur les Maures fasse de lui le Cid.",
+    "passageCount": 383,
+    "unitCount": 383,
+    "bookCount": 1,
+    "books": [
+      "Le Cid"
+    ],
+    "file": "books/le-cid.json",
+    "bytes": 118579
+  },
+  {
     "id": "le-colonel-chabert",
     "title": "Le Colonel Chabert",
     "englishTitle": "Colonel Chabert",
@@ -3990,6 +5002,26 @@
     "bytes": 58546
   },
   {
+    "id": "le-malade-imaginaire",
+    "title": "Le Malade imaginaire",
+    "englishTitle": "The Imaginary Invalid",
+    "language": "fr",
+    "author": "Molière",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1682 / 1910",
+    "description": "Argan, malade imaginaire aux mains de monsieur Purgon, veut marier sa fille Angélique au jeune Thomas Diafoirus jusqu'à ce que Toinette et Béralde le détrompent et lui conseillent de se faire médecin lui-même.",
+    "passageCount": 511,
+    "unitCount": 513,
+    "bookCount": 1,
+    "books": [
+      "Le Malade imaginaire"
+    ],
+    "file": "books/le-malade-imaginaire.json",
+    "bytes": 128443
+  },
+  {
     "id": "le-mystere-de-la-chambre-jaune",
     "title": "Le Mystère de la chambre jaune",
     "englishTitle": "The Mystery of the Yellow Room",
@@ -4030,6 +5062,26 @@
     "bytes": 579884
   },
   {
+    "id": "le-roman-de-renart",
+    "title": "Le Roman de Renart",
+    "englishTitle": "The Romance of Reynard the Fox",
+    "language": "fr",
+    "author": "Anonyme",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "c. 1175–1250 / 1826",
+    "description": "Les trente-deux branches en ancien français publiées par Méon, où Renart le goupil dupe Ysengrin le loup, Chantecler le coq, Tibert le chat et Brun l'ours, comparaît à la cour du roi Noble et se joue de tous jusqu'à sa mort feinte.",
+    "passageCount": 3320,
+    "unitCount": 3320,
+    "bookCount": 1,
+    "books": [
+      "Le Roman de Renart"
+    ],
+    "file": "books/le-roman-de-renart.json",
+    "bytes": 1004410
+  },
+  {
     "id": "le-roman-de-tristan-et-iseut",
     "title": "Le Roman de Tristan et Iseut",
     "englishTitle": "The Romance of Tristan and Iseult",
@@ -4048,6 +5100,26 @@
     ],
     "file": "books/le-roman-de-tristan-et-iseut.json",
     "bytes": 249490
+  },
+  {
+    "id": "le-spleen-de-paris",
+    "title": "Le Spleen de Paris",
+    "englishTitle": "Paris Spleen",
+    "language": "fr",
+    "author": "Charles Baudelaire",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1869",
+    "description": "Les cinquante poèmes en prose, de L'Étranger aux Bons Chiens, où Baudelaire promène dans Paris ses foules, ses veuves, ses vieux saltimbanques et ses pauvres, que la première édition intitule Petits poëmes en prose.",
+    "passageCount": 605,
+    "unitCount": 605,
+    "bookCount": 1,
+    "books": [
+      "Petits poëmes en prose"
+    ],
+    "file": "books/le-spleen-de-paris.json",
+    "bytes": 179317
   },
   {
     "id": "le-tour-du-monde-en-quatre-vingts-jours",
@@ -4110,6 +5182,31 @@
     "bytes": 4422404
   },
   {
+    "id": "lebens-ansichten-des-katers-murr",
+    "title": "Lebens-Ansichten des Katers Murr",
+    "englishTitle": "The Life and Opinions of the Tomcat Murr",
+    "language": "de",
+    "author": "E. T. A. Hoffmann",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1819–1821",
+    "description": "Der gelehrte Kater Murr schreibt seine selbstgefällige Lebensgeschichte vom Dachboden bis zum Katzenburschen und benutzt dazu als Löschblätter die zerrissene Biographie des Kapellmeisters Johannes Kreisler, deren Fragmente der Drucker mitten im Satz zwischen Murrs Kapitel gesetzt hat, sodass das Leben des zerrissenen Musikers am Duodezhof des Fürsten Irenäus und das des Katers ineinanderlaufen.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:q5t3.0"
+    },
+    "passageCount": 2974,
+    "unitCount": 2974,
+    "bookCount": 2,
+    "books": [
+      "Erster Band",
+      "Zweiter Band"
+    ],
+    "file": "books/lebens-ansichten-des-katers-murr.json",
+    "bytes": 926313
+  },
+  {
     "id": "lenz",
     "title": "Lenz",
     "englishTitle": "Lenz",
@@ -4158,6 +5255,46 @@
     "bytes": 65073
   },
   {
+    "id": "les-chants-de-maldoror",
+    "title": "Les Chants de Maldoror",
+    "englishTitle": "The Songs of Maldoror",
+    "language": "fr",
+    "author": "Comte de Lautréamont",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1869",
+    "description": "Les six chants où Maldoror, en guerre contre Dieu et les hommes, salue le vieil océan, s'unit à la femelle du requin et, du haut de la colonne Vendôme, fait tournoyer au bout d'une corde le jeune Mervyn.",
+    "passageCount": 1570,
+    "unitCount": 1572,
+    "bookCount": 1,
+    "books": [
+      "Les Chants de Maldoror"
+    ],
+    "file": "books/les-chants-de-maldoror.json",
+    "bytes": 497330
+  },
+  {
+    "id": "les-confessions",
+    "title": "Les Confessions",
+    "englishTitle": "Confessions",
+    "language": "fr",
+    "author": "Jean-Jacques Rousseau",
+    "category": "memoirs-letters",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1782–1789 / 1889",
+    "description": "De son enfance à Genève à sa fuite de l'île Saint-Pierre, Rousseau raconte sa vie sans rien taire : le ruban volé, madame de Warens et les Charmettes, Thérèse, Diderot et Grimm, madame d'Houdetot et l'Ermitage, et les persécutions qui suivirent l'Émile.",
+    "passageCount": 5754,
+    "unitCount": 5754,
+    "bookCount": 1,
+    "books": [
+      "Les Confessions"
+    ],
+    "file": "books/les-confessions.json",
+    "bytes": 1651908
+  },
+  {
     "id": "les-dieux-ont-soif",
     "title": "Les Dieux ont soif",
     "englishTitle": "The Gods Will Have Blood",
@@ -4196,6 +5333,26 @@
     ],
     "file": "books/les-faux-monnayeurs.json",
     "bytes": 745505
+  },
+  {
+    "id": "les-fleurs-du-mal",
+    "title": "Les Fleurs du mal",
+    "englishTitle": "The Flowers of Evil",
+    "language": "fr",
+    "author": "Charles Baudelaire",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1857",
+    "description": "Les cent vingt-six poèmes de l'édition de 1861, de Bénédiction au Voyage, où le poète passe du spleen à l'idéal, erre dans les Tableaux parisiens et cherche dans le vin, la révolte et la mort l'oubli de l'Ennui.",
+    "passageCount": 643,
+    "unitCount": 647,
+    "bookCount": 1,
+    "books": [
+      "Les Fleurs du mal"
+    ],
+    "file": "books/les-fleurs-du-mal.json",
+    "bytes": 164587
   },
   {
     "id": "les-miserables",
@@ -4295,6 +5452,26 @@
     ],
     "file": "books/les-trois-mousquetaires.json",
     "bytes": 1482766
+  },
+  {
+    "id": "lettres-de-mon-moulin",
+    "title": "Lettres de mon moulin",
+    "englishTitle": "Letters from My Windmill",
+    "language": "fr",
+    "author": "Alphonse Daudet",
+    "category": "series-canons",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1869",
+    "description": "Depuis un moulin de Provence, les lettres de Daudet à ses amis de Paris : la chèvre de M. Seguin qui se bat contre le loup, le secret de maître Cornille, la mule du pape, le curé de Cucugnan et l'élixir du père Gaucher.",
+    "passageCount": 1166,
+    "unitCount": 1166,
+    "bookCount": 1,
+    "books": [
+      "Lettres de mon moulin"
+    ],
+    "file": "books/lettres-de-mon-moulin.json",
+    "bytes": 303998
   },
   {
     "id": "lettres-persanes",
@@ -4429,6 +5606,30 @@
     "bytes": 622851
   },
   {
+    "id": "lichtenstein",
+    "title": "Lichtenstein",
+    "englishTitle": "Lichtenstein",
+    "language": "de",
+    "author": "Wilhelm Hauff",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1826",
+    "description": "Im Frühjahr 1519 verlässt der junge Georg von Sturmfeder das Heer des Schwäbischen Bundes, das den Herzog Ulrich aus Württemberg vertrieben hat, und schlägt sich aus Liebe zu Marie, der Tochter des Ritters von Lichtenstein, auf die Seite des geächteten Herzogs, der sich in einer Höhle der Alb verbirgt, um sein Land zurückzugewinnen.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:pkft.0"
+    },
+    "passageCount": 2727,
+    "unitCount": 2727,
+    "bookCount": 1,
+    "books": [
+      "Lichtenstein"
+    ],
+    "file": "books/lichtenstein.json",
+    "bytes": 811007
+  },
+  {
     "id": "little-red-riding-hood",
     "title": "Little Red Riding Hood",
     "language": "en",
@@ -4465,6 +5666,26 @@
     ],
     "file": "books/little-women.json",
     "bytes": 1057973
+  },
+  {
+    "id": "lorenzaccio",
+    "title": "Lorenzaccio",
+    "englishTitle": "Lorenzaccio",
+    "language": "fr",
+    "author": "Alfred de Musset",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1834",
+    "description": "Pour délivrer Florence du duc Alexandre de Médicis, son cousin, Lorenzo s'est fait le compagnon de ses débauches ; il le tue, mais les républicains ne bougent pas, Lorenzo est assassiné à Venise et Côme de Médicis prend le pouvoir, le drame en cinq actes.",
+    "passageCount": 817,
+    "unitCount": 817,
+    "bookCount": 1,
+    "books": [
+      "Lorenzaccio"
+    ],
+    "file": "books/lorenzaccio.json",
+    "bytes": 223125
   },
   {
     "id": "los-cuatro-jinetes-del-apocalipsis",
@@ -4566,6 +5787,26 @@
     "bytes": 746523
   },
   {
+    "id": "mademoiselle-de-maupin",
+    "title": "Mademoiselle de Maupin",
+    "englishTitle": "Mademoiselle de Maupin",
+    "language": "fr",
+    "author": "Théophile Gautier",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1835–1836",
+    "description": "Las des femmes qu'il ne sait aimer, le jeune d'Albert s'éprend du beau cavalier Théodore, que Rosette aime aussi, avant de découvrir sous son habit Madeleine de Maupin, partie seule à la découverte des hommes.",
+    "passageCount": 2768,
+    "unitCount": 2768,
+    "bookCount": 1,
+    "books": [
+      "Mademoiselle de Maupin"
+    ],
+    "file": "books/mademoiselle-de-maupin.json",
+    "bytes": 837244
+  },
+  {
     "id": "manifest-der-kommunistischen-partei",
     "title": "Manifest der Kommunistischen Partei",
     "englishTitle": "The Communist Manifesto",
@@ -4604,6 +5845,32 @@
     ],
     "file": "books/manon-lescaut.json",
     "bytes": 377168
+  },
+  {
+    "id": "maerchen-almanache",
+    "title": "Märchen-Almanache",
+    "englishTitle": "Hauff's Fairy Tales (Fairy-Tale Almanacs: The Caravan, The Sheik of Alexandria, The Inn in the Spessart)",
+    "language": "de",
+    "author": "Wilhelm Hauff",
+    "category": "fairy-tales-kids",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1825–1827",
+    "description": "In drei Rahmenerzählungen, einer Karawane in der Wüste, den Sklaven eines trauernden Scheiks in Alessandria und Reisenden, die nachts in einem Wirtshaus im Spessart Räuber erwarten, erzählen sich die Figuren Märchen und Geschichten, darunter die vom Kalifen Storch, vom kleinen Muck, vom Zwerg Nase und vom kalten Herz.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:pkd2.0"
+    },
+    "passageCount": 2738,
+    "unitCount": 2738,
+    "bookCount": 3,
+    "books": [
+      "Märchen-Almanach auf das Jahr 1826",
+      "Märchen-Almanach auf das Jahr 1827",
+      "Märchen-Almanach auf das Jahr 1828"
+    ],
+    "file": "books/maerchen-almanache.json",
+    "bytes": 804096
   },
   {
     "id": "maria",
@@ -4669,6 +5936,50 @@
     ],
     "file": "books/martin-fierro.json",
     "bytes": 209281
+  },
+  {
+    "id": "max-und-moritz",
+    "title": "Max und Moritz",
+    "englishTitle": "Max and Moritz",
+    "language": "de",
+    "author": "Wilhelm Busch",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1865",
+    "description": "Die sieben Streiche der bösen Buben Max und Moritz an der Witwe Bolte, dem Schneider Böck, dem Lehrer Lämpel, dem Onkel Fritz und dem Bäcker, bis sie dem Bauern Mecke in die Hände fallen und in der Mühle zu Schrot gemahlen werden.",
+    "passageCount": 103,
+    "unitCount": 103,
+    "bookCount": 1,
+    "books": [
+      "Max und Moritz"
+    ],
+    "file": "books/max-und-moritz.json",
+    "bytes": 14889
+  },
+  {
+    "id": "michael-kohlhaas",
+    "title": "Michael Kohlhaas",
+    "englishTitle": "Michael Kohlhaas",
+    "language": "de",
+    "author": "Heinrich von Kleist",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1810",
+    "description": "Der Rosshändler Michael Kohlhaas, dem ein sächsischer Junker zwei Rappen abnimmt und auf dem Feld zugrunde richtet, sucht vergeblich sein Recht, wird zum Mordbrenner, der Wittenberg und Leipzig anzündet, und geht, als ihm endlich Recht geschieht, auf das Schafott, nicht ohne den Zettel der Zigeunerin vor den Augen des Kurfürsten von Sachsen zu verschlucken.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:r0th.0"
+    },
+    "passageCount": 621,
+    "unitCount": 621,
+    "bookCount": 1,
+    "books": [
+      "Michael Kohlhaas"
+    ],
+    "file": "books/michael-kohlhaas.json",
+    "bytes": 232594
   },
   {
     "id": "michel-strogoff",
@@ -4901,6 +6212,30 @@
     "bytes": 1126930
   },
   {
+    "id": "nussknacker-und-mausekoenig",
+    "title": "Nußknacker und Mausekönig",
+    "englishTitle": "The Nutcracker and the Mouse King",
+    "language": "de",
+    "author": "E. T. A. Hoffmann",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1816",
+    "description": "Am Weihnachtsabend schließt die kleine Marie Stahlbaum den hässlichen Nussknacker ins Herz, sieht ihn um Mitternacht mit den Spielsachen gegen das Heer des siebenköpfigen Mausekönigs kämpfen, hört von Pate Droßelmeier das Märchen von der harten Nuß und folgt ihm, als er siegt, in das Puppenreich.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:q5rm.0"
+    },
+    "passageCount": 462,
+    "unitCount": 462,
+    "bookCount": 1,
+    "books": [
+      "Nußknacker und Mausekönig"
+    ],
+    "file": "books/nussknacker-und-mausekoenig.json",
+    "bytes": 141310
+  },
+  {
     "id": "oliver-twist",
     "title": "Oliver Twist",
     "language": "en",
@@ -4918,6 +6253,26 @@
     ],
     "file": "books/oliver-twist.json",
     "bytes": 930893
+  },
+  {
+    "id": "on-ne-badine-pas-avec-l-amour",
+    "title": "On ne badine pas avec l'amour",
+    "englishTitle": "No Trifling with Love",
+    "language": "fr",
+    "author": "Alfred de Musset",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1834",
+    "description": "Perdican et sa cousine Camille, sortie du couvent, s'aiment sans vouloir se l'avouer, et le jeu d'orgueil où Perdican courtise la paysanne Rosette pour piquer Camille finit par la mort de Rosette, la comédie en trois actes de Musset.",
+    "passageCount": 326,
+    "unitCount": 326,
+    "bookCount": 1,
+    "books": [
+      "On ne badine pas avec l'amour"
+    ],
+    "file": "books/on-ne-badine-pas-avec-l-amour.json",
+    "bytes": 88496
   },
   {
     "id": "origin-of-species",
@@ -4975,6 +6330,30 @@
     ],
     "file": "books/othello.json",
     "bytes": 157528
+  },
+  {
+    "id": "penthesilea",
+    "title": "Penthesilea",
+    "englishTitle": "Penthesilea",
+    "language": "de",
+    "author": "Heinrich von Kleist",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1808",
+    "description": "Die Amazonenkönigin Penthesilea, die vor Troja den Achilles nur besiegt lieben darf, wird von ihm im Kampf niedergeworfen und in dem Glauben gelassen, sie habe gesiegt, und als er sie zum Schein zum Zweikampf fordert, zerfleischt sie ihn mit ihren Hunden und stirbt an seiner Leiche, das Trauerspiel in seinen vierundzwanzig Auftritten.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:r0n2.0"
+    },
+    "passageCount": 560,
+    "unitCount": 560,
+    "bookCount": 1,
+    "books": [
+      "Penthesilea"
+    ],
+    "file": "books/penthesilea.json",
+    "bytes": 160062
   },
   {
     "id": "pepita-jimenez",
@@ -5036,6 +6415,26 @@
     "bytes": 134940
   },
   {
+    "id": "phedre",
+    "title": "Phèdre",
+    "englishTitle": "Phaedra",
+    "language": "fr",
+    "author": "Jean Racine",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1677",
+    "description": "Brûlée d'un amour coupable pour Hippolyte, le fils de son époux Thésée qu'on croit mort, Phèdre se déclare, puis laisse Œnone accuser le jeune homme au retour du roi, qui le livre à la colère de Neptune, la tragédie en cinq actes avec la préface de Racine.",
+    "passageCount": 313,
+    "unitCount": 313,
+    "bookCount": 1,
+    "books": [
+      "Phèdre"
+    ],
+    "file": "books/phedre.json",
+    "bytes": 98763
+  },
+  {
     "id": "pierre-et-jean",
     "title": "Pierre et Jean",
     "englishTitle": "Pierre and Jean",
@@ -5055,6 +6454,31 @@
     ],
     "file": "books/pierre-et-jean.json",
     "bytes": 311103
+  },
+  {
+    "id": "plenarprotokolle-des-deutschen-bundestages",
+    "title": "Plenarprotokolle des Deutschen Bundestages",
+    "englishTitle": "Plenary Records of the German Bundestag",
+    "language": "de",
+    "author": "Deutscher Bundestag",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1949–1991",
+    "description": "Acht Sitzungen des Bundestages im Wortlaut des Stenographischen Berichts, von der Eröffnung durch Paul Löbe und Adenauers erster Regierungserklärung über die Wehrverfassung, das Misstrauensvotum gegen Willy Brandt und die Ostverträge bis zur ersten gesamtdeutschen Sitzung im Reichstag und der Entscheidung für Berlin.",
+    "credit": {
+      "text": "Deutscher Bundestag, Plenarprotokolle (Stenographische Berichte)",
+      "url": "https://www.bundestag.de/services/opendata"
+    },
+    "caution": "machine-read",
+    "passageCount": 7357,
+    "unitCount": 7357,
+    "bookCount": 1,
+    "books": [
+      "Plenarprotokolle des Deutschen Bundestages"
+    ],
+    "file": "books/plenarprotokolle-des-deutschen-bundestages.json",
+    "bytes": 1893433
   },
   {
     "id": "poil-de-carotte",
@@ -5118,6 +6542,30 @@
     ],
     "file": "books/pride-and-prejudice.json",
     "bytes": 713612
+  },
+  {
+    "id": "prinz-friedrich-von-homburg",
+    "title": "Prinz Friedrich von Homburg",
+    "englishTitle": "The Prince of Homburg",
+    "language": "de",
+    "author": "Heinrich von Kleist",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1821 / 1978",
+    "description": "Der Prinz von Homburg, der vor der Schlacht bei Fehrbellin träumend den Befehl überhört und gegen die Ordre des Kurfürsten angreift, wird trotz des Sieges zum Tode verurteilt, verzweifelt vor dem offenen Grab und erkennt das Urteil zuletzt selbst als gerecht an, worauf ihn der Kurfürst begnadigt, das Schauspiel in seinen fünf Akten.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:r10b.0"
+    },
+    "passageCount": 385,
+    "unitCount": 385,
+    "bookCount": 1,
+    "books": [
+      "Prinz Friedrich von Homburg"
+    ],
+    "file": "books/prinz-friedrich-von-homburg.json",
+    "bytes": 106789
   },
   {
     "id": "professor-unrat",
@@ -5630,6 +7078,30 @@
     "bytes": 128292
   },
   {
+    "id": "reineke-fuchs",
+    "title": "Reineke Fuchs",
+    "englishTitle": "Reynard the Fox",
+    "language": "de",
+    "author": "Johann Wolfgang von Goethe",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1794",
+    "description": "Vom Pfingsthof des Königs Nobel, vor dem alle Tiere über den Fuchs klagen, bis zu Reineke als Kanzler des Reichs, das Tierepos in zwölf Gesängen und Hexametern.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:11h5b.0"
+    },
+    "passageCount": 794,
+    "unitCount": 794,
+    "bookCount": 1,
+    "books": [
+      "Reineke Fuchs"
+    ],
+    "file": "books/reineke-fuchs.json",
+    "bytes": 266558
+  },
+  {
     "id": "reise-in-die-aequinoktial-gegenden",
     "title": "Reise in die Aequinoktial-Gegenden des neuen Kontinents",
     "englishTitle": "Personal Narrative of Travels to the Equinoctial Regions of the New Continent",
@@ -5700,6 +7172,30 @@
     ],
     "file": "books/respuesta-a-sor-filotea.json",
     "bytes": 81321
+  },
+  {
+    "id": "rheinsberg",
+    "title": "Rheinsberg",
+    "englishTitle": "Rheinsberg: A Picture Book for Lovers",
+    "language": "de",
+    "author": "Kurt Tucholsky",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1912",
+    "description": "Der junge Wolfgang und die Medizinstudentin Claire, deren Eltern sie bei einer Freundin glauben, verbringen heimlich drei Spätsommertage im märkischen Rheinsberg, besichtigen das Schloss, rudern auf dem See und gehen ins Kino, und Claire spielt dabei unablässig Theater in ihrer eigenen, verdrehten Kindersprache.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:wm4b.0"
+    },
+    "passageCount": 281,
+    "unitCount": 281,
+    "bookCount": 1,
+    "books": [
+      "Rheinsberg"
+    ],
+    "file": "books/rheinsberg.json",
+    "bytes": 61731
   },
   {
     "id": "rinconete-y-cortadillo",
@@ -5780,6 +7276,26 @@
     "bytes": 6390
   },
   {
+    "id": "ruy-blas",
+    "title": "Ruy Blas",
+    "englishTitle": "Ruy Blas",
+    "language": "fr",
+    "author": "Victor Hugo",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1838",
+    "description": "Instrument de la vengeance de don Salluste contre la reine, son laquais Ruy Blas devient sous le nom de don César le ministre aimé de Marie de Neubourg, puis tue son maître et s'empoisonne, le drame en cinq actes avec la préface et la note de Hugo.",
+    "passageCount": 581,
+    "unitCount": 581,
+    "bookCount": 1,
+    "books": [
+      "Ruy Blas"
+    ],
+    "file": "books/ruy-blas.json",
+    "bytes": 167442
+  },
+  {
     "id": "salammbo",
     "title": "Salammbô",
     "englishTitle": "Salammbô",
@@ -5798,6 +7314,26 @@
     ],
     "file": "books/salammbo.json",
     "bytes": 671574
+  },
+  {
+    "id": "sans-famille",
+    "title": "Sans famille",
+    "englishTitle": "Nobody's Boy",
+    "language": "fr",
+    "author": "Hector Malot",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1878",
+    "description": "Enfant trouvé vendu par le mari de sa nourrice au vieux musicien ambulant Vitalis, Rémi parcourt la France avec ses chiens et le singe Joli-Cœur, survit à la mine inondée et à Londres avec son ami Mattia, et retrouve enfin sa mère, Mme Milligan.",
+    "passageCount": 4546,
+    "unitCount": 4546,
+    "bookCount": 1,
+    "books": [
+      "Sans famille"
+    ],
+    "file": "books/sans-famille.json",
+    "bytes": 1159103
   },
   {
     "id": "sense-and-sensibility",
@@ -5839,6 +7375,33 @@
     ],
     "file": "books/sherlock-holmes.json",
     "bytes": 1425118
+  },
+  {
+    "id": "siebenkaes",
+    "title": "Siebenkäs",
+    "englishTitle": "Siebenkäs (Flower, Fruit and Thorn Pieces)",
+    "language": "de",
+    "author": "Jean Paul",
+    "category": "novels",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1796–1797",
+    "description": "Der Armenadvokat Firmian Stanislaus Siebenkäs gerät mit seiner Frau Lenette in Armut und Ehezank, stellt sich auf den Rat seines Doppelgängers Leibgeber tot und beginnt unter dessen Namen ein neues Leben, an dem ihn Natalie wiederfindet; dazwischen steht die „Rede des toten Christus vom Weltgebäude herab, daß kein Gott sei“.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:qmrw.0"
+    },
+    "passageCount": 3739,
+    "unitCount": 3739,
+    "bookCount": 4,
+    "books": [
+      "Erstes Bändchen",
+      "Zweites Bändchen",
+      "Drittes Bändchen",
+      "Viertes Bändchen"
+    ],
+    "file": "books/siebenkaes.json",
+    "bytes": 1196875
   },
   {
     "id": "sleeping-beauty",
@@ -5921,6 +7484,54 @@
     ],
     "file": "books/stopfkuchen.json",
     "bytes": 423471
+  },
+  {
+    "id": "strafgesetzbuch",
+    "title": "Strafgesetzbuch",
+    "englishTitle": "German Criminal Code",
+    "language": "de",
+    "author": "Deutschland",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1871",
+    "description": "Vom Geltungsbereich des Strafrechts, der Tat und ihren Rechtsfolgen bis zu den einzelnen Straftaten von Friedensverrat und Hochverrat über Mord und Diebstahl bis zu den Straftaten im Amt, das deutsche Strafrecht in seiner geltenden Fassung.",
+    "credit": {
+      "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
+      "url": "https://www.gesetze-im-internet.de/stgb/"
+    },
+    "passageCount": 1291,
+    "unitCount": 1291,
+    "bookCount": 1,
+    "books": [
+      "Strafgesetzbuch"
+    ],
+    "file": "books/strafgesetzbuch.json",
+    "bytes": 532397
+  },
+  {
+    "id": "strafprozessordnung",
+    "title": "Strafprozeßordnung",
+    "englishTitle": "Code of Criminal Procedure",
+    "language": "de",
+    "author": "Deutschland",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1877",
+    "description": "Von der Zuständigkeit der Gerichte über das Ermittlungsverfahren, die Hauptverhandlung und die Rechtsmittel bis zur Strafvollstreckung und zum Schutz der Daten, das deutsche Strafverfahrensrecht in seiner geltenden Fassung.",
+    "credit": {
+      "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
+      "url": "https://www.gesetze-im-internet.de/stpo/"
+    },
+    "passageCount": 1765,
+    "unitCount": 1765,
+    "bookCount": 1,
+    "books": [
+      "Strafprozeßordnung"
+    ],
+    "file": "books/strafprozessordnung.json",
+    "bytes": 704991
   },
   {
     "id": "jekyll-and-hyde",
@@ -7305,6 +8916,26 @@
     "bytes": 2141110
   },
   {
+    "id": "ubu-roi",
+    "title": "Ubu roi",
+    "englishTitle": "Ubu Roi",
+    "language": "fr",
+    "author": "Alfred Jarry",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1896",
+    "description": "Poussé par la Mère Ubu, le Père Ubu massacre le roi Venceslas, s’empare du trône de Pologne et décervelle nobles, magistrats et financiers, jusqu’à ce que Bougrelas et l’armée russe le chassent vers la France.",
+    "passageCount": 318,
+    "unitCount": 318,
+    "bookCount": 1,
+    "books": [
+      "Ubu roi"
+    ],
+    "file": "books/ubu-roi.json",
+    "bytes": 74582
+  },
+  {
     "id": "undine",
     "title": "Undine",
     "englishTitle": "Undine",
@@ -7369,6 +9000,30 @@
     "bytes": 217341
   },
   {
+    "id": "verwaltungsverfahrensgesetz",
+    "title": "Verwaltungsverfahrensgesetz",
+    "englishTitle": "Administrative Procedure Act",
+    "language": "de",
+    "author": "Deutschland",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1976",
+    "description": "Vom Anwendungsbereich und den Grundsätzen des Verfahrens über den Verwaltungsakt und den öffentlich-rechtlichen Vertrag bis zur Planfeststellung und zu den Ausschüssen, das Gesetz über das Verwaltungsverfahren der Bundesbehörden in seiner geltenden Fassung.",
+    "credit": {
+      "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
+      "url": "https://www.gesetze-im-internet.de/vwvfg/"
+    },
+    "passageCount": 346,
+    "unitCount": 346,
+    "bookCount": 1,
+    "books": [
+      "Verwaltungsverfahrensgesetz"
+    ],
+    "file": "books/verwaltungsverfahrensgesetz.json",
+    "bytes": 137878
+  },
+  {
     "id": "vingt-ans-apres",
     "title": "Vingt ans après",
     "englishTitle": "Twenty Years After",
@@ -7429,6 +9084,59 @@
     "bytes": 466379
   },
   {
+    "id": "wallenstein",
+    "title": "Wallenstein",
+    "englishTitle": "Wallenstein",
+    "language": "de",
+    "author": "Friedrich Schiller",
+    "category": "plays-epics",
+    "isSeries": true,
+    "format": "play",
+    "yearLabel": "1800",
+    "description": "Vom Lager vor Pilsen über die Tafel der Generale und den Pakt mit den Schweden bis zum Mord in Eger, Schillers dramatisches Gedicht vom Friedländer in seinen drei Teilen, mit dem Prolog.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:twxm.0"
+    },
+    "passageCount": 1465,
+    "unitCount": 1465,
+    "bookCount": 3,
+    "books": [
+      "Wallensteins Lager",
+      "Die Piccolomini",
+      "Wallensteins Tod"
+    ],
+    "file": "books/wallenstein.json",
+    "bytes": 388296
+  },
+  {
+    "id": "wanderungen-durch-die-mark-brandenburg",
+    "title": "Wanderungen durch die Mark Brandenburg",
+    "englishTitle": "Walks through the March of Brandenburg",
+    "language": "de",
+    "author": "Theodor Fontane",
+    "category": "memoirs-letters",
+    "isSeries": true,
+    "format": "prose",
+    "yearLabel": "1862–1882",
+    "description": "Fontane wandert, fährt und rudert durch die Grafschaft Ruppin, das Oderland, das Havelland und das Spreeland und erzählt bei Schlössern, Dorfkirchen, Gutshäusern und Seen von den Geschlechtern, Soldaten, Pfarrern und Sonderlingen, die in der Mark gelebt haben.",
+    "credit": {
+      "text": "Deutsches Textarchiv",
+      "url": "https://www.deutschestextarchiv.de/fontane_brandenburg01_1862"
+    },
+    "passageCount": 10732,
+    "unitCount": 10732,
+    "bookCount": 4,
+    "books": [
+      "Die Grafschaft Ruppin. Der Barnim. Der Teltow",
+      "Das Oderland. Barnim. Lebus",
+      "Ost-Havelland. Die Landschaft um Spandau, Potsdam, Brandenburg",
+      "Spreeland. Beeskow-Storkow und Barnim-Teltow"
+    ],
+    "file": "books/wanderungen-durch-die-mark-brandenburg.json",
+    "bytes": 2998551
+  },
+  {
     "id": "war-and-peace",
     "title": "War and Peace",
     "language": "en",
@@ -7470,6 +9178,30 @@
     ],
     "file": "books/wilhelm-meisters-lehrjahre.json",
     "bytes": 1314802
+  },
+  {
+    "id": "wilhelm-meisters-wanderjahre",
+    "title": "Wilhelm Meisters Wanderjahre",
+    "englishTitle": "Wilhelm Meister's Journeyman Years",
+    "language": "de",
+    "author": "Johann Wolfgang von Goethe",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1821",
+    "description": "Wilhelm Meister wandert mit seinem Sohn Felix nach den Regeln der Entsagenden durchs Gebirge, begegnet Makarie, bringt Felix in die Pädagogische Provinz und wird Wundarzt im Bund der Auswanderer, der Roman in seiner erweiterten Fassung von 1829 mit den eingeschobenen Novellen.",
+    "credit": {
+      "text": "TextGrid Repository",
+      "url": "https://textgridrep.org/textgrid:11h9j.0"
+    },
+    "passageCount": 3588,
+    "unitCount": 3588,
+    "bookCount": 1,
+    "books": [
+      "Wilhelm Meisters Wanderjahre"
+    ],
+    "file": "books/wilhelm-meisters-wanderjahre.json",
+    "bytes": 1030712
   },
   {
     "id": "wilhelm-tell",
@@ -7577,6 +9309,30 @@
     ],
     "file": "books/zadig.json",
     "bytes": 166566
+  },
+  {
+    "id": "zivilprozessordnung",
+    "title": "Zivilprozessordnung",
+    "englishTitle": "Code of Civil Procedure",
+    "language": "de",
+    "author": "Deutschland",
+    "category": "history-documents",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1877",
+    "description": "Von den Gerichten und den Parteien über das Verfahren im ersten Rechtszug, die Rechtsmittel und das Mahnverfahren bis zur Zwangsvollstreckung und zum schiedsrichterlichen Verfahren, das deutsche Zivilprozessrecht in seiner geltenden Fassung.",
+    "credit": {
+      "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
+      "url": "https://www.gesetze-im-internet.de/zpo/"
+    },
+    "passageCount": 2145,
+    "unitCount": 2145,
+    "bookCount": 1,
+    "books": [
+      "Zivilprozessordnung"
+    ],
+    "file": "books/zivilprozessordnung.json",
+    "bytes": 810835
   },
   {
     "id": "zum-ewigen-frieden",

@@ -2,7 +2,7 @@
 
 Pick a complete public-domain book, series or canon, get 2–6 passages from anywhere in its full text, and sort them into the order they appear. React + Vite + TypeScript, no backend.
 
-398 works: 103 in English, 22 in Korean (two of them in classical Chinese), 50 in Japanese, 44 in Spanish, 90 in German and 89 in French. The English ones are novels, plays and epics, fairy tales and fables, memoirs and letters, two Bibles (KJV and BSB), the Book of Mormon, and documents — the Apollo 11 air-to-ground transcript, every State of the Union address from 1790 to 2008, 24 landmark Supreme Court opinions, the Python Enhancement Proposals, the Nuremberg trial and the 9/11 Commission Report.
+475 works: 103 in English, 22 in Korean (two of them in classical Chinese), 50 in Japanese, 44 in Spanish, 126 in German and 130 in French. The English ones are novels, plays and epics, fairy tales and fables, memoirs and letters, two Bibles (KJV and BSB), the Book of Mormon, and documents — the Apollo 11 air-to-ground transcript, every State of the Union address from 1790 to 2008, 24 landmark Supreme Court opinions, the Python Enhancement Proposals, the Nuremberg trial and the 9/11 Commission Report.
 
 ![The library: full-text works across six categories, with search](docs/screenshots/library.jpg)
 
