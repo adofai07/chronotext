@@ -1,21 +1,46 @@
-// Tests for the OCR correction rule, scripts/ocr/correct.mjs: which disagreements between Surya and a second reading
-// it settles, and how, and which works it refuses to vendor. The counts are made up here; nothing reads the cache,
-// the corpus or a scan.
+// Tests for the OCR correction rules, scripts/ocr/correct.mjs: which disagreements between Surya and a second reading
+// (Spanish) or the witnesses of the same printing (French) they settle, and how, and which works they refuse to
+// vendor. The counts are made up here; nothing reads the cache, the corpus or a scan.
 
 import { describe, expect, it } from "vitest";
 import {
   align,
   alignSource,
   confusion,
+  correctFrench,
   correctSource,
   countWords,
+  cutNotes,
   decide,
   decideStop,
+  departureKey,
+  departureOf,
+  djvuWitness,
   foreignMark,
+  formsBetween,
+  frenchConfusion,
+  frenchFold,
+  frenchProtectedUntil,
+  frenchUnits,
+  frenchVendorRefusal,
+  FRENCH_WORKS,
+  gapKey,
+  gutenbergWitness,
   isAbbreviation,
+  isRunningHead,
+  leakedNotes,
+  NONE,
+  noteFragments,
+  pairWords,
   prepareSecond,
   protectedUntil,
+  recase,
+  settle as settleFrench,
+  settleGap,
+  settleWord,
+  uniqueSnippet,
   vendorRefusal,
+  wikisourceHtml,
   words,
   WORKS,
   zipBytes,
@@ -255,5 +280,302 @@ describe("zipBytes", () => {
     expect(zipBytes(entries).equals(bytes)).toBe(true);
     const back = readZip(bytes);
     expect(back.get("a.txt").toString("utf8")).toBe("Tornaba la cabeza");
+  });
+});
+
+// ── French ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+describe("French: what readings are compared by", () => {
+  it("compares the marks between words without spaces, one apostrophe and one dash", () => {
+    expect(gapKey(" ;\n")).toBe(";");
+    expect(gapKey("\u202F;\u00A0")).toBe(";");
+    expect(gapKey("’")).toBe("'");
+    expect(gapKey(". -- ")).toBe(".—");
+    expect(gapKey(". - ")).toBe(".—");
+    expect(gapKey("-")).toBe("—");
+    expect(gapKey("…")).toBe("...");
+    expect(frenchFold("Œuvre")).toBe("oeuvre");
+    expect(frenchFold("Mère")).toBe("mere");
+  });
+
+  it("takes archive.org's running heads out, a page number first or last", () => {
+    for (const line of ["574  LE  TARTUFFE. ", "ACTE  V,  SCÈNE  VII.  449 ", "NOTICE.  3C3", "2;rt  LE  MISANTHROPE."]) {
+      expect(isRunningHead(line), line).toBe(true);
+    }
+    for (const line of ["ACTE  PREMIER. ", "Allons,  Flipote,  allons;  que  d'eux  je  me  délivre. ", "Le  5  février  1669  le  roi"]) {
+      expect(isRunningHead(line), line).toBe(false);
+    }
+    expect(djvuWitness("ce  qu'il  peut  vouloir. \n\n\n574  LE  TARTUFFE. \n\n\nCertes,  cette")).toBe("ce  qu'il  peut  vouloir. \n\n\n\n\n\nCertes,  cette");
+  });
+
+  it("makes a rendered transcription a witness of the print", () => {
+    const html =
+      '<div class="mw-parser-output"><h3>Scène 1</h3><div><span class="personnage">Orgon</span></div>Ah ! mon frère, bonjour.<br />' +
+      '<div><span class="personnage">Dorine</span><span class="didascalie">, à part.</span></div>' +
+      '<span class="coquille" title="Je">Ne</span> voit<span style="visibility:hidden"><span>12</span></span> rien.</div>';
+    const page = wikisourceHtml(html, { nameStop: true });
+    expect(page).toContain(`<p>${NONE}</p>`);
+    expect(page).toContain(">Orgon.</span>");
+    expect(page).toContain(">Dorine</span><span class=\"didascalie\">");
+    expect(page).toContain("Je voit rien.");
+    expect(page).not.toContain("12");
+  });
+});
+
+describe("French: settleWord", () => {
+  const work = counts({ que: 900, vous: 1200, dorine: 150, façon: 3, reçoivent: 2, je: 700, ils: 80 });
+  const corpus = counts({ que: 400000, vous: 300000, oui: 9000, qui: 200000, façon: 3505, facon: 1, heure: 30000 });
+  for (const [form, n] of Object.entries({ ame: 628, âme: 4939, dignites: 0, dignités: 900, déja: 300, déjà: 9000 })) corpus.set(form, n);
+  const options = { work, corpus, agreed: { letters: counts({ que: 800, oui: 40 }), exact: counts({ que: 800, façon: 2 }) } };
+
+  it("takes the majority's word for a known confusion, in the print's capitals", () => {
+    expect(settleWord("Oue", "Que", { votes: 2, cased: true, ...options })).toMatchObject({ after: "Que", rules: ["O/Q"] });
+    expect(settleWord("DOBINE", "DORINE", { votes: 2, cased: true, ...options })).toMatchObject({ after: "DORINE", rules: ["B/R"] });
+    // The transcription sets a speaker's name in small capitals: it is put in Surya's capitals.
+    expect(settleWord("DOBINE", "Dorine", { votes: 2, ...options })).toMatchObject({ after: "DORINE" });
+    expect(settleWord("yous", "vous", { votes: 2, cased: true, ...options })).toMatchObject({ after: "vous", rules: ["y/v"] });
+    expect(settleWord("lls", "Ils", { votes: 1, ...options })).toMatchObject({ after: "Ils", rules: ["I/l"] });
+    expect(settleWord("le", "Je", { votes: 2, cased: true, ...options })).toMatchObject({ after: "Je" });
+  });
+
+  it("takes a word both witnesses read even where Surya's is a word too, but not one witness's", () => {
+    expect(settleWord("Oui", "Qui", { votes: 2, cased: true, ...options })).toMatchObject({ after: "Qui" });
+    expect(settleWord("Oui", "Qui", { votes: 1, cased: true, ...options }).read).toBe("Surya's form in the corpus");
+  });
+
+  it("never takes an accent, only a cedilla or a ligature Surya's form lacks where the corpus does not know it", () => {
+    expect(settleWord("facon", "façon", { votes: 2, cased: true, ...options })).toMatchObject({ after: "façon", rules: ["mark"] });
+    expect(settleWord("ame", "âme", { votes: 2, cased: true, ...options }).read).toBe("accent");
+    expect(settleWord("dignites", "dignités", { votes: 2, cased: true, ...options }).read).toBe("accent");
+    expect(settleWord("héure", "heure", { votes: 2, cased: true, ...options }).read).toBe("accent");
+  });
+
+  it("leaves what is no confusion, a figure and a numeral", () => {
+    expect(settleWord("your", "vous", { votes: 2, cased: true, ...options }).read).toBe("not a confusion");
+    expect(settleWord("1", "l", { votes: 2, cased: true, ...options }).read).toBe("figure");
+    expect(settleWord("XI", "Xl", { votes: 2, cased: true, ...options }).read).toBe("numeral");
+  });
+
+  it("lists the forms between two spellings that differ in their marks", () => {
+    expect(formsBetween("deja", "déjà").sort()).toEqual(["dejà", "déja"]);
+    expect(formsBetween("facon", "façon")).toEqual([]);
+  });
+
+  it("puts the transcription's reading in Surya's capitals only where Surya's word is in capitals", () => {
+    expect(recase("Dorine", "DOBINE")).toBe("DORINE");
+    expect(recase("Je", "le")).toBe("Je");
+    expect(frenchConfusion("Oue", "Que")).toEqual(["O/Q"]);
+    expect(frenchConfusion("ctras", "otras")).toBeNull();
+  });
+});
+
+describe("French: settleGap", () => {
+  it("takes a comma for a stop or a semicolon for a colon where two witnesses read it so, keeping Surya's spaces", () => {
+    expect(settleGap(". ", ", \n", { votes: 2 })).toEqual({ after: ", ", at: 0, remove: 1, put: ",", rules: ["./,"] });
+    expect(settleGap(" : ", " ; ", { votes: 2 })).toMatchObject({ after: " ; ", at: 1, put: ";" });
+    expect(settleGap(". ", ", ", { votes: 1 }).read).toBe("one witness");
+  });
+
+  it("puts back a mark Surya left out, after the word or the mark before it", () => {
+    expect(settleGap("\n\n", ".\n\n", { votes: 2 })).toEqual({ after: ".\n\n", at: 0, remove: 0, put: ".", rules: ["lost ."] });
+    expect(settleGap("»\n", "»,\n", { votes: 2 })).toMatchObject({ after: "»,\n", at: 1 });
+  });
+
+  it("leaves any other difference of marks", () => {
+    expect(settleGap("? ", "! ", { votes: 2 }).read).toBe("marks");
+    expect(settleGap(". ", "", { votes: 2 }).read).toBe("marks");
+    expect(settleGap(".» ", ",« ", { votes: 2 }).read).toBe("marks");
+  });
+});
+
+describe("French: the transcription's departures", () => {
+  it("keys a departure by the letters it changes and the letter after them", () => {
+    expect(departureKey("étoit", "était")).toBe("o→a/i");
+    expect(departureKey("connoître", "connaître")).toBe("o→a/i");
+    expect(departureKey("ame", "âme")).toBe("a→â/m");
+    expect(departureKey("A", "À")).toBe("a→à/$^");
+    expect(departureOf({ kind: "gap", surya: ", " }, " ")).toBe("gap:,→");
+    expect(departureOf({ kind: "gap", surya: ". " }, ", ")).toBeNull();
+  });
+});
+
+describe("French: frenchUnits and settle", () => {
+  const witnesses = (archive, transcription) => [
+    { name: "archive", kind: "ocr", printing: "same", text: archive },
+    { name: "wikisource", kind: "transcription", printing: "same", text: transcription },
+  ];
+  const text = "Oue dit-il? Il étoit fort, et vous en tiendrez compte. Je voi bien la chose. Sa fortune 1, et le reste.";
+  const archive = "Que dit-il? Il étoit fort, et vous en tiendrez compte, Je voi bien la chose. Sa fortune 1, et le reste.";
+  const transcription = "Que dit-il ? Il était fort et vous en tiendrez compte, Je vois bien la chose. Sa fortune, et le reste.";
+  const ws = witnesses(archive, transcription);
+  const agreed = { letters: new Map(), exact: new Map() };
+  const units = frenchUnits(text, ws, agreed);
+  const options = { work: counts({ que: 10 }), corpus: counts({ que: 400000, oue: 0 }), agreed, departures: new Map([["o→a/i", 5], ["gap:,→", 5]]) };
+  const verdict = (surya) => settleFrench(units.find((u) => u.surya === surya), ws, options);
+
+  it("finds the words, the marks and the spans the readings disagree on", () => {
+    expect(units.map((u) => [u.kind, u.surya])).toEqual([
+      ["word", "Oue"],
+      ["word", "étoit"],
+      ["gap", ", "],
+      ["gap", ". "],
+      ["word", "voi"],
+      ["span", " 1, "],
+    ]);
+  });
+
+  it("settles each: a confusion and a comma taken, the transcription's spelling kept, a split left for reading", () => {
+    expect(verdict("Oue")).toMatchObject({ take: true, after: "Que", edit: { start: 0, end: 3, put: "Que" } });
+    expect(verdict("étoit")).toMatchObject({ keep: true, why: "the transcription's own spelling" });
+    expect(verdict(", ")).toMatchObject({ keep: true, why: "the transcription's own spelling" });
+    expect(verdict(". ")).toMatchObject({ take: true, after: ", " });
+    expect(verdict("voi")).toMatchObject({ read: true, why: "the readings are split" });
+    expect(verdict(" 1, ")).toMatchObject({ call: true });
+  });
+
+  it("corrects the text, moves the pages and lists what is to be read with a snippet found once", () => {
+    const pages = [
+      { page: 1, start: 0, end: 54 },
+      { page: 2, label: "2", start: 55, end: text.length },
+    ];
+    const result = correctFrench(text, pages, units, ws, options);
+    expect(result.text).toBe("Que dit-il? Il étoit fort, et vous en tiendrez compte, Je voi bien la chose. Sa fortune 1, et le reste.");
+    expect(result.index).toEqual([
+      [1, null, 0, 54],
+      [2, "2", 55, text.length],
+    ]);
+    const read = result.rows.filter((r) => r.verdict === "read");
+    expect(read.map((r) => [r.page, r.offset, r.surya, r.archive, r.wikisource, r.snippet])).toEqual([[2, result.text.indexOf("voi"), "voi", "voi", "vois", "voi"]]);
+    expect(result.rows.find((r) => r.verdict === "call")).toMatchObject({ page: 2, surya: " 1, " });
+  });
+});
+
+describe("French: notes run into the text", () => {
+  const text = "Je vous dis que tout ira bien. Vous le verrez.\n\nVar. Selon les commentateurs, ce vers est de lui.\n\nORGON.\nQue dites-vous?";
+  const transcription = "Je vous dis que tout ira bien. Vous le verrez.\n\nOrgon.\nQue dites-vous ?";
+  const a = words(text);
+  const b = words(transcription);
+  const spans = [
+    { page: 10, start: 0, end: text.indexOf("\n\nORGON") },
+    { page: 11, start: text.indexOf("ORGON"), end: text.length },
+  ];
+
+  it("cuts the words that end a page which the transcription lacks, after the last line it has", () => {
+    const leaks = leakedNotes(text, spans, a, { text: transcription, b, ...pairWords(a, b, transcription) });
+    expect(leaks).toEqual([{ page: 10, start: text.indexOf(".\n\nVar") + 1, end: spans[0].end }]);
+    const pages = [
+      { page: 10, start: 0, end: spans[0].end },
+      { page: 11, start: spans[1].start, end: text.length },
+    ];
+    const cut = cutNotes(text, pages, leaks);
+    expect(cut.text).toBe("Je vous dis que tout ira bien. Vous le verrez.\n\nORGON.\nQue dites-vous?");
+    expect(cut.pages).toEqual([
+      { page: 10, start: 0, end: 46 },
+      { page: 11, start: 48, end: cut.text.length },
+    ]);
+    expect(cut.cut[0]).toMatchObject({ page: 10, offset: 46 });
+  });
+
+  it("keeps a heading at a page's foot, which the transcription sets apart", () => {
+    const withHeading = "Je vous dis que tout ira bien.\n\nACTE SECOND.\n\nSCÈNE I. -- ORGON, MARIANE.";
+    const tr = `Je vous dis que tout ira bien.\n\n${NONE}\n\nOrgon, Mariane.`;
+    const wa = words(withHeading);
+    const leaks = leakedNotes(withHeading, [{ page: 1, start: 0, end: withHeading.length }], wa, { text: tr, b: words(tr), ...pairWords(wa, words(tr), tr) });
+    expect(leaks).toEqual([]);
+  });
+
+  it("cuts a fragment the work names, found once on its page", () => {
+    const fragment = noteFragments(text, spans, [{ page: 10, text: "\n\nVar." }]);
+    expect(fragment).toEqual([{ page: 10, start: 46, end: 52 }]);
+    expect(() => noteFragments(text, spans, [{ page: 11, text: "Var." }])).toThrow();
+  });
+
+  it("finds a stretch of the text around a place that occurs there once", () => {
+    const text = "le roi le roi la reine";
+    const snippet = uniqueSnippet(text, 3, 6);
+    expect(text.indexOf(snippet)).toBeLessThanOrEqual(3);
+    expect(text.indexOf(snippet) + snippet.length).toBeGreaterThanOrEqual(6);
+    expect(text.indexOf(snippet)).toBe(text.lastIndexOf(snippet));
+  });
+});
+
+describe("French: FRENCH_WORKS and frenchVendorRefusal", () => {
+  const tartuffe = FRENCH_WORKS.find((w) => w.id === "le-tartuffe");
+
+  it("pins every witness of Le Tartuffe and names the pages its notes are cut from", () => {
+    for (const source of tartuffe.sources) for (const w of source.witnesses) expect(w.sha256, w.name).toMatch(/^[0-9a-f]{64}$/);
+    const found = new Map(tartuffe.sources.map((s) => [s.job, s.leaks.map((page) => ({ page }))]));
+    expect(frenchVendorRefusal(tartuffe, found)).toBeNull();
+  });
+
+  it("refuses a work whose notes are not cut as named, or whose witness is not pinned", () => {
+    const found = new Map([["le-tartuffe", [{ page: 383 }]]]);
+    expect(frenchVendorRefusal(tartuffe, found)).toMatch(/notes run into the text on pages 383/);
+    const unpinned = { ...tartuffe, sources: [{ ...tartuffe.sources[0], witnesses: [{ ...tartuffe.sources[0].witnesses[0], sha256: null }] }] };
+    expect(frenchVendorRefusal(unpinned, new Map())).toMatch(/not pinned/);
+    expect(frenchVendorRefusal({ ...tartuffe, hold: "held" }, new Map())).toBe("held");
+  });
+
+  /** Each job of a work with the notes it names as cut. */
+  const named = (work) => new Map(work.sources.map((s) => [s.job, (s.leaks ?? []).map((page) => ({ page }))]));
+
+  it("names the eight works it vendors, every witness pinned and the notes of each named", () => {
+    expect(FRENCH_WORKS.map((w) => w.id)).toEqual([
+      "le-tartuffe",
+      "le-misanthrope",
+      "le-bourgeois-gentilhomme",
+      "les-fourberies-de-scapin",
+      "les-femmes-savantes",
+      "le-jeu-de-l-amour-et-du-hasard",
+      "le-barbier-de-seville",
+      "les-malheurs-de-sophie",
+    ]);
+    for (const work of FRENCH_WORKS) {
+      expect(Array.isArray(work.notes), work.id).toBe(true);
+      for (const source of work.sources) {
+        for (const w of source.witnesses) {
+          expect(w.sha256, `${work.id} ${w.name}`).toMatch(/^[0-9a-f]{64}$/);
+          expect([w.djvu, w.wikisource, w.gutenberg].filter(Boolean), `${work.id} ${w.name}`).toHaveLength(1);
+        }
+      }
+      expect(frenchVendorRefusal(work, named(work), 2026), work.id).toBeNull();
+    }
+  });
+
+  it("counts the years notes are protected in France", () => {
+    expect(frenchProtectedUntil({ died: 1882 })).toBe(1952);
+    expect(frenchProtectedUntil({ died: 1960 })).toBe(2030);
+    expect(frenchProtectedUntil({ died: 1940, diedForFrance: true })).toBe(2040);
+    expect(frenchProtectedUntil({ published: 1915 })).toBe(1985);
+    expect(() => frenchProtectedUntil({})).toThrow();
+  });
+
+  it("refuses a work whose notes are still protected in France", () => {
+    const barbier = FRENCH_WORKS.find((w) => w.id === "le-barbier-de-seville");
+    const later = { ...barbier, notes: [...barbier.notes, { by: "a later editor", died: 1960 }] };
+    expect(frenchVendorRefusal(later, named(barbier), 2026)).toMatch(/protected in France \(a later editor's until the end of 2030\)/);
+    expect(frenchVendorRefusal(later, named(barbier), 2031)).toBeNull();
+    expect(frenchVendorRefusal({ ...barbier, notes: undefined }, named(barbier), 2026)).toMatch(/not named/);
+  });
+});
+
+describe("French: gutenbergWitness", () => {
+  it("reads the text between the start and end lines, without the notes and their calls", () => {
+    const html = [
+      "<html><body><p>The Project Gutenberg eBook</p>",
+      "<p>*** START OF THE PROJECT GUTENBERG EBOOK LE BARBIER ***</p>",
+      "<h2>ACTE PREMIER.</h2>",
+      '<p>LE COMTE, <i>seul</i>.</p><p>Le jour est moins avancé<a class="fnanchor" href="#n1">[1]</a> que je ne croyois.</p>',
+      '<div class="footnote"><p>[1] Variante.</p></div>',
+      "<p>Il faut s&#8217;en aller&nbsp;!<br>Quelle heure-<br>\nuse rencontre.</p>",
+      '<div class="footnotes"><p>Notes de l&#8217;éditeur.</p></div>',
+      "<p>*** END OF THE PROJECT GUTENBERG EBOOK LE BARBIER ***</p></body></html>",
+    ].join("\n");
+    const text = gutenbergWitness(html);
+    expect(text).toContain("ACTE PREMIER.");
+    expect(text).toContain("LE COMTE, seul.");
+    expect(text).toContain("Le jour est moins avancé que je ne croyois.");
+    expect(text).toContain("Il faut s’en aller !");
+    expect(text).not.toMatch(/Variante|éditeur|\[1\]|START|END|Gutenberg/);
   });
 });

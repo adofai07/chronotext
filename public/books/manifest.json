@@ -4876,6 +4876,27 @@
     "bytes": 517238
   },
   {
+    "id": "le-barbier-de-seville",
+    "title": "Le Barbier de Séville",
+    "englishTitle": "The Barber of Seville",
+    "language": "fr",
+    "author": "Pierre-Augustin Caron de Beaumarchais",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1775",
+    "description": "Déguisé en bachelier Lindor, en soldat ivre puis en maître de musique, le comte Almaviva s'introduit chez le docteur Bartholo avec l'aide du barbier Figaro pour enlever Rosine, que son tuteur veut épouser, la comédie en quatre actes de Beaumarchais.",
+    "caution": "ocr",
+    "passageCount": 606,
+    "unitCount": 606,
+    "bookCount": 1,
+    "books": [
+      "Le Barbier de Séville"
+    ],
+    "file": "books/le-barbier-de-seville.json",
+    "bytes": 154132
+  },
+  {
     "id": "le-ble-en-herbe",
     "title": "Le Blé en herbe",
     "englishTitle": "The Ripening Seed",
@@ -4894,6 +4915,27 @@
     ],
     "file": "books/le-ble-en-herbe.json",
     "bytes": 202271
+  },
+  {
+    "id": "le-bourgeois-gentilhomme",
+    "title": "Le Bourgeois gentilhomme",
+    "englishTitle": "The Bourgeois Gentleman",
+    "language": "fr",
+    "author": "Molière",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1671",
+    "description": "Monsieur Jourdain, riche bourgeois qui veut devenir gentilhomme, prend des leçons de danse, d'armes et de philosophie, se laisse duper par le comte Dorante et finit fait mamamouchi pour marier sa fille au fils du Grand Turc.",
+    "caution": "ocr",
+    "passageCount": 517,
+    "unitCount": 517,
+    "bookCount": 1,
+    "books": [
+      "Le Bourgeois gentilhomme"
+    ],
+    "file": "books/le-bourgeois-gentilhomme.json",
+    "bytes": 129235
   },
   {
     "id": "le-capitaine-fracasse",
@@ -5078,6 +5120,27 @@
     "bytes": 58546
   },
   {
+    "id": "le-jeu-de-l-amour-et-du-hasard",
+    "title": "Le Jeu de l'amour et du hasard",
+    "englishTitle": "The Game of Love and Chance",
+    "language": "fr",
+    "author": "Marivaux",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1730",
+    "description": "Promise à Dorante, qu'elle ne connaît pas, Silvia prend la place de sa suivante Lisette pour l'observer, sans savoir qu'il a eu la même idée et vient chez monsieur Orgon déguisé en valet sous le nom de Bourguignon, la comédie en trois actes de Marivaux.",
+    "caution": "ocr",
+    "passageCount": 385,
+    "unitCount": 385,
+    "bookCount": 1,
+    "books": [
+      "Le Jeu de l'amour et du hasard"
+    ],
+    "file": "books/le-jeu-de-l-amour-et-du-hasard.json",
+    "bytes": 97111
+  },
+  {
     "id": "le-malade-imaginaire",
     "title": "Le Malade imaginaire",
     "englishTitle": "The Imaginary Invalid",
@@ -5096,6 +5159,27 @@
     ],
     "file": "books/le-malade-imaginaire.json",
     "bytes": 128443
+  },
+  {
+    "id": "le-misanthrope",
+    "title": "Le Misanthrope",
+    "englishTitle": "The Misanthrope",
+    "language": "fr",
+    "author": "Molière",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1667",
+    "description": "Alceste, qui hait la complaisance et les flatteries du monde, aime pourtant la coquette Célimène, se brouille avec Oronte pour un sonnet et finit par fuir la société des hommes.",
+    "caution": "ocr",
+    "passageCount": 351,
+    "unitCount": 351,
+    "bookCount": 1,
+    "books": [
+      "Le Misanthrope"
+    ],
+    "file": "books/le-misanthrope.json",
+    "bytes": 103476
   },
   {
     "id": "le-mystere-de-la-chambre-jaune",
@@ -5196,6 +5280,27 @@
     ],
     "file": "books/le-spleen-de-paris.json",
     "bytes": 179317
+  },
+  {
+    "id": "le-tartuffe",
+    "title": "Le Tartuffe",
+    "englishTitle": "Tartuffe",
+    "language": "fr",
+    "author": "Molière",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1669",
+    "description": "Orgon, entiché du faux dévot Tartuffe, lui promet sa fille Mariane et lui donne tous ses biens, jusqu'à ce qu'Elmire le cache sous une table pour qu'il entende l'imposteur la séduire, la comédie en cinq actes avec la préface et les trois placets au roi.",
+    "caution": "ocr",
+    "passageCount": 471,
+    "unitCount": 471,
+    "bookCount": 1,
+    "books": [
+      "Le Tartuffe"
+    ],
+    "file": "books/le-tartuffe.json",
+    "bytes": 134982
   },
   {
     "id": "le-tour-du-monde-en-quatre-vingts-jours",
@@ -5411,6 +5516,27 @@
     "bytes": 745505
   },
   {
+    "id": "les-femmes-savantes",
+    "title": "Les Femmes savantes",
+    "englishTitle": "The Learned Ladies",
+    "language": "fr",
+    "author": "Molière",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1672",
+    "description": "Philaminte, entichée de science et de bel esprit avec sa fille Armande et sa belle-sœur Bélise, veut marier sa cadette Henriette au pédant Trissotin, quand Henriette aime Clitandre, et seule une fausse nouvelle de ruine montée par Ariste démasque le prétendant.",
+    "caution": "ocr",
+    "passageCount": 396,
+    "unitCount": 396,
+    "bookCount": 1,
+    "books": [
+      "Les Femmes savantes"
+    ],
+    "file": "books/les-femmes-savantes.json",
+    "bytes": 107815
+  },
+  {
     "id": "les-fleurs-du-mal",
     "title": "Les Fleurs du mal",
     "englishTitle": "The Flowers of Evil",
@@ -5429,6 +5555,48 @@
     ],
     "file": "books/les-fleurs-du-mal.json",
     "bytes": 164587
+  },
+  {
+    "id": "les-fourberies-de-scapin",
+    "title": "Les Fourberies de Scapin",
+    "englishTitle": "Scapin the Schemer",
+    "language": "fr",
+    "author": "Molière",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1671",
+    "description": "Pendant l'absence de leurs pères, Octave a épousé Hyacinte et Léandre s'est épris de Zerbinette, et le valet Scapin soutire aux deux vieillards l'argent qu'il leur faut, jusqu'à rouer de coups Géronte caché dans un sac.",
+    "caution": "ocr",
+    "passageCount": 367,
+    "unitCount": 367,
+    "bookCount": 1,
+    "books": [
+      "Les Fourberies de Scapin"
+    ],
+    "file": "books/les-fourberies-de-scapin.json",
+    "bytes": 91898
+  },
+  {
+    "id": "les-malheurs-de-sophie",
+    "title": "Les Malheurs de Sophie",
+    "englishTitle": "Sophie's Misfortunes",
+    "language": "fr",
+    "author": "Comtesse de Ségur",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1858",
+    "description": "Gourmande, coléreuse et désobéissante, la petite Sophie de Réan fait fondre sa poupée de cire, sale les poissons de sa mère et mange en cachette les fruits confits, jusqu'au jour où elle part pour l'Amérique avec son cousin Paul.",
+    "caution": "ocr",
+    "passageCount": 927,
+    "unitCount": 927,
+    "bookCount": 1,
+    "books": [
+      "Les Malheurs de Sophie"
+    ],
+    "file": "books/les-malheurs-de-sophie.json",
+    "bytes": 218235
   },
   {
     "id": "les-miserables",

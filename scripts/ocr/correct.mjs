@@ -89,13 +89,21 @@
 //
 // pdftotext is xpdf's 4.00, as Git for Windows ships it (C:\Program Files\Git\mingw64\bin\pdftotext.exe); PDFTOTEXT
 // names another. Its reading order decides what lines up, so another version may decide a few words differently.
+//
+// All of the above is the Spanish works' (WORKS). The French works (FRENCH_WORKS), read from the queue's jobs, are
+// corrected against every witness of their printing by rules of their own, and what the rules do not settle is listed
+// for reading on the page images: see "French" below. For each job they write <job>.txt, <job>.pages.json,
+// <job>.corrections.tsv, <job>.disagreements.tsv (every disagreement, with what became of it), <job>.review.tsv (those
+// to read) and <job>.notes.tsv (the notes cut), and their ZIPs hold <job>.txt and <job>.pages.json for each job.
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crc32, deflateRawSync } from "node:zlib";
+import { decodeEntities } from "../lib/html.mjs";
+import { wikisource } from "../lib/sources/wikisource.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = resolve(ROOT, ".cache/ocr/out");
@@ -855,16 +863,1258 @@ export function zipBytes(entries) {
   return Buffer.concat([...locals, directory, end]);
 }
 
-function main() {
+// ── French ───────────────────────────────────────────────────────────────────────────────────────────────────────
+//
+// The French jobs of the queue (queue.json) have more than one witness of the scan Surya read, each named in the
+// job's `witness`: archive.org's own OCR of the same scan (its _djvu.txt, "ocr"), a transcription of the same printing
+// that was left out for departing from the print ("transcription": fr.wikisource's, or Project Gutenberg's), and some
+// a text of another printing, which has no vote here. French marks (é è ê à ù ç ë ï œ æ) are letters like any other,
+// and the witnesses are more than one, so French is corrected otherwise than Spanish (FRENCH_WORKS, mainFrench):
+//
+// - The notes ocr.py ran into the text are cut first (leakedNotes): the words that end a page which the
+//   transcription, which sets its notes apart, lacks. Each work names the pages they are cut from (`leaks`) and any
+//   fragment of a note elsewhere (`fragments`), and --vendor refuses a work whose notes are not cut as named. A scrap
+//   of a note the cut does not find stays in the ZIP (the first line of some of the editors' notes and variants in Le
+//   Barbier de Séville, which its work module takes out), so --vendor also refuses a work whose note-writers' notes
+//   are still protected in France (frenchProtectedUntil).
+// - Surya's reading is lined up with every witness (frenchUnits). Where they all read alike, it stands. A
+//   disagreement is a word, the marks between two words (compared without spaces: French spacing is set later, by the
+//   work module), or a span where a reading splits, joins, adds or leaves out words.
+// - The witnesses of the same printing settle it (settle). Surya's reading stands where the transcription reads it so
+//   (archive.org's OCR misread it), or departs from it as it does all through the work and no other witness reads as
+//   it does (SYSTEMATIC: Louandre's "étoit", "ame" and capital "A" are its "était", "âme" and "À", and it leaves out
+//   commas both OCR readings have). The majority's reading is taken where it differs from Surya's by known OCR
+//   confusions (FRENCH_CONFUSIONS: "Oue" for "Que", "en" for "eu", "DOBINE" for "DORINE") and is common in the work
+//   or the corpus, by a cedilla or a ligature Surya missed and the corpus does not know Surya's form ("facon"), by a
+//   stop read for a comma or a colon for a semicolon (PUNCTUATION_CONFUSIONS), or by a mark Surya left out
+//   (LOST_MARKS); a mark between words, only where two witnesses read it so (settleWord, settleGap). An accent is
+//   never taken: the witnesses set modern accents (archive.org's OCR by its dictionary, the transcription by its
+//   spelling), and the print sets those of its day and its type ("pere", "apres", "dignites", "piéges").
+// - Every other disagreement is to be read on the page image, and is listed (<job>.review.tsv) with its page, its
+//   offset in the vendored text, Surya's reading, every witness's and a stretch of the text around it that occurs
+//   there once, which a work module turns into an erratum once the page is read. A note's call that the
+//   transcription leaves out is left to the module too ("call").
+//
+// The corpus is the French books of public/books as committed at FRENCH_CORPUS_COMMIT, read through git.
+
+/** The commit whose public/books the French corpus counts are read from: the French books before any OCR text. */
+export const FRENCH_CORPUS_COMMIT = "a293fbea9f9a4990aedb92dd32e6f718ccf5f592";
+/** How many words a disagreement may span in a reading: a longer difference is a stretch one reading lacks. */
+export const SPAN = 4;
+/** How often a departure of the transcription from both OCR readings must recur in a work to be its own spelling. */
+export const SYSTEMATIC = 5;
+// A note run into the text (leakedNotes): the words that end a page after the last run of LEAK_RUN words the
+// transcription has, LEAK_WORDS or more, of which it has at most a LEAK_SHARE.
+export const LEAK_WORDS = 6;
+export const LEAK_SHARE = 0.2;
+export const LEAK_RUN = 3;
+
+/**
+ * The confusions OCR is known for in French print, each read both ways: the Spanish ones (CONFUSIONS), and those of
+ * this type: o/q, O/Q (the tail of a Q lost: "Oue", "Ou'il"), i/j, l/j, I/J (the elided "j'": "i'ai", "l'ai"), b/h,
+ * B/R (small capitals: "DOBINE"), E/F ("FLMIRE"), t/l, f/t and e/o.
+ */
+export const FRENCH_CONFUSIONS = [
+  ...CONFUSIONS,
+  ...[
+    ["o", "q"],
+    ["O", "Q"],
+    ["i", "j"],
+    ["l", "j"],
+    ["I", "J"],
+    ["b", "h"],
+    ["B", "R"],
+    ["E", "F"],
+    ["t", "l"],
+    ["f", "t"],
+    ["e", "o"],
+  ].flatMap(([a, b]) => [
+    [a, b, `${a}/${b}`],
+    [b, a, `${a}/${b}`],
+  ]),
+];
+
+/** The marks OCR reads one for another, read both ways: a stop for a comma, a colon for a semicolon. */
+export const PUNCTUATION_CONFUSIONS = [
+  [".", ","],
+  [":", ";"],
+];
+
+/** The marks OCR leaves out where they are faint, which a disagreement may put back (settleGap). */
+export const LOST_MARKS = [".", ",", ";", ":", "!", "?"];
+
+/** Stands in a witness's text where it has no reading: a heading the transcription sets its own way. */
+export const NONE = "\uE057";
+
+/** What French words are lined up by: no marks, no case, œ and æ spelled out. */
+export const frenchFold = (word) => word.normalize("NFD").replace(MARKS, "").replace(/[œŒ]/g, "oe").replace(/[æÆ]/g, "ae").toLowerCase();
+
+/** A word's letters without their marks, œ and æ spelled out, case kept. */
+const plain = (word) => word.normalize("NFD").replace(MARKS, "").replace(/œ/g, "oe").replace(/Œ/g, "OE").replace(/æ/g, "ae").replace(/Æ/g, "AE");
+
+/** What two readings of a word are compared by: its marks, not its case (the transcription sets small capitals in lower case). */
+const wordKey = (word) => word.normalize("NFC").toLowerCase();
+
+/**
+ * What two readings of the marks between two words are compared by: no spaces, one apostrophe, "…" as three stops,
+ * and a dash however it is set (—, –, "--", or a hyphen with a space beside it, as Surya reads one).
+ */
+export function gapKey(gap) {
+  return gap
+    .normalize("NFC")
+    .replace(/[’‘ʼ`´]/g, "'")
+    .replace(/…/g, "...")
+    .replace(/—|–|-{2,}|(?<=^|\s)-|-(?=\s|$)/g, "—")
+    .replace(/\s+/g, "");
+}
+
+/** What two readings of a span of words are compared by: its words as wordKey has them, the marks between as gapKey. */
+function spanKey(text) {
+  const ws = words(text);
+  let key = gapKey(text.slice(0, ws[0]?.start ?? text.length));
+  ws.forEach((w, i) => {
+    key += wordKey(w.word) + (gapKey(text.slice(w.end, ws[i + 1]?.start ?? text.length)) || (i + 1 < ws.length ? " " : ""));
+  });
+  return key;
+}
+
+/**
+ * Whether a line after two blank lines of archive.org's OCR text is a running head: at most nine words, mostly in
+ * capitals, with a page number (as OCR reads it: "574", "3C3", "23*") first or last ("574 LE TARTUFFE.", "ACTE V,
+ * SCÈNE VII. 449").
+ */
+export function isRunningHead(line) {
+  const tokens = line.trim().split(/\s+/);
+  if (!tokens[0] || tokens.length > 9) return false;
+  const number = (token) => token.length <= 5 && /\d/.test(token);
+  if (!number(tokens[0]) && !number(tokens.at(-1))) return false;
+  const letters = line.replace(/[^\p{L}]/gu, "");
+  return letters.replace(/\p{Lu}/gu, "").length <= letters.length / 3;
+}
+
+/**
+ * archive.org's OCR text of a scan as a witness: its running heads (isRunningHead, on the first line of a page, after
+ * two blank lines) taken out, so that the last word of a page and the first of the next stand side by side as in
+ * Surya's text, then prepareSecond.
+ */
+export function djvuWitness(raw) {
+  const text = raw.replace(/\r\n?/g, "\n").replace(/(\n[^\S\n]*\n[^\S\n]*\n)([^\n]{0,80})(?=\n)/g, (all, blank, line) => (isRunningHead(line) ? blank : all));
+  return prepareSecond(text);
+}
+
+/** Where the element whose opening tag starts at `start` ends (after its closing tag). */
+function elementEnd(html, start) {
+  const name = /^<([a-zA-Z0-9]+)/.exec(html.slice(start))[1];
+  const tags = new RegExp(`<(/?)${name}\\b[^>]*?(/?)>`, "gi");
+  tags.lastIndex = start;
+  let depth = 0;
+  for (let m; (m = tags.exec(html)); ) {
+    if (m[2]) {
+      if (depth === 0) return tags.lastIndex;
+    } else if (m[1]) {
+      depth -= 1;
+      if (depth === 0) return tags.lastIndex;
+    } else depth += 1;
+  }
+  throw new Error(`a <${name}> that never closes`);
+}
+
+const escapeHtml = (text) => text.replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]);
+
+/**
+ * A page of a fr.wikisource transcription, as MediaWiki renders it, made a witness of the print: each correction the
+ * transcription marks ({{corr}}: a span of class "coquille", the print's reading as its title) set back to the print's
+ * reading; what it hides (visibility:hidden: verse numbers, the words of a shared line repeated to indent the rest)
+ * cut; each heading replaced by NONE, since the transcription sets the print's headings its own way ("Scène 5" for
+ * "SCÈNE V. — …"); and with `nameStop`, a stop after each speaker's name the print sets one after ("ORGON."), which
+ * the transcription leaves to its template. renderedText then leaves out the notes, their calls and the page numbers.
+ */
+export function wikisourceHtml(html, { nameStop = false } = {}) {
+  let page = html.replace(/<span class="coquille" title="([^"]*)">([^<]*)<\/span>/g, (all, print) => escapeHtml(decodeEntities(print)));
+  for (let m; (m = /<(span|div)\b[^>]*visibility:\s*hidden[^>]*>/i.exec(page)); ) page = page.slice(0, m.index) + page.slice(elementEnd(page, m.index));
+  page = page.replace(/<h([1-6])\b[^>]*>[\s\S]*?<\/h\1>/g, `<p>${NONE}</p>`);
+  if (nameStop) {
+    const name = /(<span class="personnage"[^>]*>[^<]*?)([.,;:!?]?)(<\/span>)(?!\s*<span class="didascalie")/g;
+    page = page.replace(name, (all, open, stop, close) => `${open}${stop || "."}${close}`);
+  }
+  return page;
+}
+
+/** A fr.wikisource transcription as a witness: its pages ([revid, title], in order) as wikisourceHtml makes them, joined. */
+export async function wikisourceWitness(pages, options = {}) {
+  const ws = wikisource("fr");
+  const parts = [];
+  for (const page of await ws.wsRenderedPages({}, pages)) parts.push(ws.renderedText(wikisourceHtml(page.html, options)).paragraphs.join("\n\n"));
+  return prepareSecond(parts.join("\n\n"));
+}
+
+/**
+ * A Project Gutenberg HTML ebook (its -images.html) as a witness: the text between its START and END lines, without
+ * its notes (a div of class "footnote", and the "footnotes" div that gathers them at the end) and their calls (a link
+ * of class "fnanchor"), each paragraph, line, heading and table row ending a line, then prepareSecond.
+ */
+export function gutenbergWitness(html) {
+  let body = html.slice(html.indexOf("*** START"), html.indexOf("*** END"));
+  body = body.slice(body.indexOf("***", 5) + 3);
+  body = body.replace(/<div class="footnotes">[\s\S]*$/, "");
+  body = body.replace(/<div class="footnote">[\s\S]*?<\/div>/g, "");
+  body = body.replace(/<a [^>]*class="fnanchor[^"]*"[^>]*>[\s\S]*?<\/a>/g, "");
+  body = body.replace(/<style[\s\S]*?<\/style>/g, "");
+  body = body.replace(/<(br|\/p|\/h\d|\/div|\/tr|hr)[^>]*>/gi, "\n");
+  body = body.replace(/<[^>]+>/g, "");
+  body = decodeEntities(body).replace(/\u00a0/g, " ");
+  return prepareSecond(body.replace(/\n{3,}/g, "\n\n"));
+}
+
+/**
+ * Lines up Surya's words `a` with a witness's `b` (words() of each, with the witness's `text`): `pair[i]`, the word of
+ * the witness that Surya's word i stands for, or -1, and `hunks`, the stretches where the two hold different numbers
+ * of words ({ a0, a1, b0, b1 }: Surya's words [a0, a1) against the witness's [b0, b1), either may be empty). Words
+ * the alignment leaves between two matched ones pair one for one where both readings have as many, up to SPAN; a
+ * longer stretch, or one with NONE in the witness, is left out (the witness has no reading there).
+ */
+export function pairWords(a, b, text) {
+  const match = align(
+    a.map((w) => frenchFold(w.word)),
+    b.map((w) => frenchFold(w.word)),
+  );
+  const pair = Int32Array.from(match);
+  const hunks = [];
+  const blank = (b0, b1) => !text.slice(b[b0 - 1]?.end ?? 0, b[b1]?.start ?? text.length).includes(NONE);
+  for (let i = 0; i < a.length; ) {
+    if (match[i] >= 0) {
+      // Words of the witness between two of Surya's that follow one another: a span Surya lacks.
+      const b0 = match[i - 1] + 1;
+      if (match[i - 1] >= 0 && match[i] > b0 && match[i] - b0 <= SPAN && blank(b0, match[i])) hunks.push({ a0: i, a1: i, b0, b1: match[i] });
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < a.length && match[j] < 0) j++;
+    // The text's ends stand for words both readings have.
+    if ((i === 0 || match[i - 1] >= 0) && (j === a.length || match[j] >= 0)) {
+      const b0 = i === 0 ? 0 : match[i - 1] + 1;
+      const b1 = j === a.length ? b.length : match[j];
+      if (j - i <= SPAN && b1 - b0 <= SPAN && blank(b0, b1)) {
+        if (j - i === b1 - b0) for (let k = i; k < j; k++) pair[k] = b0 + k - i;
+        else hunks.push({ a0: i, a1: j, b0, b1 });
+      }
+    }
+    i = j;
+  }
+  return { pair, hunks };
+}
+
+/**
+ * Surya's text lined up with its witnesses ([{ name, text, kind, printing }]: `kind` "ocr" or "transcription",
+ * `printing` "same" or "other"): the disagreements, each { kind, i0, i1, start, end, surya, readings }. A "word" is
+ * Surya's word i0 (i1 = i0 + 1); a "gap", what stands between its words i0 and i0 + 1 (i1 = i0); a "span", its words
+ * [i0, i1) with the gaps on either side, where a witness splits, joins, adds or leaves out words. `start` and `end`
+ * are code unit offsets of what is compared in Surya's text, `readings` each witness's reading of it (null where the
+ * witness has none) by name. Only the places where some witness reads otherwise than Surya are returned; `agreed`,
+ * if given, counts by countKey the words that every witness of the same printing that reads them reads as Surya does
+ * (exact: with their marks; letters: without).
+ */
+export function frenchUnits(text, witnesses, agreed) {
+  const a = words(text);
+  const lined = witnesses.map((w) => {
+    const b = words(w.text);
+    return { ...w, b, ...pairWords(a, b, w.text), deaf: new Uint8Array(a.length) };
+  });
+  const gapOf = (t, ws, i) => t.slice(ws[i].end, ws[i + 1].start);
+  // A witness has no reading of a word or a gap inside a span it garbles where another reads it word for word (`deaf`).
+  const wordReading = (w, i) => (w.pair[i] >= 0 && !w.deaf[i] ? w.b[w.pair[i]].word : null);
+  const gapReading = (w, i) => {
+    if (w.pair[i] < 0 || w.pair[i + 1] !== w.pair[i] + 1 || w.deaf[i]) return null;
+    const gap = gapOf(w.text, w.b, w.pair[i]);
+    return gap.includes(NONE) ? null : gap;
+  };
+  // The spans: every witness's hunks, merged where they share a word or a gap. A span [a0, a1) holds Surya's words
+  // a0 to a1 - 1 and the gaps after the words a0 - 1 to a1 - 1.
+  const spans = lined
+    .flatMap((w) => w.hunks.map((h) => [h.a0, h.a1]))
+    .filter(([a0, a1]) => a0 >= 1 && a1 < a.length)
+    .sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  const merged = [];
+  for (const [a0, a1] of spans) {
+    const last = merged.at(-1);
+    if (last && a0 <= last[1]) last[1] = Math.max(last[1], a1);
+    else merged.push([a0, a1]);
+  }
+  // Where the transcription reads a span word for word and only OCR readings split, join, add or leave out words there
+  // (archive.org's "DOP.INE" for "DORINE"), those have no say in it, and its words and gaps are compared one by one;
+  // elsewhere a span is one disagreement.
+  const units = [];
+  const spanWord = new Uint8Array(a.length);
+  const spanGap = new Uint8Array(a.length);
+  for (const [i0, i1] of merged) {
+    const wordForWord = (w) => {
+      for (let k = i0; k < i1; k++) if (w.pair[k] < 0) return false;
+      for (let k = i0 - 1; k < i1; k++) if (w.pair[k] < 0 || w.pair[k + 1] !== w.pair[k] + 1) return false;
+      return !w.hunks.some((h) => h.a0 <= i1 && h.a1 >= i0);
+    };
+    const garbling = lined.filter((w) => !wordForWord(w));
+    if (lined.some((w) => w.printing === "same" && w.kind === "transcription" && wordForWord(w)) && garbling.every((w) => w.kind === "ocr")) {
+      for (const w of garbling) w.deaf.fill(1, i0 - 1, i1 + 1);
+      continue;
+    }
+    for (let k = i0; k < i1; k++) spanWord[k] = 1;
+    for (let k = i0 - 1; k < i1; k++) spanGap[k] = 1;
+    const readings = {};
+    for (const w of lined) {
+      const l = w.pair[i0 - 1];
+      const r = w.pair[i1];
+      const ok = l >= 0 && r > l && r - l - 1 <= i1 - i0 + SPAN;
+      const reading = ok ? w.text.slice(w.b[l].end, w.b[r].start) : null;
+      readings[w.name] = reading == null || reading.includes(NONE) ? null : reading;
+    }
+    const start = a[i0 - 1].end;
+    const end = a[i1].start;
+    units.push({ kind: "span", i0, i1, start, end, surya: text.slice(start, end), readings });
+  }
+  const add = (counts, key) => counts.set(key, (counts.get(key) ?? 0) + 1);
+  for (let i = 0; i < a.length; i++) {
+    // Whether every witness of the same printing that reads the word reads it as Surya does, and at least one does.
+    let exact = 0;
+    let letters = 0;
+    let differs = false;
+    for (const w of lined) {
+      const r = wordReading(w, i);
+      if (r == null) continue;
+      const alike = wordKey(r) === wordKey(a[i].word);
+      if (!alike) differs = true;
+      if (w.printing !== "same") continue;
+      exact = exact >= 0 && alike ? 1 : -1;
+      letters = letters >= 0 && frenchFold(r) === frenchFold(a[i].word) ? 1 : -1;
+    }
+    if (agreed && exact > 0) add(agreed.exact, countKey(a[i].word));
+    if (agreed && letters > 0) add(agreed.letters, countKey(a[i].word));
+    if (differs && !spanWord[i]) {
+      const readings = Object.fromEntries(lined.map((w) => [w.name, wordReading(w, i)]));
+      units.push({ kind: "word", i0: i, i1: i + 1, start: a[i].start, end: a[i].end, surya: a[i].word, readings });
+    }
+    if (i + 1 < a.length && !spanGap[i]) {
+      const own = gapKey(gapOf(text, a, i));
+      const readings = Object.fromEntries(lined.map((w) => [w.name, gapReading(w, i)]));
+      if (Object.values(readings).some((r) => r != null && gapKey(r) !== own))
+        units.push({ kind: "gap", i0: i, i1: i, start: a[i].end, end: a[i + 1].start, surya: gapOf(text, a, i), readings });
+    }
+  }
+  return units.sort((x, y) => x.start - y.start || x.end - y.end);
+}
+
+/** `word` in capitals where Surya's `like` is (a speaker's name, which the transcription sets in small capitals), else as it is. */
+export function recase(word, like) {
+  return [...like].length > 1 && like === like.toUpperCase() && like !== like.toLowerCase() ? word.toUpperCase() : word;
+}
+
+/** The confusions that turn Surya's word into the other (case kept, marks and ligatures aside), at most MAX_CONFUSIONS, or null. */
+export function frenchConfusion(s, t) {
+  const S = [...plain(s)];
+  const T = [...plain(t)];
+  const best = Array.from({ length: S.length + 1 }, () => new Array(T.length + 1).fill(null));
+  best[S.length][T.length] = { cost: 0, rules: [] };
+  for (let i = S.length; i >= 0; i--) {
+    for (let j = T.length; j >= 0; j--) {
+      if (i === S.length && j === T.length) continue;
+      let pick = null;
+      const offer = (after, rules) => {
+        const cost = after ? after.cost + rules.length : Infinity;
+        if (cost <= MAX_CONFUSIONS && (!pick || cost < pick.cost)) pick = { cost, rules: [...rules, ...after.rules] };
+      };
+      if (i < S.length && j < T.length && S[i] === T[j]) offer(best[i + 1][j + 1], []);
+      for (const [from, to, rule] of FRENCH_CONFUSIONS) {
+        const di = [...from].length;
+        const dj = [...to].length;
+        if (i + di > S.length || j + dj > T.length) continue;
+        if (S.slice(i, i + di).join("") === from && T.slice(j, j + dj).join("") === to) offer(best[i + di][j + dj], [rule]);
+      }
+      best[i][j] = pick;
+    }
+  }
+  return best[0][0]?.rules ?? null;
+}
+
+/** The marks of a word, in order (its accents, cedillas and diaereses, and an œ or æ as one). */
+const marksOf = (word) => [...word.normalize("NFD")].filter((ch) => /\p{M}|[œŒæÆ]/u.test(ch)).join("");
+
+/**
+ * Whether Surya's word `s` is to become `t`, the reading of the majority of the witnesses of the same printing that
+ * read the place (`votes` of them): { after, rules, counts } if it is, else { read } naming why it is left for reading.
+ * `t` is put in as the witness has it, an OCR reading's capitals being the print's (`cased`), but the transcription's
+ * in capitals where Surya's word is (recase). It differs by known confusions (frenchConfusion) or by its marks alone
+ * ("mark"); the form it gives must be common in the work (FREQUENT_WORK, `work`) or the corpus (FREQUENT_CORPUS). Of
+ * the marks, only a cedilla or a ligature is changed, never an accent: Louandre's Molière prints "ame", "grace",
+ * "pere", "apres", "dignites" and "piéges", which both witnesses read "âme", "grâce", "père", "après", "dignités" and
+ * "pièges". And Surya's form, and every form between the two (formsBetween), must be no word: at most RARE_CORPUS
+ * times in the corpus, and read so by every witness elsewhere in the work at most a RARE_SHARE as often as the other
+ * form (`agreed`); a word whose letters change too is left for reading. Where one witness alone reads the place,
+ * Surya's form must be borne out neither by the corpus (RARE_CORPUS_SHARE) nor by the work, as decide asks of a
+ * Spanish word.
+ */
+export function settleWord(s, t, { votes, cased = false, work, agreed, corpus }) {
+  if (isFigure(s) || isFigure(t)) return { read: "figure" };
+  if (isNumeral(s) || isNumeral(t)) return { read: "numeral" };
+  const after = cased ? t : recase(t, s);
+  const mark = frenchFold(s) === frenchFold(after);
+  // Shapes are compared as they stand ("lls" for "Ils", "DOBINE" for "DORINE"), or in lower case ("le" for "Je").
+  const rules = mark ? [] : (frenchConfusion(s, after) ?? frenchConfusion(s.toLowerCase(), after.toLowerCase()));
+  if (!rules) return { read: "not a confusion" };
+  const marksChange = marksOf(s) !== marksOf(after);
+  if (marksChange) rules.push("mark");
+  if (!rules.length) return { read: "case" };
+  const alike = marksChange ? agreed.exact : agreed.letters;
+  const counts = {
+    workBefore: work.get(countKey(s)) ?? 0,
+    workAfter: work.get(countKey(after)) ?? 0,
+    agreedBefore: alike.get(countKey(s)) ?? 0,
+    agreedAfter: alike.get(countKey(after)) ?? 0,
+    corpusBefore: corpus.get(countKey(s)) ?? 0,
+    corpusAfter: corpus.get(countKey(after)) ?? 0,
+  };
+  if (counts.workAfter < FREQUENT_WORK && counts.corpusAfter < FREQUENT_CORPUS) return { read: "other form not common", counts };
+  if (marksChange) {
+    // The witnesses set the accents modern French sets (archive.org's OCR by its dictionary, the transcription by its
+    // spelling), and the print those of its day and of its type, which Surya reads as they stand ("ame", "pere",
+    // "apres", "dignites", "piéges", a misprint's "l'héure"): an accent is never changed, only a cedilla or a
+    // ligature ("facon", "recoivent", "coeur"), and only where neither Surya's form nor any form between the two is a
+    // word the corpus or the work knows.
+    if (rules.length > 1) return { read: "letters and marks", counts };
+    if (unaccentedButCedilla(s) !== unaccentedButCedilla(after)) return { read: "accent", counts };
+    for (const form of [s, ...formsBetween(s, after)]) {
+      if ((corpus.get(countKey(form)) ?? 0) > RARE_CORPUS) return { read: form === s ? "Surya's form in the corpus" : `"${form}" in the corpus`, counts };
+      if ((agreed.exact.get(countKey(form)) ?? 0) > counts.agreedAfter * RARE_SHARE)
+        return { read: form === s ? "Surya's form borne out" : `"${form}" borne out`, counts };
+    }
+  } else if (votes < 2) {
+    if (counts.corpusBefore > RARE_CORPUS && counts.corpusBefore > counts.corpusAfter * RARE_CORPUS_SHARE)
+      return { read: "Surya's form in the corpus", counts };
+    if (counts.agreedBefore > counts.agreedAfter * RARE_SHARE) return { read: "Surya's form borne out", counts };
+  }
+  return { after, rules, counts };
+}
+
+/** A word in lower case with its cedillas and ligatures undone, its accents kept: what an accent changes and a cedilla does not. */
+const unaccentedButCedilla = (word) => word.normalize("NFC").toLowerCase().replace(/ç/g, "c").replace(/œ/g, "oe").replace(/æ/g, "ae");
+
+/**
+ * The forms between two spellings of a word that differ in their marks alone: each with some of the letters that
+ * differ as in the one and the rest as in the other ("déja" and "dejà" between "deja" and "déjà"). None where the two
+ * do not line up letter for letter (œ for oe).
+ */
+export function formsBetween(s, t) {
+  const S = [...s.normalize("NFC")];
+  const T = [...t.normalize("NFC")];
+  if (S.length !== T.length) return [];
+  const differ = S.flatMap((ch, k) => (ch === T[k] ? [] : [k]));
+  const forms = [];
+  for (let mask = 1; mask < (1 << differ.length) - 1; mask++) {
+    forms.push(S.map((ch, k) => (differ.some((d, j) => d === k && mask & (1 << j)) ? T[k] : ch)).join(""));
+  }
+  return forms;
+}
+
+/**
+ * Whether the marks Surya read between two words (`s`, raw) are to become the majority's (`t`, raw), read by `votes`
+ * witnesses, two or more: one mark read for another (PUNCTUATION_CONFUSIONS), or one stop, comma, semicolon, colon,
+ * exclamation or question mark Surya left out (LOST_MARKS: a faint stop after a speaker's name). Returns { after, at,
+ * remove, put, rules } (Surya's spaces kept: `remove` code units at `at` in the gap give way to `put`) or { read }.
+ */
+export function settleGap(s, t, { votes }) {
+  const S = [...gapKey(s)];
+  const T = [...gapKey(t)];
+  const marks = [...s.matchAll(/\S/g)].map((m) => m.index);
+  let change = null;
+  if (S.length === T.length) {
+    const differ = S.flatMap((ch, k) => (ch === T[k] ? [] : [k]));
+    if (differ.length !== 1) return { read: "marks" };
+    const [k] = differ;
+    if (!PUNCTUATION_CONFUSIONS.some(([x, y]) => (S[k] === x && T[k] === y) || (S[k] === y && T[k] === x))) return { read: "marks" };
+    // The k-th mark of Surya's gap, as gapKey counts them (the marks compared are one character each), is the one changed.
+    if (marks[k] == null || s[marks[k]] !== S[k]) return { read: "marks" };
+    change = { at: marks[k], remove: 1, put: T[k], rules: [`${S[k]}/${T[k]}`] };
+  } else if (T.length === S.length + 1) {
+    const k = T.findIndex((ch, j) => ch !== S[j]);
+    if (T.filter((ch, j) => j !== k).join("") !== S.join("") || !LOST_MARKS.includes(T[k])) return { read: "marks" };
+    // Put after the mark before it, or right after the word.
+    if (k > 0 && (marks[k - 1] == null || s[marks[k - 1]] !== S[k - 1])) return { read: "marks" };
+    change = { at: k ? marks[k - 1] + 1 : 0, remove: 0, put: T[k], rules: [`lost ${T[k]}`] };
+  } else return { read: "marks" };
+  if (votes < 2) return { read: "one witness" };
+  const after = s.slice(0, change.at) + change.put + s.slice(change.at + change.remove);
+  return gapKey(after) === gapKey(t) ? { after, ...change } : { read: "marks" };
+}
+
+/**
+ * The change a transcription makes to a word both OCR readings agree on, as a key to count how often it recurs: the
+ * letters taken out and put in, after what the two share at either end, with the letter after them (unaccented) and
+ * "^" where Surya's is a capital ("étoit" → "était" and "foible" → "faible" are both "o→a/i").
+ */
+export function departureKey(s, t) {
+  const x = [...s.normalize("NFC").toLowerCase()];
+  const y = [...t.normalize("NFC").toLowerCase()];
+  let p = 0;
+  while (p < x.length && p < y.length && x[p] === y[p]) p++;
+  let q = 0;
+  while (q < x.length - p && q < y.length - p && x[x.length - 1 - q] === y[y.length - 1 - q]) q++;
+  const next = x[x.length - q] ? unaccented(x[x.length - q]) : "$";
+  const own = [...s.normalize("NFC")][p] ?? "";
+  return `${x.slice(p, x.length - q).join("")}→${y.slice(p, y.length - q).join("")}/${next}${own && own !== own.toLowerCase() ? "^" : ""}`;
+}
+
+/** The witnesses of the same printing that read a disagreement: all of them, those that read it as Surya and the others. */
+function votesOf(unit, witnesses) {
+  const key = unit.kind === "word" ? wordKey : unit.kind === "gap" ? gapKey : spanKey;
+  const own = key(unit.surya);
+  const same = witnesses.filter((w) => w.printing === "same" && unit.readings[w.name] != null);
+  return {
+    key,
+    same,
+    agree: same.filter((w) => key(unit.readings[w.name]) === own),
+    dissent: same.filter((w) => key(unit.readings[w.name]) !== own),
+  };
+}
+
+/**
+ * The departure of a transcription's reading `t` of a disagreement from Surya's, as a key to count how often it
+ * recurs: a word's by departureKey, and for the marks between two words, one mark the transcription leaves out
+ * ("gap:,→" for a comma), or null for any other.
+ */
+export function departureOf(unit, t) {
+  if (unit.kind === "word") return departureKey(unit.surya, t);
+  if (unit.kind !== "gap") return null;
+  const s = gapKey(unit.surya);
+  const r = gapKey(t);
+  if ([...s].length !== [...r].length + 1) return null;
+  const dropped = [...s].findIndex((ch, k) => ch !== [...r][k]);
+  return [...s].filter((ch, k) => k !== dropped).join("") === r ? `gap:${s}→${r}` : null;
+}
+
+/**
+ * The departures of a transcription from Surya's reading where an OCR reading of the same printing reads as Surya does,
+ * counted by departureOf over every source of the work (`units` of each, with their witnesses).
+ */
+export function countDepartures(sources) {
+  const counts = new Map();
+  for (const { units, witnesses } of sources) {
+    for (const unit of units) {
+      const { agree, dissent } = votesOf(unit, witnesses);
+      if (!agree.some((w) => w.kind === "ocr")) continue;
+      for (const w of dissent.filter((d) => d.kind === "transcription")) {
+        const key = departureOf(unit, unit.readings[w.name]);
+        if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+    }
+  }
+  return counts;
+}
+
+/**
+ * What becomes of a disagreement: { take, after, rules, counts, edit } (the majority's reading put in, `edit` the change
+ * to Surya's text), { keep, why } (Surya's stands), { call, why } (a note's call, left to the work module) or { read,
+ * why } (to be read on the page image); null where no witness of the same printing reads otherwise than Surya.
+ * `departures` is countDepartures', the rest of the options as settleWord takes them.
+ */
+export function settle(unit, witnesses, { departures, ...options }) {
+  const { key, same, agree, dissent } = votesOf(unit, witnesses);
+  if (!same.length || !dissent.length) return null;
+  // A transcription that departs from Surya's reading as it does all through the work reads it as Surya does, in its
+  // own spelling ("étoit" is its "était", and it leaves out commas both OCR readings have), unless another witness
+  // reads as it does, which makes the departure a reading.
+  const spelling = (w) =>
+    w.kind === "transcription" &&
+    (departures.get(departureOf(unit, unit.readings[w.name])) ?? 0) >= SYSTEMATIC &&
+    !same.some((o) => o !== w && key(unit.readings[o.name]) === key(unit.readings[w.name]));
+  // A note's call Surya reads after a word ("cœur 2."), which the transcription leaves out with the note: the work
+  // module takes the calls out.
+  const call = (text) => spanKey(text.replace(/(?<=^|[^\S\n])\p{N}{1,2}(?=[\s.,;:!?)]|$)/gu, ""));
+  if (unit.kind === "span" && dissent.some((w) => w.kind === "transcription" && call(unit.surya) === spanKey(unit.readings[w.name])))
+    return { call: true, why: "a note's call" };
+  if (dissent.every(spelling)) return { keep: true, why: "the transcription's own spelling" };
+  if (agree.some((w) => w.kind === "transcription")) return { keep: true, why: "the transcription reads it so" };
+  // In its own spelling it reads Surya's letters, not its marks: an OCR reading that differs from Surya's in its marks
+  // alone ("connoit" where Surya reads "connoît" and the transcription "connaît") is left for reading.
+  const marksOnly = (w) => unit.kind === "word" && frenchFold(unit.readings[w.name]) === frenchFold(unit.surya);
+  if (dissent.some(spelling)) {
+    if (dissent.some((w) => !spelling(w) && marksOnly(w))) return { read: true, why: "the readings are split" };
+    return { keep: true, why: "the transcription reads it so" };
+  }
+  if (agree.length) return { read: true, why: "the readings are split" };
+  const groups = new Map();
+  for (const w of dissent) {
+    const k = key(unit.readings[w.name]);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(w);
+  }
+  const [best] = [...groups.values()].sort((x, y) => y.length - x.length);
+  if (best.length * 2 <= same.length) return { read: true, why: "the witnesses disagree" };
+  if (unit.kind === "span") return { read: true, why: "words split, joined, added or left out" };
+  // The reading as an OCR witness has it, whose capitals are the print's (the transcription sets small capitals in
+  // lower case), else as the transcription has it.
+  const source = best.find((w) => w.kind === "ocr") ?? best[0];
+  const reading = unit.readings[source.name];
+  const votes = best.length;
+  const cased = source.kind === "ocr";
+  const verdict = unit.kind === "word" ? settleWord(unit.surya, reading, { votes, cased, ...options }) : settleGap(unit.surya, reading, { votes });
+  if (verdict.read) return { read: true, why: verdict.read, counts: verdict.counts };
+  // What changes in Surya's text: the word, or the one mark of the gap.
+  const at = unit.start + (verdict.at ?? 0);
+  const edit = unit.kind === "word" ? { start: unit.start, end: unit.end, put: verdict.after } : { start: at, end: at + verdict.remove, put: verdict.put };
+  return { take: true, after: verdict.after, rules: verdict.rules, counts: verdict.counts, edit };
+}
+
+/**
+ * The notes ocr.py ran into the text, by the transcription `w` (lined up by pairWords, with its words `b` and its
+ * `text`), which sets them apart: on each page, the words that end it after the last run of LEAK_RUN words the
+ * transcription has (a line of the text), LEAK_WORDS or more, of which it has at most a LEAK_SHARE. A word in a short
+ * stretch where the transcription has no reading (NONE: a heading) counts as one it has, so that a heading at a
+ * page's foot is never taken for a note. Returns [{ page, start, end }]: code unit offsets of what goes, from after
+ * the last word kept and the marks or note call after it on its line to the page's end; a page with no such run keeps
+ * everything.
+ */
+export function leakedNotes(text, spans, a, w) {
+  const leaks = [];
+  // 1: the transcription has the word; 2: it has no reading of the short stretch the word is in; 0: it lacks it.
+  const state = new Uint8Array(a.length);
+  for (let i = 0; i < a.length; i++) if (w.pair[i] >= 0) state[i] = 1;
+  for (let i = 0; i < a.length; ) {
+    if (state[i]) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < a.length && !state[j]) j++;
+    const l = i > 0 ? w.pair[i - 1] : -1;
+    const r = j < a.length ? w.pair[j] : w.b.length;
+    const between = w.text.slice(l >= 0 ? w.b[l].end : 0, r < w.b.length ? w.b[r].start : w.text.length);
+    if (j - i <= 2 * SPAN && between.includes(NONE)) state.fill(2, i, j);
+    i = j;
+  }
+  let first = 0;
+  for (const span of spans) {
+    while (first < a.length && a[first].start < span.start) first++;
+    let last = first;
+    while (last < a.length && a[last].start < span.end) last++;
+    // Back from the page's last word to the last run of LEAK_RUN words the transcription has.
+    let run = 0;
+    let from = -1;
+    for (let i = last - 1; i >= first; i--) {
+      run = state[i] ? run + 1 : 0;
+      if (run === LEAK_RUN) {
+        from = i + LEAK_RUN;
+        break;
+      }
+    }
+    if (from < 0 || last - from < LEAK_WORDS) continue;
+    let has = 0;
+    for (let i = from; i < last; i++) if (state[i] === 1) has++;
+    if (has > (last - from) * LEAK_SHARE) continue;
+    // The marks after the last word kept stay with it, and so does a note's call ("sur le cœur 2."), on the same line.
+    const kept = a[from - 1].end + /^(?:[^\S\n]*(?:\p{N}{1,2}(?!\p{L})|[^\s\p{L}\p{N}]))*/u.exec(text.slice(a[from - 1].end, span.end))[0].length;
+    leaks.push({ page: span.page, start: kept, end: span.end });
+  }
+  return leaks;
+}
+
+/** A TSV cell: tabs, line breaks and backslashes written as \t, \n and \\. */
+const cell = (value) => String(value ?? "").replace(/[\\\t\n\r]/g, (ch) => ({ "\\": "\\\\", "\t": "\\t", "\n": "\\n", "\r": "\\r" })[ch]);
+const table = (rows, fields) => [fields.join("\t"), ...rows.map((row) => fields.map((f) => cell(row[f])).join("\t"))].join("\n") + "\n";
+
+/** The shortest stretch of `text` around [start, end), grown a word at a time on either side, that occurs in it once. */
+export function uniqueSnippet(text, start, end) {
+  const ws = words(text);
+  let lo = start;
+  let hi = end;
+  let before = ws.findLastIndex((w) => w.end <= start);
+  let after = ws.findIndex((w) => w.start >= end);
+  for (let step = 0; step < 40; step++) {
+    const piece = text.slice(lo, hi);
+    if (piece.trim() && text.indexOf(piece) === text.lastIndexOf(piece)) return piece;
+    if (step % 2 === 0 && before >= 0) lo = ws[before--].start;
+    else if (after >= 0 && after < ws.length) hi = ws[after++].end;
+    else if (before >= 0) lo = ws[before--].start;
+    else break;
+  }
+  return text.slice(lo, hi);
+}
+
+/**
+ * The fragments of notes the work names (`fragments`: [{ page, text }]) in a source's text: each found once on its
+ * page (`spans`: code unit offsets), or the run fails. Returns them as leakedNotes does.
+ */
+export function noteFragments(text, spans, fragments = []) {
+  return fragments.map(({ page, text: fragment }) => {
+    const span = spans.find((s) => s.page === page);
+    const body = span ? text.slice(span.start, span.end) : "";
+    const at = body.indexOf(fragment);
+    if (at < 0 || body.indexOf(fragment, at + 1) >= 0) throw new Error(`noteFragments: ${JSON.stringify(fragment)} is not on page ${page} once`);
+    return { page, start: span.start + at, end: span.start + at + fragment.length };
+  });
+}
+
+/**
+ * Cuts the notes found in a source's text (`cuts`: leakedNotes' and noteFragments', by code unit offsets): returns the
+ * text without them, its pages (as ocr.py's, by code point offsets) moved to match, a page that ended in a note ending
+ * where the note began, and what was cut, by page, with its offset in the text that remains.
+ */
+export function cutNotes(text, pages, cuts) {
+  const sorted = [...cuts].sort((x, y) => x.start - y.start);
+  let out = "";
+  let at = 0;
+  for (const cut of sorted) {
+    if (cut.start < at) throw new Error("cutNotes: two cuts overlap");
+    out += text.slice(at, cut.start);
+    at = cut.end;
+  }
+  out += text.slice(at);
+  // A code unit offset of the text in what remains: inside a cut, where the cut was.
+  const moved = (offset) => {
+    let removed = 0;
+    for (const cut of sorted) {
+      if (cut.end <= offset) removed += cut.end - cut.start;
+      else if (cut.start < offset) return cut.start - removed;
+      else break;
+    }
+    return offset - removed;
+  };
+  const units16 = codeUnitOffsets(text);
+  const points = codePointOffsets(out);
+  const moveds = (p) => points[moved(units16[p])];
+  return {
+    text: out,
+    pages: pages.map((p) => (p.start == null ? p : { ...p, start: moveds(p.start), end: moveds(p.end) })),
+    cut: sorted.map((c) => ({ page: c.page, offset: points[moved(c.start)], text: text.slice(c.start, c.end) })),
+  };
+}
+
+/**
+ * Corrects one French source: its text and pages (ocr.py's, with the notes cut by cutNotes), lined up with its
+ * witnesses by frenchUnits (`units`), each disagreement settled. Returns the vendored text and its page index, and
+ * every disagreement with what became of it: its page, its offset in the vendored text (and in Surya's), Surya's
+ * reading, each witness's, the verdict and why, and for one to read a snippet of the vendored text around it that
+ * occurs there once.
+ */
+export function correctFrench(text, pages, units, witnesses, options) {
+  const decided = units.map((unit) => ({ unit, verdict: settle(unit, witnesses, options) })).filter((d) => d.verdict);
+  const edits = decided.filter((d) => d.verdict.take).map((d) => d.verdict.edit);
+  edits.sort((x, y) => x.start - y.start);
+  let out = "";
+  let at = 0;
+  // Each change: where it stood in Surya's text, and what the offsets after it move by.
+  const shifts = [];
+  for (const edit of edits) {
+    if (edit.start < at) throw new Error("correctFrench: two changes overlap");
+    out += text.slice(at, edit.start) + edit.put;
+    at = edit.end;
+    shifts.push({ start: edit.start, end: edit.end, delta: out.length - edit.end });
+  }
+  out += text.slice(at);
+  // A code unit offset of Surya's text in the corrected one: moved by the changes before it; inside one, to its start.
+  // A mark put in where nothing stood ends what is before it (`after`) or stays outside what follows (`before`).
+  const moved = (offset, side = "after") => {
+    let delta = 0;
+    for (const s of shifts) {
+      if (s.end < offset || (s.end === offset && (s.start < s.end || side === "after"))) delta = s.delta;
+      else if (s.start < offset) return s.start + delta;
+      else break;
+    }
+    return offset + delta;
+  };
+  const units16 = codeUnitOffsets(text);
+  const outPoints = codePointOffsets(out);
+  const textPoints = codePointOffsets(text);
+  const index = pages
+    .filter((p) => p.start != null)
+    .map((p) => [p.page, p.label ?? null, outPoints[moved(units16[p.start], "before")], outPoints[moved(units16[p.end])]]);
+  // The page an offset of Surya's text is on: the last that starts at it or before (a gap between two pages is the first's).
+  const pageAt = (offset) => {
+    const p = pages.findLast((q) => q.start != null && units16[q.start] <= offset);
+    return { page: p?.page ?? null, label: p?.label ?? null };
+  };
+  const names = witnesses.map((w) => w.name);
+  const rows = decided.map(({ unit, verdict }) => {
+    const where = moved(unit.start, "before");
+    const until = verdict.take ? where + verdict.after.length : moved(unit.end);
+    return {
+      ...pageAt(unit.start),
+      offset: outPoints[where],
+      surya_offset: textPoints[unit.start],
+      kind: unit.kind,
+      surya: unit.surya,
+      after: verdict.take ? verdict.after : "",
+      ...Object.fromEntries(names.map((n) => [n, unit.readings[n] ?? ""])),
+      verdict: verdict.take ? "taken" : verdict.keep ? "kept" : verdict.call ? "call" : "read",
+      why: verdict.take ? verdict.rules.join("+") : verdict.why,
+      snippet: verdict.read ? uniqueSnippet(out, where, until) : "",
+      ...verdict.counts,
+    };
+  });
+  return { text: out, index, rows, words: words(text).length };
+}
+
+/** The French books at FRENCH_CORPUS_COMMIT, counted. */
+function frenchCorpusCounts() {
+  const show = (path) => execFileSync("git", ["-C", ROOT, "show", `${FRENCH_CORPUS_COMMIT}:${path}`], { maxBuffer: 1 << 28 }).toString("utf8");
+  const ids = JSON.parse(show("public/books/manifest.json"))
+    .filter((entry) => entry.language === "fr")
+    .map((entry) => entry.id)
+    .sort();
+  const texts = [];
+  for (const id of ids) for (const passage of JSON.parse(show(`public/books/${id}.json`)).passages) texts.push(passage[2]);
+  return { ids, counts: countWords(texts) };
+}
+
+/** A page of the fr.wikisource transcription of Le Tartuffe in Louandre's edition (tome II). */
+const louandre2 = (title) => `Tartuffe ou l’Imposteur/Édition Louandre, 1910/${title}`;
+
+/** archive.org's OCR of the scans of Louandre's Molière, tomes II and III, as witnesses. */
+const LOUANDRE_2 = {
+  name: "archive",
+  kind: "ocr",
+  printing: "same",
+  djvu: "fr-plays/uvrescompltesd02moliuoft_djvu.txt",
+  sha256: "1566fa28fa3db5e11e521572b92b2b975c10376c42a30e5127c7198b6d61a760",
+};
+const LOUANDRE_3 = {
+  name: "archive",
+  kind: "ocr",
+  printing: "same",
+  djvu: "fr-plays/uvrescompltesd03moliuoft_djvu.txt",
+  sha256: "90538cd24b19b0eb18a001d89a27504cd8c934f76dea38ce0143ad9aa2d7689f",
+};
+/** Louandre's own notes, at the foot of the pages of his edition. */
+const LOUANDRE_NOTES = [{ by: "Charles Louandre", died: 1882 }];
+/**
+ * The fr.wikisource transcription of a play of Louandre's edition as a witness: its pages as [revid, title under
+ * "<play>/Édition Louandre, 1910/"], and the SHA-256 of the witness text made of them.
+ */
+const louandreTranscription = (play, pages, sha256) => ({
+  name: "wikisource",
+  kind: "transcription",
+  printing: "same",
+  wikisource: pages.map(([revid, title]) => [revid, `${play}/Édition Louandre, 1910/${title}`]),
+  nameStop: true,
+  sha256,
+});
+
+/**
+ * The French works: `zip`, the ZIP's name under scripts/sources/<id>/; `notes`, whose notes the print sets beside
+ * the author's own, each { by, died } or, for notes nobody signed, { by, published } ([] for none; see
+ * frenchProtectedUntil); `hold`, why the work is corrected but not vendored; and `sources`, each job of the queue that
+ * reads it, in reading order (`job`: queue.json's id, read from its `out`), with
+ * - `witnesses`: { name, kind ("ocr" or "transcription"), printing ("same" or "other"), sha256 } and `djvu`, a file
+ *   under .cache/ocr/dl/, `wikisource`, the pages of a fr.wikisource transcription as [revid, title], with
+ *   wikisourceHtml's options (`nameStop`), or `gutenberg`, a Project Gutenberg HTML ebook under
+ *   .cache/web/fr/gutenberg/ (gutenbergWitness). `sha256` pins the file, or the witness text made of the pages, and a
+ *   witness that does not match fails the run;
+ * - `leaks`: the pages leakedNotes cuts a note from, which --vendor checks;
+ * - `fragments`: the fragments of notes elsewhere, [{ page, text }], each cut where it is found once on its page.
+ */
+export const FRENCH_WORKS = [
+  {
+    id: "le-tartuffe",
+    zip: "louandre-1910-ocr.zip",
+    notes: LOUANDRE_NOTES,
+    sources: [
+      {
+        job: "le-tartuffe",
+        witnesses: [
+          LOUANDRE_2,
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "same",
+            wikisource: [
+              [13165041, louandre2("Préface")],
+              [13165042, louandre2("Premier Placet")],
+              [13165046, louandre2("Second Placet")],
+              [13165047, louandre2("Troisième Placet")],
+              [13165050, louandre2("Acte I")],
+              [13165052, louandre2("Acte II")],
+              [13165053, louandre2("Acte III")],
+              [13165056, louandre2("Acte IV")],
+              [13165059, louandre2("Acte V")],
+            ],
+            nameStop: true,
+            sha256: "faefa375fff888a3831ba479af29c91342675948f5e7137a9b2d64a1c7fd95a6",
+          },
+        ],
+        // Louandre's notes at the foot of these pages, which ocr.py ran into the text (the Mauvilain note and the
+        // actors of the troupe on p. 383, "Sous chape ou sous cape" on p. 385, the Lettre sur l'Imposteur on p. 391…).
+        leaks: [383, 385, 391, 394, 398, 407, 408, 418, 421, 432, 437, 444, 445, 447, 454, 457, 460],
+        // The end of a note's attribution, which Surya read between two lines of verse on p. 448.
+        fragments: [{ page: 448, text: "\n\n(Aimé Martin.)" }],
+      },
+    ],
+  },
+  {
+    id: "le-misanthrope",
+    zip: "louandre-1910-ocr.zip",
+    notes: LOUANDRE_NOTES,
+    sources: [
+      {
+        job: "le-misanthrope",
+        witnesses: [
+          LOUANDRE_2,
+          louandreTranscription(
+            "Le Misanthrope",
+            [
+              [12339620, "Acte I"],
+              [12825507, "Acte II"],
+              [12339624, "Acte III"],
+              [12339626, "Acte IV"],
+              [12339628, "Acte V"],
+            ],
+            "905923fb64c9d1a605cfbeb8ebe8e3ccabe5b10fc164af3e98e9f71ca7e028b3",
+          ),
+        ],
+        // The end of the Notice and the actors of the troupe under the cast on p. 180, the notes on the sonnet and on
+        // the song "Si le roi m'avoit donné"…
+        leaks: [180, 182, 194, 195, 198, 201, 202, 206, 210, 224, 231, 232],
+      },
+    ],
+  },
+  {
+    id: "le-bourgeois-gentilhomme",
+    zip: "louandre-1910-ocr.zip",
+    notes: LOUANDRE_NOTES,
+    sources: [
+      {
+        job: "le-bourgeois-gentilhomme",
+        witnesses: [
+          LOUANDRE_3,
+          louandreTranscription(
+            "Le Bourgeois gentilhomme",
+            [
+              [12341744, "Acte I"],
+              [12341745, "Acte II"],
+              [12341748, "Acte III"],
+              [12341752, "Acte IV"],
+              [12341753, "Acte V"],
+            ],
+            "5ce22a5a40d337b2779636cdb3b3964476b8198cb121f05f96b843807af422ed",
+          ),
+        ],
+        leaks: [247, 255, 257, 258, 263, 264, 270, 284, 286, 288, 304, 309, 316, 317, 319, 334, 336],
+      },
+    ],
+  },
+  {
+    id: "les-fourberies-de-scapin",
+    zip: "louandre-1910-ocr.zip",
+    notes: LOUANDRE_NOTES,
+    sources: [
+      {
+        job: "les-fourberies-de-scapin",
+        witnesses: [
+          LOUANDRE_3,
+          louandreTranscription(
+            "Les Fourberies de Scapin",
+            [
+              [13627199, "Acte I"],
+              [13627201, "Acte II"],
+              [13627203, "Acte III"],
+            ],
+            "7be469a4331b49a3c89e3f45827b60b627d0b45c5ba41ed793ecc090d657ae4e",
+          ),
+        ],
+        leaks: [427, 455, 459, 461, 465, 469, 475, 486],
+      },
+    ],
+  },
+  {
+    id: "les-femmes-savantes",
+    zip: "louandre-1910-ocr.zip",
+    notes: LOUANDRE_NOTES,
+    sources: [
+      {
+        job: "les-femmes-savantes",
+        witnesses: [
+          LOUANDRE_3,
+          louandreTranscription(
+            "Les Femmes savantes",
+            [
+              [15110935, "Personnages"],
+              [15110925, "Acte I"],
+              [15110927, "Acte II"],
+              [15110929, "Acte III"],
+              [15110931, "Acte IV"],
+              [15110933, "Acte V"],
+            ],
+            "28fb11d621501c02aedba8f1c7faad48d47ecfbf62452110160a4074ed1ffae2",
+          ),
+        ],
+        leaks: [515, 518, 526, 527, 531, 532, 536, 539, 548, 560, 561, 570, 575, 585, 586],
+      },
+    ],
+  },
+  {
+    id: "le-jeu-de-l-amour-et-du-hasard",
+    zip: "nelson-1915-ocr.zip",
+    // The edition's one note, unsigned (p. 385, on Dorante's kick at his valet), which ocr.py set apart.
+    notes: [{ by: "the Nelson edition", published: 1915 }],
+    sources: [
+      {
+        job: "le-jeu-de-l-amour-et-du-hasard",
+        witnesses: [
+          {
+            name: "archive",
+            kind: "ocr",
+            printing: "same",
+            djvu: "fr-plays/thtreparmari01mariuoft_djvu.txt",
+            sha256: "e0f06c480c2beb79fa076db1928856aedaf37634289f09399fad259c4a2d0203",
+          },
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "same",
+            wikisource: [
+              [11826311, "Le Jeu de l’amour et du hasard/Acte I"],
+              [9084292, "Le Jeu de l’amour et du hasard/Acte II"],
+              [11510346, "Le Jeu de l’amour et du hasard/Acte III"],
+            ],
+            nameStop: true,
+            sha256: "d34d2de10b545fe0a0653ebac71929a3fd5a320f37a336e32c30d2dd513ce34c",
+          },
+        ],
+        // No notes: what the rule cuts from these pages is the pencil marks of the scanned copy's reader.
+        leaks: [355, 363, 370, 374, 377, 394, 395],
+      },
+    ],
+  },
+  {
+    id: "le-barbier-de-seville",
+    zip: "heylli-1869-ocr.zip",
+    // The editors' notes and variants, beside Beaumarchais' own two. Fernand de Marescot's years are the BnF's
+    // (data.bnf.fr, ark:/12148/cb12683881w: 1844?–1880).
+    notes: [
+      { by: "Georges d'Heylli", died: 1902 },
+      { by: "Fernand de Marescot", died: 1880 },
+    ],
+    sources: [
+      {
+        job: "le-barbier-de-seville",
+        witnesses: [
+          {
+            name: "archive",
+            kind: "ocr",
+            printing: "same",
+            djvu: "fr-plays/thtrecompletdeb01beaugoog_djvu.txt",
+            sha256: "619e312aa64f8aeeb79754e26205049aa0942f9f30e79089d97c6caf4efecf83",
+          },
+          // Project Gutenberg's ebook #36826, a transcription of this reprint.
+          {
+            name: "gutenberg",
+            kind: "transcription",
+            printing: "same",
+            gutenberg: "pg36826-images.html",
+            sha256: "8aa60014e609ba59b6c3a009d214d278894a9787a74baf065c8095eeea6fd298",
+          },
+        ],
+        leaks: [
+          91, 92, 100, 101, 112, 117, 118, 120, 124, 126, 130, 133, 134, 136, 140, 144, 157, 161, 176, 177, 179, 180, 181, 189, 197, 198, 201, 204, 206, 218,
+          235, 242, 248, 249, 252, 253,
+        ],
+      },
+    ],
+  },
+  {
+    id: "les-malheurs-de-sophie",
+    zip: "hachette-1929-ocr.zip",
+    // Its one note (p. 173) is the author's own.
+    notes: [],
+    sources: [
+      {
+        job: "les-malheurs-de-sophie",
+        witnesses: [
+          {
+            name: "archive",
+            kind: "ocr",
+            printing: "same",
+            djvu: "fr-kids/lesmalheursdesop00comt_djvu.txt",
+            sha256: "bb33d9cbc6d1fa6d62ec01b6992d4e2436fe16e1fd3e81b8e26d8dd54978a99d",
+          },
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "same",
+            wikisource: [
+              [16061585, "Les Malheurs de Sophie"],
+              ...[
+                2074745, 2074779, 2074829, 2074879, 2074903, 2074919, 2074934, 2074943, 2074957, 2074973, 2075001, 2075020, 2075046, 2075056, 2075072, 2075101,
+                2075299, 2075315, 2075488, 2075521, 2075538, 2075553,
+              ].map((revid, i) => [revid, `Les Malheurs de Sophie/${i + 1}`]),
+            ],
+            sha256: "8e6d9c506db517fb18ed896ad25c03cfcbe0a795f335cad7a250b13f9d6bf892",
+          },
+        ],
+        // The line at the foot of p. 165 ("DE SÉGUR. — Les Malheurs de Sophie."), and Ségur's own note on p. 173.
+        leaks: [165, 173],
+      },
+    ],
+  },
+];
+
+/** A French witness's text, checked against its pin: { text, sha256 } (sha256 of the file, or of the text made). */
+async function frenchWitness(witness) {
+  if (witness.djvu) {
+    const bytes = readFileSync(resolve(ROOT, ".cache/ocr/dl", witness.djvu));
+    return { text: djvuWitness(bytes.toString("utf8")), sha256: createHash("sha256").update(bytes).digest("hex") };
+  }
+  if (witness.gutenberg) {
+    const bytes = readFileSync(resolve(ROOT, ".cache/web/fr/gutenberg", witness.gutenberg));
+    return { text: gutenbergWitness(bytes.toString("utf8")), sha256: createHash("sha256").update(bytes).digest("hex") };
+  }
+  const text = await wikisourceWitness(witness.wikisource, { nameStop: witness.nameStop });
+  return { text, sha256: createHash("sha256").update(text, "utf8").digest("hex") };
+}
+
+/**
+ * The last year a note-writer's notes are protected in France (Code de la propriété intellectuelle): the year they
+ * died and the 70 after it (L. 123-1), 30 more for one "mort pour la France" (`diedForFrance`, L. 123-10); for notes
+ * nobody signed, the year they were printed and the 70 after it (L. 123-3). The wartime extensions (L. 123-8 and
+ * L. 123-9) are not added: they lengthened the term of 50 years, which the term of 70 now outlasts (Cour de
+ * cassation, 1re civ., 27 February 2007).
+ */
+export function frenchProtectedUntil({ died, published, diedForFrance = false }) {
+  if (died != null) return died + 70 + (diedForFrance ? 30 : 0);
+  if (published != null) return published + 70;
+  throw new Error("frenchProtectedUntil: a note-writer needs the year they died or the year the notes were printed");
+}
+
+/**
+ * Why a French work is not to be vendored in `year`, or null: held back, the notes its print sets not named or still
+ * protected in France (a scrap of a note the cut does not find stays in the ZIP), a witness not pinned, or notes not
+ * cut as named.
+ */
+export function frenchVendorRefusal(work, found, year = new Date().getFullYear()) {
+  if (work.hold) return work.hold;
+  if (!Array.isArray(work.notes)) return "the notes its print sets are not named (notes in FRENCH_WORKS)";
+  const protectedNotes = work.notes.filter((note) => frenchProtectedUntil(note) >= year);
+  if (protectedNotes.length) {
+    const whose = protectedNotes.map((note) => `${note.by}'s until the end of ${frenchProtectedUntil(note)}`).join(", ");
+    return `its notes are protected in France (${whose}), and the cut may have left some in the text`;
+  }
+  for (const source of work.sources) {
+    const unpinned = source.witnesses.filter((w) => !w.sha256).map((w) => w.name);
+    if (unpinned.length) return `${source.job}: witness ${unpinned.join(", ")} not pinned`;
+    if (!source.witnesses.some((w) => w.kind === "transcription" && w.printing === "same") && work.notes.length)
+      return `${source.job}: no transcription of the same printing to find the notes run into the text by`;
+    const pages = (found.get(source.job) ?? []).map((l) => l.page);
+    const named = source.leaks ?? [];
+    if (JSON.stringify(pages) !== JSON.stringify(named))
+      return `${source.job}: notes run into the text on pages ${pages.join(", ") || "none"}, leaks names ${named.join(", ") || "none"}`;
+  }
+  return null;
+}
+
+const REVIEW_FIELDS = ["page", "label", "offset", "kind", "surya", "why", "snippet"];
+const FRENCH_LOG_FIELDS = ["page", "label", "offset", "surya_offset", "kind", "surya", "after", "verdict", "why"];
+
+/** Corrects the French works named (all if `only` is not given), and with `vendor` writes their ZIPs. */
+async function mainFrench({ only, vendor, summary }) {
+  const works = FRENCH_WORKS.filter((w) => !only || only.includes(w.id));
+  if (!works.length) return;
+  const corpus = frenchCorpusCounts();
+  console.log(`corpus: ${corpus.ids.length} French books at ${FRENCH_CORPUS_COMMIT.slice(0, 7)}, ${corpus.counts.size} distinct words`);
+  const queue = JSON.parse(readFileSync(resolve(ROOT, "scripts/ocr/queue.json"), "utf8")).jobs;
+  for (const workEntry of works) {
+    const sources = [];
+    for (const source of workEntry.sources) {
+      const job = queue.find((j) => j.id === source.job);
+      if (!job) throw new Error(`${workEntry.id}: no job ${source.job} in queue.json`);
+      const name = basename(job.source).replace(/\.[^.]+$/, "");
+      const dir = resolve(ROOT, job.out, name);
+      const witnesses = [];
+      for (const witness of source.witnesses) {
+        const read = await frenchWitness(witness);
+        if (witness.sha256 && read.sha256 !== witness.sha256)
+          throw new Error(`${source.job}: witness ${witness.name} has SHA-256 ${read.sha256}, expected ${witness.sha256}`);
+        if (!witness.sha256) console.log(`  ${source.job}: witness ${witness.name} is not pinned; SHA-256 ${read.sha256}`);
+        witnesses.push({ ...witness, text: read.text });
+      }
+      // The notes ocr.py ran into the text are cut before anything is lined up, so that the words around them line up.
+      const text = readFileSync(resolve(dir, "text.txt"), "utf8");
+      const pages = JSON.parse(readFileSync(resolve(dir, "pages.json"), "utf8")).pages;
+      const a = words(text);
+      const units16 = codeUnitOffsets(text);
+      const spans = pages.filter((p) => p.start != null).map((p) => ({ page: p.page, start: units16[p.start], end: units16[p.end] }));
+      const transcription = witnesses.find((w) => w.kind === "transcription" && w.printing === "same");
+      const tb = transcription ? words(transcription.text) : null;
+      const leaks = transcription ? leakedNotes(text, spans, a, { text: transcription.text, b: tb, ...pairWords(a, tb, transcription.text) }) : [];
+      const cut = cutNotes(text, pages, [...leaks, ...noteFragments(text, spans, source.fragments)]);
+      sources.push({ ...source, name, witnesses, found: leaks, text: cut.text, pages: cut.pages, cut: cut.cut });
+    }
+    const work = countWords(sources.map((s) => s.text));
+    const agreed = { letters: new Map(), exact: new Map() };
+    for (const source of sources) source.units = frenchUnits(source.text, source.witnesses, agreed);
+    const departures = countDepartures(sources);
+    const folder = resolve(CORRECTED, workEntry.id);
+    mkdirSync(folder, { recursive: true });
+    const entries = [];
+    const found = new Map();
+    summary[workEntry.id] = {};
+    for (const source of sources) {
+      found.set(source.job, source.found);
+      const result = correctFrench(source.text, source.pages, source.units, source.witnesses, { departures, work, agreed, corpus: corpus.counts });
+      const index = JSON.stringify({ source: source.job, pages: result.index }) + "\n";
+      const names = source.witnesses.map((w) => w.name);
+      writeFileSync(resolve(folder, `${source.job}.txt`), result.text);
+      writeFileSync(resolve(folder, `${source.job}.pages.json`), index);
+      const logFields = [...FRENCH_LOG_FIELDS, ...names, ...COUNT_FIELDS];
+      const reviewFields = [...REVIEW_FIELDS.slice(0, 5), ...names, ...REVIEW_FIELDS.slice(5)];
+      writeFileSync(resolve(folder, `${source.job}.corrections.tsv`), table(result.rows.filter((r) => r.verdict === "taken"), logFields));
+      writeFileSync(resolve(folder, `${source.job}.disagreements.tsv`), table(result.rows, logFields));
+      writeFileSync(resolve(folder, `${source.job}.review.tsv`), table(result.rows.filter((r) => r.verdict === "read"), reviewFields));
+      writeFileSync(resolve(folder, `${source.job}.notes.tsv`), table(source.cut, ["page", "offset", "text"]));
+      entries.push([`${source.job}.txt`, Buffer.from(result.text, "utf8")], [`${source.job}.pages.json`, Buffer.from(index, "utf8")]);
+      const tally = (verdict) => result.rows.filter((r) => r.verdict === verdict).length;
+      const counts = {
+        words: result.words,
+        disagreements: result.rows.length,
+        taken: tally("taken"),
+        kept: tally("kept"),
+        calls: tally("call"),
+        read: tally("read"),
+        leaks: source.found.map((l) => l.page),
+      };
+      summary[workEntry.id][source.job] = counts;
+      console.log(
+        `${workEntry.id} ${source.job}: ${counts.words} words, ${counts.disagreements} disagreements, ${counts.taken} taken, ${counts.kept} kept, ` +
+          `${counts.calls} note calls, ${counts.read} to read; notes cut on pages ${counts.leaks.join(", ") || "none"}`,
+      );
+    }
+    const refusal = vendor ? frenchVendorRefusal(workEntry, found) : null;
+    if (refusal) {
+      console.log(`  not vendored: ${refusal}`);
+      if (only) process.exitCode = 1;
+    } else if (vendor) {
+      const bytes = zipBytes(entries);
+      const file = resolve(ROOT, "scripts/sources", workEntry.id, workEntry.zip);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, bytes);
+      console.log(`  ${file}: ${bytes.length} bytes, SHA-256 ${createHash("sha256").update(bytes).digest("hex")}`);
+    }
+  }
+}
+
+async function main() {
   const args = process.argv.slice(2);
   const only = args.find((a) => a.startsWith("--only="))?.slice(7).split(",");
   const vendor = args.includes("--vendor");
-  const unknown = only?.filter((id) => !WORKS.some((w) => w.id === id));
+  const unknown = only?.filter((id) => ![...WORKS, ...FRENCH_WORKS].some((w) => w.id === id));
   if (unknown?.length) throw new Error(`--only: no work ${unknown.join(", ")}`);
-  const corpus = corpusCounts();
-  console.log(`corpus: ${corpus.ids.length} Spanish books at ${CORPUS_COMMIT.slice(0, 7)}, ${corpus.counts.size} distinct words`);
   const summaryFile = resolve(CORRECTED, "summary.json");
   const summary = existsSync(summaryFile) ? JSON.parse(readFileSync(summaryFile, "utf8")) : {};
+  if (WORKS.some((w) => !only || only.includes(w.id))) mainSpanish({ only, vendor, summary });
+  await mainFrench({ only, vendor, summary });
+  writeFileSync(summaryFile, JSON.stringify(summary, null, 2) + "\n");
+}
+
+/** Corrects the Spanish works named (all if `only` is not given), and with `vendor` writes their ZIPs. */
+function mainSpanish({ only, vendor, summary }) {
+  const corpus = corpusCounts();
+  console.log(`corpus: ${corpus.ids.length} Spanish books at ${CORPUS_COMMIT.slice(0, 7)}, ${corpus.counts.size} distinct words`);
   for (const workEntry of WORKS) {
     if (only && !only.includes(workEntry.id)) continue;
     const sources = workEntry.sources().map((source) => {
@@ -912,7 +2162,6 @@ function main() {
       console.log(`  ${file}: ${bytes.length} bytes, SHA-256 ${createHash("sha256").update(bytes).digest("hex")}`);
     }
   }
-  writeFileSync(summaryFile, JSON.stringify(summary, null, 2) + "\n");
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

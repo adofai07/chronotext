@@ -1273,10 +1273,17 @@ description and section labels are French. A module's `units` helpers are bound 
     `preparedPage`, `readPlay`, `playUnits`: Andromaque, Britannicus, Bérénice); `le-cid.mjs` for Marty-Laveaux's
     Corneille, from Gutenberg's HTML read against its plain text (`loadVolume`, `readPlay`, `checkPlain`,
     `corneilleUnits`, `corneilleBook`: Horace, Cinna, L'Illusion comique); `on-ne-badine-pas-avec-l-amour.mjs`
-    (`sceneUnits`, `ROMAN`: L'Île des esclaves); and, used by no other work yet, `le-malade-imaginaire.mjs` for
-    Louandre's Molière on fr.wikisource (`markedPage`, `pageItems`, `playScenes`, `louandrePages`, `scenesDigest`,
-    `playUnits`) and `cyrano-de-bergerac.mjs` for a fr.wikisource play set with the {{Personnage}} and {{didascalie}}
-    templates (`preparedPage`, `readWsPlay`, `playPages`, `pinnedPages`, `proseUnits`, `sceneUnits`). For the law:
+    (`sceneUnits`, `ROMAN`: L'Île des esclaves); `le-malade-imaginaire.mjs` for Louandre's Molière on fr.wikisource
+    (`markedPage`, `pageItems`, `playScenes`, `louandrePages`, `scenesDigest`, `playUnits`, `ACTS`, `ROMAN`, the last
+    three used by the plays of the same edition read from its scans); `cyrano-de-bergerac.mjs` for a fr.wikisource play
+    set with the {{Personnage}} and {{didascalie}} templates (`preparedPage`, `readWsPlay`, `playPages`, `pinnedPages`,
+    `proseUnits`, `sceneUnits`). For plays read from scans with scripts/ocr: `le-tartuffe.mjs` for tome II of
+    Louandre's Molière (`applyErrata`, `restoreLines`, `readLouandre`, `louandreUnits`: Le Misanthrope);
+    `le-bourgeois-gentilhomme.mjs` for tome III (`applyErrata`, `printedLine`, `verseLines`, `louandreScenes`,
+    `louandreUnits`: Les Fourberies de Scapin, Les Femmes savantes), whose `louandreUnits` takes the scenes alone where
+    le-tartuffe.mjs's takes `{ front, scenes }`, so a play imports the reader of its own tome; and
+    `le-jeu-de-l-amour-et-du-hasard.mjs` (`pageErrata`, `playParagraphs`, `ocrScenes`, `ocrPlayUnits`, `ROMAN`: Le
+    Barbier de Séville). For the law:
     `code-penal.mjs` for the LEGI codes (`readCode`, `codeSections`, `codeSentences`, `codeUnits`, `uniqueUnits`,
     `codeBook`, `PASSAGE_END`, the corpus tests' rule that a passage may end on an item of a list, `LEGI_CREDIT`: the
     Code de procédure pénale, the Code de procédure civile, the Code du travail, the Constitution de 1958, and the

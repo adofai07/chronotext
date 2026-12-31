@@ -341,9 +341,11 @@ const SHORT_WORKS = new Set([
 ]);
 /**
  * The works whose text may hold errors, by the reason their card's warning sign gives (`caution`, which the build
- * takes from each work module, or from BUILT_IN_WORKS): the four Spanish works read from scans by OCR; the Ley de
- * Enjuiciamiento Criminal, whose Exposición de motivos was read so from the Gaceta; the Supreme Court opinions, whose
- * text the Caselaw Access Project made by OCR and did not proofread, the two Japanese works built from the Diet's
+ * takes from each work module, or from BUILT_IN_WORKS): the four Spanish works and the eight French ones read from
+ * scans by OCR (five plays of Molière's in Louandre's edition, Le Jeu de l'amour et du hasard, Le Barbier de Séville
+ * and Les Malheurs de Sophie, each read on the page images wherever the other readings of its printing disagree); the
+ * Ley de Enjuiciamiento Criminal, whose Exposición de motivos was read so from the Gaceta; the Supreme Court opinions,
+ * whose text the Caselaw Access Project made by OCR and did not proofread, the two Japanese works built from the Diet's
  * record, which NDL machine-read from page images for the sessions up to 1998, and the Bundestag's Plenarprotokolle,
  * which the Bundestag read so from its printed reports in 2011–12; and the seven Spanish transcriptions and the French
  * Jean-Christophe, Le Grand Meaulnes, Le Fantôme de l'Opéra and L'Île des esclaves, which were never proofread
@@ -352,6 +354,9 @@ const SHORT_WORKS = new Set([
  */
 const CAUTIONS: Record<string, CautionReason> = {
   "el-sombrero-de-tres-picos": "ocr", "cartas-de-relacion": "ocr", "libro-de-la-vida": "ocr", "leyendas-becquer": "ocr",
+  "le-tartuffe": "ocr", "le-misanthrope": "ocr", "le-bourgeois-gentilhomme": "ocr", "les-fourberies-de-scapin": "ocr",
+  "les-femmes-savantes": "ocr", "le-jeu-de-l-amour-et-du-hasard": "ocr", "le-barbier-de-seville": "ocr",
+  "les-malheurs-de-sophie": "ocr",
   "ley-de-enjuiciamiento-criminal": "ocr-part",
   "supreme-court": "machine-read", "anpo-1960": "machine-read", "shisei-hoshin-enzetsu": "machine-read",
   "plenarprotokolle-des-deutschen-bundestages": "machine-read",
@@ -1089,13 +1094,15 @@ describe("French works", () => {
       "l-ile-mysterieuse", "l-illusion-comique", "l-immoraliste", "l-ingenu", "la-bete-humaine", "la-chanson-de-roland",
       "la-chartreuse-de-parme", "la-cousine-bette", "la-debacle", "la-guerre-des-boutons", "la-maison-tellier",
       "la-peau-de-chagrin", "la-petite-fadette", "la-porte-etroite", "la-princesse-de-cleves", "la-reine-margot",
-      "la-religieuse", "la-symphonie-pastorale", "la-tulipe-noire", "la-verite-en-marche", "le-ble-en-herbe",
-      "le-capitaine-fracasse", "le-cid", "le-colonel-chabert", "le-comte-de-monte-cristo", "le-cousin-pons",
-      "le-dernier-jour-d-un-condamne", "le-fantome-de-l-opera", "le-grand-meaulnes", "le-horla", "le-malade-imaginaire",
+      "la-religieuse", "la-symphonie-pastorale", "la-tulipe-noire", "la-verite-en-marche", "le-barbier-de-seville",
+      "le-ble-en-herbe", "le-bourgeois-gentilhomme", "le-capitaine-fracasse", "le-cid", "le-colonel-chabert",
+      "le-comte-de-monte-cristo", "le-cousin-pons", "le-dernier-jour-d-un-condamne", "le-fantome-de-l-opera",
+      "le-grand-meaulnes", "le-horla", "le-jeu-de-l-amour-et-du-hasard", "le-malade-imaginaire", "le-misanthrope",
       "le-mystere-de-la-chambre-jaune", "le-pere-goriot", "le-roman-de-renart", "le-roman-de-tristan-et-iseut",
-      "le-spleen-de-paris", "le-tour-du-monde-en-quatre-vingts-jours", "le-ventre-de-paris", "le-vicomte-de-bragelonne",
-      "les-chants-de-maldoror", "les-confessions", "les-dieux-ont-soif", "les-faux-monnayeurs", "les-fleurs-du-mal",
-      "les-miserables-fr", "les-reveries-du-promeneur-solitaire", "les-travailleurs-de-la-mer",
+      "le-spleen-de-paris", "le-tartuffe", "le-tour-du-monde-en-quatre-vingts-jours", "le-ventre-de-paris",
+      "le-vicomte-de-bragelonne", "les-chants-de-maldoror", "les-confessions", "les-dieux-ont-soif",
+      "les-faux-monnayeurs", "les-femmes-savantes", "les-fleurs-du-mal", "les-fourberies-de-scapin",
+      "les-malheurs-de-sophie", "les-miserables-fr", "les-reveries-du-promeneur-solitaire", "les-travailleurs-de-la-mer",
       "les-trois-mousquetaires", "lettres-de-mon-moulin", "lettres-persanes", "lorenzaccio", "madame-bovary",
       "mademoiselle-de-maupin", "manon-lescaut", "memoires-d-outre-tombe", "michel-strogoff", "micromegas", "nana",
       "notre-dame-de-paris", "on-ne-badine-pas-avec-l-amour", "phedre", "pierre-et-jean", "poil-de-carotte", "ruy-blas",
@@ -1131,12 +1138,17 @@ describe("French works", () => {
     // Illuminations, the Chants de Maldoror) and the epics (La Chanson de Roland, Le Roman de Renart).
     expect(filterCatalog(FRENCH, "plays-epics").map((w) => w.id).sort()).toEqual([
       "andromaque", "berenice", "britannicus", "cinna", "cyrano-de-bergerac", "horace", "illuminations",
-      "l-ecole-des-femmes", "l-ile-des-esclaves", "l-illusion-comique", "la-chanson-de-roland", "le-cid",
-      "le-malade-imaginaire", "le-roman-de-renart", "le-spleen-de-paris", "les-chants-de-maldoror", "les-fleurs-du-mal",
-      "lorenzaccio", "on-ne-badine-pas-avec-l-amour", "phedre", "ruy-blas", "ubu-roi", "une-saison-en-enfer",
+      "l-ecole-des-femmes", "l-ile-des-esclaves", "l-illusion-comique", "la-chanson-de-roland", "le-barbier-de-seville",
+      "le-bourgeois-gentilhomme", "le-cid", "le-jeu-de-l-amour-et-du-hasard", "le-malade-imaginaire", "le-misanthrope",
+      "le-roman-de-renart", "le-spleen-de-paris", "le-tartuffe", "les-chants-de-maldoror", "les-femmes-savantes",
+      "les-fleurs-du-mal", "les-fourberies-de-scapin", "lorenzaccio", "on-ne-badine-pas-avec-l-amour", "phedre",
+      "ruy-blas", "ubu-roi", "une-saison-en-enfer",
     ]);
-    // The fables, and the novels written for children (Sans famille), as Heidi sits with the German ones.
-    expect(filterCatalog(FRENCH, "fairy-tales-kids").map((w) => w.id).sort()).toEqual(["fables-la-fontaine", "sans-famille"]);
+    // The fables, and the novels written for children (Sans famille, Les Malheurs de Sophie), as Heidi sits with the
+    // German ones.
+    expect(filterCatalog(FRENCH, "fairy-tales-kids").map((w) => w.id).sort()).toEqual([
+      "fables-la-fontaine", "les-malheurs-de-sophie", "sans-famille",
+    ]);
     expect(filterCatalog(FRENCH, "memoirs-letters").map((w) => w.id).sort()).toEqual([
       "essais-montaigne", "histoire-de-ma-vie", "journal-de-delacroix", "journal-des-goncourt", "les-confessions",
       "les-reveries-du-promeneur-solitaire", "memoires-d-outre-tombe",
@@ -1809,6 +1821,10 @@ describe("no cut-off sentences across the catalog", () => {
       "les-confessions": 0.004,
       "mademoiselle-de-maupin": 0.016,
       "sans-famille": 0.006,
+      // Molière's Préface to Le Tartuffe and his first Placet to the king plead in periods that run on through
+      // semicolons, each cut once at a clause ("que c'est un lieu qui fut donné…", "et comme l'hypocrisie, sans
+      // doute…"): 2 of Le Tartuffe's 471 (0.42%).
+      "le-tartuffe": 0.005,
       // The codes' clauses after a cut at a comma, a semicolon or a colon (CUT_LIMIT in their modules): 94 of the Code
       // pénal's 2,365 (3.97%), 138 of the Code de procédure pénale's 5,893 (2.34%), 110 of the Code du travail's 7,596
       // (1.45%); and the court decisions', whose considérants and attendus are each one sentence of clauses after

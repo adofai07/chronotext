@@ -287,9 +287,9 @@ The queue holds 91 jobs and 27,625 pages. At 4 to 9 s a page, and 11 to 14 s for
 lacked (PDF pp. 430–431 of the complete copy) at 6.6 s.
 
 The pilots (Flaubert's Correspondance, Mommsen, Saint-Simon, the Cahiers de doléances) read about a tenth of a work
-too large to read whole before it is known whether its print can be read well enough. The jobs only read: the
-readings still have to be corrected (correct.mjs knows the Spanish works only) and measured against the scans before
-any of them is vendored.
+too large to read whole before it is known whether its print can be read well enough. The jobs only read: a reading
+is vendored only once it is corrected ([Correcting and vendoring](#correcting-and-vendoring)) and measured against the
+scans.
 
 ### Not in the queue
 
@@ -319,6 +319,9 @@ until the check found pages missing in both (above). Die Welt als Wille und Vors
 (Georg Müller, 1912–13), whose first volume prints the text of 1819 and lists every change of 1859.
 
 ## Correcting and vendoring
+
+What follows, to [French](#french), is how the Spanish works are corrected; the French works, which have more than
+one witness of their printing, are corrected otherwise (below).
 
 `correct.mjs` compares each text Surya read with another engine's OCR of the same scan and takes the other reading's
 word only where the work itself shows it is right. Its header comment states the rule in full; in short, the two
@@ -459,3 +462,166 @@ which rule a work out:
   the scan cuts them at the gutter; in the 1931 Gaceta's three columns some lines and words land in the wrong column.
 - Pictographs Surya put for marks it could not read (braces, decorated initials): U+1F000 and above, and the first
   letter of a chapter set as a drop capital is missing in the Comentarios ("ABIENDO" for "HABIENDO").
+
+### French
+
+The French jobs of the queue are corrected against every witness of the printing Surya read, which queue.json names in
+each job's `witness`, and French marks (é è ê à ù ç ë ï œ æ) are letters like any other. `FRENCH_WORKS` names each
+work's jobs, in reading order, and each job's witnesses, every one pinned by SHA-256:
+
+| Witness      | `kind`          | What it is                                                                                         |
+| ------------ | --------------- | -------------------------------------------------------------------------------------------------- |
+| `archive`    | `ocr`           | archive.org's OCR of the same scan (`.cache/ocr/dl/<group>/<id>_djvu.txt`, pinned as a file), its running heads ("574 LE TARTUFFE.") taken out |
+| `wikisource` | `transcription` | the fr.wikisource transcription of the same printing that was left out, its pages as MediaWiki renders them (`.cache/web/fr/ws/parse-<revid>.json`), pinned by the SHA-256 of the witness text made of them: its marked corrections ({{corr}}) set back to the print's reading, what it hides cut, its headings counted as no reading, and with `nameStop` a stop after each speaker's name, as the print sets one |
+| `gutenberg`  | `transcription` | a Project Gutenberg HTML ebook transcribing the same printing (`.cache/web/fr/gutenberg/pg<n>-images.html`, pinned as a file), read between its start and end markers without its notes and their calls (`gutenbergWitness`): Le Barbier de Séville's |
+
+A text of another printing (`printing: "other"`) has no vote. A rendered page carries the scan pages it transcludes as
+they stood when it was fetched, so a cache fetched again may give another witness text, which fails the run on its pin
+instead of changing the correction.
+
+    node scripts/ocr/correct.mjs --only=le-tartuffe [--vendor]
+
+For each job, in this order:
+
+1. The notes ocr.py ran into the text are cut. Louandre's Molière sets its notes at the foot of the page, and ocr.py
+   set apart those of 33 of the 89 pages of Le Tartuffe but ran those of 17 into the text, among them the Mauvilain note
+   and the list of Molière's actors under the cast (p. 383). `leakedNotes` finds them by the transcription, which sets
+   its notes apart: the words that end a page after the last run of three it has, six or more, of which it has at most
+   a fifth; a heading at a page's foot, which it sets its own way, is never one. A fragment of a note elsewhere is cut
+   where the work names it (`fragments`: "(Aimé Martin.)" between two lines of verse on p. 448). The work names the
+   pages notes are cut from (`leaks`), and `--vendor` refuses it where the notes found are not those, and a work with
+   notes and no transcription of its printing to find them by. Everything cut is in `<job>.notes.tsv`.
+2. What remains is lined up with every witness, word by word, without marks or case (`frenchUnits`). Where every
+   reading agrees, Surya's stands. A disagreement is a word, the marks between two words (compared without spaces:
+   French spacing is set by the work module), or a span where a reading splits, joins, adds or leaves out words; a
+   span only archive.org's OCR garbles ("DOP.INE") while the transcription reads it word for word is compared word by
+   word without it.
+3. The witnesses of the printing settle it (`settle`):
+   - Surya's reading stands where the transcription reads it so (archive.org's OCR misread it), or where it departs
+     from it as it does SYSTEMATIC (5) times or more across the work where archive.org's OCR reads as Surya does, and no
+     other witness reads as it does: Louandre's "étoit", "ame" and capital "A" are its "était", "âme" and "À" (162, 32
+     and 50 times in Le Tartuffe), and it leaves out commas both OCR readings have (44 times; eight read on the scans
+     all had the comma). An OCR reading that differs from Surya's in its marks alone is still read on the page there
+     ("connoit" where Surya reads "connoît" and the transcription "connaît").
+   - The majority's reading (more than half of the witnesses that read the place) is taken where it differs from
+     Surya's by known OCR confusions (`FRENCH_CONFUSIONS`: the Spanish ones and o/q, O/Q, i/j, l/j, I/J, b/h, B/R, E/F,
+     t/l, f/t, e/o, as in "Oue", "i'ai", "DOBINE", "FLMIRE") and its form is common in the work or the corpus (the
+     French books of public/books at `FRENCH_CORPUS_COMMIT`), Surya's form being borne out by neither where one witness
+     alone reads the place; where it differs by a cedilla or a ligature Surya missed ("facon", "recoivent") and the
+     corpus does not know Surya's form; and between words, where two witnesses read a comma for Surya's stop or a
+     semicolon for its colon (`PUNCTUATION_CONFUSIONS`), or a mark Surya left out (`LOST_MARKS`).
+   - An accent is never taken. The witnesses set modern accents, archive.org's OCR by its dictionary and the
+     transcription by its spelling, and the print sets those of its day and of its type, which Surya reads as they
+     stand: of the 106 accents both witnesses of Le Tartuffe read otherwise than Surya, all read on the scans, the
+     print had Surya's in 70 ("grace", "pere", "apres", "dignites", "precises", "piéges", and a misprint's "l'héure"),
+     the witnesses' in 35 ("blâmer", "obligeât", "assurément", and circumflexes the worn type shows as one stroke, which
+     Surya read as a grave: "honnête", "même", "suprême"), and another in one ("déja" for Surya's "deja"); the 10
+     cedillas of an earlier sample were all the witnesses'.
+   - A note's call the transcription leaves out with its note ("cœur 2.") is left to the work module, which takes the
+     calls out ("call" in the log).
+   - Every other disagreement is to be read on the page image. Where an OCR reading agrees with Surya and the
+     transcription reads otherwise, it is read too: in this print both OCR readings take a comma at a line's end for a
+     stop ("fanfarons de vertu." and "Il est besoin." for "vertu," and "besoin,").
+4. The changes are made, and the page index moved to match.
+
+It writes, for each job, `.cache/ocr/corrected/<work id>/<job>.txt` and `<job>.pages.json` (as for Spanish),
+`<job>.corrections.tsv` (what was taken), `<job>.disagreements.tsv` (every disagreement: page, printed number, offset in
+the vendored text and in Surya's text with the notes cut, kind, Surya's reading, the reading put in, each witness's,
+the verdict, "taken", "kept", "call" or "read", why, and the counts that decided a word), `<job>.review.tsv` (those to
+read: page, printed number, offset, kind, Surya's reading, each witness's, why, and a snippet, the shortest stretch of
+the vendored text around the place that occurs in it once) and `<job>.notes.tsv`. A work module reads the review list
+on the page images and turns what it finds into errata, each written as its snippet and the print's reading. Offsets
+are code points, and tabs, line breaks and backslashes in the TSV files are written `\t`, `\n` and `\\`.
+
+`--vendor` writes the work's ZIP: `<job>.txt` and `<job>.pages.json` for each job, as the Spanish ZIPs hold them, read
+with `ocrSources` (scripts/lib/sources/ocr.mjs). Louandre's notes outside the pages a job reads (the title and the
+Notice before Le Tartuffe, pp. 364–373) are never read, those at the foot of its pages are cut (1. above), and the
+calls are left to the module. A scrap of a note that the cut does not find stays in the ZIP only as
+[Footnotes](#footnotes) allows, for notes in the public domain, and the work module takes it out (the first lines of
+some of the editors' notes and variants in Le Barbier de Séville, below). So each work names whose notes its print
+sets beside the author's own (`notes` in `FRENCH_WORKS`: who, and the year they died, or for notes nobody signed the
+year they were printed), and `--vendor` refuses a work whose notes are still protected in France
+(`frenchProtectedUntil`: to the end of the 70th year after the note-writer's death, 30 more for one "mort pour la
+France", or after the year unsigned notes were printed; Code de la propriété intellectuelle, L. 123-1, L. 123-3 and
+L. 123-10). Louandre died in 1882, d'Heylli in 1902 and Fernand de Marescot in 1880 (the BnF's authority record), and
+the one note of the Nelson Marivaux is unsigned (1915).
+
+| ZIP                                                                  | SHA-256                                                            |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `scripts/sources/le-tartuffe/louandre-1910-ocr.zip`                  | `7ffcf3660c44b1cfc5596bc7670978c8d56b9ea056c03a4ae0bc661bb554b65b` |
+| `scripts/sources/le-misanthrope/louandre-1910-ocr.zip`               | `5b71bbf704027fa1923f8e7505f260678ec1053710786d6de6071158f8ac57e8` |
+| `scripts/sources/le-bourgeois-gentilhomme/louandre-1910-ocr.zip`     | `9c817658e96934b1c7be58ba0c174b5d93242aa955a7cb7a8d7f9be97faa9bda` |
+| `scripts/sources/les-fourberies-de-scapin/louandre-1910-ocr.zip`     | `3de545d94685fbf84d26afecb6e1bcf2e94c29b7a5e120d4585158fdecc08c23` |
+| `scripts/sources/les-femmes-savantes/louandre-1910-ocr.zip`          | `cff05e3becb3de0ee0ec6571e118f31478efb83450b15fe0a228c5defa483395` |
+| `scripts/sources/le-jeu-de-l-amour-et-du-hasard/nelson-1915-ocr.zip` | `5a763c2c3ef5630464572e5e351e9b3b86d6300290b344ba1ec4344b25f2ce3b` |
+| `scripts/sources/le-barbier-de-seville/heylli-1869-ocr.zip`          | `84decaf2864388749cb6493003fa69ba3c2a34bcc5ad618bb7c4a6f261046d4d` |
+| `scripts/sources/les-malheurs-de-sophie/hachette-1929-ocr.zip`       | `aea8e164688676896dff2d89904c4359cc1b3ddad4b24f809b243e7d0c6ac3b3` |
+
+Le Tartuffe (job `le-tartuffe`, tome II of Louandre's Molière, Charpentier 1910, pp. 374–462; witnesses archive.org's
+OCR of the same scan and the transcription's nine pages, the Préface, the three Placets and the five acts): 23,926
+words once 17 notes and a fragment are cut; 2,721 disagreements, of which 442 taken, 1,566 kept, 24 note calls and 689
+to read on the page images (148 marks between words where an OCR reading agrees with Surya and the transcription does
+not, 122 accents, 93 words all three read otherwise, 87 words that differ by no known confusion, the rest spans and
+other marks). Read against the scans on ten half pages drawn at random (pp. 375, 379, 398, 399, 403, 438, 441, 444,
+452, 461; about 1,600 words), the vendored text kept one wrong mark outside the places listed for reading ("connoît"
+for the print's "connoit", where archive.org's OCR garbled the word and the transcription reads "connaît"): about 0.6
+in 1,000 once the listed places are read. (The reading also found "lls" for "Ils" after a note on p. 399, which the
+rules now take, the notes being cut before the readings are lined up.)
+
+Each work module reads every place of its list on the page images and puts in what the print has there; the book it
+builds is then measured as the Spanish ones are, on passages drawn at random and found through the page index, read
+word by word and mark by mark (faults found so are put right, and counted here):
+
+- Le Tartuffe: the 713 places (the 689 and the 24 calls), 404 of them put right. Built book: 5 faults in 1,361 words on
+  ten passages, then none in 1,187 words on eleven more and none in about 640 on four runs more; 5 in about 3,190,
+  about 1.6 in 1,000. Read against the rest of the edition, nine circumflexes the worn type shows as one stroke, which
+  Surya read as a grave ("honnète", "fète", "mème", "suprème"), were found and put right.
+- Le Misanthrope (job `le-misanthrope`, tome II, pp. 180–249; witnesses archive.org's OCR and the transcription's five
+  acts): notes cut from 12 pages; 2,042 disagreements, of which 287 taken, 1,116 kept, 12 note calls and 627 to read,
+  all read, 420 put right. ocr.py found p. 245 illegible and gave no text for it (Célimène's letters, Act V, scene 4):
+  the module puts the page in as read on its image. Built book: 2 faults in about 970 words on ten passages, then none
+  in about 620 on four runs more, about 1.3 in 1,000.
+- Le Bourgeois gentilhomme (job `le-bourgeois-gentilhomme`, tome III, pp. 237–337; witnesses archive.org's OCR of tome
+  III and the transcription's five acts): notes cut from 17 pages; 3,785 disagreements, of which 441 taken, 1,154 kept,
+  18 note calls and 2,172 to read, the 926 of them inside the speeches read (the rest fall in the directions, headings
+  and cast lists, which the book leaves out). ocr.py dropped two lines as repetitions (p. 248 "La, la, la", p. 259
+  "R, R, RA"), which the module puts back. Built book: no fault in 757 words on twenty passages, then 2 in about 590 on
+  four runs more (the print's "collége", twice on p. 270, set as every reading had it, "collège"); 2 in about 1,350,
+  about 1.5 in 1,000.
+- Les Fourberies de Scapin (job `les-fourberies-de-scapin`, tome III, pp. 421–486; the same witnesses, the
+  transcription's three acts): notes cut from 8 pages; 2,014 disagreements, of which 232 taken, 911 kept, 8 note calls
+  and 863 to read, the 681 inside the speeches read. Built book: no fault in 816 words on twenty passages.
+- Les Femmes savantes (job `les-femmes-savantes`, tome III, pp. 515–591; the same witnesses, the transcription's list of
+  characters and five acts): notes cut from 15 pages; 2,476 disagreements, of which 399 taken, 1,100 kept, 20 note calls
+  and 957 to read, the 762 inside the speeches read. Two lines of Trissotin's sonnet that the notes' rule cut with a
+  note on p. 548 are put back by the module. Built book: 3 faults in 1,587 words on forty passages, about 1.9 in 1,000.
+- Le Jeu de l'amour et du hasard (job `le-jeu-de-l-amour-et-du-hasard`, Marivaux's Théâtre, Nelson [1915], tome I,
+  pp. 353–438; witnesses archive.org's OCR and the transcription's three acts): one unsigned note (p. 385), which ocr.py
+  set apart; what the notes' rule cut from 7 pages and the 7 "calls" are the pencil marks of the scanned copy. 618 disagreements, of which 135 taken, 245 kept
+  and 231 to read, all read. ocr.py filed a line of the text as a note ("DORANTE. Vous m'aimez donc ?"), which the module
+  puts back. Built book: no fault in 1,605 words on ten runs of four passages.
+- Le Barbier de Séville (job `le-barbier-de-seville`, the reprint of Ruault's edition of 1775 by G. d'Heylli and F. de
+  Marescot, 1869, pp. 91–254; witnesses archive.org's OCR and Project Gutenberg's ebook #36826, a transcription of this
+  reprint, `pg36826-images.html`, SHA-256 `8aa60014e609ba59b6c3a009d214d278894a9787a74baf065c8095eeea6fd298`, read
+  between its start and end markers without its notes and their calls): notes cut from 36 pages; 1,808 disagreements,
+  of which 37 taken, 1,358 kept, 24 note calls and 389 to read, all read. The ZIP still holds the first line of some of
+  the editors' notes and variants, which the layout pass ran into the text ("1. Variante 4.", "1. Imbroglio."); the
+  module's errata take them out. Built book: no fault in 1,174 words on ten runs of three passages.
+- Les Malheurs de Sophie (job `les-malheurs-de-sophie`, Hachette's Bibliothèque rose illustrée, printed 1929,
+  pp. 11–256; witnesses archive.org's OCR and the transcription's 22 chapters): the line at the foot of p. 165 and
+  the author's own note on p. 173 cut; 1,101 disagreements, of which 117 taken, 613 kept and 371 to read, all read. Built
+  book: 2 faults in 1,923 words on twelve stretches, about 1 in 1,000.
+
+Corrected and not vendored, and not in `FRENCH_WORKS`:
+
+- Dom Juan and L'Avare (Louandre, tomes II and III): their lists (767 and 1,231 places) are not read yet. ocr.py found
+  pp. 24, 28 and 43 of L'Avare illegible, which would have to be read on their images.
+- Le Mariage de Figaro (the same reprint as the Barbier, 1785 text): 3,572 places to read, since its only witness of the
+  printing is archive.org's OCR (Gutenberg's #20577 is of another printing of 1785 and has no vote), and the editors'
+  variant lines run into the text.
+- La Puce à l'oreille and Un fil à la patte (Feydeau, 1910 and 1903): 9 wrong in about 500 words and 5 or more in about
+  420, before their lists (1,628 and 1,184 places) were read.
+- Contes de ma mère l'Oye (Barbin, 1697): about 62 wrong in 1,000 on nine pages once the mechanical places were
+  settled. Surya ran letters of the facing page's margin into the text on 71 pages and lost the openings beside the
+  drop capitals, and the transcription writes the long s in Cendrillon and modernises some pages, so the work would
+  need its 235 pages read whole.
