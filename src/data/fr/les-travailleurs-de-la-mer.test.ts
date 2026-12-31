@@ -144,8 +144,8 @@ describe("Les Travailleurs de la mer (les-travailleurs-de-la-mer)", () => {
     expect(all).toMatch(/Comme une charogne\.(?:\n| )Gniaq' gniaq' gniaq' mon doux Jésus\nQui ait l'odeur bonne\.\nIl est mélancolique/);
     // Rantaine's letter: each paragraph on a line of its own. The print opens each with « again; the quotation runs on,
     // carried on with the guillemet de suite, as French sets it now, and closes after the signature.
-    expect(passageWith("Il lut ceci")).toMatch(/Il lut ceci\u00A0:\n«\u202FEn mer, ce 10 mars\.\u202F»$/);
-    expect(passageWith("RANTAINE.")).toBe("»\u202FVotre autre homme de confiance,\n»\u202FRANTAINE.\u202F»");
+    expect(passageWith("Il lut ceci")).toMatch(/Il lut ceci\u00A0:\n«\u202FEn mer, ce 10 mars\.\n»\u202FMess Lethierry, de Saint-Sampson,/);
+    expect(passageWith("RANTAINE.").endsWith("je vous avertis.\n»\u202FVotre autre homme de confiance,\n»\u202FRANTAINE.\u202F»")).toBe(true);
     expect(passageWith("Deux consultations")).toMatch(/une note ainsi conçue\u00A0: «\u202FDeux consultations\u202F; »\u202F1º Pour M\. le duc, un louis\./);
     expect(texts.filter((text) => /\u202F» «\u202F/.test(text))).toEqual([]);
     expect(passageWith("J'écris à Brême")).toContain("ceci\u00A0:\n«\u202FJ'écris à Brême pour du bois.");

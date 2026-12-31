@@ -86,11 +86,11 @@ describe("Bouvard et Pécuchet (bouvard-et-pecuchet)", () => {
   it("sets the notary's letter, the verse and Mme Dumouchel's salutation on lines of their own", () => {
     expect(passageWith("Me TARDIVEL")).toContain("Bouvard montra les lignes suivantes\u00A0:\nSavigny-en-Septaine, 14 janvier 1839.\nÉTUDE\nDE\nMe TARDIVEL\nNotaire\nMONSIEUR,\nJe vous prie de vous rendre en mon étude");
     expect(passageWith("Agréez, monsieur")).toMatch(/une disposition très importante\.\nAgréez, monsieur, l'assurance de mes respects\.\nTARDIVEL,\nNotaire\.$/);
-    expect(passageWith("je brûle pour Thésée")).toMatch(/^Oui, prince, je languis, je brûle pour Thésée,\nJe l'aime\u202F!\nEt, parlant au profil de Pécuchet/);
+    expect(passageWith("je brûle pour Thésée")).toMatch(/\nOui, prince, je languis, je brûle pour Thésée,\nJe l'aime\u202F!\nEt, parlant au profil de Pécuchet/);
     expect(passageWith("N'est-ce pas qu'il est doux")).toContain("ses dents.\nN'est-ce pas qu'il est doux\nD'aimer, et de savoir qu'on vous aime à genoux\u202F?");
-    expect(passageWith("Inventez des ressorts")).toMatch(/^Inventez des ressorts qui puissent m'attacher,\ndit Boileau\. Par quel moyen inventer des ressorts\u202F\?\nQue dans tous vos discours/);
+    expect(passageWith("Inventez des ressorts")).toMatch(/\nInventez des ressorts qui puissent m'attacher,\ndit Boileau\. Par quel moyen inventer des ressorts\u202F\?\nQue dans tous vos discours/);
     expect(passageWith("A nous l'animal timide")).toMatch(/Au pas de course\u00A0:\nA nous l'animal timide\u202F!\nAtteignons le cerf rapide\u202F!\nOui, nous vaincrons\u202F!\nCourons\u202F! courons\u202F! courons\u202F!$/);
-    expect(passageWith("CHARPEAU")).toMatch(/^«\u202FMONSIEUR,\n»\u202FCraignant que M\. Pécuchet ne soit malade/);
+    expect(passageWith("CHARPEAU")).toMatch(/\n«\u202FMONSIEUR,\n»\u202FCraignant que M\. Pécuchet ne soit malade/);
   });
 
   it("sets the print's quotation marks in today's way, and mends its slips in them", () => {

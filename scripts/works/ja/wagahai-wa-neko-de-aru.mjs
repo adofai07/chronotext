@@ -121,7 +121,7 @@ export function buildUnits(text, { groupProse, renderUnits, detectQuoteStyle }, 
     const quoteStyle = detectQuoteStyle(prepared.join(""));
     // Scene by scene; the first passage of each scene after the first opens after a hard break (byScene).
     return byScene(splitScenes(prepared), (scene) => {
-      const passages = groupProse(scene, { quoteStyle, fragments: "before", onDrop: (dropped) => report.dropped.push(dropped) });
+      const passages = groupProse(scene, { quoteStyle, fragments: "before", onDrop: (dropped) => report.dropped.push(dropped), marks: true });
       return renderUnits(passages, render).map((unit) => ({ section: label, ...unit }));
     });
   });

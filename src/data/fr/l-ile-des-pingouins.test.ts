@@ -189,9 +189,11 @@ describe("L'Île des Pingouins (l-ile-des-pingouins)", () => {
       "Ζεῦ πάτερ, ἀλλὰ σὺ ῥῦσαι ὑπ’ ἠέρος υἷας Ἀχαιῶν,\nποίησον δ’αἴθρην, δὸς δ’ὀφθαλμοῖσιν ἰδέσθαι·\nἐν δὲ φάει καὶ ὄλεσσον, ἐπεί νύ τοι εὔαδεν οὕτως.\n(Iliad., XVII, v. 645 et seq.)",
     );
     expect(passageWith("Montesquiou")).toBe("Il n’y a de supportable que les choses extrêmes.\nComte Robert de Montesquiou.");
-    expect(passageWith("Herodot.")).toMatch(/^Τῇ Ἑλλάδι .*ἰσχυροῦ\.\n\(Herodot\., Hist\., VII, CII\.\)$/);
-    expect(passageWith("Bqsfttfusftpvtusbjuf")).toBe(
+    // The epigraphs and the cipher, which the reviews join, each line on its own.
+    expect(passageWith("Herodot.")).toBe(
       [
+        "Τῇ Ἑλλάδι πενίη μὲν αἰε κοτε σύντροφός ἐστι, ἀρετὴ δὲ ἔπακτός ἐστι, ἀπό τε σοφίῃς κατεργασμένη καὶ νόμου ἰσχυροῦ.",
+        "(Herodot., Hist., VII, CII.)",
         "Vous n’aviez donc pas vu que c’étaient des anges.",
         "(Liber terribilis.)",
         "Bqsfttfusftpvtusbjuf bmbvupsjufeftspjtfueftfnqfsfv",

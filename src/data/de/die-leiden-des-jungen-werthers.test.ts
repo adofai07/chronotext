@@ -92,11 +92,10 @@ describe("Die Leiden des jungen Werthers (die-leiden-des-jungen-werthers)", () =
   });
 
   it("opens on the editor's preface and the first letter, and closes on Werther's burial", () => {
-    expect(texts[0]).toBe(
-      "Was ich von der Geschichte des armen Werthers nur habe auffinden können, habe ich mit Fleiß gesammlet, und leg es euch hier vor, und weis, daß ihr mir’s danken werdet. Ihr könnt seinem Geist und seinem Charakter eure Bewunderung und Liebe, und seinem Schicksaale eure Thränen nicht versagen.",
-    );
-    expect(texts[2].startsWith("Wie froh bin ich, daß ich weg bin! Bester Freund, was ist das Herz des Menschen!")).toBe(true);
-    expect(texts.at(-1)).toBe("Man fürchtete für Lottens Leben. Handwerker trugen ihn. Kein Geistlicher hat ihn begleitet.");
+    expect(texts[0].startsWith("Was ich von der Geschichte des armen Werthers nur habe auffinden können, habe ich mit Fleiß gesammlet, und leg es euch hier vor, und weis, daß ihr mir’s danken werdet. Ihr könnt seinem Geist und seinem Charakter eure Bewunderung und Liebe, und seinem Schicksaale eure Thränen nicht versagen.")).toBe(true);
+    // The reviews join the preface's two paragraphs: the first letter opens the second passage.
+    expect(texts[1].startsWith("Wie froh bin ich, daß ich weg bin! Bester Freund, was ist das Herz des Menschen!")).toBe(true);
+    expect(texts.at(-1)!.endsWith("Man fürchtete für Lottens Leben. Handwerker trugen ihn. Kein Geistlicher hat ihn begleitet.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
   });

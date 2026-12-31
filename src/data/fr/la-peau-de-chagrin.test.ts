@@ -108,7 +108,7 @@ describe("La Peau de chagrin (la-peau-de-chagrin)", () => {
   });
 
   it("sets Pauline's burnt letters apart and mends the transcription's marks", () => {
-    expect(passageWith("Assise à ta porte")).toMatch(/^«\u202F\.\.\.\. Assise à ta porte\.\.\.\. attendu\.\.\.\./);
+    expect(passageWith("Assise à ta porte")).toMatch(/\n«\u202F\.\.\.\. Assise à ta porte\.\.\.\. attendu\.\.\.\./);
     expect(all).toContain("ce que tu....\u202F»");
     // The letter in another type, marked =X= by the transcribers.
     expect(passageWith("entassé des X sous des Aa−gG,")).not.toContain("=");

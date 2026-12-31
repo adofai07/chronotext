@@ -130,7 +130,7 @@ describe("À rebours (a-rebours)", () => {
     expect(passageWith("plus que Durtal")).toContain("dont il fait — plus que Durtal — l'éloge,");
     // A reply run on after narration in its paragraph, and two paragraphs of dialogue in one passage.
     expect(passageWith("Tu n'y es pas")).toContain("Des Esseintes haussa les épaules. —\u00A0Tu n'y es pas\u202F; oh\u202F! mais pas du tout, fit-il\u202F;");
-    expect(passageWith("Dans la rue, ma chère")).toMatch(/^—\u00A0Dans la rue, ma chère\. —\u00A0Tu n'es pourtant pas gris, murmura la vieille dame\./);
+    expect(passageWith("Dans la rue, ma chère")).toMatch(/ —\u00A0Dans la rue, ma chère\. —\u00A0Tu n'es pourtant pas gris, murmura la vieille dame\./);
     expect(passageWith("Any where out of the world")).toContain("«\u202FAny where out of the world. —\u00A0N'importe où, hors du monde\u202F».");
   });
 

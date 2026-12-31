@@ -1063,7 +1063,8 @@ const isPublicDomainPep = (source) => /public domain|CC0/i.test(source.slice(Mat
  * Chunking helpers a work module's `units(raw, helpers)` gets, bound to the work's language:
  * `groupProse(paragraphs, options)` and `splitSentences(text, options)` take the same options as in
  * scripts/lib/chunker.mjs, with `lang` (and for groupProse a detected `quoteStyle`) already set, and so do
- * `groupVerses(verses, options)` and `groupPlayLines(speeches, options)`.
+ * `groupVerses(verses, options)` and `groupPlayLines(speeches, options)`. With `marks`, groupProse gives units
+ * { text, opens?, closes? } that record the quotation marks it added at a passage's edges, for the merges.
  * `renderUnits(passages, render)` renders grouped passages and gives each the separator its cut took
  * out (`joinBefore`, see seamBetween there), with the language's sentence joiner.
  */
@@ -1093,7 +1094,12 @@ function playUnits(speeches, options, what) {
   return passages.map((text, i) => ({ text, ...seams[i] }));
 }
 
-/** @returns {Array<{ book?: string, section: string, suffix?: string, text: string }>} */
+/**
+ * A book's units. The prose kinds keep the quotation marks groupProse added where it cut a quotation (`opens`,
+ * `closes`), and the play kinds what playUnits keeps, so that a merge drops them again (joinUnits in
+ * scripts/lib/repeats.mjs) or is not made where one would stay inside the block (joinable).
+ * @returns {Array<{ book?: string, section: string, suffix?: string, text: string, opens?: string, closes?: string }>}
+ */
 function unitsForBook(book, raw, id, reread, lang = "en") {
   if (book.units) return book.units(raw, chunkHelpers(lang));
   if (book.kind === "mormon") {
@@ -1111,7 +1117,7 @@ function unitsForBook(book, raw, id, reread, lang = "en") {
   if (book.kind === "sotu") {
     const quoteStyle = detectQuoteStyle(raw);
     return parseStateOfTheUnion(raw).flatMap((address) =>
-      groupProse(address.paragraphs, { quoteStyle, lang }).map((text) => ({ book: address.president, section: address.date, text })),
+      groupProse(address.paragraphs, { quoteStyle, lang, marks: true }).map((unit) => ({ book: address.president, section: address.date, ...unit })),
     );
   }
   if (book.kind === "transcript") {
@@ -1130,7 +1136,7 @@ function unitsForBook(book, raw, id, reread, lang = "en") {
         if (sections.reduce((sum, s) => sum + s.paragraphs.reduce((n, p) => n + proseLength(p) + 1, 0), 0) < book.peps.minChars) return [];
         const title = `PEP ${Number(header.pep)} — ${header.title}`;
         const quoteStyle = detectQuoteStyle(source);
-        return sections.flatMap((section) => groupProse(section.paragraphs, { quoteStyle, code: true }).map((text) => ({ book: title, section: section.label, text })));
+        return sections.flatMap((section) => groupProse(section.paragraphs, { quoteStyle, code: true, marks: true }).map((unit) => ({ book: title, section: section.label, ...unit })));
       });
   }
   if (book.kind === "opinions") {
@@ -1138,7 +1144,7 @@ function unitsForBook(book, raw, id, reread, lang = "en") {
       const sections = parseOpinions(c.html, c);
       const quoteStyle = detectQuoteStyle(sections.flatMap((s) => s.paragraphs).join(" "));
       return sections.flatMap((section) =>
-        groupProse(section.paragraphs, { quoteStyle, sentences: LEGAL_SENTENCES }).map((text) => ({ book: `${c.title} (${c.year})`, section: section.label, text })),
+        groupProse(section.paragraphs, { quoteStyle, sentences: LEGAL_SENTENCES, marks: true }).map((unit) => ({ book: `${c.title} (${c.year})`, section: section.label, ...unit })),
       );
     });
   }
@@ -1182,14 +1188,14 @@ function unitsForBook(book, raw, id, reread, lang = "en") {
   if (book.kind === "tale") {
     const story = extractSubStory(raw, book.tale.start, book.tale.end);
     const sections = parseProse(story, { id, startAt: book.tale.start, initialLabel: "Tale", headings: [] });
-    const passages = groupProse(sections.flatMap((section) => section.paragraphs), { ...TALE_CHUNKS, quoteStyle: detectQuoteStyle(story), lang });
+    const passages = groupProse(sections.flatMap((section) => section.paragraphs), { ...TALE_CHUNKS, quoteStyle: detectQuoteStyle(story), lang, marks: true });
     // Short tales have no chapters, so sections name the stage of the story, in the tale's language.
-    return passages.map((text, i) => ({ section: stageOf(i, passages.length, lang), text }));
+    return passages.map((unit, i) => ({ section: stageOf(i, passages.length, lang), ...unit }));
   }
   if (book.kind === "letters") {
     const quoteStyle = detectQuoteStyle(raw);
     return parseLetters(raw, book.letters).flatMap((letter) =>
-      groupProse(letter.paragraphs, { quoteStyle, lang }).map((text) => ({ section: letter.label, text })),
+      groupProse(letter.paragraphs, { quoteStyle, lang, marks: true }).map((unit) => ({ section: letter.label, ...unit })),
     );
   }
   const source = book.extract ? extractSubStory(raw, book.extract.start, book.extract.end) : raw;
@@ -1228,7 +1234,8 @@ function unitsForBook(book, raw, id, reread, lang = "en") {
     });
   }
   const quoteStyle = detectQuoteStyle(source);
-  return sections.flatMap((section) => groupProse(section.paragraphs, { quoteStyle, lang }).map((text) => ({ section: section.label, text })));
+  // Each unit records the quotation marks groupProse added at its edges (`opens`, `closes`) for the merges below.
+  return sections.flatMap((section) => groupProse(section.paragraphs, { quoteStyle, lang, marks: true }).map((unit) => ({ section: section.label, ...unit })));
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────

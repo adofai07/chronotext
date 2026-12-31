@@ -88,8 +88,11 @@ describe("A Farewell to Arms (a-farewell-to-arms)", () => {
   });
 
   it("sets the lines of Marvell that Frederic quotes on lines of their own, and nothing else", () => {
-    passageWith("“‘But at my back I always hear\nTime’s wingèd chariot hurrying near,’”\nI said. “I know that poem,” Catherine said.");
-    expect(count(all, /\n/g)).toBe(2);
+    // The reviews join the lines to the paragraph before them, after the line break that sets them apart.
+    expect(passageWith("“‘But at my back I always hear\nTime’s wingèd chariot hurrying near,’”\nI said. “I know that poem,” Catherine said.")).toContain(
+      "a motor car honked.\n“‘But at my back",
+    );
+    expect(count(all, /\n/g)).toBe(3);
   });
 
   it("keeps every passage whole and playable", () => {

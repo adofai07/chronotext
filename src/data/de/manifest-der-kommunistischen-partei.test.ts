@@ -146,7 +146,7 @@ describe("Manifest der Kommunistischen Partei (manifest-der-kommunistischen-part
 
   it("ends every passage on a sentence, with its quotation marks paired", () => {
     // The reference that closes its paragraph stays with the sentence it refers from.
-    expect(passageWith("(S. Bourgeoisie und Proletariat.)")).toMatch(/die wir oben dargestellt haben\. \(S\. Bourgeoisie und Proletariat\.\)$/);
+    expect(passageWith("(S. Bourgeoisie und Proletariat.)")).toMatch(/die wir oben dargestellt haben\. \(S\. Bourgeoisie und Proletariat\.\) Die Erfinder dieser Systeme/);
     for (const text of texts) {
       expect(endsComplete(text.trim(), "de"), text).toBe(true);
       expect(quotesUnpaired(text, "de"), text).toBe(false);

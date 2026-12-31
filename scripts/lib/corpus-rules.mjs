@@ -136,13 +136,14 @@ function pairUnbalanced(text, open, close) {
 /**
  * The way German `text` sets its guillemets: [opening, closing]. German sets them »…«, a Swiss or French-trained print
  * «…», and the marks say which by where they stand: an opening mark comes before a word, a closing one after a word
- * or a mark and before a space or a mark (»Komm!« sagte er; «Komm!» sagte er). Where the marks say neither, the German
- * way.
+ * or a mark and before a space or a mark (»Komm!« sagte er; «Komm!» sagte er), and one set against a dash says it by
+ * its other side: an opening mark opens a word before the dash, a closing one comes after the dash before a space or a
+ * mark («— Hätte mir das ein Mensch … —» Hier wurde, in Der goldne Topf). Where the marks say neither, the German way.
  */
 function guillemetsOf(text) {
   const count = (re) => (text.match(new RegExp(re, "gu")) ?? []).length;
-  const opensBefore = (mark) => count(`${mark}(?=[\\p{L}\\p{N}])`);
-  const closesAfter = (mark) => count(`(?<=[\\p{L}\\p{N}.,;:!?…])${mark}(?![\\p{L}\\p{N}])`);
+  const opensBefore = (mark) => count(`${mark}(?=[\\p{L}\\p{N}])|(?<=^|\\s)${mark}(?=[—–])`);
+  const closesAfter = (mark) => count(`(?<=[\\p{L}\\p{N}.,;:!?…—–])${mark}(?![\\p{L}\\p{N}])`);
   return opensBefore("«") + closesAfter("»") > opensBefore("»") + closesAfter("«") ? ["«", "»"] : ["»", "«"];
 }
 

@@ -96,15 +96,18 @@ const HARD_MAX = 650;
  */
 function groupFable(fable, groupProse) {
   const dropped = [];
-  const passages = groupProse(fable.paragraphs, { onDrop: (text) => dropped.push(text) });
+  // Units with the quotation marks groupProse added at their edges (`marks`); two joined keep the first one's
+  // opening marks and the second one's closing marks.
+  const passages = groupProse(fable.paragraphs, { onDrop: (text) => dropped.push(text), marks: true });
+  const join = (a, b) => ({ text: `${a.text} ${b.text}`, ...(a.opens ? { opens: a.opens } : {}), ...(b.closes ? { closes: b.closes } : {}) });
   for (const text of dropped) {
-    const joined = `${passages.at(-1)} ${text}`;
-    if (text !== fable.paragraphs.at(-1) || joined.length > HARD_MAX) throw new Error(`aesops-fables: "${text}" left out of ${fable.title}`);
+    const joined = join(passages.at(-1), { text });
+    if (text !== fable.paragraphs.at(-1) || joined.text.length > HARD_MAX) throw new Error(`aesops-fables: "${text}" left out of ${fable.title}`);
     passages[passages.length - 1] = joined;
   }
   const moral = passages.at(-1);
-  if (passages.length > 1 && moral === fable.paragraphs.at(-1) && moral.length < SHORT_MORAL && passages.at(-2).length + 1 + moral.length <= WITH_MORAL) {
-    passages.splice(-2, 2, `${passages.at(-2)} ${moral}`);
+  if (passages.length > 1 && moral.text === fable.paragraphs.at(-1) && moral.text.length < SHORT_MORAL && passages.at(-2).text.length + 1 + moral.text.length <= WITH_MORAL) {
+    passages.splice(-2, 2, join(passages.at(-2), moral));
   }
   return passages;
 }
@@ -122,7 +125,7 @@ export default {
       title: "Aesop's Fables",
       load: ({ fetchText }) => fetchText(21),
       // A fable's passages stay within the fable.
-      units: (raw, { groupProse }) => parseFables(raw).flatMap((fable) => groupFable(fable, groupProse).map((text) => ({ section: fable.title, text }))),
+      units: (raw, { groupProse }) => parseFables(raw).flatMap((fable) => groupFable(fable, groupProse).map((unit) => ({ section: fable.title, ...unit }))),
     },
   ],
 };

@@ -39,16 +39,18 @@ const passageWith = (needle: string) => {
 const letters = (text: string) => text.replace(/[^\p{L}\p{N}]/gu, "");
 
 describe("Der Struwwelpeter (der-struwwelpeter)", () => {
-  it("is one book, a short tale cited by the five stages, each a fifth of its passages", () => {
+  it("is one book, a short tale cited by the five stages, each a fifth of its passages as cut", () => {
     expect(book.id).toBe(ID);
     expect(book.books).toEqual(["Der Struwwelpeter"]);
     expect(book.sections).toEqual(LABELS.map((label) => [0, label]));
-    // A short tale keeps at least 18 passages (the corpus tests' SHORT_TALES rule), and the reviews may join at most 60%.
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.max(18, Math.ceil(AS_CUT * 0.4)));
+    // A short tale keeps at least 18 passages (the corpus tests' SHORT_TALES rule), and the reviews may join at most 75%.
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.max(18, Math.ceil(AS_CUT * 0.25)));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
     const order = book.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section === order[i - 1] || section === order[i - 1] + 1)).toBe(true);
-    for (let stage = 0; stage < 5; stage++) expect(Math.abs(order.filter((s) => s === stage).length - order.length / 5)).toBeLessThanOrEqual(1);
+    // Each stage is a fifth of the passages as cut, in order; the reviews join passages only within a stage, so after them
+    // the stages hold unequal shares, every one of them some.
+    for (let stage = 0; stage < 5; stage++) expect(order).toContain(stage);
   });
 
   it("has German metadata, with the English title only for search, and no credit or caution", async () => {
@@ -75,7 +77,7 @@ describe("Der Struwwelpeter (der-struwwelpeter)", () => {
     expect(texts[1]).toBe(
       "Sieh einmal, hier steht er,\npfui, der Struwwelpeter!\nAn den Händen beiden\nließ er sich nicht schneiden\nseine Nägel fast ein Jahr;\nkämmen ließ er nicht sein Haar.\nPfui, ruft da ein jeder:\nGarstger Struwwelpeter!",
     );
-    expect(texts.at(-1)).toBe("Wo der Wind sie hingetragen,\nja, das weiß kein Mensch zu sagen.");
+    expect(texts.at(-1)).toBe("Schirm und Robert fliegen dort\ndurch die Wolken immerfort.\nUnd der Hut fliegt weit voran,\nstößt zuletzt am Himmel an.\nWo der Wind sie hingetragen,\nja, das weiß kein Mensch zu sagen.");
     // A short tale's first and last passages lie within 4% of its ends (the corpus tests' SHORT_TALES rule).
     expect(book.passages[0][1]).toBeLessThanOrEqual(4);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(96);

@@ -24,7 +24,7 @@ export function buildUnits(text, { groupProse }, report = { dropped: [] }) {
   const labels = sections.map((section) => section.path.join(" / "));
   if (labels.join() !== Array.from({ length: 13 }, (_, i) => i + 1).join()) throw new Error(`sanshiro: unexpected chapters ${labels.join(", ")}`);
   return sections.flatMap(({ label, paragraphs }) =>
-    groupSceneUnits(groupProse, paragraphs, { onDrop: (dropped) => report.dropped.push(dropped) }).map((unit) => ({ section: label, ...unit })),
+    groupSceneUnits(groupProse, paragraphs, { onDrop: (dropped) => report.dropped.push(dropped), marks: true }).map((unit) => ({ section: label, ...unit })),
   );
 }
 

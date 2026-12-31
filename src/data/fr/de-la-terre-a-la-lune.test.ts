@@ -164,6 +164,8 @@ describe("De la Terre à la Lune et Autour de la Lune (de-la-terre-a-la-lune)", 
     expect(passageWith("la Mer du Nectar\u202F», avec")).toContain("«\u202Fla Mer du Nectar\u202F», avec ses flots de tendresse");
     expect(passageWith("Avez-vous jamais vu la Lune")).toContain("«\u202FAvez-vous jamais vu la Lune\u202F? demandait ironiquement");
     expect(passageWith("il surnage")).toContain("«\u202Fil surnage\u202F!\u202F»\u202F»");
+    // A passage cut inside Barbicane's speech closes it, and a merge of the two drops the marks the cut added.
+    expect(passageWith("regrettable désœuvrement.")).toMatch(/regrettable désœuvrement\.(?: Après une période|\u202F»$)/);
     // A quotation inside another stays whole in its passage.
     expect(passageWith("Tout être intelligent, disait le géomètre")).toContain("«\u202FTout être intelligent, disait le géomètre, doit comprendre la destination scientifique de cette figure. Les Sélénites,");
   });

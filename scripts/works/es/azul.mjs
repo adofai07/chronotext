@@ -24,9 +24,9 @@
 // Typography only: the transcription's -- is a dash (—), and italics lose their underscores; one slip of the
 // transcription is put right (ERRATA: "«Hong Kon», 18 de Enero" for "«Hong Kong, 18"). The poems keep their
 // lines, a stanza set off from the one before it by a blank line, and so does the quatrain the bird sings in El pájaro
-// azul; Robert's letter in La muerte de la emperatriz de la China, set indented, keeps its paragraphs on lines of
-// their own; the text after either starts a new line. Each is a block for groupBlocks (scripts/works/es/
-// _prose-verse.mjs), which groups them with groupCut and gives each passage back its line breaks. A scene break (the
+// azul; Robert's letter in La muerte de la emperatriz de la China, set indented, keeps its paragraphs and the
+// signature under them on lines of their own; the text after either starts a new line. Each is a block for groupBlocks
+// (scripts/works/es/_prose-verse.mjs), which groups them with groupCut and gives each passage back its line breaks. A scene break (the
 // print's asterisks, between the movements of a tale or a poem) ends a passage, and the passage after it is marked as
 // opening after a hard break (`breakBefore`), which no merge crosses (reviewable in scripts/lib/review.mjs).
 //
@@ -104,6 +104,8 @@ const CAPTION = ["como una rosa roja que fuera flor de lis;", "abre los ojos; m�
 const ERRATA = [["«Hong Kon», 18", "«Hong Kong, 18", 1]];
 /** An indented block with a line this long is prose (Robert's letter), not verse. */
 const PROSE_LINE = 55;
+/** A line no longer than this after a letter's indented paragraphs is its signature (Robert's, "_Robert_.»"). */
+const SIGNATURE = 20;
 
 /**
  * The book's pieces, [{ book, sections: [{ label, items }] }], from the Gutenberg text without its boilerplate. Each
@@ -168,9 +170,12 @@ export function pieces(text) {
         previous = "apart";
       } else {
         if (block.some((line) => /^\s/.test(line))) throw new Error(`azul: a block indented in part under ${label}: ${block[0]}`);
-        // An epigraph or an attribution set alone over a poem keeps a line of its own, and the poem starts a new one.
+        // An epigraph or an attribution set alone over a poem keeps a line of its own, and the poem starts a new one;
+        // so does the signature under Robert's letter, a short line after it, and the narration after it starts a new
+        // one.
+        const signature = previous === "apart" && block.length === 1 && block[0].trim().length <= SIGNATURE;
         items.push(proseBlock(cleanInline(block.join(" ")), previous === "verse" || previous === "apart" ? "\n" : " "));
-        previous = book === null && /^[_(]/.test(block[0]) ? "apart" : "prose";
+        previous = (book === null && /^[_(]/.test(block[0])) || signature ? "apart" : "prose";
       }
     }
     return { book, label, items };

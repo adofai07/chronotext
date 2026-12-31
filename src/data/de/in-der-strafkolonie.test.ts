@@ -36,8 +36,8 @@ describe("In der Strafkolonie (in-der-strafkolonie)", () => {
   it("is one book, a short tale", () => {
     expect(book.id).toBe(ID);
     expect(book.books).toEqual(["In der Strafkolonie"]);
-    // The reviews may join at most 60% of the passages as cut (the corpus tests' rule).
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    // The reviews may join at most 75% of the passages as cut (the corpus tests' rule).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
   });
 

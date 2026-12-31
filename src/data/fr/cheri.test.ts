@@ -123,7 +123,8 @@ describe("Chéri (cheri)", () => {
     expect(texts.filter((text) => markupFor("fr").test(text) || bad.test(text))).toEqual([]);
     expect(texts.filter((text) => text.normalize("NFC") !== text || text.length < 11 || text.length > scaled(650, "fr"))).toEqual([]);
     expect(texts.filter((text) => spacingFault(text, "fr"))).toEqual([]);
-    expect(texts.filter((text) => text.includes("\n")).length).toBe(2);
+    // The letters' lines set apart: the reviews join the two passages that hold them into one.
+    expect(texts.filter((text) => text.includes("\n")).length).toBe(1);
     for (const kept of ["Léa", "Peloux", "Edmée", "Charlotte", "cœur", "Mme", "Louis XVI"]) expect(all, kept).toContain(kept);
     expect(new Set(texts).size).toBe(texts.length);
   });

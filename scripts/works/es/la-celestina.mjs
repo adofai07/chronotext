@@ -23,7 +23,8 @@
 //     play, each auto's heading over its argument ("ARGUMENTO DEL PRIMER AUTO DESTA COMEDIA") and its list of the
 //     persons who speak in it ("PÁRMENO, CALISTO, MELIBEA, …"), and the printer's colophon under Proaza's last octave
 //     ("TRAGICOMEDIA DE CALISTO E ME- / LIBEA. AGORA NUEUAMENTE REUI- / STA E CORREGIDA…");
-//   - each auto's argument stays, as the prints set it before the auto, a paragraph without a speaker;
+//   - each auto's argument stays, as the prints set it before the auto, a paragraph without a speaker, which no merge
+//     joins to the auto's first speech: that speech opens after a hard break (`breakBefore`, scripts/lib/scenes.mjs);
 //   - a speech keeps its speaker, as the play kind of the English plays sets one ("CALISTO. En esto veo, Melibea, la
 //     grandeza de Dios."), for the source's "CALISTO.-"; the songs, which the source heads with the singer's name alone
 //     ("CALISTO" over his coplas in auto 8, "LUCRECIA, / MELIBEA" over the song they sing in auto 19), and Sempronio's
@@ -231,7 +232,8 @@ export function buildUnits(htmls, helpers) {
     const shown = letters(passages.map((text) => text.replace(/(^|\n)[A-ZÁÉÍÓÚÑ]+(?:,? [A-ZÁÉÍÓÚÑ]+)*\. /g, "$1")).join(" "));
     if (said !== shown) throw new Error(`${ID}: ${title}: the passages do not hold the speeches' text`);
     const seams = speechSeams(passages, speeches, { what: `${ID}: ${title}` });
-    return [...grouped([proseBlock(argument)], label), ...passages.map((text, i) => ({ section: label, text, ...seams[i] }))];
+    // The auto's first speech opens after a hard break, so that no merge joins it to the argument.
+    return [...grouped([proseBlock(argument)], label), ...passages.map((text, i) => ({ section: label, text, ...seams[i], ...(i === 0 ? { breakBefore: true } : {}) }))];
   });
 }
 

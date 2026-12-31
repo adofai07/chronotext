@@ -87,16 +87,35 @@ A unit may also carry `opens` and `closes`: the marks the module added at its st
 or note, closing it in one passage and reopening it in the next (`closes: "）"`, then `opens: "（"`; scripts/works/lzh/_hdb-xml.mjs
 sets them, and so do scripts/works/en/_gutenberg-novel.mjs, iliad.mjs and divine-comedy.mjs for “ ”, and Japanese modules for
 the 「」 and 『』 of a quotation and the （） and 〔〕 that set an aside apart: `addedMarks` in scripts/works/ja/_lines.mjs
-records 「」 and 『』, and `closeAsides` there and ja/kogoyaku-seisho.mjs all four). When a review merges two such units, the
-mirrored marks are dropped again (`joinUnits`), so the merged block reads as the source does. The marks pair as the units'
+records 「」 and 『』, and `closeAsides` there and ja/kogoyaku-seisho.mjs all four). `groupProse` and `groupCut` report the
+marks they add where they cut a quotation when asked (`marks: true`: units `{ text, opens?, closes? }` in place of texts),
+and a module that makes its units from their passages keeps them: spread into the unit where the text stays as grouped, or
+through `keepMarks(unit, text)` (scripts/lib/chunker.mjs, which throws unless the rendered text still opens and closes with
+them) where the module renders it, and `renderUnits` keeps the marks of the units it is given; `joinMarked(a, b)` joins two
+such passages as a module joins a short one to its neighbour. The built-in prose kinds do (unitsForBook in
+scripts/build-books.mjs), and so do the shared groupers that call them: `groupBlocks` (prose-verse.mjs), `wholeUnits`,
+`groupLong` and `gutenbergProse` (en/), `groupSection` in ja/_lines.mjs and `groupRecord` in ja/_kokkai-text.mjs.
+When a review merges two such units, the mirrored marks are dropped again (`joinUnits`), so the merged block reads as the
+source does. The marks pair as the units'
 language pairs them (`REOPEN` in scripts/lib/repeats.mjs: German closes „…“ and ‚…‘, and »…« the other way round; French
 reopens a « added with its no-break space with the same space), the work's language or a book's own, and as any language
 pairs them where the join is not told one (the reviews' joins), since the marks recorded say by their side which they are.
-No merge joins two units where the marks a cut added would stay inside the block: `joinable(a, b)` in
-scripts/lib/repeats.mjs is false where `b` opens with marks its module added (`opens`) and `a` closed with none
-(`closes`), as after a unit that ends where the source closes nothing (高野聖's dharani, then 「と一心不乱…, a quotation the
-source never opens again). The boundary review (`reviewable` in scripts/lib/review.mjs), the placement review
-(`applyPlacements` in scripts/lib/placement.mjs) and a verbatim repeat (`mergeRepeats`) all ask it.
+Where `b` carries on, with a guillemet de suite of the print's own, the quotation `a` closed with a » of its module's (a
+French or Spanish quotation over several paragraphs, « … / » … / » … »), the join drops the » and keeps the guillemet de
+suite, which the corpus rules read inside a passage too (`continuesAngle` in scripts/lib/chunker.mjs). Where `b`
+reopens it with an opening mark of the print's own, as an English print reopens a quotation at each of its paragraphs
+(“… / “… / “…”, and ‘…’ and straight marks so), the join keeps both marks, as a passage that holds the two paragraphs
+pairs its marks ("…In haste” “Yours ever,"); a German print may open a new speech so after one it leaves unclosed. No other merge joins two units where the marks a cut added would stay inside the block:
+`joinable(a, b)` in scripts/lib/repeats.mjs is false where `b` opens with marks its module added (`opens`) and `a`
+closed with none (`closes`), as after a unit that ends where the source closes nothing (高野聖's dharani, then
+「と一心不乱…, a quotation the source never opens again), where `a` closed with marks that `b` neither reopens nor
+carries on (Der Schimmelreiter's „Nun, wo blieben wir denn? … Also:” before the tale it opens, which the print never
+closes), and where the two do not mirror each other. The boundary review
+(`reviewable` in scripts/lib/review.mjs), the placement review (`applyPlacements` in scripts/lib/placement.mjs) and a
+verbatim repeat (`mergeRepeats`) all ask it. It can only judge the marks a unit records: a unit that records none, though
+its grouping added some, is joined as one whose marks are the source's, and the merge keeps them inside the block. Nor
+does either review make a block that repeats another passage of the work word for word (`keepsUnique` in
+scripts/lib/repeats.mjs), which `mergeRepeats` makes unique before them.
 
 A unit may also carry `breakBefore: true`: it opens after a hard break, where the module ends a passage on purpose at a
 break in its text (a scene break: a row of asterisks or ×, an ornament, a rule, the wider space a print leaves between
@@ -144,9 +163,11 @@ Helpers in detail:
 - `units` helpers: `groupProse(paragraphs, options)` takes the options in scripts/lib/chunker.mjs, including `onDrop(text)` to count
   passages left out for being too long and fragments left out, and `fragments: "next"` or `"before"`, which keeps a fragment
   too short to stand alone that does not fit the passage before it: it opens the next passage, or joins the one before
-  ("before" tries that first), wherever the two fit on a card. `splitSentences` and `groupVerses(verses, { joiner })` are
-  already bound to the language, so its budgets are scaled. `renderUnits(passages, render)` turns one run's grouped passages
-  into units `{ text, joinBefore }` (see above), joining each pair with the language's sentence joiner.
+  ("before" tries that first), wherever the two fit on a card, and `marks: true`, which gives units `{ text, opens?, closes? }`
+  with the quotation marks it added at each passage's edges (see `opens` and `closes` above). `splitSentences` and
+  `groupVerses(verses, { joiner })` are already bound to the language, so its budgets are scaled. `renderUnits(passages,
+  render)` turns one run's grouped passages (texts, or units with their marks, which it keeps) into units `{ text,
+  joinBefore }` (see above), joining each pair with the language's sentence joiner.
 - `groupVerses(verses, { endsSentence })`: `endsSentence(text) → boolean` replaces the punctuation rule for where a verse ends a
   sentence (a passage keeps going to the end of one). For a text that rarely punctuates, such as the 개역한글판 Bible, the rule
   is its verb endings: `SENTENCE_END` in scripts/works/ko/krv-bible.mjs (-니라, -더라, -도다, questions, the hortative -자 …). Give
@@ -240,6 +261,7 @@ Helpers in detail:
     Each piece after the first opens a paragraph of its own, so groupProse ends a passage on a piece; a piece cut inside
     a quotation reopens it, so groupProse closes it at the end of one passage and opens it again at the start of the
     next. A sentence with no clause end to cut at is still left to groupProse, which leaves it out and tells `onDrop`.
+    With `marks: true` it gives units `{ text, opens?, closes? }`, a reopening piece's mark among the `opens`.
     `CLAUSE_RULES[lang]` gives the language's `closers` (the marks that may follow a clause's mark before the space: »”’)]
     in Spanish, the same behind a no-break space in French, and in German “ ‘ « ‹ › besides), its `opens` (what a
     preferred clause opens with: a capital or a figure behind ¿ ¡ « … in Spanish, behind « and the space after it in

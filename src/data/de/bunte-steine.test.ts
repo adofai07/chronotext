@@ -103,7 +103,7 @@ describe("Bunte Steine (bunte-steine)", () => {
       "In unserem Vaterlande steht ein Schloß, wie man in manchen Gegenden sehr viele findet,",
     ];
     opening.forEach((start, b) => expect(bookTexts(b)[0].startsWith(start), TITLES[b]).toBe(true));
-    expect(texts.at(-1)).toBe("Der Vater hatte mit den Waffen die weißen Mäntel abgelegt, und trug jezt im Winter dunkle und ausgezeichnete Pelze.");
+    expect(texts.at(-1)!.endsWith("Der Vater hatte mit den Waffen die weißen Mäntel abgelegt, und trug jezt im Winter dunkle und ausgezeichnete Pelze.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     for (const left of ["Inhalt des ersten Bandes", "Inhalt des zweiten Bandes", "Festgeschenk", "Heckenast", "Wigand", "Breitkopf", "Jugendschriften"]) expect(all, left).not.toContain(left);

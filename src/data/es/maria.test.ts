@@ -76,7 +76,7 @@ describe("María (maria)", () => {
   });
 
   it("keeps the songs' lines, without the bunde's line numbers", () => {
-    expect(passageWith("Al tiempo le pido tiempo")).toMatch(/una voz sonora de hombre que cantaba:\nAl tiempo le pido tiempo\nY el tiempo tiempo me da,\nY el mismo tiempo me dice\nQue él me desengañará\.$/);
+    expect(passageWith("Al tiempo le pido tiempo")).toMatch(/una voz sonora de hombre que cantaba:\nAl tiempo le pido tiempo\nY el tiempo tiempo me da,\nY el mismo tiempo me dice\nQue él me desengañará\.\nSalió del arbolado el cantor/);
     const bunde = passageWith("Se no junde ya la luna;");
     expect(bunde).toContain("Me coge tu noche escura,\nSan Juan, San Juan.");
     expect(bunde).toContain("La lú de su s'ojo mío\nDer má, der má.\nLo relámpago parecen.");

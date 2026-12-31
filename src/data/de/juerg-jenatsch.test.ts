@@ -112,7 +112,7 @@ describe("Jürg Jenatsch (juerg-jenatsch)", () => {
 
   it("sets Pancraz's salutation on a line of its own and reads the title of Serbelloni's paper with its sentence", () => {
     expect(passageWith("Hochmögender Herr Oberst,")).toMatch(/und las:\n»Hochmögender Herr Oberst,\nich erdreiste mich/);
-    expect(passageWith("Pater Pancraz.«")).toMatch(/täglich betende Pater Pancraz\.«$/);
+    expect(passageWith("Pater Pancraz.«")).toMatch(/täglich betende Pater Pancraz\.« Das Schreiben des Kapuziners/);
     expect(passageWith("Progetto ossia Idea")).toContain("hervorgegangenen Buchstaben Progetto ossia Idea geschrieben stand.");
     expect(passageWith("So zog er über das Gebirge.")).toMatch(/\nSo zog er über das Gebirge\.$/);
   });

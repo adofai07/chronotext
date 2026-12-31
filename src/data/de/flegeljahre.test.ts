@@ -88,10 +88,8 @@ describe("Flegeljahre (flegeljahre)", () => {
   });
 
   it("opens on the testament and closes on Vult's flute", () => {
-    expect(texts[0]).toBe(
-      "Testament — das Weinhaus.\nSo lange Haslau eine Residenz ist, wußte man sich nicht zu erinnern, daß man darin auf etwas mit solcher Neugier gewartet hätte — die Geburt des Erbprinzen ausgenommen — als auf die Eröfnung des Van der Kabelschen Testaments.",
-    );
-    expect(texts.at(-1)).toBe("Noch aus der Gasse herauf hörte Walt entzückt die entfliehenden Töne reden, denn er merkte nicht, daß mit ihnen sein Bruder entfliehe.");
+    expect(texts[0].startsWith("Testament — das Weinhaus.\nSo lange Haslau eine Residenz ist, wußte man sich nicht zu erinnern, daß man darin auf etwas mit solcher Neugier gewartet hätte — die Geburt des Erbprinzen ausgenommen — als auf die Eröfnung des Van der Kabelschen Testaments.")).toBe(true);
+    expect(texts.at(-1)!.endsWith("Noch aus der Gasse herauf hörte Walt entzückt die entfliehenden Töne reden, denn er merkte nicht, daß mit ihnen sein Bruder entfliehe.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
   });
@@ -99,7 +97,9 @@ describe("Flegeljahre (flegeljahre)", () => {
   it("sets apart the print's arguments, headings, titles, salutations, signatures and list items", () => {
     expect(passageWith("2te Klausel.\nAllgemein")).toMatch(/^2te Klausel\.\nAllgemein wird Erbsazung/);
     expect(passageWith("weiter nichts thun als:")).toContain("weiter nichts thun als:\na) Einen Tag lang Klavierstimmer seyn — ferner\nb) Einen Monat lang");
-    expect(passageWith("Koburg den 6. Juny")).toMatch(/Ew\. Wohlgeb\.\nKoburg den 6\. Juny\n1803\.\nꝛc\. ꝛc\. ꝛc\.\nJ\. P\. F\. Richter\nLegaz\.$/);
+    // The text after a letter's signature starts a line again, where a merge joins it to the letter too.
+    expect(passageWith("Koburg den 6. Juny")).toMatch(/Ew\. Wohlgeb\.\nKoburg den 6\. Juny\n1803\.\nꝛc\. ꝛc\. ꝛc\.\nJ\. P\. F\. Richter\nLegaz\.(?:$|\nDie im Briefe an die Exekutoren)/);
+    expect(all).not.toMatch(/\nG\. Vult versetzte/);
     expect(passageWith("v. D. H.")).toMatch(/Adio!\nv\. D\. H\.“$/);
     expect(passageWith("Die Liebe als Sphinx.")).toMatch(/^Die Liebe als Sphinx\.\nFreundlich blickt/);
     expect(passageWith("Jezt:\nWalt!\nIch habe nämlich")).toBeTruthy();

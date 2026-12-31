@@ -156,7 +156,8 @@ describe("L'Île des esclaves (l-ile-des-esclaves)", () => {
     expect(PAGE_370.startsWith("plus grands défauts, c’était la mauvaise humeur")).toBe(true);
     expect(passageWith("J’ai plus pâti des tiens que des miens")).toContain("J’ai plus pâti des tiens que des miens\u202F; mes plus grands défauts, c’était la mauvaise humeur");
     expect(passageWith("A de pauvres gens")).toContain("Et à qui les demandez-vous\u202F? A de pauvres gens que vous avez toujours offensés");
-    expect(passageWith("Allons, m’amie, soyons bonnes gens")).toContain("CLÉANTHIS. Allez, vous devriez rougir de honte.\nARLEQUIN. Allons, m’amie, soyons bonnes gens");
+    // Cléanthis's speech, which the reviews join where it was cut: the join drops the name the cut repeated.
+    expect(passageWith("Allons, m’amie, soyons bonnes gens")).toContain("vous aurez bonne grâce\u202F! Allez, vous devriez rougir de honte.\nARLEQUIN. Allons, m’amie, soyons bonnes gens");
   });
 
   it("keeps the text clean: no markup, no marks of its own, NFC, a card's length, French spacing", () => {

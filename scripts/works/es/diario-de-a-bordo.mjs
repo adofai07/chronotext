@@ -141,7 +141,7 @@ export function joinShort(sections) {
 /** The text with blanks collapsed and the marks a cut may add or move («» and the space), to compare coverage. */
 const bare = (text) => text.replace(/[«»\s]+/g, "");
 
-/** Every section grouped with groupCut, nothing left out: [{ section, text }]. */
+/** Every section grouped with groupCut, nothing left out: [{ section, text, opens?, closes? }], with the marks a cut added. */
 export function journalUnits(sections, helpers) {
   const units = sections.flatMap(({ label, paragraphs }) => {
     const passages = groupCut(paragraphs, helpers, {
@@ -150,9 +150,10 @@ export function journalUnits(sections, helpers) {
       onDrop: (text) => {
         throw new Error(`${ID}: ${label}: a passage would be left out: ${text.slice(0, 80)}…`);
       },
+      marks: true,
     });
-    if (bare(passages.join("")) !== bare(paragraphs.join(""))) throw new Error(`${ID}: ${label}: the passages do not hold the text`);
-    return passages.map((text) => ({ section: label, text }));
+    if (bare(passages.map((passage) => passage.text).join("")) !== bare(paragraphs.join(""))) throw new Error(`${ID}: ${label}: the passages do not hold the text`);
+    return passages.map((passage) => ({ section: label, ...passage }));
   });
   return units;
 }

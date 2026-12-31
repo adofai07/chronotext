@@ -40,7 +40,8 @@
 // a sentence with a capital (Hoffmann opens a line in lower case where a sentence runs on, "kommt zu ihnen das
 // Christkind;"), so that a passage is mostly two couplets. Every line keeps a line of its own (the work's joiner is
 // "\n"). Each piece after the first opens after a hard break (`breakBefore`), so that no review joins the end of one
-// story to the start of the next.
+// story to the start of the next: Struwwelpeter too, which the transcription parts from the Vorspruch by the imprint
+// alone.
 
 import { gutenbergText } from "../../lib/sources/gutenberg.mjs";
 import { byStage } from "./der-untertan.mjs";
@@ -87,8 +88,8 @@ export const opensSentence = (line) => /^[»(–]?\s?\p{Lu}/u.test(line);
 
 /**
  * The book's pieces [{ label, lines }] from the Gutenberg file's text (after gutenbergText): the Vorspruch and
- * Struwwelpeter under the book's title, then each story under its own, the errata put right, the imprint, the
- * illustrations and the marks for letter-spaced words left out.
+ * Struwwelpeter under the book's title, parted by the imprint, then each story under its own, the errata put right,
+ * the imprint, the illustrations and the marks for letter-spaced words left out.
  */
 export function readStruwwelpeter(text) {
   const fixed = applyCorrections(text.replace(/\r\n?/g, "\n"), ERRATA, ID);
@@ -100,12 +101,14 @@ export function readStruwwelpeter(text) {
   for (const raw of fixed.slice(from, to).split("\n")) {
     const line = raw.trim();
     if (!line || /^\[Illustration[^\]]*\]$/.test(line)) continue;
+    // The imprint ends the Vorspruch: Struwwelpeter is a piece of its own after it.
     if (line === IMPRINT) {
       imprint++;
+      pieces.push({ label: TITLE, lines: [] });
       continue;
     }
     if (TITLES.includes(line)) {
-      if (line !== TITLES[pieces.length - 1]) throw new Error(`${ID}: "${line}" out of order`);
+      if (line !== TITLES[pieces.length - 2]) throw new Error(`${ID}: "${line}" out of order`);
       pieces.push({ label: line, lines: [] });
       continue;
     }
@@ -113,7 +116,7 @@ export function readStruwwelpeter(text) {
     if (/[[\]{}<>|*=']|--|—/.test(clean)) throw new Error(`${ID}: markup left in "${clean}"`);
     pieces.at(-1).lines.push(clean);
   }
-  if (pieces.length !== TITLES.length + 1 || imprint !== 1) throw new Error(`${ID}: ${pieces.length} pieces, ${imprint} imprints`);
+  if (pieces.length !== TITLES.length + 2 || imprint !== 1) throw new Error(`${ID}: ${pieces.length} pieces, ${imprint} imprints`);
   checkLines(pieces, ERRATA.map(([, printed]) => printed.trim()), ID);
   return pieces;
 }

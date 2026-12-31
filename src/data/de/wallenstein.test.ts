@@ -108,7 +108,8 @@ describe("Wallenstein (wallenstein)", () => {
 
   it("opens on the Prolog and closes on the letter to Octavio, Prince Piccolomini", () => {
     expect(texts[0].startsWith("Der scherzenden, der ernsten Maske Spiel,\nDem ihr so oft ein willig Ohr und Auge\nGeliehn, die weiche Seele hingegeben,")).toBe(true);
-    expect(texts.at(-1)).toBe("GORDON. Dem Fürsten Piccolomini.");
+    // Gordon's last speech, which the reviews join where it was cut: the join drops the name the cut repeated.
+    expect(texts.at(-1)!.endsWith("GORDON. Was gibts? Das ist das kaiserliche Siegel.\nDem Fürsten Piccolomini.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     const firstOf = (b: number) => texts[book.passages.findIndex(([section]) => bookOf(section) === b)];

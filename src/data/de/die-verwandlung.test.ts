@@ -64,7 +64,7 @@ describe("Die Verwandlung (die-verwandlung)", () => {
   });
 
   it("opens on Gregor's waking and closes on the daughter stretching, without the title page or the headings", () => {
-    expect(texts[0]).toBe("Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.");
+    expect(texts[0].startsWith("Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.")).toBe(true);
     expect(texts.at(-1)!.endsWith("als am Ziele ihrer Fahrt die Tochter als erste sich erhob und ihren jungen Körper dehnte.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);

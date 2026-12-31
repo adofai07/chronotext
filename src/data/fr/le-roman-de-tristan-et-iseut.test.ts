@@ -116,14 +116,15 @@ describe("Le Roman de Tristan et Iseut (le-roman-de-tristan-et-iseut)", () => {
   });
 
   it("closes the quotations the print leaves open, and both levels where it cuts Tristan's letter", () => {
-    expect(passageWith("c’est mon lévrier")).toMatch(/«\u202FMon ami vrai, c’est mon lévrier\.\u202F»\u202F»$/);
+    expect(passageWith("c’est mon lévrier")).toMatch(/«\u202FMon ami vrai, c’est mon lévrier\.\u202F»\u202F» Et le roi Marc/);
     expect(passageWith("mauvais fou")).toMatch(/Va-t’en, mauvais fou\u202F!\u202F»$/);
     // Tristan’s letter, quoted inside the chaplain’s reading, runs on over six passages after the first.
     const letter = texts.filter((text) => text.startsWith("«\u202F«\u202F"));
     expect(letter).toHaveLength(6);
-    for (const text of letter) expect(text.endsWith("\u202F»\u202F»")).toBe(true);
-    expect(passageWith("Tristan mande d’abord salut")).toMatch(/^«\u202FSeigneurs, dit-il, Tristan mande d’abord salut et amour au roi et à toute sa baronnie\. «\u202FRoi, ajoute-t-il,.*\u202F»\u202F»$/s);
-    expect(passageWith("je ramènerai Iseut en Irlande")).toMatch(/^«\u202F«\u202F.*elle sera reine en son pays\.\u202F»\u202F»$/s);
+    // Each closes both levels; the reviews join the narration after the letter's end to its last passage.
+    for (const text of letter) expect(text).toContain("\u202F»\u202F»");
+    expect(passageWith("Tristan mande d’abord salut")).toMatch(/debout devant le roi\u00A0: «\u202FSeigneurs, dit-il, Tristan mande d’abord salut et amour au roi et à toute sa baronnie\. «\u202FRoi, ajoute-t-il,.*\u202F»\u202F»$/s);
+    expect(passageWith("je ramènerai Iseut en Irlande")).toMatch(/^«\u202F«\u202F.*elle sera reine en son pays\.\u202F»\u202F» Quand les barons cornouaillais/s);
   });
 
   it("keeps the text clean, in the printing's spelling: no markup, NFC, a card's length", () => {

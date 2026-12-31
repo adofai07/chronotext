@@ -60,10 +60,11 @@ export default {
       load: (helpers) => loadAozora(helpers, ZIP, SHA256),
       units: (raw, { groupProse }) => {
         const dropped = [];
-        const passages = groupProse(paragraphs(raw), { ...TALE_CHUNKS, onDrop: (text) => dropped.push(text) });
+        // With the quotation marks groupProse added at each passage's edges, for a later merge.
+        const passages = groupProse(paragraphs(raw), { ...TALE_CHUNKS, onDrop: (text) => dropped.push(text), marks: true });
         // Every sentence is kept: one too long for a card, or a fragment that fits nowhere, stops the build.
         if (dropped.length) throw new Error(`rashomon: ${dropped.length} passage(s) left out, e.g. ${dropped[0].slice(0, 40)}`);
-        return passages.map((text, i) => ({ section: stageOf(i, passages.length), text }));
+        return passages.map((unit, i) => ({ section: stageOf(i, passages.length), ...unit }));
       },
     },
   ],

@@ -107,8 +107,9 @@ describe("La Porte étroite (la-porte-etroite)", () => {
     expect(passageWith("Je t’attends.")).toContain("—\u00A0Je t’attends. Nous étions à la porte du cimetière.");
     expect(PRINTED).toEqual([]);
     expect(ERRATA).toEqual([]);
-    expect(passageWith("fixe le but")).toMatch(/fixe le but\u202F!\u202F»$/);
-    expect(passageWith("Puis enfin —")).toMatch(/^Puis enfin —/);
+    expect(passageWith("fixe le but")).toMatch(/fixe le but\u202F!\u202F» Puis enfin/);
+    // One guillemet, the quotation's, before the paragraph the reviews join to it: not the print's stray one.
+    expect(passageWith("Puis enfin —")).toMatch(/avance toujours\u202F! fixe le but\u202F!\u202F» Puis enfin —/);
   });
 
   it("sets the letters' lines and the journal's dates apart, and keeps a sentence with the signature it runs into", () => {
@@ -116,7 +117,7 @@ describe("La Porte étroite (la-porte-etroite)", () => {
     expect(texts.filter((text) => text.includes("Quel charme vainqueur du monde\nVers Dieu m’élève aujourd’hui"))).toHaveLength(2);
     expect(texts.filter((text) => /^16 septembre, 10 heures du soir\.\n/.test(text))).toHaveLength(1);
     // Abel's speech, which the dash opened, carried on after the line he quotes with the guillemet de suite and closed.
-    expect(passageWith("j’idolâtre Juliette")).toMatch(/^«\u202FJ’aime, .* j’idolâtre Juliette\u202F!\u202F»\n»\u202FDepuis longtemps .*beau-frère…\u202F»$/u);
+    expect(passageWith("j’idolâtre Juliette")).toMatch(/\n«\u202FJ’aime, .* j’idolâtre Juliette\u202F!\u202F»\n»\u202FDepuis longtemps .*beau-frère…\u202F»$/u);
   });
 
   it("keeps the text clean: no markup, no marks of its own, NFC, a card's length, French spacing", () => {

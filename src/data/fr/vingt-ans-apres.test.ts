@@ -117,7 +117,7 @@ describe("Vingt ans après (vingt-ans-apres)", () => {
   it("keeps the songs, the verse and the letters' closing lines on lines of their own", () => {
     expect(passageWith("Un vent de Fronde\nS’est levé ce matin\u202F;")).toMatch(/\nUn vent de Fronde\nS’est levé ce matin\u202F;\nJe crois qu’il gronde\nContre le Mazarin\u202F;\nUn vent de Fronde\nS’est levé ce matin\.$/);
     expect(passageWith("Si Virgilio puer")).toMatch(/\nSi Virgilio puer aut tolerabile desit\nHospitium, caderent omnes a crinibus hydri\./);
-    expect(passageWith("Port… —")).toMatch(/\nPort… —\u00A0d’Art… —\u00A02 février\.$/);
+    expect(passageWith("Port… —")).toMatch(/\nPort… —\u00A0d’Art… —\u00A02 février\.\n—\u00A0À merveille, dit Athos/);
   });
 
   it("keeps the text clean: no markup, NFC, a card's length", () => {

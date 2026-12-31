@@ -117,8 +117,9 @@ describe("La Bête humaine (la-bete-humaine)", () => {
       for (const part of read.split(PARAGRAPH)) expect(plain(all), found).toContain(plain(part));
     }
     expect(all).not.toContain("Mme");
-    // Philomène's call ends its paragraph, with no guillemet after it, and so ends a passage.
-    expect(passageWith("Entrez une minute")).toMatch(/Entrez une minute\u202F!$/);
+    // Philomène's call ends its paragraph, with no guillemet after it, and so ended a passage as cut, which the
+    // reviews join to the next paragraph.
+    expect(passageWith("Entrez une minute")).toMatch(/Entrez une minute\u202F! C’était Philomène,/);
     expect(all).not.toContain("minute\u202F!\u202F»");
   });
 

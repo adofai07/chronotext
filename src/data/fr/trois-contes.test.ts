@@ -85,7 +85,7 @@ describe("Trois Contes (trois-contes)", () => {
 
   it("opens on Félicité and closes on the head of Iaokanann carried to Galilee, without the title page", () => {
     expect(texts[0]).toBe(FIRST);
-    expect(texts.at(-1)).toBe(LAST);
+    expect(texts.at(-1)!.endsWith(` ${LAST}`)).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     for (const left of ["CINQUIÈME ÉDITION", "GUSTAVE FLAUBERT", "TROIS CONTES", "FIN"]) expect(all, left).not.toContain(left);
@@ -114,7 +114,7 @@ describe("Trois Contes (trois-contes)", () => {
   });
 
   it("carries a quotation on with the guillemet de suite, a reply's set before its dash", () => {
-    expect(passageWith("Et pour toi")).toMatch(/^»\u202F—\u00A0Et pour toi\u202F! j'ai à t'apprendre une chose considérable\.\u202F»/);
+    expect(passageWith("Et pour toi")).toMatch(/sans doute\u202F\? »\u202F—\u00A0Et pour toi\u202F! j'ai à t'apprendre une chose considérable\.\u202F»/);
     expect(passageWith("Par moments il s'agite")).toContain("—\u00A0Par moments il s'agite");
     expect(passageWith("Des gens, au bord du fleuve")).toContain("pour la récolte du baume. «\u202FDes gens, au bord du fleuve");
   });

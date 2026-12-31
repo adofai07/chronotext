@@ -116,9 +116,9 @@ describe("Egmont (egmont)", () => {
   });
 
   it("keeps Klärchen's songs in their lines", () => {
-    // The first line of the soldiers' song ends a sentence and its passage; the song goes on in the next, Klärchen named.
-    expect(passageWith("Die Trommel gerühret!").endsWith("mein Leibstück.\nDie Trommel gerühret!")).toBe(true);
-    expect(passageWith("Das Pfeifchen gespielt!")).toContain("KLARE. Das Pfeifchen gespielt!\nMein Liebster gewaffnet\nDem Haufen befiehlt,");
+    // The first line of the soldiers' song ends a sentence and a passage as cut; the reviews join the next, where the
+    // song goes on, to it, and the join drops Klärchen's name the next passage repeated.
+    expect(passageWith("Die Trommel gerühret!")).toContain("mein Leibstück.\nDie Trommel gerühret!\nDas Pfeifchen gespielt!\nMein Liebster gewaffnet\nDem Haufen befiehlt,");
     expect(passageWith("Freudvoll\nUnd leidvoll")).toContain("Freudvoll\nUnd leidvoll,\nGedankenvoll sein,\nLangen\nUnd bangen\nIn schwebender Pein,");
   });
 

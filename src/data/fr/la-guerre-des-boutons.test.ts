@@ -104,7 +104,7 @@ describe("La Guerre des boutons (la-guerre-des-boutons)", () => {
 
   it("keeps the chapters' epigraphs, the songs, Tintin's budget and accounts, and the farmer's note on lines of their own", () => {
     expect(passageWith("Quant à la guerre").startsWith("Quant à la guerre.... il est plaisant à considérer par combien vaines occasions elle est agitée et par combien légières occasions éteinte\u00A0: toute l'Asie se perdit et se consomma en guerre pour le maquerelage de Paris.\nMONTAIGNE (Livre second, ch. XII).")).toBe(true);
-    expect(passageWith("Velri\n")).toMatch(/^Velri\nPourri\nTraîne la Murie\nA vau les vies\.\nOuhe/);
+    expect(passageWith("Velri\n")).toMatch(/\nVelri\nPourri\nTraîne la Murie\nA vau les vies\.\nOuhe/);
     expect(passageWith("Au jardin de mon père")).toContain("Au jardin de mon père\nLes lauriers sont fleuris (bis)\nTous les oiseaux du monde\n");
     expect(passageWith("Au jardin de mon père")).toContain("Qu'il fait bon dormir\u202F!\n\nTous les oiseaux du monde\nViennent faire leur nid, (bis)");
     expect(passageWith("BUDGET DE L'ARMÉE")).toContain("BUDGET DE L'ARMÉE DE LONGEVERNE\nBoutons de chemises 1 sou\n");

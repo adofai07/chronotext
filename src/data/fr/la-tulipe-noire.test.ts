@@ -98,7 +98,7 @@ describe("La Tulipe noire (la-tulipe-noire)", () => {
 
   it("keeps the letters' salutations, signatures and dates, and the song of the flowers, on lines of their own", () => {
     expect(passageWith("Corneille écrivit")).toMatch(/Corneille écrivit\u00A0:\n«\u202FCher filleul,\n»\u202FBrûle le dépôt que je t’ai confié/);
-    expect(passageWith("Jean, les larmes aux yeux")).toMatch(/^»\u202FCorneille de Witt\.\n»\u202F20 août 1672\.\u202F»\nJean, les larmes aux yeux/);
+    expect(passageWith("Jean, les larmes aux yeux")).toMatch(/\n»\u202FCorneille de Witt\.\n»\u202F20 août 1672\.\u202F»\nJean, les larmes aux yeux/);
     expect(passageWith("Rosa Gryphus.")).toMatch(/(^|\n)»\u202FRosa Gryphus\.\u202F»\n/);
     expect(passageWith("Nous sommes les filles du feu secret")).toMatch(
       /(^|\n)Nous sommes les filles du feu secret,\nDu feu qui circule dans les veines de la terre\u202F;\nNous sommes les filles de l’aurore et de la rosée,\n/,

@@ -51,7 +51,7 @@
 // Labels: one section per sitting, by its number and date: '第1号（2月13日）', and '公聴会第1号（5月13日）' for
 // the hearings, which are numbered on their own.
 
-import { endsSentence } from "../../lib/chunker.mjs";
+import { endsSentence, keepMarks } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
 import { applyErrata } from "../ko/_ko-text.mjs";
 import { groupRecord } from "./_kokkai-text.mjs";
@@ -196,14 +196,13 @@ export function sittingUnits(turns, helpers) {
   const passages = groupRecord(
     turns.map((lines) => lines.map((line) => `${LINE}${line}`).join("")),
     helpers,
-    { id: ID, longest: LONGEST },
+    { id: ID, longest: LONGEST, marks: true },
   );
-  return passages.map((text, i) => {
-    const startsLine = /^「?\u0001/.test(text);
-    return {
-      text: text.replace(/^(「?)\u0001/, "$1").replaceAll(LINE, "\n"),
-      ...(i > 0 && !startsLine ? { joinBefore: "" } : {}),
-    };
+  return passages.map((passage, i) => {
+    const startsLine = /^「?\u0001/.test(passage.text);
+    const text = passage.text.replace(/^(「?)\u0001/, "$1").replaceAll(LINE, "\n");
+    // With the 「」 grouping added at its edges, for a later merge (keepMarks).
+    return { text, ...(i > 0 && !startsLine ? { joinBefore: "" } : {}), ...keepMarks(passage, text) };
   });
 }
 

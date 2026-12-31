@@ -37,11 +37,11 @@
 // Embedded verse, a letter's sign-off and the epigraphs keep their line breaks inside a passage
 // (`verse`), and so does a paragraph break that is the only mark of a sentence end (`lines`).
 
-import { detectQuoteStyle, PROSE_DEFAULTS } from "../../lib/chunker.mjs";
+import { detectQuoteStyle, joinMarked, PROSE_DEFAULTS } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
 import { respaceFromTwin } from "./_align.mjs";
 import { applyErrata, dropLines, keepPlayable, normalizeKo, stripHanjaGlosses } from "./_ko-text.mjs";
-import { byScene, keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { byScene, keepBreaks } from "../../lib/scenes.mjs";
 import { okhcRecord } from "./_okhc.mjs";
 import { BREAK, cleanWikitext, isBreak, paragraphs, splitHeadings, splitScenes, wsBatch } from "./_wikisource.mjs";
 
@@ -1037,11 +1037,13 @@ const MIN_REST = 24;
  * parenthesised thought ('(아버지여. 금옥이여. 문오들이여.' | '고향이여―… 있으오리.)'), or before
  * the quotative verb after a speech or a thought ('…보여주자!)' | '하고 처녀답지 않은…').
  * A passage that opens with a sign-off ('계순', '××역두에서 P / 노군에게') gives the sign-off back to
- * the passage it signs.
+ * the passage it signs. The passages are units { text, opens?, closes? } with the marks groupProse added at their
+ * edges (`marks`), which each keeps where they still stand at its edges.
  */
 function mendBoundaries(passages, signoffs = []) {
   const out = [];
-  for (const passage of passages) {
+  for (const unit of passages) {
+    const passage = unit.text;
     const previous = out.at(-1);
     const signoff = previous !== undefined && signoffs.some((first) => passage.startsWith(LINE + first));
     if (signoff) {
@@ -1049,21 +1051,22 @@ function mendBoundaries(passages, signoffs = []) {
       const end = passage.indexOf(` ${LINE}`);
       const block = end < 0 ? passage : passage.slice(0, end);
       let rest = end < 0 ? "" : passage.slice(end + 1);
-      if (previous.length + 1 + block.length <= HARD_MAX) {
-        let joined = `${previous} ${block}`;
+      if (previous.text.length + 1 + block.length <= HARD_MAX) {
+        let joined = `${previous.text} ${block}`;
         if (rest && rest.length < MIN_REST && joined.length + 1 + rest.length <= HARD_MAX) [joined, rest] = [`${joined} ${rest}`, ""];
-        out[out.length - 1] = joined;
-        if (rest) out.push(rest);
-        if (process.env.YHS_DEBUG) console.log(`  signed off …${previous.slice(-30)} | ${block}`);
+        // The block ends where the passage did unless a rest of it is left.
+        out[out.length - 1] = { text: joined, ...(previous.opens ? { opens: previous.opens } : {}), ...(!rest && unit.closes ? { closes: unit.closes } : {}) };
+        if (rest) out.push({ text: rest, ...(unit.closes ? { closes: unit.closes } : {}) });
+        if (process.env.YHS_DEBUG) console.log(`  signed off …${previous.text.slice(-30)} | ${block}`);
         continue;
       }
     }
-    const inParens = previous !== undefined && parenDepth(previous) > 0 && parenDepth(`${previous} ${passage}`) <= 0;
-    const quotative = previous !== undefined && QUOTATIVE.test(passage) && CLOSES_SPEECH.test(previous);
-    if ((inParens || quotative) && previous.length + 1 + passage.length <= HARD_MAX) {
-      out[out.length - 1] = `${previous}${quotative ? quotativeGlue(passage) : " "}${passage}`;
-      if (process.env.YHS_DEBUG) console.log(`  mended …${previous.slice(-30)} | ${passage.slice(0, 30)}…`);
-    } else out.push(passage);
+    const inParens = previous !== undefined && parenDepth(previous.text) > 0 && parenDepth(`${previous.text} ${passage}`) <= 0;
+    const quotative = previous !== undefined && QUOTATIVE.test(passage) && CLOSES_SPEECH.test(previous.text);
+    if ((inParens || quotative) && previous.text.length + 1 + passage.length <= HARD_MAX) {
+      out[out.length - 1] = joinMarked(previous, unit, quotative ? quotativeGlue(passage) : " ");
+      if (process.env.YHS_DEBUG) console.log(`  mended …${previous.text.slice(-30)} | ${passage.slice(0, 30)}…`);
+    } else out.push(unit);
   }
   return out;
 }
@@ -1072,16 +1075,17 @@ function mendBoundaries(passages, signoffs = []) {
  * groupProse per scene. It leaves out (and reports) a fragment shorter than its minimum when no
  * passage precedes it, so a short opening line of a scene ('아세아 대륙의 동방 소비에트 연방의
  * 일단.') is put back in front of the scene's first passage. Anything else left out goes to `onDrop`.
- * Returns the passages with their LINE marks, for restoreLines.
+ * Returns the passages with their LINE marks, for restoreLines, as units with the marks groupProse added at their
+ * edges.
  */
 function groupStory(groupProse, paras, options, signoffs, onDrop) {
   // The first passage of each scene after the first opens after a hard break (byScene).
   return byScene(splitScenes(paras), (scene) => {
     const left = [];
-    const passages = groupProse(scene, { ...options, onDrop: (text) => left.push(text) });
+    const passages = groupProse(scene, { ...options, onDrop: (text) => left.push(text), marks: true });
     const opener = left[0];
-    if (opener !== undefined && opener.length < MIN_KEEP && scene.join(" ").startsWith(opener) && passages.length && opener.length + 1 + passages[0].length <= HARD_MAX) {
-      passages[0] = `${left.shift()} ${passages[0]}`;
+    if (opener !== undefined && opener.length < MIN_KEEP && scene.join(" ").startsWith(opener) && passages.length && opener.length + 1 + passages[0].text.length <= HARD_MAX) {
+      passages[0] = joinMarked({ text: left.shift() }, passages[0]);
     }
     for (const text of left) onDrop(text);
     return mendBoundaries(passages, signoffs);
@@ -1097,7 +1101,7 @@ function units(story, text, { groupProse, renderUnits }) {
     const passages = groupStory(groupProse, section.paragraphs, { quoteStyle }, signoffs, (t) => logDrop(story, t.length < MIN_KEEP ? "too short" : "too long", t));
     // A passage cut where a verse, a sign-off or the line after one starts keeps the line break as its
     // joinBefore, so a later merge sets the block off again.
-    const rendered = keepBreaks(passages, renderUnits(textsOf(passages), restoreLines)).map((unit) => ({ section: section.label, ...unit }));
+    const rendered = keepBreaks(passages, renderUnits(passages, restoreLines)).map((unit) => ({ section: section.label, ...unit }));
     out.push(...keepPlayable(rendered, { onDrop: (unit, reason) => logDrop(story, reason, unit.text) }));
   }
   const drops = [...dropped].filter(([key]) => key.startsWith(`${story.title}: `));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceQuotes, continuesQuotation, detectQuoteStyle, endsSentence, groupPlayLines, groupProse, groupVerses, joinerBetween, markVerseQuotes, quoteDepthAfter, quoteVersePassage, renderUnits, seamBetween, splitSentences } from "./chunker.mjs";
+import { balanceQuotes, continuesQuotation, detectQuoteStyle, endsSentence, groupPlayLines, groupProse, groupVerses, joinMarked, joinerBetween, keepMarks, markVerseQuotes, quoteDepthAfter, quoteVersePassage, renderUnits, seamBetween, splitSentences } from "./chunker.mjs";
 import { endsComplete, markupFor, quotesUnpaired, taleStagesFor } from "./corpus-rules.mjs";
 import { joinerFor, readerLength, scaled, withLanguage } from "./languages.mjs";
 import { cleanInline, containsBoilerplate, extractSubStory, stripBracketBlocks, stripGutenbergBoilerplate, toParagraphs } from "./gutenberg.mjs";
@@ -642,9 +642,12 @@ describe("boundary review (applying cached answers)", () => {
     const merge = (list) => answers("史", list.slice(1).map((u, i) => [list[i].text, u.text, "merge"]));
     const { units: out } = applyReviews(units, "史", merge(units), { joiner: "" });
     expect(out).toEqual([{ bookIndex: 0, section: "Chapter 1", suffix: undefined, text: "王曰。“臣聞‘吾聞之。古之道也。’”（一云。又云。）" }]);
-    // Marks that do not mirror each other are the source's own, so the units join verbatim.
-    const own = [{ ...unit("曰。“甲。”"), closes: "”" }, { ...unit("（乙。）"), opens: "（" }];
-    expect(applyReviews(own, "史", merge(own), { joiner: "" }).units[0].text).toBe("曰。“甲。”（乙。）");
+    // Marks a cut added that do not mirror each other would stay inside the block, so the units are not joined
+    // (joinable in scripts/lib/repeats.mjs); nor is a unit whose added marks the next does not reopen.
+    const unpaired = [{ ...unit("曰。“甲。”"), closes: "”" }, { ...unit("（乙。）"), opens: "（" }];
+    expect(applyReviews(unpaired, "史", merge(unpaired), { joiner: "" }).units.map((u) => u.text)).toEqual(["曰。“甲。”", "（乙。）"]);
+    const unopened = [{ ...unit("曰。“甲。”"), closes: "”" }, unit("乙。")];
+    expect(applyReviews(unopened, "史", merge(unopened), { joiner: "" }).units.map((u) => u.text)).toEqual(["曰。“甲。”", "乙。"]);
     expect(joinUnits(units[1], units[2], "")).toMatchObject({ opens: "“‘", text: "“‘古之道也。’”（一云。又云。）" });
   });
 
@@ -791,6 +794,12 @@ describe("verbatim repeats", () => {
     const { units } = mergeRepeats([unit(long, "Day 2"), unit("The charter applies to all defendants equally.", "Day 2"), unit("The charter applies to all defendants equally.", "Day 9"), unit("Next witness.", "Day 9")], { maxLength: 300 });
     expect(units[0].text.endsWith("at length.")).toBe(true);
     expect(units[1].text).toBe("The court then adjourned. The charter applies to all defendants equally.");
+    // Not where the neighbour ends with a mark a cut added: the sentence would carry it inside the block, and the rest
+    // would end inside the quotation with no mark. The whole neighbour joins instead, where the block fits.
+    const quoted = `“${"The tribunal heard the evidence at length. ".repeat(12).trim()} The court then adjourned.”`;
+    const marked = mergeRepeats([{ ...unit(quoted, "Day 2"), closes: "”" }, unit("“The charter applies.”", "Day 2"), unit("“The charter applies.”", "Day 9")], { maxLength: 300 });
+    expect(marked.units[0].text).toBe(`${quoted} “The charter applies.”`);
+    expect(marked.units[0].closes).toBeUndefined();
   });
 
   it("borrows a classical Chinese sentence without a space, and never a line of a poem", () => {
@@ -876,6 +885,14 @@ describe("seams: what a cut took out, put back by a merge", () => {
       { text: "風立ちぬ。", joinBefore: "" },
     ]);
     expect(() => seamBetween("a", "b", (text) => text.toUpperCase().replace("A B", "A-B"))).toThrow(/do not render the same/);
+    // Units with the marks grouping added at their edges keep them (keepMarks), and a render that loses one throws.
+    expect(renderUnits([{ text: `“${LINE}Come in,” he said. “Sit”`, closes: "”" }, { text: "“down.”", opens: "“" }], render)).toEqual([
+      { text: "“Come in,” he said. “Sit”", closes: "”" },
+      { text: "“down.”", joinBefore: " ", opens: "“" },
+    ]);
+    expect(() => renderUnits([{ text: "“Sit", opens: "“" }], (text) => text.slice(1))).toThrow(/keepMarks/);
+    expect(keepMarks({ opens: "«\u202F", closes: "\u202F»" }, "«\u202FOui\u202F»")).toEqual({ opens: "«\u202F", closes: "\u202F»" });
+    expect(joinMarked({ text: "“Sit”", opens: "“", closes: "”" }, { text: "“down.”", opens: "“", closes: "”" })).toEqual({ text: "“Sit” “down.”", opens: "“", closes: "”" });
   });
 
   it("joins with the second unit's joinBefore, else the joiner, and keeps the first's", () => {
@@ -1217,6 +1234,26 @@ describe("quotation-aware grouping", () => {
     expect(passages[1].startsWith("“")).toBe(true); // reopened
     expect(passages[0].endsWith("”")).toBe(true); // closed
     expect(passages.join(" ").replace(/” “/g, " ")).toContain("speech indeed.”");
+    // With `marks`, each passage records the marks it was given where the speech is cut, and only those: a merge drops
+    // them again (joinUnits), and the texts are the same.
+    const units = groupProse([speech], { marks: true });
+    expect(units.map((unit) => unit.text)).toEqual(passages);
+    expect(units[0]).toMatchObject({ closes: "”" });
+    expect(units[0].opens).toBeUndefined();
+    expect(units[1]).toMatchObject({ opens: "“" });
+    expect(units.at(-1).closes).toBeUndefined();
+    const joined = units.reduce((block, unit) => joinUnits(block, unit, " "));
+    expect(joined.text).toBe(speech);
+  });
+
+  it("records the marks it adds in French with their no-break spaces, and none a paragraph has of its own", () => {
+    const speech = `«\u202F${Array.from({ length: 12 }, (_, i) => `Voici la phrase numéro ${i + 1} d'un très long discours.`).join(" ")}\u202F» Puis il se tut.`;
+    const units = groupProse([speech, "«\u202FOui\u202F», dit-elle."], { quoteStyle: "frenchAngle", lang: "fr", marks: true });
+    expect(units[0]).toMatchObject({ closes: "\u202F»" });
+    expect(units[1]).toMatchObject({ opens: "«\u202F" });
+    // The paragraph's own « and », which open and close its quotation, are no marks of grouping's.
+    expect(units.filter((unit) => unit.opens)).toHaveLength(1);
+    expect(units.filter((unit) => unit.closes)).toHaveLength(1);
   });
 
   it("keeps a short quoted exchange whole rather than cutting inside it", () => {

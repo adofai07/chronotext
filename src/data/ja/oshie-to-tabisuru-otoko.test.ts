@@ -24,8 +24,8 @@ describe("押絵と旅する男 (oshie-to-tabisuru-otoko)", () => {
   it("is one book, cut as the short tales are", () => {
     expect(book.id).toBe("oshie-to-tabisuru-otoko");
     expect(book.books).toEqual(["押絵と旅する男"]);
-    // The reviews may join at most 60% of them.
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    // The reviews may join at most 75% of them (the corpus tests' rule for a short tale).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
   });
 
@@ -64,10 +64,11 @@ describe("押絵と旅する男 (oshie-to-tabisuru-otoko)", () => {
   it("closes and reopens the old man's long story where a passage ends inside it", () => {
     // The story is one speech over twenty paragraphs, which the print opens with a 「 only at its start: where a
     // passage ends inside it, the passage closes it (」), and the next to go on with it reopens it (「), as with the
-    // speech's last paragraph.
+    // speech's last paragraph; where the reviews join the two, the join drops both marks again.
     const all = texts.join("");
-    for (const opening of ["「あなたは、十二階へ御昇りなすったことがおありですか。", "「高さが四十六間と申しますから、", "「でもね、私は悲しいとは思いませんで、"]) {
-      expect(all).toContain(opening);
+    expect(all).toContain("「あなたは、十二階へ御昇りなすったことがおありですか。");
+    for (const words of ["高さが四十六間と申しますから、", "でもね、私は悲しいとは思いませんで、"]) {
+      expect(texts.find((text) => text.includes(words))).toMatch(new RegExp(`^「${words}|[^「」]${words}`));
     }
     expect(all).toContain("今も申す通り、明治二十八年の春、兄がこの遠眼鏡を手に入れて間もない頃でした。");
     expect(all).toContain("兄が気の毒で仕様がないのでございますよ」");

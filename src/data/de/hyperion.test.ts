@@ -120,16 +120,15 @@ describe("Hyperion (hyperion)", () => {
     }
   });
 
-  it("sets Hyperion's song as verse, each line a line and each stanza a passage, and nothing else so", () => {
+  it("sets Hyperion's song as verse, each line a line and the stanzas apart, and nothing else so", () => {
     const stanzas = [
       "Ihr wandelt droben im Licht\nAuf weichem Boden, seelige Genien!\nGlänzende Götterlüfte\nRühren euch leicht,\nWie die Finger der Künstlerin\nHeilige Saiten.",
       "Schiksaallos, wie der schlafende\nSäugling, athmen die Himmlischen;\nKeusch bewahrt\nIn bescheidener Knospe,\nBlühet ewig\nIhnen der Geist,\nUnd die seeligen Augen\nBliken in stiller\nEwiger Klarheit.",
       "Doch uns ist gegeben,\nAuf keiner Stätte zu ruhn,\nEs schwinden, es fallen\nDie leidenden Menschen\nBlindlings von einer\nStunde zur andern,\nWie Wasser von Klippe\nZu Klippe geworfen,\nJahr lang ins Ungewisse hinab.",
     ];
-    const at = texts.indexOf(stanzas[0]);
-    expect(at).toBeGreaterThan(0);
-    expect(texts.slice(at, at + 3)).toEqual(stanzas);
-    expect(texts.filter((text) => text.includes("\n"))).toEqual(stanzas);
+    // The reviews join the first two stanzas, a blank line between them, to the sentence that introduces the song.
+    const intro = "Ich wollte mich stärken, ich nahm mein längstvergessenes Lautenspiel hervor, um mir ein Schiksaalslied zu singen, das ich einst in glüklicher unverständiger Jugend meinem Adamas nachgesprochen.";
+    expect(texts.filter((text) => text.includes("\n"))).toEqual([`${intro}\n${stanzas[0]}\n\n${stanzas[1]}`, stanzas[2]]);
   });
 
   it("keeps the text clean: no markup, no marks of its own, NFC, a card's length", () => {
@@ -145,7 +144,8 @@ describe("Hyperion (hyperion)", () => {
 
   it("ends its passages on a sentence but for a few long periods, with the quotation marks paired", async () => {
     const { CUT_LIMIT } = await load<Module>(`../../../scripts/works/de/${ID}.mjs`);
-    expect(texts.filter((text) => !endsComplete(text.trim(), "de")).length / texts.length).toBeLessThanOrEqual(CUT_LIMIT);
+    // A share of the passages as cut, as the corpus tests take it: the reviews' merges make the passages fewer.
+    expect(texts.filter((text) => !endsComplete(text.trim(), "de")).length / AS_CUT).toBeLessThanOrEqual(CUT_LIMIT);
     for (const text of texts) {
       expect(quotesUnpaired(text, "de"), text).toBe(false);
       expect(curlyUnpaired(text, "de"), text).toBe(false);

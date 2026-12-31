@@ -159,8 +159,8 @@ describe("Le Mystère de la chambre jaune (le-mystere-de-la-chambre-jaune)", () 
   });
 
   it("keeps the lines set apart on lines of their own, the burnt note as the print leaves it, and the scene breaks", () => {
-    expect(passageWith("restaient lisibles")).toMatch(/ces seuls mots qui restaient lisibles\u00A0:\npresbytère rien perdu charme, ni le jar de son éclat\.$/);
-    expect(passageWith("La narration du greffier.")).toMatch(/^La narration du greffier\.\nDepuis une heure, raconte le greffier/);
+    expect(passageWith("restaient lisibles")).toMatch(/ces seuls mots qui restaient lisibles\u00A0:\npresbytère rien perdu charme, ni le jar de son éclat\.\nEt au-dessous\u00A0:/);
+    expect(passageWith("La narration du greffier.")).toMatch(/Le greffier y relate souvent ses impressions personnelles\.\nLa narration du greffier\.\nDepuis une heure, raconte le greffier/);
     expect(passageWith("30 octobre, minuit.")).toMatch(/de mon front\u202F!\nJoseph Rouletabille\.\n30 octobre, minuit\.$/);
     expect(texts.filter((text) => text.includes("\n")).length).toBe(8);
     // Sixteen scene breaks, rows of asterisms or of dots, each before a passage that opens after it.

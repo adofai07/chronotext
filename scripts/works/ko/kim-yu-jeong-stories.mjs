@@ -22,7 +22,7 @@
 // (여성, 1936.4): a sketch of about 540 syllables whose only source, the 공유마당 record gongu:9000406,
 // is complete but garbled ('갑 하나카', '나각오는') with nothing to correct it against.
 
-import { QUOTE_MARKS, quoteDepthAfter, seamBetween } from "../../lib/chunker.mjs";
+import { QUOTE_MARKS, keepMarks, quoteDepthAfter, seamBetween } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
 import { fetchRange } from "./_http.mjs";
 import { OKHC_URL, okhcRecords, parseRecord } from "./_okhc.mjs";
@@ -764,7 +764,8 @@ export function protectSpeech(paras, quoteStyle, splitSentences) {
  *
  * A story printed in titled parts (`parts`) has one section per part, its scenes, labelled with the
  * part's title; the others, one, labelled with the story's title (cited once, as it equals the book's).
- * Returns [{ section, text }], the texts still to be finished.
+ * Returns [{ section, text, opens?, closes? }], the texts still to be finished (with `options.marks`, the marks
+ * groupProse added at their edges).
  */
 export function groupStory(story, paras, { groupProse, splitSentences }, options) {
   const special = [...(story.alone ?? []).map((text) => ({ text, alone: true })), ...(story.long ?? []).map((text) => ({ text, alone: false }))];
@@ -826,8 +827,9 @@ function finishUnits(units) {
   const lines = (unit) => unit.text.includes(LINE_MARK);
   return units.map((unit, i) => {
     const previous = units[i - 1];
-    if (previous?.section !== unit.section) return { ...unit, text: finish(unit.text) };
-    return { ...unit, text: finish(unit.text), joinBefore: lines(previous) || lines(unit) ? "\n" : seamBetween(previous.text, unit.text, finish) };
+    const text = finish(unit.text);
+    if (previous?.section !== unit.section) return { ...unit, text, ...keepMarks(unit, text) };
+    return { ...unit, text, joinBefore: lines(previous) || lines(unit) ? "\n" : seamBetween(previous.text, unit.text, finish), ...keepMarks(unit, text) };
   });
 }
 
@@ -857,6 +859,8 @@ export default {
           // A passage over the length cap, or a fragment too short to keep that no neighbour can take.
           console.warn(`${story.title}: passage left out (too long, or a fragment too short): ${text.slice(0, 60)}…`);
         },
+        // Units with the marks groupProse added at their edges, which they keep for a later merge (finishUnits).
+        marks: true,
       };
       const units = finishUnits(groupStory(story, paras, { groupProse, splitSentences }, options));
       return keepPlayable(units, {

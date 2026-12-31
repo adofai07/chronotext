@@ -90,6 +90,7 @@
 // be left out: a passage groupProse would drop stops the build, and every word is checked to arrive.
 
 import { fileURLToPath } from "node:url";
+import { keepMarks } from "../../lib/chunker.mjs";
 import { groupCut } from "./_long-sentences.mjs";
 import { ocrSources } from "./_ocr.mjs";
 
@@ -823,7 +824,7 @@ export function letterParagraphs(sources) {
 /** The text without blanks and the quotation marks a cut may add, to compare coverage. */
 const bare = (text) => text.replace(/[«»\s\uE000]+/g, "");
 
-/** One letter grouped with groupCut, nothing left out: [{ section, text }]. */
+/** One letter grouped with groupCut, nothing left out: [{ section, text, opens?, closes? }], with the marks a cut added (keepMarks). */
 export function letterUnits({ title, paragraphs }, helpers) {
   const passages = groupCut(paragraphs, helpers, {
     commas: true,
@@ -832,9 +833,13 @@ export function letterUnits({ title, paragraphs }, helpers) {
     onDrop: (text) => {
       throw new Error(`${ID}: ${title}: a passage would be left out: ${text.slice(0, 80)}…`);
     },
+    marks: true,
   });
-  if (bare(passages.join("")) !== bare(paragraphs.join(""))) throw new Error(`${ID}: ${title}: the passages do not hold the text`);
-  return passages.map((text) => ({ section: title, text: text.replaceAll(LINE, "\n") }));
+  if (bare(passages.map((passage) => passage.text).join("")) !== bare(paragraphs.join(""))) throw new Error(`${ID}: ${title}: the passages do not hold the text`);
+  return passages.map((passage) => {
+    const text = passage.text.replaceAll(LINE, "\n");
+    return { section: title, text, ...keepMarks(passage, text) };
+  });
 }
 
 export default {

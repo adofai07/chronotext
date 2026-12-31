@@ -78,7 +78,8 @@ describe("Unterm Birnbaum (unterm-birnbaum)", () => {
     expect(texts[0]).toBe(
       "Vor dem in dem großen und reichen Oderbruchdorfe Tschechin um Michaeli 20 eröffneten Gasthaus und Materialwaarengeschäft von Abel Hradscheck (so stand auf einem über der Thür angebrachten Schilde) wurden Säcke, vom Hausflur her, auf einen mit zwei magern Schimmeln bespannten Bauerwagen geladen.",
     );
-    expect(texts.at(-1)).toBe("»Und bezeugte dadurch aufs Neue die Spruchweisheit: ›Es ist nichts so fein gesponnen, ’s kommt doch alles an die Sonnen.‹«");
+    // The church book's entry, which the reviews join where a cut closed and reopened it: the marks the cut added go.
+    expect(texts.at(-1)!.endsWith("sein Verbrechen für immer aus der Welt geschafft zu sehn. Und bezeugte dadurch aufs Neue die Spruchweisheit: ›Es ist nichts so fein gesponnen, ’s kommt doch alles an die Sonnen.‹«")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     for (const left of ["Übersetzungsrecht", "Hofbuchdruckerei", "Grote’sche Sammlung", "Prachtwerke", "Julius Wolff", "Transkription", "Unterm Birnbaum"]) {
@@ -100,7 +101,7 @@ describe("Unterm Birnbaum (unterm-birnbaum)", () => {
     expect(passageWith("Woytasch hat den Schulzen-Stock,")).toContain("Der erste Vers aber lautete:\nWoytasch hat den Schulzen-Stock,\nKunicke ’nen langen Rock,");
     expect(passageWith("Krakau, den 9. November 1831.")).toMatch(/lautete:\n»Krakau, den 9\. November 1831\.\nHerrn Abel Hradscheck in Tschechin\. Oderbruch\.«$/);
     expect(passageWith("Ew. Wohlgeboren bringen wir")).toMatch(/^»Ew\. Wohlgeboren bringen wir[^]*«$/);
-    expect(passageWith("Olszewski-Goldschmidt & Sohn.«")).toMatch(/^»Olszewski-Goldschmidt & Sohn\.«\nHradscheck, als er diesen Brief empfangen hatte/);
+    expect(passageWith("Olszewski-Goldschmidt & Sohn.«")).toMatch(/Genehmigen Sie die Versicherung unserer Ergebenheit\.\nOlszewski-Goldschmidt & Sohn\.«\nHradscheck, als er diesen Brief empfangen hatte/);
   });
 
   it("ends no passage on the officialese pp. before a name", () => {

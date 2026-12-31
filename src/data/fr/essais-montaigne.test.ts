@@ -107,6 +107,10 @@ describe("Essais (essais-montaigne)", () => {
     expect(passageWith("diriguisse malis")).toMatch(/auoir esté en fin transmuee en rocher,\ndiriguisse malis\u00A0:\npour exprimer cette morne,/);
     expect(passageWith("Pardon amour, pardon")).toMatch(/^SONNETS\nI\nPardon amour, pardon, ô Seigneur ie te voüe\nLe reste de mes ans,/);
     expect(passageWith("Ia reluisoit la benoiste iournée")).toMatch(/^XXIX\nIa reluisoit la benoiste iournée\n/);
+    // Each sonnet after the first opens a passage of its own, after a hard break, which no merge crosses: none runs the
+    // end of one sonnet into the next one's numeral.
+    expect(texts.filter((text) => /^[IVXL]+\n/.test(text))).toHaveLength(28);
+    expect(texts.filter((text) => /\n[IVXL]+\n/.test(text.replace(/^SONNETS\nI\n/, "")))).toEqual([]);
     expect(passageWith("A Madame d'Estissac.")).toMatch(/^A Madame d'Estissac\.\nMadame, si l'estrangeté ne me sauue/);
   });
 

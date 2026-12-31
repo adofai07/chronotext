@@ -91,7 +91,7 @@ describe("Die Entstehung der Kontinente und Ozeane (die-entstehung-der-kontinent
     expect(texts[0]).toBe(
       "Die Erkenntnis, daß zur Entschleierung der früheren Zustände unserer Erde alle Geo-Wissenschaften Indizien beizusteuern haben, und daß die Wahrheit nur durch Zusammenfassung aller dieser Anzeichen ermittelt werden kann, scheint noch immer nicht in dem wünschenswerten Grade Allgemeingut der Forscher geworden zu sein.",
     );
-    expect(texts.at(-1)).toBe("Sinn wie Betrag dieser Änderung stehen in bester Übereinstimmung mit den im 3. Kapitel erläuterten Folgerungen aus der Verschiebungstheorie.");
+    expect(texts.at(-1)!.endsWith("Sinn wie Betrag dieser Änderung stehen in bester Übereinstimmung mit den im 3. Kapitel erläuterten Folgerungen aus der Verschiebungstheorie.")).toBe(true);
     expect(passageWith("Graz, im November 1928.")).toMatch(/auf die der Leser hingewiesen sei\.\nGraz, im November 1928\.\nAlfred Wegener\.$/);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
@@ -109,14 +109,14 @@ describe("Die Entstehung der Kontinente und Ozeane (die-entstehung-der-kontinent
     expect(all).not.toMatch(/ [.,;:!?)]/);
     expect(all.match(/\[/g)).toHaveLength(2);
     // A table of data leaves its introducing sentence at the end of a passage, before a break.
-    expect(texts).toContain("Wir dürfen daher etwa die folgenden Zahlen zugrunde legen:");
+    expect(texts.some((text) => text.endsWith("Wir dürfen daher etwa die folgenden Zahlen zugrunde legen:"))).toBe(true);
     expect(texts.some((text) => text.endsWith("Er fand für die Länge von Kornok im Jahre 1922 den Wert:"))).toBe(true);
   });
 
   it("sets the formulas, the kept tables and the print's typography as printed, on their lines", () => {
     expect(passageWith("Kᵩ = − 3/2")).toContain("den Ausdruck\nKᵩ = − 3/2 m d ω² sin 2φ,\nwo m die Masse der Kontinentalscholle");
-    expect(passageWith("ϱ = 2,9")).toBe(
-      "Indem er nun von folgenden Zahlenwerten ausgeht:\nϱ = 2,9\ns = 50 km\nd = 2,5 km\nM = 1600 km\nω = 2π/86164\nv = 33 m pro Jahr,\nfindet er den Zähigkeitskoeffizienten des Simas zu\nμ = 2,9 × 10¹⁶ g cm⁻¹ sec⁻¹,\nalso dreimal so groß wie den von Stahl bei Zimmertemperatur.",
+    expect(passageWith("ϱ = 2,9")).toContain(
+      "Indem er nun von folgenden Zahlenwerten ausgeht:\nϱ = 2,9\ns = 50 km\nd = 2,5 km\nM = 1600 km\nω = 2π/86164\nv = 33 m pro Jahr,\nfindet er den Zähigkeitskoeffizienten des Simas zu\nμ = 2,9 × 10¹⁶ g cm⁻¹ sec⁻¹,\nalso dreimal so groß wie den von Stahl bei Zimmertemperatur. Nimmt man,",
     );
     expect(passageWith("Koch — Sabine")).toMatch(/Vergleiche vor:\nKoch — Börgen und Copeland,\nKoch — Sabine,\nJensen — Falbe und Bluhme,\nJensen — Ryder,\nwelche sämtlich im Sinne der Verschiebungstheorie ausfielen\.$/);
     expect(passageWith("ergab sich 1927 zu")).toContain("ergab sich 1927 zu\n5ʰ 17ᵐ 36,665ˢ ± 0,0019ˢ,\ndagegen 1913/14\n5ʰ 17ᵐ 36,653ˢ ± 0,0031ˢ,\n5ʰ 17ᵐ 36,651ˢ ± 0,003ˢ.");

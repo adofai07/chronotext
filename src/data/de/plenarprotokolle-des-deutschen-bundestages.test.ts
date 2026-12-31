@@ -197,7 +197,7 @@ describe("Plenarprotokolle des Deutschen Bundestages (plenarprotokolle-des-deuts
     const { ABBREVIATION_END } = await loadModule();
     const open = texts.filter((text) => !endsComplete(text, "de"));
     expect(open.length / AS_CUT).toBeLessThanOrEqual(0.005);
-    expect(texts.filter((text) => ABBREVIATION_END.test(text)).map((t) => t.slice(-20))).toEqual(["der Altsparer aller Art.", "grundsätzlicher Art.", "e patriotischer Art."].map((t) => t.slice(-20)));
+    expect(texts.filter((text) => ABBREVIATION_END.test(text)).map((t) => t.slice(-20))).toEqual(["der Altsparer aller Art.", "e patriotischer Art."].map((t) => t.slice(-20)));
     // No passage parts a note on the room: its brackets pair in every passage that opens one.
     for (const text of texts) {
       for (const line of text.split("\n")) if (line.startsWith("(") && !/^\(\w{1,3}\) /.test(line)) expect(line, line.slice(0, 60)).toMatch(/\)$/);

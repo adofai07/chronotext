@@ -93,6 +93,9 @@ describe("German and French quotation marks", () => {
     const paired = ["»Was wollen Sie denn!« sagte sie »ist es je erhört!«", "«Was wollen Sie denn!» sagte sie.", "lag ein Zettelchen: ‚Wurst wider Wurst‘.", "ein Zettelchen: ‚Wurst wider Wurst."];
     expect(paired.filter((text) => quotesUnpaired(text, "de"))).toEqual([]);
     expect(["»Was wollen Sie denn!", "sagte sie »ist es je erhört!", "Holz in der Brust?« sagte sie »ist", "«Komm!» sagte er «und"].filter((text) => !quotesUnpaired(text, "de"))).toEqual([]);
+    // Marks set against a dash say the way by their other side: a Swiss «— … —», and German »— … —«, — »Was …«.
+    expect(["«— Hätte mir das ein Mensch übel deuten können? — Nein! —» Hier wurde er unterbrochen.", "»— Nein! —« sagte er.", "— »Was hat er gesagt?«"].filter((text) => quotesUnpaired(text, "de"))).toEqual([]);
+    expect(quotesUnpaired("«— Hätte mir das ein Mensch übel deuten können?", "de")).toBe(true);
     // No other language reads German guillemets.
     expect([quotesUnpaired("»Was wollen Sie denn!", "en"), quotesUnpaired("»Was wollen Sie denn!", "ja")]).toEqual([false, false]);
   });

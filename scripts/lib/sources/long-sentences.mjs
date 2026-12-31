@@ -27,7 +27,7 @@
 // groupProse put a reopening piece after the text before it all the same, the marks come out again there, and the
 // passage reads as the source does.
 
-import { QUOTE_MARKS, continuesQuotation, quoteDepthAfter } from "../chunker.mjs";
+import { QUOTE_MARKS, continuesQuotation, keepMarks, quoteDepthAfter } from "../chunker.mjs";
 import { scaled } from "../languages.mjs";
 
 /**
@@ -207,9 +207,12 @@ function cutParagraph(paragraph, sentences, quoteStyle, options) {
  * longer than the card at its clause ends, as the header says. The helpers are a work module's (`lang`, `groupProse`,
  * `splitSentences` and `detectQuoteStyle`, bound to its language, which must have CLAUSE_RULES), so that sentences
  * are split here as groupProse splits them. `options` are groupProse's, with its own card (hardMax), and `quoteStyle`
- * detected from the paragraphs where it is not given; `commas` cuts after a comma where no ; or : will do.
+ * detected from the paragraphs where it is not given; `commas` cuts after a comma where no ; or : will do. Returns the
+ * passages' texts, or with `marks` units { text, opens?, closes? } as groupProse gives them: the marks added at a
+ * passage's start and end, a reopening piece's mark among them (as its `opens`), for a later merge (joinUnits and
+ * joinable in scripts/lib/repeats.mjs).
  */
-export function groupCut(paragraphs, { lang, groupProse, splitSentences, detectQuoteStyle }, { commas = false, ...options } = {}) {
+export function groupCut(paragraphs, { lang, groupProse, splitSentences, detectQuoteStyle }, { commas = false, marks = false, ...options } = {}) {
   rulesFor(lang, "groupCut");
   if (options.hardMax !== undefined) throw new Error("groupCut: cuts for groupProse's own hardMax, which options may not change");
   const { card } = cutLimits(lang);
@@ -219,13 +222,18 @@ export function groupCut(paragraphs, { lang, groupProse, splitSentences, detectQ
   const split = (text) => splitSentences(text, { wholeQuoteMax: card, ...options.sentences });
   const cut = paragraphs.flatMap((paragraph) => cutParagraph(paragraph, split(paragraph), quoteStyle, { commas, lang }));
   const reopened = `${open}${REOPENED}`;
-  return groupProse(cut, { ...options, quoteStyle }).map((passage) => {
+  const units = groupProse(cut, { ...options, quoteStyle, marks: true }).map((passage) => {
     // A passage that opens with a reopening piece opens the quotation with its mark; inside a passage, the mark goes,
     // and so does the one groupProse closed the quotation with before it.
-    let text = passage.replaceAll(`${close} ${reopened}`, " ");
-    if (text.startsWith(reopened)) text = `${open}${text.slice(reopened.length)}`;
+    let text = passage.text.replaceAll(`${close} ${reopened}`, " ");
+    let { opens } = passage;
+    if (text.startsWith(reopened)) {
+      text = `${open}${text.slice(reopened.length)}`;
+      opens = open;
+    }
     text = text.replaceAll(reopened, "");
     if (text.includes(REOPENED)) throw new Error(`groupCut: a reopening mark is left in "${text.slice(0, 60)}…"`);
-    return text;
+    return { text, ...keepMarks({ opens, closes: passage.closes }, text) };
   });
+  return marks ? units : units.map((unit) => unit.text);
 }

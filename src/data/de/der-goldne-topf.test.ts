@@ -94,7 +94,7 @@ describe("Der goldne Topf (der-goldne-topf)", () => {
   });
 
   it("keeps Lindhorst's letter whole with its subscription on lines of their own", () => {
-    expect(passageWith("Mit Achtung\n")).toMatch(/von Hörensagen kennen\. Mit Achtung\nEw\. Wohlgeboren\nergebenster\nder Salamander Lindhorst\np\. t\. Königl\. geh\. Archivarius\.$/);
+    expect(passageWith("Mit Achtung\n")).toMatch(/von Hörensagen kennen\. Mit Achtung\nEw\. Wohlgeboren\nergebenster\nder Salamander Lindhorst\np\. t\. Königl\. geh\. Archivarius\.\nDies freilich etwas rauhe/);
     expect(texts.filter((text) => text.includes("\n"))).toHaveLength(1);
   });
 

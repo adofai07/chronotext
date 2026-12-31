@@ -106,7 +106,7 @@ describe("Le Vicomte de Bragelonne (le-vicomte-de-bragelonne)", () => {
     expect(passageWith("de Baisemeaux.\u202F»")).toMatch(/(^|\n)»\u202FVotre dévoué,\n»\u202Fde Baisemeaux\.\u202F»\n—\u00A0Eh bien, à la bonne heure/);
     expect(passageWith("Le duc de Beaufort.")).toMatch(/(^|\n)»\u202FVotre bon ami,\n»\u202FLe duc de Beaufort\.\u202F»\n/);
     expect(passageWith("Requiescat in pace.")).toMatch(/voici cette inscription\u00A0:\nHic jacet venerabilis Petrus Guillelmus Scott, Canon\. Honorab\. Conventûs Novi Castelli\. Obiit quartâ et decimâ die Feb\. ann\. Dom\. MCCVIII\.\nRequiescat in pace\.\n/);
-    expect(passageWith("Belle Iris")).toMatch(/\u00A0:\nBelle Iris, à mes vœux\nVous êtes trop rebelle…$/);
+    expect(passageWith("Belle Iris")).toMatch(/\u00A0:\nBelle Iris, à mes vœux\nVous êtes trop rebelle…\n—\u00A0Silence\u202F!/);
     expect(passageWith("Ce ne sont que festons")).toMatch(/\nCe ne sont que festons, ce ne sont qu’astragales\.\n\.+\nEt je me sauve à peine au travers du jardin\.$/);
   });
 

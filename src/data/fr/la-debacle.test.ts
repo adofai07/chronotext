@@ -82,7 +82,7 @@ describe("La Débâcle (la-debacle)", () => {
   });
 
   it("opens in the camp near Mulhouse and closes on Jean going off to rebuild France, without the closing FIN", () => {
-    expect(texts[0]).toBe(FIRST);
+    expect(texts[0].startsWith(`${FIRST} `)).toBe(true);
     expect(texts.at(-1)!.endsWith(LAST)).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);

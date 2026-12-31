@@ -154,14 +154,16 @@ function closeQuotes(text, quoteStyle) {
  * Groups one section's paragraphs into passages, as groupProse(paragraphs, options) does, keeping its
  * sentences longer than a card as the header says. The helpers are a work module's (`groupProse` and
  * `splitSentences`, bound to the language, so that sentences are split here as groupProse splits them).
- * `options` are groupProse's (`onDrop` is told of each sentence left out), plus `treat(sentence)`.
+ * `options` are groupProse's (`onDrop` is told of each sentence left out), plus `treat(sentence)`. Returns the
+ * passages' texts, or with `marks` units { text, opens?, closes? } with the quotation marks added at their edges,
+ * as groupProse gives them (a sentence kept whole, the marks closeQuotes adds), for a later merge.
  */
-export function groupLong(paragraphs, { groupProse, splitSentences }, { treat = () => undefined, ...options } = {}) {
+export function groupLong(paragraphs, { groupProse, splitSentences }, { treat = () => undefined, marks = false, ...options } = {}) {
   const split = (text) => splitSentences(text, options.sentences);
   const passages = [];
   let run = [];
   const group = () => {
-    if (run.length) passages.push(...groupProse(run, options));
+    if (run.length) passages.push(...groupProse(run, { ...options, marks: true }));
     run = [];
   };
   // groupProse's own default (PROSE_DEFAULTS in scripts/lib/chunker.mjs).
@@ -172,9 +174,12 @@ export function groupLong(paragraphs, { groupProse, splitSentences }, { treat = 
       continue;
     }
     group();
-    if (item.whole) passages.push(closeQuotes(item.whole, options.quoteStyle));
-    else options.onDrop?.(item.drop);
+    if (item.whole) {
+      const text = closeQuotes(item.whole, options.quoteStyle);
+      const closes = text.slice(item.whole.length);
+      passages.push({ text, ...(closes ? { closes } : {}) });
+    } else options.onDrop?.(item.drop);
   }
   group();
-  return passages;
+  return marks ? passages : passages.map((passage) => passage.text);
 }

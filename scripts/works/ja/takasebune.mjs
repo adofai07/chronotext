@@ -44,11 +44,13 @@ const stageOf = (i, total) => TALE_STAGES.ja[Math.floor((i * TALE_STAGES.ja.leng
 
 /**
  * The passages of one scene with each 『』 that a cut leaves open closed at the end of its passage and reopened at the
- * start of the next, inside the 「」 groupProse adds (see Quotations above).
+ * start of the next, inside the 「」 groupProse adds (see Quotations above). Passages are texts, or units with the
+ * marks groupProse added at their edges (`marks`), which then record the 『』 added inside them too.
  */
 export function nestInner(passages) {
   let depth = 0;
-  return passages.map((passage) => {
+  return passages.map((unit) => {
+    const passage = typeof unit === "string" ? unit : unit.text;
     const opens = "『".repeat(depth);
     for (const ch of passage) {
       if (ch === "『") depth++;
@@ -56,7 +58,10 @@ export function nestInner(passages) {
     }
     const closes = "』".repeat(depth);
     const opened = passage.startsWith("「") ? `「${opens}${passage.slice(1)}` : `${opens}${passage}`;
-    return opened.endsWith("」") ? `${opened.slice(0, -1)}${closes}」` : `${opened}${closes}`;
+    const text = opened.endsWith("」") ? `${opened.slice(0, -1)}${closes}」` : `${opened}${closes}`;
+    if (typeof unit === "string") return text;
+    const added = { opens: `${unit.opens ?? ""}${opens}`, closes: `${closes}${unit.closes ?? ""}` };
+    return { text, ...(added.opens ? { opens: added.opens } : {}), ...(added.closes ? { closes: added.closes } : {}) };
   });
 }
 
@@ -69,7 +74,7 @@ export function buildUnits(text, { groupProse, detectQuoteStyle }, report = { dr
   if (rules !== RULES) throw new Error(`takasebune: ${rules} scene breaks, expected ${RULES}`);
   const quoteStyle = detectQuoteStyle(paragraphs.filter((paragraph) => paragraph !== BREAK).join(""));
   // Scene by scene; the first passage of each scene after the first opens after a hard break (byScene).
-  const passages = byScene(splitScenes(paragraphs), (scene) => nestInner(groupProse(scene, { ...TALE_CHUNKS, quoteStyle, onDrop: (dropped) => report.dropped.push(dropped) })));
+  const passages = byScene(splitScenes(paragraphs), (scene) => nestInner(groupProse(scene, { ...TALE_CHUNKS, quoteStyle, onDrop: (dropped) => report.dropped.push(dropped), marks: true })));
   return passages.map((unit, i) => ({ section: stageOf(i, passages.length), ...unit }));
 }
 

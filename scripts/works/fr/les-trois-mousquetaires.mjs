@@ -32,8 +32,8 @@
 //
 // Lines set apart: the blocks the page sets right, centred or indented (a letter's address, salutation and signature,
 // a date, the Latin quoted), the verse (Aramis's poem, Milady's psalm, her lines to Felton), and a letter's short
-// opening or closing line ending on a comma ("« Milady,") stand on lines of their own; the prose after them starts a line
-// again.
+// opening or closing line ending on a comma ("« Milady,"), or on no stop at all over the signature ("« Votre
+// affectionné"), stand on lines of their own; the prose after them starts a line again.
 //
 // Quotations: the print opens each paragraph of a letter or of a story told inside the story (Milady's to Felton) with «
 // again, in the old way: each such mark becomes the guillemet de suite (», REOPENED), as French sets it now and as the
@@ -321,6 +321,14 @@ export function paragraphsOf(html, { where, stats }) {
     } else out.push({ text, kind });
     figure = false;
   }
+  // So do a letter's closing words that end with no stop before the signature set apart under them ("« Votre
+  // affectionné" over "« Tréville »").
+  for (const [i, paragraph] of out.entries()) {
+    if (paragraph.kind === "prose" && paragraph.text.startsWith("«") && /\p{L}$/u.test(paragraph.text) && paragraph.text.length <= 100 && out[i + 1]?.kind === "lines") {
+      stats.salutations.push(paragraph.text);
+      paragraph.kind = "lines";
+    }
+  }
   return out;
 }
 
@@ -510,7 +518,7 @@ const REOPENED = 111;
 const CONTINUES = ["D’Artagnan s’ennuyait profondément"];
 
 /** What the reader meets in the pages (see checkStats). */
-const STATS = { initials: 68, coquilles: 350, printKept: 96, figures: 89, captions: 23, figureJoins: 10, salutations: 1, poems: 2, apart: 103, tables: 0, accounts: 0, formulas: 0, hidden: 0 };
+const STATS = { initials: 68, coquilles: 350, printKept: 96, figures: 89, captions: 23, figureJoins: 10, salutations: 2, poems: 2, apart: 103, tables: 0, accounts: 0, formulas: 0, hidden: 0 };
 /** The SHA-256 of the sections as read (textSha256 of digestOf). */
 const SECTIONS_SHA256 = "a8c1f2043edf4a481831cf57b9cc3b9deefad3e3d6251796c07ed557e8e879fe";
 

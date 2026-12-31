@@ -206,16 +206,19 @@ export function sectionsOf(runs, { what, labelOf, read }) {
  * (LINE), or to the one before where it closes a scene, and a closing line to the block before it, so that a passage
  * never ends on a line that opens what follows nor opens on one that closes what goes before; a block of verse, a line
  * or an item of a list starts a line, a stanza after a stanza after a blank line, and the prose after them a line
- * again.
+ * again, as does the text after a closing line (a letter's signature).
  */
 export function scenesOf(paragraphs, what) {
   const scenes = [[]];
   let pending = [];
+  // Whether the scene's last block ends on a closing line.
+  let closed = false;
   for (const paragraph of [...paragraphs, BREAK]) {
     const scene = scenes.at(-1);
     if (paragraph !== BREAK && paragraph.kind === "close" && scene.length) {
       scene.at(-1).text += LINE + [...pending, paragraph.text].join(LINE);
       pending = [];
+      closed = true;
       continue;
     }
     if (paragraph === BREAK || paragraph.kind === "line" || paragraph.kind === "close") {
@@ -229,15 +232,17 @@ export function scenesOf(paragraphs, what) {
         pending = [];
       }
       if (scene.length) scenes.push([]);
+      closed = false;
       continue;
     }
     const previous = scene.at(-1);
     const verse = paragraph.kind === "verse";
     const item = paragraph.kind === "item";
-    const before = pending.length || verse || item || previous?.verse || previous?.item ? (verse && previous?.verse && !pending.length ? "\n\n" : "\n") : " ";
+    const before = pending.length || verse || item || closed || previous?.verse || previous?.item ? (verse && previous?.verse && !pending.length ? "\n\n" : "\n") : " ";
     const text = pending.length ? pending.join(LINE) + LINE + paragraph.text : paragraph.text;
     scene.push({ text, verse, item, before });
     pending = [];
+    closed = false;
   }
   return scenes.filter((scene) => scene.length);
 }

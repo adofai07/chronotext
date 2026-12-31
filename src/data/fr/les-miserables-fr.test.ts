@@ -143,8 +143,9 @@ describe("Les Misérables (les-miserables-fr)", () => {
     // A colon the transcription sets against the word after it (IV 574).
     expect(all).not.toMatch(/:(?=\p{L})/u);
     expect(all).not.toContain("s’écrie\u00A0: «\u202FEh mais");
-    // The print starts a paragraph there; the transcription runs the two on.
-    expect(texts.some((text) => /sans rompre le silence\. Un physionomiste/.test(text))).toBe(false);
+    // The print starts a paragraph there, where the transcription runs the two on; the passages as cut part them, and
+    // the reviews join the two paragraphs again with the space that joins paragraphs.
+    expect(texts.filter((text) => /sans rompre le silence\. Un physionomiste/.test(text))).toHaveLength(1);
   });
 
   it("keeps the text clean: no markup, no marks of its own, NFC, a card's length, French spacing", () => {

@@ -236,11 +236,12 @@ function unitsOf(sections, { groupProse, splitSentences }) {
   const group = (refrains) =>
     sections.flatMap((section) =>
       section.runs.flatMap((run, r) => {
-        const passages = run.verse ? groupVerse(run.stanzas, { refrains }) : groupProse(splitLongSentences(run.paragraphs, splitSentences)).map((text) => ({ text }));
-        return passages.map(({ text, joinBefore }, k) => {
+        // Prose passages keep the quotation marks groupProse added at their edges (`marks`), for a later merge.
+        const passages = run.verse ? groupVerse(run.stanzas, { refrains }) : groupProse(splitLongSentences(run.paragraphs, splitSentences), { marks: true });
+        return passages.map(({ text, joinBefore, opens, closes }, k) => {
           // Prose passages join with a space; a run's first passage starts a line after the run before it.
           const seam = k > 0 ? joinBefore : r > 0 ? "\n" : undefined;
-          return { section: section.title, text, verse: run.verse, ...(seam ? { joinBefore: seam } : {}) };
+          return { section: section.title, text, verse: run.verse, ...(seam ? { joinBefore: seam } : {}), ...(opens ? { opens } : {}), ...(closes ? { closes } : {}) };
         });
       }),
     );

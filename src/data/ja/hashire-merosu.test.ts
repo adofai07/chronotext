@@ -17,8 +17,8 @@ describe("走れメロス (hashire-merosu)", () => {
   it("is one book, cut into a short tale's passages", () => {
     expect(book.id).toBe("hashire-merosu");
     expect(book.books).toEqual(["走れメロス"]);
-    // 201 as cut; the reviews may join at most 60% of them (the corpus tests' rule).
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(201 * 0.4));
+    // 201 as cut; the reviews may join at most 75% of them (the corpus tests' rule).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(201 * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(201);
   });
 

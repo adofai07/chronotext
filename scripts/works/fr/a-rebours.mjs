@@ -35,11 +35,13 @@
 // Grouping: groupCut (scripts/lib/sources/long-sentences.mjs) per part, which groups as groupProse does after cutting
 // each sentence longer than a card at its clauses, after a comma where no ; or : will do; a fragment too short for a
 // passage of its own joins a neighbour (groupProse's `fragments`). Where such a cut falls inside a quotation, the marks
-// groupCut adds are given the narrow no-break spaces French sets inside « » (frenchMarks). A quotation inside another
-// is kept whole in its passage, since groupProse closes and reopens only the outer one, and so is the title of
+// groupCut adds are given the narrow no-break spaces French sets inside « » (frenchMarks), and each unit records
+// those at its start and end as `opens` and `closes` (see joinUnits in scripts/lib/repeats.mjs). A quotation inside
+// another is kept whole in its passage, since groupProse closes and reopens only the outer one, and so is the title of
 // Baudelaire's prose poem in chapter I, whose English and French halves a dash parts after a stop (TITLE_STOP). Nothing
 // of the novel is left out: the module throws if anything would be, and checks that every letter of each part arrives.
 
+import { keepMarks } from "../../lib/chunker.mjs";
 import { frenchSpacing } from "../../lib/french-spacing.mjs";
 import { romanToInt } from "../../lib/parsers.mjs";
 import { gutenbergText } from "../../lib/sources/gutenberg.mjs";
@@ -272,10 +274,15 @@ export function sectionsOf(body) {
 
 /**
  * The marks groupCut adds where it cuts a sentence inside a quotation, with the narrow no-break space French sets
- * inside « »: it reopens the quotation with a bare « at the start of a passage, and leaves the space of the » it took
- * out before a piece that shares its passage with the piece before.
+ * inside « »: it reopens the quotation with a bare « at the start of a passage (the passage's `opens`, which takes
+ * the space too), and leaves the space of the » it took out before a piece that shares its passage with the piece
+ * before.
  */
-const frenchMarks = (text) => text.replace(/^«(?!\u202F)/, "«\u202F").replace(/\u202F (?![;!?»])/g, " ");
+const frenchMarks = ({ text, opens, closes }) => ({
+  text: text.replace(/^«(?!\u202F)/, "«\u202F").replace(/\u202F (?![;!?»])/g, " "),
+  ...(opens ? { opens: opens === "«" ? "«\u202F" : opens } : {}),
+  ...(closes ? { closes } : {}),
+});
 
 /**
  * One part's paragraphs as passages: each sentence longer than a card cut at its clauses and each fragment joined to a
@@ -285,13 +292,14 @@ function groupPart(paragraphs, helpers, section) {
   const onDrop = (text) => {
     throw new Error(`${ID}: "${text.slice(0, 80)}…" in ${section} would be left out`);
   };
-  const passages = groupCut(paragraphs, helpers, { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop }).map(frenchMarks);
-  const units = passages.map((passage, i) => {
+  const passages = groupCut(paragraphs, helpers, { quoteStyle: "frenchAngle", commas: true, fragments: "before", onDrop, marks: true }).map(frenchMarks);
+  const units = passages.map(({ text: passage, opens, closes }, i) => {
     // A passage that ends where the page breaks a line leaves the break to the next, which a merge puts back.
-    const opensLine = i > 0 && ENDS_LINE.test(passages[i - 1]);
+    const opensLine = i > 0 && ENDS_LINE.test(passages[i - 1].text);
     const text = passage.replace(ENDS_LINE, "$1").replaceAll(`${LINE} `, "\n").replaceAll(GLUE, "");
     if (text.includes(LINE)) throw new Error(`${ID}: a line mark is left in "${text.slice(0, 80)}…"`);
-    return { section, text, ...(opensLine ? { joinBefore: "\n" } : {}) };
+    // With the marks grouping added at its edges, for a merge (keepMarks).
+    return { section, text, ...(opensLine ? { joinBefore: "\n" } : {}), ...keepMarks({ opens, closes }, text) };
   });
   if (wordsOf(units.map((unit) => unit.text).join(" ")) !== wordsOf(paragraphs.join(" "))) throw new Error(`${ID}: the passages of ${section} lose or change its text`);
   return units;

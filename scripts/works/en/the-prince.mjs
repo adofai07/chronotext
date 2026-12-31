@@ -138,6 +138,7 @@ export default {
               // share a card with; it stands alone rather than being left out.
               minKeep: 30,
               onDrop: (text) => console.warn(`the-prince: ${section.label}: left out a sentence of ${text.length} characters: "${text.slice(0, 60)}…"`),
+              marks: true,
             }),
             (text) => text.replace(/ ?\uE000/g, "\n").replace(/^\n/, ""),
           ).map((unit) => ({ section: section.label, ...unit })),

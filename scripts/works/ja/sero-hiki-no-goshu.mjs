@@ -40,7 +40,7 @@ function units(raw, { groupProse }) {
   const onDrop = (text) => {
     throw new Error(`sero-hiki-no-goshu: a passage would be left out (${text.length} characters): "${text.slice(0, 40)}…"`);
   };
-  const passages = groupSceneUnits(groupProse, sections[0].paragraphs, { ...TALE_CHUNKS, quoteStyle: "corner", onDrop });
+  const passages = groupSceneUnits(groupProse, sections[0].paragraphs, { ...TALE_CHUNKS, quoteStyle: "corner", onDrop, marks: true });
   return passages.map((unit, i) => ({ section: stageOf(i, passages.length), ...unit }));
 }
 

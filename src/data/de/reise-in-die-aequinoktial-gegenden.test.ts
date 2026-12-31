@@ -72,9 +72,7 @@ describe("Reise in die Aequinoktial-Gegenden des neuen Kontinents (reise-in-die-
   });
 
   it("opens on Humboldt's preface and closes in the harbour of Havana, without Hauff's preface", () => {
-    expect(texts[0]).toBe(
-      "Einem wissenschaftlichen Reisenden kann es wohl nicht verargt werden, wenn er eine vollständige Uebersetzung seiner Arbeiten jeder auch noch so geschmackvollen Abkürzung derselben vorzieht.",
-    );
+    expect(texts[0].startsWith("Einem wissenschaftlichen Reisenden kann es wohl nicht verargt werden, wenn er eine vollständige Uebersetzung seiner Arbeiten jeder auch noch so geschmackvollen Abkürzung derselben vorzieht.")).toBe(true);
     expect(passageWith("Alexander von Humboldt.")).toMatch(/eine Rechtfertigung gewährt hat\.\nBerlin, 26\. März 1859\.\nAlexander von Humboldt\.$|^Berlin, 26\. März 1859\.\nAlexander von Humboldt\.$/);
     expect(texts.at(-1)).toBe("Wir ankerten im Hafen der Havana am 19. Dezember nach einer 25tägigen Fahrt bei beständig schlechtem Wetter.");
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
@@ -87,7 +85,7 @@ describe("Reise in die Aequinoktial-Gegenden des neuen Kontinents (reise-in-die-
     expect(passageWith("Chaymas. Tamanacu.")).toMatch(/^Chaymas\. Tamanacu\.\nUre, ich\. Ure\.\nTuna, Wasser\. Tuna\.\n/);
     // The ditto marks the print sets as „ in the list of Europe's consumption are the ditto mark.
     expect(passageWith("Thee zu 4 Fr.")).toContain("verzehrt:\n11,5 Mill. kg Kakao zu 120 Fr. den Ztr. 27600000 Fr.\n16 Mill. kg Thee zu 4 Fr. das Pfund 128000000 〃\n70 Mill. kg Kaffee zu 114 Fr. den Ztr. 159600000 〃\n225 Mill. kg Zucker zu 54 Fr. den Ztr. 243000000 〃\n558200000 Fr\nVon diesen vier");
-    expect(passageWith("Jo mi volsi")).toMatch(/beziehen:\nJo mi volsi a man destra e posi mente\nAll’ altro polo, e vidi quattro stelle,\nNon viste mai fuor ch’ alla prima gente\.$/);
+    expect(passageWith("Jo mi volsi")).toMatch(/beziehen:\nJo mi volsi a man destra e posi mente\nAll’ altro polo, e vidi quattro stelle,\nNon viste mai fuor ch’ alla prima gente\.\n\nGoder parea lo ciel di lor fiammelle,\n/);
     expect(passageWith("Noi sem venuti")).toMatch(/geschrieben:\nNoi sem venuti al luogo, ov’i’t’ho detto\nChe tu vedrai le genti dolorose\.$/);
   });
 

@@ -116,7 +116,7 @@ describe("Traité élémentaire de chimie (traite-elementaire-de-chimie)", () =>
     expect(passageWith("des substances les plus abondamment répandues")).toMatch(/^L'oxygène est une des substances/);
     expect(passageWith("ces derniers tems on avoit regardé l'eau")).toMatch(/^Jusqu'à ces derniers tems/);
     expect(all).not.toMatch(/(?:^|[.!?»] )(?:C'EST|JE|LA|LES|NOUS|L'OXYGÈNE|JUSQU'A) /);
-    expect(passageWith("La potasse.")).toMatch(/ces bases que je nomme salifiables, sont\u00A0:\nLa potasse\.\nLa soude\.\nL'ammoniaque\.\nLa chaux\.\nLa magnésie\.\nLa baryte\.\nL'alumine\.$/);
+    expect(passageWith("La potasse.")).toMatch(/ces bases que je nomme salifiables, sont\u00A0:\nLa potasse\.\nLa soude\.\nL'ammoniaque\.\nLa chaux\.\nLa magnésie\.\nLa baryte\.\nL'alumine\.\nEt toutes les substances métalliques\./);
     expect(passageWith("Trois alkalis.")).toMatch(/savoir\u00A0:\nTrois alkalis\.\nQuatre terres\.\nEt dix-sept substances métalliques\.$/);
     expect(passageWith("»\u202FCe moyen est d'autant plus difficile")).toMatch(/sur les sciences\u202F»\.$/);
   });

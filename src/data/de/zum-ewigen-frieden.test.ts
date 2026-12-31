@@ -108,7 +108,8 @@ describe("Zum ewigen Frieden (zum-ewigen-frieden)", () => {
       expect(text.length).toBeLessThanOrEqual(683);
     }
     expect(new Set(texts).size).toBe(texts.length);
-    expect(texts[3]).toBe("1. „Es soll kein Friedensschluß für einen solchen gelten, der mit dem geheimen Vorbehalt des Stoffs zu einem künftigen Kriege gemacht worden.“");
+    // The first Präliminarartikel, a paragraph of its own, which the reviews join to the one that explains it.
+    expect(texts[3].startsWith("1. „Es soll kein Friedensschluß für einen solchen gelten, der mit dem geheimen Vorbehalt des Stoffs zu einem künftigen Kriege gemacht worden.“ Denn alsdenn wäre er ja ein bloßer Waffenstillstand,")).toBe(true);
     expect(passageWith("Das Völkerrecht soll auf einen")).toContain("Das Völkerrecht soll auf einen Föderalism freyer Staaten gegründet seyn.");
     expect(passageWith("Weltbürgerrecht soll auf Bedingungen")).toContain("„Das Weltbürgerrecht soll auf Bedingungen der allgemeinen Hospitalität eingeschränkt seyn.“");
     for (const kept of ["Republikanism", "Beherrschung", "Volk und Volk thun einander nicht Unrecht", "Clausula salvatoria", "miles perpetuus", "eilf Kegel", "transscendentale Formel"]) {

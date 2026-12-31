@@ -116,8 +116,10 @@ describe("Cinna ou la Clémence d'Auguste (cinna)", () => {
   it("keeps every line of verse on a line of its own, and the lines Corneille quotes in the Examen", () => {
     const lines = book.passages.filter(([section]) => section > 0).flatMap(([, , text]) => text.split("\n"));
     expect(lines).toHaveLength(LINES);
-    // The Examen of Cinna quotes no verse set apart: its passages are prose alone.
-    expect(book.passages.filter(([section]) => section === 0).every(([, , text]) => !text.includes("\n"))).toBe(true);
+    // The Examen of Cinna quotes no verse set apart: its passages are prose alone, where a review joins two of its
+    // paragraphs each on a line of its own (the play's joiner), a whole paragraph ending on a sentence.
+    const examen = book.passages.filter(([section]) => section === 0).flatMap(([, , text]) => text.split("\n"));
+    expect(examen.filter((line) => !endsComplete(line, "fr") || line.length < 100)).toEqual([]);
     expect(passageWith("Prends un siége, Cinna")).toContain(frenchSpacing("Prends un siége, Cinna, prends, et sur toute chose\nObserve exactement la loi que je t'impose:"));
   });
 

@@ -66,20 +66,21 @@ describe("Die Judenbuche (die-judenbuche)", () => {
     expect(work.caution).toBeUndefined();
   });
 
-  it("is cited by the five stages of the story, each a fifth of its passages", () => {
+  it("is cited by the five stages of the story, each a fifth of its passages as cut", () => {
     expect(book.sections).toEqual(STAGES.map((label) => [0, label]));
     const order = book.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section === order[i - 1] || section === order[i - 1] + 1)).toBe(true);
-    for (let stage = 0; stage < 5; stage++) expect(Math.abs(order.filter((s) => s === stage).length - order.length / 5)).toBeLessThanOrEqual(1);
+    // Each stage is a fifth of the passages as cut, in order; the reviews join passages only within a stage, so after them
+    // the stages hold unequal shares, every one of them some.
+    for (let stage = 0; stage < 5; stage++) expect(order).toContain(stage);
   });
 
   it("opens on Droste's poem and closes on the inscription's German, without the book's matter", () => {
-    expect(texts[0]).toBe(
-      "Wo ist die Hand so zart, daß ohne Irren\nSie sondern mag beschränkten Hirnes Wirren,\nSo fest, daß ohne Zittern sie den Stein\nMag schleudern auf ein arm verkümmert Sein?\nWer wagt es, eitlen Blutes Drang zu messen,\nZu wägen jedes Wort, das unvergessen\nIn junge Brust die zähen Wurzeln trieb,\nDes Vorurteils geheimen Seelendieb?",
-    );
-    expect(texts[1]).toBe("Du Glücklicher, geboren und gehegt\nIm lichten Raum, von frommer Hand gepflegt,\nLeg hin die Wagschal, nimmer dir erlaubt!\nLaß ruhn den Stein — er trifft dein eignes Haupt!");
-    expect(texts[2].startsWith("Friedrich Mergel, geboren 1738, war der einzige Sohn")).toBe(true);
-    expect(texts.at(-1)).toBe("Die hebräische Schrift an dem Baume heißt: »Wenn du dich diesem Orte nahest, so wird es dir ergehen, wie du mir getan hast.«");
+    expect(texts[0].startsWith("Wo ist die Hand so zart, daß ohne Irren\nSie sondern mag beschränkten Hirnes Wirren,\nSo fest, daß ohne Zittern sie den Stein\nMag schleudern auf ein arm verkümmert Sein?\nWer wagt es, eitlen Blutes Drang zu messen,\nZu wägen jedes Wort, das unvergessen\nIn junge Brust die zähen Wurzeln trieb,\nDes Vorurteils geheimen Seelendieb?")).toBe(true);
+    // The reviews join the poem's two parts, each line on its own.
+    expect(texts[0].endsWith("Des Vorurteils geheimen Seelendieb?\nDu Glücklicher, geboren und gehegt\nIm lichten Raum, von frommer Hand gepflegt,\nLeg hin die Wagschal, nimmer dir erlaubt!\nLaß ruhn den Stein — er trifft dein eignes Haupt!")).toBe(true);
+    expect(texts[1].startsWith("Friedrich Mergel, geboren 1738, war der einzige Sohn")).toBe(true);
+    expect(texts.at(-1)!.endsWith("Die hebräische Schrift an dem Baume heißt: »Wenn du dich diesem Orte nahest, so wird es dir ergehen, wie du mir getan hast.«")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     for (const left of ["Tausend", "Unold", "Zeichnungen", "Insel-Verlag", "Spamerschen", "Transkription", "Abbildung"]) expect(all, left).not.toContain(left);
@@ -95,7 +96,8 @@ describe("Die Judenbuche (die-judenbuche)", () => {
     expect(passageWith("Ein Kindelein so löbelich")).toContain("über das ganze Dorf zog:\nEin Kindelein so löbelich\nIst uns geboren heute,");
     expect(passageWith("Le vrai n’est pas toujours vraisemblable")).toMatch(/›Le vrai n’est pas toujours vraisemblable; [^]*‹«$/);
     expect(passageWith("Leider ward das Verhör")).toMatch(/^»›Leider ward das Verhör durch die Mittagsstunde unterbrochen/);
-    expect(passageWith("auf dem rechten Wege nach P.«")).toMatch(/^»[^»]/);
+    // Johannes's account whole, which the reviews join to the question it answers.
+    expect(passageWith("auf dem rechten Wege nach P.«")).toMatch(/^— »Was hat denn Friedrich dir gesagt\?« — »Nichts, als daß wir laufen müßten,[^»]*nach P\.«$/);
   });
 
   it("keeps the text clean: no markup, NFC, a card's length", () => {

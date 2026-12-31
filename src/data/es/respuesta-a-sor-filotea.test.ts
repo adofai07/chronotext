@@ -48,7 +48,7 @@ describe("Respuesta a sor Filotea de la Cruz (respuesta-a-sor-filotea)", () => {
     const order = book.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section === order[i - 1] || section === order[i - 1] + 1)).toBe(true);
     expect(order.at(-1)).toBe(TALE_STAGES.es.length - 1);
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
   });
 

@@ -184,7 +184,7 @@ export function buildUnits(pages, helpers) {
   const dropped = [];
   const units = parsed.flatMap(({ label, paragraphs }) =>
     helpers
-      .renderUnits(groupCut(paragraphs, helpers, { quoteStyle, fragments: "before", onDrop: (t) => dropped.push(t) }), restoreLines)
+      .renderUnits(groupCut(paragraphs, helpers, { quoteStyle, fragments: "before", onDrop: (t) => dropped.push(t), marks: true }), restoreLines)
       .map((unit) => ({ section: label, ...unit })),
   );
   if (dropped.length) throw new Error(`la-voragine: ${dropped.length} passage(s) left out, e.g. ${dropped[0].slice(0, 60)}`);

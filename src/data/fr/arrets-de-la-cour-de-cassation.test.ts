@@ -96,9 +96,10 @@ describe("Arrêts de la Cour de cassation (arrets-de-la-cour-de-cassation)", () 
   it("opens where the Court speaks in 1930 and closes on the 2019 judgment's last line", () => {
     expect(texts[0].startsWith("LA COUR,\nStatuant toutes chambres réunies\u202F;\nOuï, aux audiences publiques des 12 et 13 février 1930,")).toBe(true);
     expect(sectionText(0).endsWith("Par ces motifs,\nCASSE,")).toBe(true);
-    expect(texts.at(-1)!).toBe(
-      "Ainsi fait et jugé par la Cour de cassation, siégeant en assemblée plénière, et prononcé le vingt-huit juin deux mille dix-neuf par mise à disposition de l'arrêt au greffe de la Cour, les parties en ayant été préalablement avisées.",
-    );
+    expect(texts.at(-1)!).toMatch(/\n/);
+    expect(texts.at(-1)!.endsWith(
+      "\nAinsi fait et jugé par la Cour de cassation, siégeant en assemblée plénière, et prononcé le vingt-huit juin deux mille dix-neuf par mise à disposition de l'arrêt au greffe de la Cour, les parties en ayant été préalablement avisées.",
+    )).toBe(true);
     // A short work's first and last passages lie within 2% of its ends.
     expect(book.passages[0][1]).toBeLessThanOrEqual(2);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(98);
@@ -107,12 +108,12 @@ describe("Arrêts de la Cour de cassation (arrets-de-la-cour-de-cassation)", () 
   });
 
   it("keeps the judgments' attendus de principe", () => {
-    expect(passageWith("ne peut être détruite que par la preuve d'un cas fortuit ou de force majeure")).toMatch(/^Attendu que la présomption de responsabilité établie par cet article/);
+    expect(passageWith("ne peut être détruite que par la preuve d'un cas fortuit ou de force majeure")).toMatch(/\nVu l'article 1384, alinéa 1er, du Code civil\u202F;\nAttendu que la présomption de responsabilité établie par cet article/);
     expect(passageWith("n'en avait plus la garde")).toContain("privé de l'usage, de la direction et du contrôle de sa voiture, n'en avait plus la garde");
     expect(passageWith("devait être réputée non écrite")).toContain("la clause limitative de responsabilité du contrat, qui contredisait la portée de l'engagement pris, devait être réputée non écrite");
-    expect(passageWith("n'engage pas sa responsabilité à l'égard des tiers le préposé")).toBe(
-      "Attendu que n'engage pas sa responsabilité à l'égard des tiers le préposé qui agit sans excéder les limites de la mission qui lui a été impartie par son commettant\u202F;",
-    );
+    expect(passageWith("n'engage pas sa responsabilité à l'égard des tiers le préposé").endsWith(
+      "\nAttendu que n'engage pas sa responsabilité à l'égard des tiers le préposé qui agit sans excéder les limites de la mission qui lui a été impartie par son commettant\u202F;",
+    )).toBe(true);
     expect(passageWith("sans attendre d'être attaqués devant elle")).toContain("Attendu que les Etats adhérents à cette Convention sont tenus de respecter les décisions de la Cour européenne des droits de l'homme");
   });
 

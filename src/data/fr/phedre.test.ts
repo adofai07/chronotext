@@ -133,8 +133,11 @@ describe("Phèdre (phedre)", () => {
 
   it("keeps an alexandrine two speakers share on each speaker's line, and the quotations of Théramène's account", () => {
     expect(passageWith("ŒNONE. Aimez-vous\u202F?")).toContain("ŒNONE. Aimez-vous\u202F?\nPHÈDRE. De l’amour j’ai toutes les fureurs.");
-    expect(passageWith("Prends soin après ma mort")).toMatch(/«\u202FLe ciel, dit-il, m’arrache une innocente vie\.\n»\u202FPrends soin après ma mort de la triste Aricie\.\u202F»$/);
-    expect(passageWith("Cher ami, si mon père")).toMatch(/^THÉRAMÈNE\. »\u202FCher ami, si mon père un jour désabusé\n»\u202FPlaint le malheur/);
+    // Cut inside the quotation, the account is closed there and carried on with the guillemet de suite after
+    // Théramène's name again; the reviews join the two, as the print sets them.
+    expect(passageWith("Prends soin après ma mort")).toMatch(
+      /«\u202FLe ciel, dit-il, m’arrache une innocente vie\.\n»\u202FPrends soin après ma mort de la triste Aricie\.\n»\u202FCher ami, si mon père un jour désabusé\n»\u202FPlaint le malheur/,
+    );
     // No line keeps the words the transcription repeats unseen to indent a shared line.
     expect(all).not.toContain("Aimez-vous\u202F? De l’amour");
   });

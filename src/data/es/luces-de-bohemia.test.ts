@@ -80,8 +80,10 @@ describe("Luces de bohemia (luces-de-bohemia)", () => {
   });
 
   it("keeps the acotaciones on lines of their own, without a speaker, and the speeches with theirs", () => {
-    expect(passageWith("MAX. Lee despacio.")).toMatch(/\nMAX\. Lee despacio\.\nMadama Collet, el gesto abatido y resignado, deletrea en voz baja la carta\.$/);
-    expect(passageWith("Claudinita, deja quieta la escoba")).toMatch(/^Se oye fuera una escoba retozona\. Suena la campanilla de la escalera\.\nMADAMA COLLET\. Claudinita, deja quieta la escoba,/);
+    // An acotación cut at a sentence, which the reviews join again, on its line between the speeches.
+    expect(passageWith("MAX. Lee despacio.")).toMatch(
+      /\nMAX\. Lee despacio\.\nMadama Collet, el gesto abatido y resignado, deletrea en voz baja la carta\. Se oye fuera una escoba retozona\. Suena la campanilla de la escalera\.\nMADAMA COLLET\. Claudinita, deja quieta la escoba,/,
+    );
     expect(passageWith("espejos cóncavos dan el Esperpento")).toContain("MAX. Los héroes clásicos reflejados en los espejos cóncavos dan el Esperpento.");
     // The slip of the transcription, a heading run onto the speech before it, is mended.
     expect(passageWith("Podemos suicidarnos colectivamente.")).toContain("Podemos suicidarnos colectivamente.\nMADAMA COLLET. A mí la muerte no me asusta.");

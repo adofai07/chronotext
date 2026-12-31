@@ -89,7 +89,7 @@ describe("Le Cousin Pons (le-cousin-pons)", () => {
     // The will's heading stays with its first paragraph.
     expect(passageWith("CECI EST MON TESTAMENT.")).toMatch(/^CECI EST MON TESTAMENT\.\n«\u202FAujourd’hui, quinze avril mil huit cent quarante-cinq,/);
     expect(passageWith("Soyons amis, Cinna")).toMatch(/déclama ce vers\u00A0:\nSoyons amis, Cinna\u202F!\.\.\.\n—\u00A0Allons, Héloïse/);
-    expect(passageWith("Pauvres moutons, toujours")).toMatch(/le sublime Béranger\u00A0:\nPauvres moutons, toujours on vous tondra\.$/);
+    expect(passageWith("Pauvres moutons, toujours")).toMatch(/le sublime Béranger\u00A0:\nPauvres moutons, toujours on vous tondra\.\nEt il chanta cette opinion/);
     // The summons opens again with « after Fraisier's aside: a guillemet de suite here.
     expect(passageWith("je passe le verbiage")).toContain("Et il lut la pièce suivante\u00A0:\n«\u202FA la requête de, etc....., je passe le verbiage.");
     expect(all).toContain("»\u202FAttendu qu’il a été déposé entre les mains de monsieur le président");

@@ -6,8 +6,8 @@
 // exclamations ("“Tom!” No answer. “TOM!” No answer."), a letter's dateline. Children's novels have both,
 // and Anne of Green Gables opens on an 831-character sentence. Here nothing of the text is left out:
 //
-// - wholeUnits(sections, helpers, options): a work's units ({ section, text, joinBefore? }) from parseProse's
-//   sections, grouped as groupProse groups them, except that
+// - wholeUnits(sections, helpers, options): a work's units ({ section, text, joinBefore?, opens?, closes? }) from
+//   parseProse's sections, grouped as groupProse groups them, except that
 //   - a sentence longer than LONG keeps a card of its own, whole, while the corpus tests' share of cards
 //     over 650 characters allows (0.2%, the shortest such sentences first, none over MAX), and is cut at
 //     its clauses otherwise (cutClauses): a passage may then end on a clause, and the next one starts in
@@ -87,7 +87,8 @@ export function wholeUnits(sections, { groupProse, splitSentences, renderUnits }
         else if (whole.has(sentence)) {
           flushPending();
           // Inside a quotation, the card closes and reopens it, as groupProse does where it cuts one.
-          runs.push({ whole: `${before > 0 ? open : ""}${sentence}${depth > 0 ? close : ""}` }, []);
+          const [opens, closes] = [before > 0 ? open : "", depth > 0 ? close : ""];
+          runs.push({ whole: { text: `${opens}${sentence}${closes}`, ...(opens ? { opens } : {}), ...(closes ? { closes } : {}) } }, []);
         } else {
           // Each piece but the last ends mid-sentence, so groupProse carries it on into the next while both fit.
           flushPending();
@@ -96,7 +97,9 @@ export function wholeUnits(sections, { groupProse, splitSentences, renderUnits }
       }
       flushPending();
     }
-    const passages = runs.flatMap((run) => (run.whole ? [run.whole] : run.length ? groupProse(run, { ...options, minKeep: 1 }) : []));
+    // Each passage a unit with the quotation marks added at its edges (groupProse's `marks`), which its card keeps
+    // for a later merge (renderUnits).
+    const passages = runs.flatMap((run) => (run.whole ? [run.whole] : run.length ? groupProse(run, { ...options, minKeep: 1, marks: true }) : []));
     return renderUnits(joinShort(passages), restoreLines).map((unit) => ({ section: section.label, ...unit }));
   });
 }
@@ -126,18 +129,20 @@ const shown = (text) => text.replace(/[\u2060\u2063]/g, "");
 
 /**
  * Joins each passage under SHORT characters to the next one when it leads into it, else to the one before;
- * and a passage under LEAD_IN that leads into the next one to that one.
+ * and a passage under LEAD_IN that leads into the next one to that one. The passages are units { text, opens?,
+ * closes? }; two joined keep the first one's `opens` and the second one's `closes`.
  */
 export function joinShort(passages) {
   const out = [...passages];
+  const join = (a, b) => ({ text: `${a.text} ${b.text}`, ...(a.opens ? { opens: a.opens } : {}), ...(b.closes ? { closes: b.closes } : {}) });
   for (let i = 0; i < out.length; i++) {
-    const leadsIn = /[,;:—-]["”’]?$/.test(out[i]);
-    const length = shown(out[i]).length;
+    const leadsIn = /[,;:—-]["”’]?$/.test(out[i].text);
+    const length = shown(out[i].text).length;
     if (length >= (leadsIn ? LEAD_IN : SHORT) || out.length === 1) continue;
-    const toPrevious = length < SHORT && i > 0 && out[i - 1].length + 1 + out[i].length <= CARD;
-    const toNext = i < out.length - 1 && out[i].length + 1 + out[i + 1].length <= CARD;
-    if (toNext && (leadsIn || !toPrevious)) out.splice(i, 2, `${out[i]} ${out[i + 1]}`);
-    else if (toPrevious) out.splice(i - 1, 2, `${out[i - 1]} ${out[i]}`);
+    const toPrevious = length < SHORT && i > 0 && out[i - 1].text.length + 1 + out[i].text.length <= CARD;
+    const toNext = i < out.length - 1 && out[i].text.length + 1 + out[i + 1].text.length <= CARD;
+    if (toNext && (leadsIn || !toPrevious)) out.splice(i, 2, join(out[i], out[i + 1]));
+    else if (toPrevious) out.splice(i - 1, 2, join(out[i - 1], out[i]));
     else continue;
     i = Math.max(-1, i - 2);
   }

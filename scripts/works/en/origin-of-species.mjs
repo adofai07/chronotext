@@ -45,6 +45,7 @@
 // Labels: "Introduction", then "Chapter IV · Natural Selection" — the chapter's Roman numeral, as the
 // book numbers them, and its title in title case ("Chapter XII · Geographical Distribution—continued").
 
+import { keepMarks } from "../../lib/chunker.mjs";
 import { titleCase } from "../../lib/parsers.mjs";
 import { groupLong, listed } from "./_long-sentences.mjs";
 
@@ -158,8 +159,12 @@ export default {
               quoteStyle,
               treat,
               onDrop: (text) => console.warn(`origin-of-species: ${section.label}: left out a sentence of ${text.length} characters: "${text.slice(0, 60)}…"`),
+              marks: true,
             },
-          ).map((text) => ({ section: section.label, text: text.replaceAll(GLUE, "") })),
+          ).map((passage) => {
+            const text = passage.text.replaceAll(GLUE, "");
+            return { section: section.label, text, ...keepMarks(passage, text) };
+          }),
         );
         if (treat.unused().length) throw new Error(`origin-of-species: no such long sentence: ${treat.unused().join(" / ")}`);
         return units;

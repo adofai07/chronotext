@@ -65,7 +65,7 @@ describe("Max und Moritz (max-und-moritz)", () => {
   });
 
   it("opens on the Vorwort and closes on the village's relief, without the printing's matter", () => {
-    expect(texts[0]).toBe("Ach, was muß man oft von bösen\nKindern hören oder lesen!\nWie zum Beispiel hier von diesen,\nWelche Max und Moritz hießen.");
+    expect(texts[0].startsWith("Ach, was muß man oft von bösen\nKindern hören oder lesen!\nWie zum Beispiel hier von diesen,\nWelche Max und Moritz hießen.")).toBe(true);
     expect(texts.at(-1)!.endsWith("»Gott sei Dank! Nun ist’s vorbei\nMit der Übeltäterei!!«")).toBe(true);
     // A short work's first and last passages lie within 2% of its ends (the corpus tests' SHORT_WORKS rule).
     expect(book.passages[0][1]).toBeLessThanOrEqual(2);

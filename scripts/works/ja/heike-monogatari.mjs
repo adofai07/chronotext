@@ -34,7 +34,7 @@
 // full-width space ("第一巻　殿上の闇討" … "灌頂の巻　大原御幸"); the few paragraphs between 第一巻's own heading
 // and its first episode are "第一巻".
 
-import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { keepBreaks } from "../../lib/scenes.mjs";
 import { groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 import { markLines, restoreLines, unindent } from "./_lines.mjs";
 
@@ -95,8 +95,8 @@ export function buildUnits(texts, { groupProse, renderUnits }, { onDrop } = {}) 
   const labels = sections.map((s) => s.label);
   if (new Set(labels).size !== labels.length) throw new Error("heike-monogatari: two sections share a label");
   return sections.flatMap(({ label, paragraphs }) => {
-    const passages = groupSceneUnits(groupProse, paragraphs, { quoteStyle: "corner", fragments: "next", onDrop });
-    return keepBreaks(passages, renderUnits(textsOf(passages), restoreLines)).map((unit) => ({ section: label, ...unit }));
+    const passages = groupSceneUnits(groupProse, paragraphs, { quoteStyle: "corner", fragments: "next", onDrop, marks: true });
+    return keepBreaks(passages, renderUnits(passages, restoreLines)).map((unit) => ({ section: label, ...unit }));
   });
 }
 

@@ -31,8 +31,8 @@ describe("注文の多い料理店 (chumon-no-oi-ryoriten)", () => {
   it("is one book, cut as the short tales are", () => {
     expect(book.id).toBe("chumon-no-oi-ryoriten");
     expect(book.books).toEqual(["注文の多い料理店"]);
-    // The reviews may join at most 60% of the passages as cut (the corpus tests' rule).
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    // The reviews may join at most 75% of the passages as cut (the corpus tests' rule).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(BUILT);
   });
 

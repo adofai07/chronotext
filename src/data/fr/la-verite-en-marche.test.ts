@@ -106,7 +106,7 @@ describe("La Vérité en marche (la-verite-en-marche)", () => {
     expect(passageWith("Me permettez-vous, dans ma gratitude")).toMatch(/^Monsieur le Président,\nMe permettez-vous, dans ma gratitude/);
     expect(passageWith("J'accuse le général Mercier")).toBe("J'accuse le général Mercier de s'être rendu complice, tout au moins par faiblesse d'esprit, d'une des plus grandes iniquités du siècle.");
     expect(all.match(/J'accuse /g)!.length).toBeGreaterThanOrEqual(8);
-    expect(passageWith("La vérité est en marche, et rien ne l'arrêtera.")).toBe("La vérité est en marche, et rien ne l'arrêtera.");
+    expect(passageWith("La vérité est en marche, et rien ne l'arrêtera.").endsWith("en l'aggravant encore. La vérité est en marche, et rien ne l'arrêtera.")).toBe(true);
   });
 
   it("reads as the print does where the transcription slipped", () => {
@@ -120,7 +120,7 @@ describe("La Vérité en marche (la-verite-en-marche)", () => {
   });
 
   it("sets the documents Zola quotes as the print does, their letterheads, dates and signatures on lines of their own", () => {
-    expect(passageWith("P. Roux")).toBe("»\u202FAgréez, monsieur, l'assurance de ma considération très distinguée.\n»\u202FLe maire d'Aix,\n»\u202FP. Roux.\u202F»");
+    expect(passageWith("P. Roux").endsWith("son exécution.\n»\u202FAgréez, monsieur, l'assurance de ma considération très distinguée.\n»\u202FLe maire d'Aix,\n»\u202FP. Roux.\u202F»")).toBe(true);
     expect(passageWith("BUREAU DU GÉNIE")).toMatch(/\nMINISTÈRE\nDE LA GUERRE\nBUREAU DU GÉNIE\nSECTION DU MATÉRIEL\nInvitation de faire parvenir la description du nouveau système de fortification dont il est l'inventeur\.\n«\u202FParis, 14 avril 1831\./);
     expect(passageWith("Palais de Saint-Cloud")).toContain("AIDE DE CAMP\nDE SERVICE\nPRÈS DU ROI\n«\u202FPalais de Saint-Cloud, 9 octobre 1840.");
     expect(passageWith("Paris, le 1er février 1901.")).toMatch(/\nParis, le 1er février 1901\.\nÉmile ZOLA\.$/);

@@ -92,8 +92,8 @@ describe("La Maison Tellier (la-maison-tellier)", () => {
     expect(passageWith("O flots")).toContain(
       "Le poète a dit en parlant de l'Océan\u00A0:\nO flots, que vous savez de lugubres histoires\u202F!\nFlots profonds, redoutés des mères à genoux,\n",
     );
-    expect(passageWith("Aimait le macaroni")).toMatch(/^Le maestro Rossini\nAimait le macaroni \.\.\.\nOn ne l'écoutait point\./);
-    expect(passageWith("CÉSAIRE DENTU")).toMatch(/si tu peux\.\n»\u202FPour ta mère affectionnée,\n»\u202FCÉSAIRE DENTU, adjoint\.\u202F»$/);
+    expect(passageWith("Aimait le macaroni")).toMatch(/\nLe maestro Rossini\nAimait le macaroni \.\.\.\nOn ne l'écoutait point\./);
+    expect(passageWith("CÉSAIRE DENTU")).toMatch(/si tu peux\.\n»\u202FPour ta mère affectionnée,\n»\u202FCÉSAIRE DENTU, adjoint\.\u202F»\nElle ne dit pas un mot/);
   });
 
   it("puts right the transcription's misreadings and pairs the print's quotation marks", () => {

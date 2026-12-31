@@ -43,6 +43,7 @@
 // (33.9%) as groupCut leaves them. Nothing may be left out: a passage groupProse would drop stops the build, and
 // every word is checked to arrive.
 
+import { keepMarks } from "../../lib/chunker.mjs";
 import { romanToInt } from "../../lib/parsers.mjs";
 import { gutenbergText } from "./_gutenberg.mjs";
 import { groupCut } from "./_long-sentences.mjs";
@@ -120,7 +121,7 @@ export function parseVolume(text, { title, first, last, end }) {
 /** The text without blanks, line marks and the quotation marks a cut may add, to compare coverage. */
 const bare = (text) => text.replace(/[«»\s\uE000]+/g, "");
 
-/** Each chapter of a volume grouped with groupCut, nothing left out: [{ section, text }]. */
+/** Each chapter of a volume grouped with groupCut, nothing left out: [{ section, text, opens?, closes? }], with the marks a cut added (keepMarks). */
 export function volumeUnits(chapters, helpers) {
   return chapters.flatMap(({ label, paragraphs }) => {
     const passages = groupCut(paragraphs, helpers, {
@@ -129,9 +130,13 @@ export function volumeUnits(chapters, helpers) {
       onDrop: (text) => {
         throw new Error(`${ID}: ${label}: a passage would be left out: ${text.slice(0, 80)}…`);
       },
+      marks: true,
     });
-    if (bare(passages.join("")) !== bare(paragraphs.join(""))) throw new Error(`${ID}: ${label}: the passages do not hold the text`);
-    return passages.map((text) => ({ section: label, text: text.replaceAll(LINE, "\n") }));
+    if (bare(passages.map((passage) => passage.text).join("")) !== bare(paragraphs.join(""))) throw new Error(`${ID}: ${label}: the passages do not hold the text`);
+    return passages.map((passage) => {
+      const text = passage.text.replaceAll(LINE, "\n");
+      return { section: label, text, ...keepMarks(passage, text) };
+    });
   });
 }
 

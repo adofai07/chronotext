@@ -77,13 +77,14 @@ describe("Eugénie Grandet (eugenie-grandet)", () => {
     expect(work.caution).toBeUndefined();
   });
 
-  it("cites the dedication, then the undivided novel by its five stages, in equal runs", () => {
+  it("cites the dedication, then the undivided novel by its five stages, in equal runs as cut", () => {
     expect(book.sections).toEqual(LABELS.map((label) => [0, label]));
     const order = book.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section === order[i - 1] || section === order[i - 1] + 1)).toBe(true);
     expect(order.filter((section) => section === 0)).toHaveLength(1);
-    const novel = order.filter((section) => section > 0).length;
-    for (let s = 1; s <= 5; s++) expect(Math.abs(order.filter((section) => section === s).length - novel / 5), LABELS[s]).toBeLessThanOrEqual(1);
+    // Each stage is a fifth of the novel's passages as cut, in order; the reviews join passages only within a stage, so
+    // after them the stages hold unequal shares, every one of them some.
+    for (let s = 1; s <= 5; s++) expect(order, LABELS[s]).toContain(s);
   });
 
   it("opens on the dedication and the house at Saumur, and closes on Balzac's place and date, without the volume's matter", () => {
@@ -97,10 +98,10 @@ describe("Eugénie Grandet (eugenie-grandet)", () => {
 
   it("keeps the letters, the notice and the songs on lines of their own", () => {
     expect(passageWith("Victor-Ange-Guillaume GRANDET")).toMatch(/^»\u202FVictor-Ange-Guillaume GRANDET\.\u202F»\n—\u00A0Vous causez donc\u202F\?/);
-    expect(passageWith("Monsieur Grandet, l'un des négociants")).toMatch(/^Monsieur Grandet, l'un des négociants les plus estimés de Paris, s'est brûlé la cervelle/);
+    expect(passageWith("Monsieur Grandet, l'un des négociants")).toMatch(/Lisez cet article\.\nMonsieur Grandet, l'un des négociants les plus estimés de Paris, s'est brûlé la cervelle/);
     expect(passageWith("Dans les gardes-françaises")).toMatch(/pas de danse\u00A0:\nDans les gardes-françaises\nJ'avais un bon papa\.$/);
     expect(passageWith("Gai, gai, gai")).toContain("—\u00A0Toujours gai, moi...\nGai, gai, gai, le tonnelier,\nRaccommodez votre cuvier\u202F!\najouta-t-il en entrant");
-    expect(passageWith("Je ne suis plus Eugénie")).toBe("«\u202FMa chère cousine...\u202F»\n—\u00A0Je ne suis plus Eugénie, pensa-t-elle. Et son cœur se serra.\n«\u202FVous...\u202F»");
+    expect(passageWith("Je ne suis plus Eugénie")).toContain("Nanon le ramassa.\n«\u202FMa chère cousine...\u202F»\n—\u00A0Je ne suis plus Eugénie, pensa-t-elle. Et son cœur se serra.\n«\u202FVous...\u202F»\n—\u00A0Il me disait tu\u202F!");
   });
 
   it("keeps the reader's words with the letter read out around them, as the print sets them inside its quotation", async () => {

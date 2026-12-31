@@ -167,8 +167,9 @@ describe("Faust (faust)", () => {
   });
 
   it("gives the prose scene as prose and the Zueignung as its four stanzas", () => {
-    expect(passageWith("Im Elend! Verzweifelnd!")).toBe(
-      "FAUST. Im Elend! Verzweifelnd! Erbärmlich auf der Erde lange verirrt und nun gefangen! Als Missethäterinn im Kerker zu entsetzlichen Qualen eingesperrt das holde unselige Geschöpf! Bis dahin! dahin! — Verräthrischer, nichtswürdiger Geist, und das hast du mir verheimlicht!",
+    // The speech as prose, which the reviews join where it was cut, with a space.
+    expect(passageWith("Im Elend! Verzweifelnd!")).toMatch(
+      /^FAUST\. Im Elend! Verzweifelnd! Erbärmlich auf der Erde lange verirrt und nun gefangen! Als Missethäterinn im Kerker zu entsetzlichen Qualen eingesperrt das holde unselige Geschöpf! Bis dahin! dahin! — Verräthrischer, nichtswürdiger Geist, und das hast du mir verheimlicht! — Steh nur, steh! [^\n]*$/,
     );
     expect(texts[3].endsWith("Was ich besitze seh’ ich wie im weiten,\nUnd was verschwand wird mir zu Wirklichkeiten.")).toBe(true);
   });
@@ -204,11 +205,11 @@ describe("Faust (faust)", () => {
 
   it("ends every passage on a sentence but two, with its quotation marks paired", () => {
     // The spirits' song in the first Studirzimmer runs on past a card and is cut where a line ends; Faust's speech in
-    // the Finstere Gallerie breaks off unpunctuated, as the print has it.
+    // the Finstere Gallerie breaks off unpunctuated, as the print has it. The reviews join both passages to the next.
     const cut = texts.filter((text) => !endsComplete(text.trim(), "de"));
-    expect(cut).toHaveLength(2);
-    expect(cut[0].endsWith("Lassen die Höhen\nHinter sich liegen,")).toBe(true);
-    expect(cut[1].endsWith("Geschwind an’s Werk! ich darf mein Wort nicht brechen")).toBe(true);
+    expect(cut).toEqual([]);
+    expect(passageWith("Lassen die Höhen\nHinter sich liegen,")).toContain("Lassen die Höhen\nHinter sich liegen,\nBreiten zu Seen\n");
+    expect(passageWith("Geschwind an’s Werk!")).toContain("Geschwind an’s Werk! ich darf mein Wort nicht brechen\nMEPHISTOPHELES. Unsinnig war’s");
     // The first part quotes in “…”, opening each line of a quotation again with “: the wise man's words Faust reads
     // out in the first Nacht run over two passages, the first leaving them open, the second carrying them on with the
     // print's own mark (a review may join the two, which then read as the print does).
@@ -222,7 +223,7 @@ describe("Faust (faust)", () => {
     expect(passageWith("Bin ich ein Gott? Mir wird so licht!")).toMatch(/^FAUST\. Bin ich ein Gott\?/);
     expect(passageWith("Auf bade, Schüler, unverdrossen,")).toMatch(/(^FAUST\. |\n)“Auf bade, Schüler, unverdrossen,\n“Die ird’sche Brust im Morgenroth!”\n/);
     expect(passageWith("Mich drängt’s den Grundtext aufzuschlagen,")).toMatch(/^FAUST\. Mich drängt’s/);
-    expect(passageWith("Sagt wie heißt der steife Mann?")).toMatch(/^NEUGIERIGER REISENDER\. Sagt wie heißt/);
+    expect(passageWith("Sagt wie heißt der steife Mann?")).toMatch(/(?:^|\n)NEUGIERIGER REISENDER\. Sagt wie heißt/);
     expect(all).not.toContain("„„");
     expect(new Set(texts).size).toBe(texts.length);
   });

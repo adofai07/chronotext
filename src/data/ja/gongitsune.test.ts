@@ -23,8 +23,8 @@ describe("ごん狐 (gongitsune)", () => {
   it("is one book, cut as the short tales are", () => {
     expect(book.id).toBe("gongitsune");
     expect(book.books).toEqual(["ごん狐"]);
-    // The reviews may join at most 60% of the passages as cut (the corpus tests' rule).
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    // The reviews may join at most 75% of the passages as cut (the corpus tests' rule).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
   });
 

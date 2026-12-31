@@ -96,7 +96,7 @@ describe("Frühlings Erwachen (fruehlings-erwachen)", () => {
   it("opens on the dedication and Wendla's dress, and closes on Moritz's last words", () => {
     expect(texts[0]).toBe("Dem vermummten Herrn\nder Verfasser");
     expect(texts[1]).toMatch(/^Wohnzimmer\nWENDLA\. Warum hast du mir das Kleid so lang gemacht, Mutter\?\nFRAU BERGMANN\. Du wirst vierzehn Jahr heute!/);
-    expect(texts.at(-1)!).toMatch(/^MORITZ \(allein\) — Da sitze ich nun mit meinem Kopf im Arm\./);
+    expect(texts.at(-1)!).toMatch(/\nMORITZ \(allein\) — Da sitze ich nun mit meinem Kopf im Arm\./);
     expect(texts.at(-1)!.endsWith("wärme mich an der Verwesung und lächle ...")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);

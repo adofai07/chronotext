@@ -148,9 +148,9 @@ describe("La Chartreuse de Parme (la-chartreuse-de-parme)", () => {
   });
 
   it("keeps the lines set apart on lines of their own, and a long verse whole line by line", () => {
-    expect(passageWith("Ina pense a te.")).toMatch(/les mots suivants\u00A0:\nIna pense a te\.$/);
+    expect(passageWith("Ina pense a te.")).toMatch(/les mots suivants\u00A0:\nIna pense a te\.\nÉvidemment/);
     expect(passageWith("Gina Pietranera.")).toMatch(/\n»\u202FGina Pietranera\.\u202F»\n/);
-    expect(passageWith("Come face al mancar dell’alimento.")).toMatch(/s’éteindra\nCome face al mancar dell’alimento\.$/);
+    expect(passageWith("Come face al mancar dell’alimento.")).toMatch(/s’éteindra\nCome face al mancar dell’alimento\.\n\(Comme la petite lampe/);
     expect(passageWith("LE JARDINIER ET SON SEIGNEUR")).toMatch(/^LE JARDINIER ET SON SEIGNEUR\nUn amateur de jardinage,\nDemi-bourgeois, demi-manant,\n/);
     expect(passageWith("déjeunons, dit-il")).toContain("\n—\u00A0Çà, déjeunons, dit-il\u202F; vos poulets sont-ils tendres\u202F?\n");
     expect(passageWith("Petits princes, videz vos débats")).toContain("Tous les lièvres de la province.\n\nPetits princes, videz vos débats entre vous\u202F;\n");
@@ -159,7 +159,8 @@ describe("La Chartreuse de Parme (la-chartreuse-de-parme)", () => {
     expect(all).toContain("GRÂCE À LA BONTÉ DU PRINCE");
     expect(passageWith("via Larga, nº 79.")).toContain("Pelegrino, via Larga, nº 79.\u202F»");
     // Every passage that sets a line apart is one of these, the Avertissement's date, the signatures, the verse.
-    expect(texts.filter((text) => text.includes("\n")).length).toBe(15);
+    // The passages with lines set apart (14 after the reviews join two of them).
+    expect(texts.filter((text) => text.includes("\n")).length).toBe(14);
   });
 
   it("keeps the text clean: no markup, no marks of its own, NFC, a card's length, French spacing", () => {

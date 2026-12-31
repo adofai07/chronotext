@@ -82,8 +82,9 @@ describe("L'Éducation sentimentale (l-education-sentimentale)", () => {
   });
 
   it("opens on the Ville-de-Montereau and closes on the two friends' last words, without the volumes' apparatus", () => {
-    expect(texts[0]).toBe(FIRST);
-    expect(texts.at(-1)).toBe(LAST);
+    expect(texts[0].startsWith(`${FIRST} `)).toBe(true);
+    // The reviews join the two friends' last words where a cut closed and reopened them: the marks the cut added go.
+    expect(texts.at(-1)!.endsWith(`dit Frédéric. ${LAST.slice(2)}`)).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     for (const left of ["FIN DU", "VOLUME", "(SUITE)", "QUANTIN", "TOUS DROITS", "TABLE", "CHAPITRE PREMIER", "Liste des modifications", "Au lecteur", "L'ÉDUCATION SENTIMENTALE"]) {
@@ -92,10 +93,10 @@ describe("L'Éducation sentimentale (l-education-sentimentale)", () => {
   });
 
   it("sets the sign, the songs and the letters' short lines on lines of their own", () => {
-    expect(passageWith("JACQUES ARNOUX.")).toMatch(/il lut sur une plaque de marbre\u00A0:\nJACQUES ARNOUX\.$/);
+    expect(passageWith("JACQUES ARNOUX.")).toMatch(/il lut sur une plaque de marbre\u00A0:\nJACQUES ARNOUX\.\nComment n'avait-il pas songé à elle/);
     expect(passageWith("Ah\u202F! j'ai t'y ri")).toContain("le refrain\u00A0:\nAh\u202F! j'ai t'y ri, j'ai t'y ri,\nDans ce gueusard de Paris\u202F!\nsoulevait des trépignements");
-    expect(passageWith("Justice de paix du Havre")).toMatch(/Enfin il lut\u00A0:\n«\u202FJustice de paix du Havre, 3e arrondissement\.\n»\u202FMonsieur,\n»\u202FM\. Moreau, votre oncle, étant mort ab intestat\.\.\.\u202F»$/);
-    expect(passageWith("Ma femme se joint à moi")).toMatch(/«\u202FQuoi de neuf\u202F\?\n»\u202FMa femme se joint à moi, cher ami, dans l'espérance, etc\.\n»\u202FA vous\.\u202F»$/);
+    expect(passageWith("Justice de paix du Havre")).toMatch(/Enfin il lut\u00A0:\n«\u202FJustice de paix du Havre, 3e arrondissement\.\n»\u202FMonsieur,\n»\u202FM\. Moreau, votre oncle, étant mort ab intestat\.\.\.\u202F»\nIl héritait\u202F!/);
+    expect(passageWith("Ma femme se joint à moi")).toMatch(/«\u202FQuoi de neuf\u202F\?\n»\u202FMa femme se joint à moi, cher ami, dans l'espérance, etc\.\n»\u202FA vous\.\u202F»\nEt un parafe\./);
     expect(passageWith("Mon vieux,")).toContain("«\u202FMon vieux,\n»\u202FLa poire est mûre.");
     expect(passageWith("Chapeau bas")).toMatch(/la poésie du jour\u00A0:\nChapeau bas devant ma casquette,\nA genoux devant l'ouvrier\u202F!$/);
   });

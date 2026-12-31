@@ -53,7 +53,8 @@ const DEDICATION = "A ma sœur Isabelle";
  * The one passage holding a guillemet de suite before an ellipsis, which the corpus reads as a closing mark (see the
  * module): no « is set before it, and grouping closes the speech it carries on where the passage cuts it.
  */
-const WELLINGTON = "T'en mettrais aussi bien des rouges... Tu ne t'y connais pas plus que moi\u202F! Un silence. »\u202F... Wellington, c'était un Américain\u202F? Eh bien, c'est-il une couleur américaine, le vert\u202F?\u202F»";
+const WELLINGTON =
+  "T'en mettrais aussi bien des rouges... Tu ne t'y connais pas plus que moi\u202F! Un silence. »\u202F... Wellington, c'était un Américain\u202F? Eh bien, c'est-il une couleur américaine, le vert\u202F? Toi, le comédien qui as voyagé, tu devrais savoir ça.\u202F»";
 /** The one passage containing `needle` (fails if there is not exactly one). */
 const passageWith = (needle: string) => {
   const found = texts.filter((text) => text.includes(needle));
@@ -126,7 +127,7 @@ describe("Le Grand Meaulnes (le-grand-meaulnes)", () => {
 
   it("keeps the letters, the songs and the lines set apart, and the print's quotations, its slips mended", () => {
     expect(passageWith("Mon cher François")).toMatch(/^«\u202FMon cher François,\n»\u202FAujourd'hui, dès mon arrivée à Paris/);
-    expect(passageWith("A. M.")).toMatch(/\nA\. M\.\u202F»$/);
+    expect(passageWith("A. M.")).toMatch(/\nA\. M\.\u202F»\nEt ce fut un nouvel hiver/);
     expect(passageWith("Ci-gît le chevalier Galois")).toContain(":\nCi-gît le chevalier Galois\nFidèle à son Dieu, à son Roi, à sa Belle.");
     expect(passageWith("de tant de mal, de tant de bien")).toContain("poussière\nde tant de mal, de tant de bien,\nje puis raconter son étrange aventure.");
     expect(passageWith("Je prends le bras de Moinel").startsWith("»\u202FJe prends le bras de Moinel")).toBe(true);

@@ -124,7 +124,8 @@ describe("Der Stechlin (der-stechlin)", () => {
     expect(texts.some((text) => text.endsWith("Dann nahm er die Einlage und las:\n„Rom, im März.“"))).toBe(true);
     expect(texts.some((text) => text.startsWith("Teuerste Baronin!\nAn wen könnt’ ich von hier aus lieber schreiben als an Sie?"))).toBe(true);
     const dresden = texts.find((text) => text.includes("Lieber Lorenzen.\n"))!;
-    expect(dresden.startsWith("Lieber Lorenzen.\nSeit einer halben Stunde sind wir in Dresden")).toBe(true);
+    // The reviews join the letter to the sentence that introduces it, its salutation on a line of its own.
+    expect(dresden).toContain("ein paar kurze Zeilen an Lorenzen richtete.\nLieber Lorenzen.\nSeit einer halben Stunde sind wir in Dresden");
     expect(texts.some((text) => text.endsWith("Wie immer Ihr alter, treu und dankbar ergebenster\nWoldemar v. St."))).toBe(true);
   });
 

@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { MERGED_MAX, mergedMax } from "./review.mjs";
-import { joinUnits, joinable } from "./repeats.mjs";
+import { joinUnits, joinable, keepsUnique, repeatCounts } from "./repeats.mjs";
 
 /** Bump when the placement question changes, so cached answers to the old question are not reused. */
 export const PLACEMENT_VERSION = 1;
@@ -60,7 +60,8 @@ export const placementContexts = (units) =>
  * Joins each passage the cached answers call unplaceable to the neighbour they name ("previous" or "next"),
  * when that neighbour is in the same book and section, on the same side of any hard break (placementContexts), and
  * the joined block still fits on a card (MERGED_MAX
- * for the work, `maxMerged`; for a book in another language, its own: mergedMax). Merges put back the seam
+ * for the work, `maxMerged`; for a book in another language, its own: mergedMax) and repeats no other passage of the
+ * work word for word (keepsUnique in scripts/lib/repeats.mjs). Merges put back the seam
  * the cut took out and drop the marks added at a cut quotation (joinUnits), and none is made where marks a cut added
  * would stay inside the block (joinable in scripts/lib/repeats.mjs). An answer of "none", or one that cannot be
  * applied, leaves the passage as it is, still in play.
@@ -78,6 +79,7 @@ export function applyPlacements(units, title, placements, { joiner = " ", maxMer
   const answerFor = ({ unit, previous, next }) => placements.get(placementKey(title, previous, unit.text, next));
   for (let round = 0; round < rounds; round++) {
     const contexts = placementContexts(list);
+    const counts = repeatCounts(list);
     const out = [];
     // Whether the last block in `out` is already a merge of this round.
     let lastMerged = false;
@@ -89,7 +91,7 @@ export function applyPlacements(units, title, placements, { joiner = " ", maxMer
       const block = out.at(-1);
       if (join === "previous" && sameSection(list[i - 1], unit) && joinable(block, unit) && !lastMerged) {
         const joined = joinUnits(block, unit, joiner);
-        if (joined.text.length <= mergedMax(block, maxMerged)) {
+        if (joined.text.length <= mergedMax(block, maxMerged) && keepsUnique(counts, block, unit, joined)) {
           out[out.length - 1] = joined;
           lastMerged = true;
           merged++;
@@ -99,7 +101,7 @@ export function applyPlacements(units, title, placements, { joiner = " ", maxMer
       }
       if (join === "next" && sameSection(unit, list[i + 1]) && joinable(unit, list[i + 1])) {
         const joined = joinUnits(unit, list[i + 1], joiner);
-        if (joined.text.length <= mergedMax(unit, maxMerged)) {
+        if (joined.text.length <= mergedMax(unit, maxMerged) && keepsUnique(counts, unit, list[i + 1], joined)) {
           out.push(joined);
           lastMerged = true;
           merged++;

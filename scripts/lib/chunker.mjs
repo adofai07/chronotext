@@ -600,9 +600,14 @@ export const PROSE_DEFAULTS = {
  * passage follows; with "before" it joins the passage before, or opens the next one when the two would not fit.
  * In Japanese, which joins sentences with nothing, the text then reads as the source does. Either way the two must
  * fit within `hardMax`.
+ *
+ * Returns the passages' texts, or with `marks` units { text, opens?, closes? }: the quotation marks the passage was
+ * given at its start where it opens inside a quotation (`opens`) and at its end where it closes one it cuts (`closes`),
+ * for a later merge of two passages (joinUnits and joinable in scripts/lib/repeats.mjs), which drops the two where they
+ * mirror each other and joins no passages where a mark added would stay inside the block.
  */
 export function groupProse(paragraphs, options = {}) {
-  const { lang = "en", ...rest } = options;
+  const { lang = "en", marks: withMarks = false, ...rest } = options;
   const settings = { ...PROSE_DEFAULTS, ...rest };
   // Character budgets are for English; other languages scale them (see LANGUAGE_SCALE).
   for (const key of ["min", "target", "max", "minKeep", "hardMax", "quoteMax"]) settings[key] = Math.round(settings[key] * scaleFor(lang));
@@ -623,9 +628,15 @@ export function groupProse(paragraphs, options = {}) {
   const [open] = QUOTE_MARKS[quoteStyle];
   const [addOpen, addClose] = addedQuoteMarks(quoteStyle);
   const marks = addOpen.length + addClose.length;
-  /** @type {Array<{ text: string, after: string, startsOpen: boolean, endsOpen: boolean }>} */
+  /**
+   * `closed`: the passage ends with a closing mark added where a run-on paragraph reopens the quotation (below) and the
+   * passage was ended there all the same.
+   * @type {Array<{ text: string, after: string, startsOpen: boolean, endsOpen: boolean, closed?: boolean }>}
+   */
   const passages = [];
   let buffer = [];
+  /** Which sentence of the buffer a run-on paragraph that reopens the quotation closed it after (`reopens`), or -1. */
+  let closedAt = -1;
   let length = 0;
   let depth = 0;
   /** Quote depth before each sentence of the buffer. */
@@ -641,7 +652,7 @@ export function groupProse(paragraphs, options = {}) {
    */
   const joinPassages = (a, b) => {
     const seam = a.after || joint(a.text, b.text);
-    return { text: `${a.text}${a.endsOpen ? addClose : ""}${seam}${b.startsOpen ? addOpen : ""}${b.text}`, after: b.after, startsOpen: a.startsOpen, endsOpen: b.endsOpen };
+    return { text: `${a.text}${a.endsOpen ? addClose : ""}${seam}${b.startsOpen ? addOpen : ""}${b.text}`, after: b.after, startsOpen: a.startsOpen, endsOpen: b.endsOpen, closed: b.closed };
   };
   /** A passage's length on a card, with the quotation marks it is rendered with. */
   const onCard = (passage) => passage.text.length + (passage.startsOpen ? addOpen.length : 0) + (passage.endsOpen ? addClose.length : 0);
@@ -662,8 +673,10 @@ export function groupProse(paragraphs, options = {}) {
     // A Japanese sentence keeps the space after it (see splitSentences), which a passage ending with it leaves
     // out (`after`) unless a fragment joins it below.
     const text = japanese ? joined.trimEnd() : joined;
-    let passage = { text, after: joined.slice(text.length), startsOpen, endsOpen: depth > 0 };
+    const closed = closedAt === buffer.length - 1 && buffer.at(-1).endsWith(addClose);
+    let passage = { text, after: joined.slice(text.length), startsOpen, endsOpen: depth > 0, closed };
     buffer = [];
+    closedAt = -1;
     depthsBefore = [];
     length = 0;
     startsOpen = depth > 0;
@@ -761,6 +774,7 @@ export function groupProse(paragraphs, options = {}) {
     const reopens = runsOn && depth > 0 && paragraph.trimStart().startsWith(open) && length + addClose.length + joint(buffer.at(-1), paragraph).length + paragraph.length + marks <= hardMax;
     if (reopens) {
       buffer[buffer.length - 1] += addClose;
+      closedAt = buffer.length - 1;
       depth = 0;
     }
     if (!carriesQuote && !reopens && (depth > 0 || (length >= min && !runsOn))) flush();
@@ -819,7 +833,12 @@ export function groupProse(paragraphs, options = {}) {
   flush(true);
   // A fragment still held back has no passage after it to open.
   if (held && !joinBefore(held)) onDrop?.(held.text);
-  return passages.map((p) => `${p.startsOpen ? addOpen : ""}${p.text}${p.endsOpen ? addClose : ""}`);
+  const units = passages.map((p) => ({
+    text: `${p.startsOpen ? addOpen : ""}${p.text}${p.endsOpen ? addClose : ""}`,
+    ...(p.startsOpen ? { opens: addOpen } : {}),
+    ...(p.endsOpen || p.closed ? { closes: addClose } : {}),
+  }));
+  return withMarks ? units : units.map((unit) => unit.text);
 }
 
 // ── Seams ─────────────────────────────────────────────────────────────────────
@@ -847,9 +866,43 @@ export function seamBetween(a, b, render = (text) => text, space = " ") {
   return seam;
 }
 
-/** Grouped passages of one run of text → rendered units { text, joinBefore } (the first has no joinBefore; see seamBetween). */
-export const renderUnits = (passages, render = (text) => text, space = " ") =>
-  passages.map((passage, i) => ({ text: render(passage), ...(i > 0 ? { joinBefore: seamBetween(passages[i - 1], passage, render, space) } : {}) }));
+/**
+ * The marks grouping added at the edges of a passage (`opens`, `closes`: groupProse's or groupCut's units with
+ * `marks`), kept for `text`, the passage as its module renders it (line marks made line breaks …), to spread into its
+ * unit: a merge drops them again (joinUnits in scripts/lib/repeats.mjs), or is not made where one would stay inside
+ * the block (joinable). Throws unless `text` still opens and closes with them.
+ */
+export function keepMarks({ opens, closes }, text) {
+  if ((opens && !text.startsWith(opens)) || (closes && !text.endsWith(closes))) {
+    throw new Error(`keepMarks: "${text.slice(0, 60)}…" does not keep the marks grouping added at its edges (${JSON.stringify(opens ?? "")}, ${JSON.stringify(closes ?? "")})`);
+  }
+  return { ...(opens ? { opens } : {}), ...(closes ? { closes } : {}) };
+}
+
+/**
+ * Two grouped passages as one, joined with `between`: units with the marks grouping added at their edges (groupProse
+ * with `marks`), the block keeping the first one's opening marks and the second one's closing marks, as a module that
+ * joins its passages after grouping makes them (a short one to its neighbour); where the two meet, the text stays as
+ * it was.
+ */
+export const joinMarked = (a, b, between = " ") => ({ text: `${a.text}${between}${b.text}`, ...(a.opens ? { opens: a.opens } : {}), ...(b.closes ? { closes: b.closes } : {}) });
+
+/**
+ * Grouped passages of one run of text → rendered units { text, joinBefore } (the first has no joinBefore; see
+ * seamBetween). A passage may be a unit with the marks grouping added at its edges (groupProse with `marks`), which
+ * its rendered unit keeps (keepMarks).
+ */
+export const renderUnits = (passages, render = (text) => text, space = " ") => {
+  const texts = passages.map((passage) => (typeof passage === "string" ? passage : passage.text));
+  return texts.map((text, i) => {
+    const rendered = render(text);
+    return {
+      text: rendered,
+      ...(i > 0 ? { joinBefore: seamBetween(texts[i - 1], text, render, space) } : {}),
+      ...(typeof passages[i] === "string" ? {} : keepMarks(passages[i], rendered)),
+    };
+  });
+};
 
 export const VERSE_DEFAULTS = { min: 100, max: 280, maxVerses: 3, sentenceMax: 650, sentenceMaxVerses: 8 };
 

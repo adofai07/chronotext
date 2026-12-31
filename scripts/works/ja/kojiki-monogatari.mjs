@@ -15,7 +15,7 @@
 //
 // Sections: each of the nineteen chapters, labelled with its title ("女神の死" … "うし飼、うま飼").
 
-import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { keepBreaks } from "../../lib/scenes.mjs";
 import { BREAK, groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 import { markLines, restoreLines, unindent } from "./_lines.mjs";
 
@@ -68,8 +68,8 @@ export function chapters(text) {
 /** All passages in reading order: [{ section, text, joinBefore? }]. `onDrop(text)` hears of a sentence left out. */
 export function buildUnits(text, { groupProse, renderUnits }, { onDrop } = {}) {
   return chapters(text).flatMap(({ label, paragraphs }) => {
-    const passages = groupSceneUnits(groupProse, paragraphs, { quoteStyle: "corner", onDrop });
-    return keepBreaks(passages, renderUnits(textsOf(passages), restoreLines)).map((unit) => ({ section: label, ...unit }));
+    const passages = groupSceneUnits(groupProse, paragraphs, { quoteStyle: "corner", onDrop, marks: true });
+    return keepBreaks(passages, renderUnits(passages, restoreLines)).map((unit) => ({ section: label, ...unit }));
   });
 }
 

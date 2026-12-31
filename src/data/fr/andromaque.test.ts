@@ -133,7 +133,7 @@ describe("Andromaque (andromaque)", () => {
     expect(passageWith("Littoraque Epiri legimus")).toContain("c’est Énée qui parle\u00A0:\nLittoraque Epiri legimus, portuque subimus\nChaonio, et celsam Buthroti ascendimus urbem…\n…\n…\nSolemnes tum forte dapes");
     expect(passageWith("O felix una ante alias")).toMatch(/^«\u202FO felix una ante alias Priameia virgo,\n»\u202FHostilem ad tumulum, Trojæ sub mœnibus altis,\n[\s\S]*\n»\u202FExcipit incautum, patriasque obtruncat ad aras\.\u202F»$/);
     expect(passageWith("Chère épouse, dit-il")).toContain("«\u202FChère épouse, dit-il en essuyant mes larmes,\n»\u202FJ’ignore quel succès le sort garde à mes armes\u202F;");
-    expect(passageWith("Montre au fils à quel point")).toMatch(/^ANDROMAQUE\. »\u202FSi d’un heureux hymen la mémoire t’est chère,\n»\u202FMontre au fils à quel point tu chérissais le père\.\u202F»\n/);
+    expect(passageWith("Montre au fils à quel point")).toMatch(/\n»\u202FSi d’un heureux hymen la mémoire t’est chère,\n»\u202FMontre au fils à quel point tu chérissais le père\.\u202F»\n/);
     expect(all).not.toMatch(/«\u202F«|»\u202F»|· ·/);
   });
 

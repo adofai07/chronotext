@@ -213,7 +213,7 @@ export function buildUnits(pages, helpers) {
   const units = parsed.flatMap(({ label, paragraphs }) =>
     scenes(paragraphs).flatMap((scene, s) =>
       helpers
-        .renderUnits(groupCut(scene, helpers, { quoteStyle, commas: true, fragments: "before", onDrop: (t) => dropped.push(t) }), restoreLines)
+        .renderUnits(groupCut(scene, helpers, { quoteStyle, commas: true, fragments: "before", onDrop: (t) => dropped.push(t), marks: true }), restoreLines)
         .map((unit, i) => ({ section: label, ...unit, ...(s > 0 && i === 0 ? { breakBefore: true } : {}) })),
     ),
   );

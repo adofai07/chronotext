@@ -96,7 +96,7 @@ describe("Aus meinem Leben. Dichtung und Wahrheit (dichtung-und-wahrheit)", () =
   it("sets the tale's heading, the verse and the dialogue's speakers on lines of their own", () => {
     expect(passageWith("Der neue Paris, Knabenmährchen.")).toMatch(/^Der neue Paris, Knabenmährchen\.\nMir träumte neulich in der Nacht vor Pfingstsonntag/);
     expect(passageWith("Eines Manns Rede")).toContain("die kurze Inschrift:\nEines Manns Rede\nIst keines Manns Rede:\nMan soll sie billig hören Beede.");
-    expect(passageWith("Lang bey Hofe, lang bey Höll!")).toMatch(/^A\.\nLang bey Hofe, lang bey Höll!\nB\.\nDort wärmt sich mancher gute Gesell!\nA\.\nSo wie ich bin, bin ich mein eigen;\nMir soll Niemand eine Gunst erzeigen\./);
+    expect(passageWith("Lang bey Hofe, lang bey Höll!")).toMatch(/ ich einiges einschalte\.\nA\.\nLang bey Hofe, lang bey Höll!\nB\.\nDort wärmt sich mancher gute Gesell!\nA\.\nSo wie ich bin, bin ich mein eigen;\nMir soll Niemand eine Gunst erzeigen\./);
     expect(passageWith("Und blüht der Waizen so")).toMatch(/^B\.\nUnd blüht der Waizen so reist er auch,\nDas ist immer so ein alter Brauch;\n/);
     expect(passageWith("Then old Age and Experience")).toContain("\nThen old Age and Experience, hand in hand,\nLead him to death, and make him understand,");
   });

@@ -23,8 +23,8 @@ describe("赤い蝋燭と人魚 (akai-rosoku-to-ningyo)", () => {
   it("is one book, under the title it was first published with, cut as the short tales are", () => {
     expect(book.id).toBe("akai-rosoku-to-ningyo");
     expect(book.books).toEqual(["赤い蝋燭と人魚"]);
-    // The reviews may join at most 60% of the passages as cut (the corpus tests' rule).
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    // The reviews may join at most 75% of the passages as cut (the corpus tests' rule).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
   });
 

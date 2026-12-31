@@ -95,7 +95,7 @@ describe("Journal des Goncourt (journal-des-goncourt)", () => {
     }
     expect(all).not.toMatch(/\[\d+\]|\[Note/);
     // Edmond's prefaces, each with its signature and date on lines of their own.
-    expect(passageWith("Schliersee, août 1872")).toBe("EDMOND DE GONCOURT.\nSchliersee, août 1872.");
+    expect(passageWith("Schliersee, août 1872").endsWith("le confident de ma pensée.\nEDMOND DE GONCOURT.\nSchliersee, août 1872.")).toBe(true);
     expect(passageWith("Auteuil, 15 mars 1896")).toMatch(/de mon vivant\.\nEDMOND DE GONCOURT\.\nAuteuil, 15 mars 1896\.$/);
     expect(passageWith("Vendredi 1er janvier 1892")).toMatch(/^Vendredi 1er janvier 1892\. —\u00A0Ce premier jour de l'an/);
   });
@@ -107,7 +107,7 @@ describe("Journal des Goncourt (journal-des-goncourt)", () => {
     // The note the journal gives twice shares a passage, the second time, with the entry after it.
     expect(texts.filter((text) => text.includes("pharmacie homéopathique")).sort()).toEqual([
       "—\u00A0Il me semble voir dans une pharmacie homéopathique le protestantisme de la médecine.",
-      "—\u00A0Il me semble voir dans une pharmacie homéopathique le protestantisme de la médecine. 9 avril. —\u00A0Chez Magny.",
+      expect.stringMatching(/^—\u00A0Il me semble voir dans une pharmacie homéopathique le protestantisme de la médecine\. 9 avril\. —\u00A0Chez Magny\. Aujourd'hui Taine parle/),
     ]);
     expect(passageWith("un doigt de Fifi")).toContain("«\u202FTous mes enfants, je les donnerais pour un doigt de Fifi...\u202F» Fifi, c'était mon père...");
     // The long rule that opens an undated entry is one rule, four dashes, as the print sets it, never with a hyphen

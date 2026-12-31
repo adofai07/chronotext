@@ -148,7 +148,7 @@ describe("Doña Perfecta (dona-perfecta)", () => {
     // Galdós's footnote goes with its call.
     expect(passageWith("La histórica ciudad de Orbajosa, cuyo nombre es")).toContain("Orbajosa, cuyo nombre es, sin duda, corrupción de urbs augusta, parece un gran muladar.");
     expect(passageWith("del tranquilo aislamiento,")).toContain("Pero él gustaba del tranquilo aislamiento, y el lugar que en el alma de otros");
-    expect(passageWith("extravagantes y antireligiosas...")).toMatch(/a pesar de sus ideas extravagantes y antireligiosas\.\.\.$/);
+    expect(passageWith("extravagantes y antireligiosas...")).toContain("a pesar de sus ideas extravagantes y antireligiosas... ¿De qué creerás");
     // The slips mended, and the print's own marks kept.
     expect(passageWith("el meditabundo rostro")).toContain("apoyaba el meditabundo rostro.—Pero se me figura");
     expect(passageWith("Penitenciario, cuando Rosarito se separó")).toMatch(/^El señor Penitenciario,/);

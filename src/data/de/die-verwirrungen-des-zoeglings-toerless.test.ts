@@ -63,11 +63,13 @@ describe("Die Verwirrungen des Zöglings Törleß (die-verwirrungen-des-zoegling
     expect(work.caution).toBeUndefined();
   });
 
-  it("has the five stages of the story, in order, each a fifth of its passages", () => {
+  it("has the five stages of the story, in order, each a fifth of its passages as cut", () => {
     expect(book.sections).toEqual(LABELS.map((label) => [0, label]));
     const order = book.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section === order[i - 1] || section === order[i - 1] + 1)).toBe(true);
-    for (let stage = 0; stage < 5; stage++) expect(Math.abs(order.filter((s) => s === stage).length - order.length / 5)).toBeLessThanOrEqual(1);
+    // Each stage is a fifth of the passages as cut, in order; the reviews join passages only within a stage, so after them
+    // the stages hold unequal shares, every one of them some.
+    for (let stage = 0; stage < 5; stage++) expect(order).toContain(stage);
   });
 
   it("opens at the little station and closes on the scent of his mother's waist, without the book's matter", () => {
@@ -101,9 +103,10 @@ describe("Die Verwirrungen des Zöglings Törleß (die-verwirrungen-des-zoegling
     expect(passageWith("›Mutter?.. Mutter?‹ sagte er drauf")).toContain("›Mutter?.. Mutter?‹ sagte er drauf, ›was ist das? Das existiert jetzt nicht. Das habe ich zu Hause gelassen, bevor ich zu dir ging‹ ...");
     expect(passageWith("›Ich bin ein Tier")).toContain("›Ich bin ein Tier ein diebisches Tier, euer diebisches, schweinisches Tier!‹«");
     expect(all).toContain("sondern sie ›fallen uns ein‹, fallen in uns hinein wie Steine.");
-    // Törleß's note to Basini, cut into three passages.
-    expect(passageWith("Sie werden dich morgen")).toMatch(/›Sie werden dich morgen der Klasse ausliefern, und es steht dir Fürchterliches bevor\.‹$/);
-    expect(passageWith("Schiebe alles auf R. und B.")).toMatch(/^›Schiebe alles auf R\. und B\. und schweige von mir\. Du siehst, daß ich dich retten will\.‹ Diesen Zettel/);
+    // Törleß's note to Basini, cut into three passages, which the reviews join again: the marks the cuts added go.
+    expect(passageWith("Sie werden dich morgen")).toMatch(
+      /darauf: ›Sie werden dich morgen der Klasse ausliefern, und es steht dir Fürchterliches bevor\. Der einzige Ausweg [^‹›]* Schiebe alles auf R\. und B\. und schweige von mir\. Du siehst, daß ich dich retten will\.‹ Diesen Zettel/,
+    );
   });
 
   it("ends every passage on a sentence, with its guillemets paired, the single ones too", () => {

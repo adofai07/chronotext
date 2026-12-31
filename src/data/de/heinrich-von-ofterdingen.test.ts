@@ -110,9 +110,10 @@ describe("Heinrich von Ofterdingen (heinrich-von-ofterdingen)", () => {
   });
 
   it("keeps the lines of the songs and poems, and the dialogue as the print sets it", () => {
-    expect(passageWith("Liebeszähren, Liebesflammen,")).toBe(
-      "Der Pilger ergriff seine Laute und sang:\nLiebeszähren, Liebesflammen,\nFließt zusammen;\nHeiligt diese Wunderstäten,\nWo der Himmel mir erschienen;\nSchwärmt um diesen Baum wie Bienen,\nIn unzähligen Gebeten.",
-    );
+    // The reviews join the song's stanzas, a blank line between them.
+    expect(passageWith("Liebeszähren, Liebesflammen,").startsWith(
+      "Der Pilger ergriff seine Laute und sang:\nLiebeszähren, Liebesflammen,\nFließt zusammen;\nHeiligt diese Wunderstäten,\nWo der Himmel mir erschienen;\nSchwärmt um diesen Baum wie Bienen,\nIn unzähligen Gebeten.\n\nEr hat froh sie aufgenommen,\n",
+    )).toBe(true);
     expect(passageWith("In ewigen Verwandlungen begrüßt")).toMatch(/^In ewigen Verwandlungen begrüßt\nUns des Gesangs geheime Macht hienieden,\n/);
     expect(passageWith("Gegründet ist das Reich der Ewigkeit")).toContain("Vorüber ging der lange Traum der Schmerzen,\nSophie ist ewig Priesterin der Herzen.");
     expect(passageWith("Wer hat mir von dir gesagt?")).toContain("Wer hat mir von dir gesagt? frug der Pilgrim.");

@@ -31,8 +31,8 @@ describe("蜘蛛の糸 (kumo-no-ito)", () => {
   it("is one book, cut as the short tales are", () => {
     expect(book.id).toBe("kumo-no-ito");
     expect(book.books).toEqual(["蜘蛛の糸"]);
-    // 46 as cut; the reviews may join at most 60% of them (the corpus tests' rule).
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    // 46 as cut; the reviews may join at most 75% of them (the corpus tests' rule).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
   });
 
@@ -70,8 +70,9 @@ describe("蜘蛛の糸 (kumo-no-ito)", () => {
     expect(texts.at(-1)!.endsWith(LAST)).toBe(true);
     // The date of writing at the foot of the last page is not the story's text.
     expect(texts.join("")).not.toContain("大正七年");
-    expect(book.passages[0][1]).toBeLessThanOrEqual(4);
-    expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(96);
+    // The reviews join the opening paragraph whole, a tenth of the tale, so its midpoint is near 5%.
+    expect(book.passages[0][1]).toBeLessThanOrEqual(5);
+    expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(95);
   });
 
   it("keeps the text clean: no notation, no colophon, NFC, the 外字 resolved", () => {

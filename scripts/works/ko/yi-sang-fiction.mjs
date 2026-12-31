@@ -928,14 +928,15 @@ function unitsForBook(book, raw, { groupProse, detectQuoteStyle, renderUnits }) 
         reported.push(text);
         (unmark(text).length > PASSAGE_MAX ? dropped.long : dropped.fragments).push(text);
       };
-      const grouped = groupScene(scene, groupProse, { quoteStyle, onDrop }, long, used);
+      // Units with the marks groupProse added at their edges, which their cards keep for a later merge (renderUnits).
+      const grouped = groupScene(scene, groupProse, { quoteStyle, onDrop, marks: true }, long, used);
       // A safety net: letters that went missing without a report.
       const sum = (texts) => texts.reduce((n, text) => n + content(text), 0);
-      const lost = sum(scene) - sum(grouped) - sum(reported);
+      const lost = sum(scene) - sum(textsOf(grouped)) - sum(reported);
       if (lost > 0) dropped.silent.push(`${lost} letters in the scene opening "${plain(scene[0]).slice(0, 30)}"`);
       return grouped;
     });
-    return keepBreaks(passages, renderUnits(textsOf(passages), unmark)).map((unit) => ({ section: label, ...unit }));
+    return keepBreaks(passages, renderUnits(passages, unmark)).map((unit) => ({ section: label, ...unit }));
   });
   if (used.size !== long.length) throw new Error(`${book.title}: a "long" paragraph was not found`);
   const kept = keepPlayable(units, { ...book.playable, onDrop: (unit, reason) => dropped.unplayable.push(`${reason}: ${unit.text.slice(0, 60)}`) });

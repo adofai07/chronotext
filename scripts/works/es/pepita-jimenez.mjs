@@ -26,6 +26,7 @@
 // ladies of the court runs 900 characters with one ; near its end); a fragment too short for a passage of its own joins
 // a neighbour (groupProse's `fragments`). Nothing of the novel is left out: the module throws if anything would be.
 
+import { keepMarks } from "../../lib/chunker.mjs";
 import { gutenbergText } from "./_gutenberg.mjs";
 import { groupCut } from "./_long-sentences.mjs";
 
@@ -132,11 +133,11 @@ function groupSection(paragraphs, helpers, section) {
   const onDrop = (text) => {
     throw new Error(`${ID}: "${text.slice(0, 80)}…" in ${section} would be left out`);
   };
-  const units = groupCut(paragraphs, helpers, { quoteStyle: "angle", commas: true, fragments: "before", onDrop }).map((passage) => {
+  const units = groupCut(paragraphs, helpers, { quoteStyle: "angle", commas: true, fragments: "before", onDrop, marks: true }).map((passage) => {
     // A passage that opens on a line of its own starts it again where a merge joins it to the passage before.
-    const opensLine = /^[«“]?\u2063/.test(passage);
-    const text = passage.replace(/^([«“]?)\u2063/, "$1").replace(/ ?\u2063/g, "\n");
-    return { section, text, ...(opensLine ? { joinBefore: "\n" } : {}) };
+    const opensLine = /^[«“]?\u2063/.test(passage.text);
+    const text = passage.text.replace(/^([«“]?)\u2063/, "$1").replace(/ ?\u2063/g, "\n");
+    return { section, text, ...(opensLine ? { joinBefore: "\n" } : {}), ...keepMarks(passage, text) };
   });
   // Every letter and figure of the section arrives, in order (the cuts add only quotation marks).
   if (wordsOf(units.map((unit) => unit.text).join(" ")) !== wordsOf(paragraphs.join(" "))) throw new Error(`${ID}: the passages of ${section} lose or change its text`);

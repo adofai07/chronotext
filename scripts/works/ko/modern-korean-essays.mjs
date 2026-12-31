@@ -71,7 +71,7 @@
 //   or closed and reopened at each break (`joinSplitQuotes`), so every passage balances its marks
 
 import { BREAK, cleanWikitext, groupSceneUnits, isBreak, paragraphs, splitHeadings, wsBatch } from "./_wikisource.mjs";
-import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { keepBreaks } from "../../lib/scenes.mjs";
 import { HANJA, applyErrata, dropLines, hanjaReadingPairs, keepPlayable, normalizeKo, stripHanjaGlosses, unplayable } from "./_ko-text.mjs";
 import { buildVocab, wrapDecision } from "./_align.mjs";
 import { shortHash } from "./_http.mjs";
@@ -1421,8 +1421,8 @@ function essayUnits(essay, page, { groupProse, splitSentences, renderUnits }, vo
     const flush = () => {
       if (!run.length) return;
       // Scene by scene: the first passage of each scene after the first opens after a hard break (groupSceneUnits).
-      const grouped = groupSceneUnits(groupProse, run, { quoteStyle, onDrop });
-      const passages = keepBreaks(grouped, renderUnits(textsOf(grouped), (t) => restoreVerseBreaks(t, verses)));
+      const grouped = groupSceneUnits(groupProse, run, { quoteStyle, onDrop, marks: true });
+      const passages = keepBreaks(grouped, renderUnits(grouped, (t) => restoreVerseBreaks(t, verses)));
       const head = verses.find((v) => run[0].startsWith(v));
       if (after !== null && passages.length) passages[0].joinBefore = head ? seams.get(head) : verseBreak(after);
       units.push(...passages.map((unit) => ({ section: sectionLabel, ...unit })));

@@ -116,7 +116,7 @@ describe("Immensee (immensee)", () => {
     expect(passageWith("Heute, nur heute")).toContain("mit tiefer leidenschaftlicher Stimme:\nHeute, nur heute\nBin ich so schön;\nMorgen, ach morgen\nMuß Alles vergehn!");
     expect(passageWith("Meine Mutter hat’s gewollt,")).toContain("Meine Mutter hat’s gewollt,\nDen Andern ich nehmen sollt’;\nWas ich zuvor besessen,");
     expect(passageWith("Ueber die braune Haid")).toMatch(/Ach, könnt’ ich betteln gehen\nUeber die braune Haid!$/);
-    expect(passageWith("Er wäre fast verirret")).toMatch(/zu sich selbst:\nEr wäre fast verirret\nUnd wußte nicht hinaus;\nDa stand das Kind am Wege\nUnd winkte ihm nach Haus!$/);
+    expect(passageWith("Er wäre fast verirret")).toMatch(/zu sich selbst:\nEr wäre fast verirret\nUnd wußte nicht hinaus;\nDa stand das Kind am Wege\nUnd winkte ihm nach Haus!\nDann trat er an sein Pult/);
   });
 
   it("keeps the print's spelling, and sets the transcription's slips right", () => {

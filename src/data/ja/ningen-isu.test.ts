@@ -25,8 +25,8 @@ describe("人間椅子 (ningen-isu)", () => {
   it("is one book, cut as the short tales are", () => {
     expect(book.id).toBe("ningen-isu");
     expect(book.books).toEqual(["人間椅子"]);
-    // The reviews may join at most 60% of them.
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    // The reviews may join at most 75% of them (the corpus tests' rule for a short tale).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
   });
 

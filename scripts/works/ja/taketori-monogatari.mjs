@@ -91,7 +91,7 @@ export function parts(wikitext) {
  */
 export function buildUnits(wikitext, { groupProse, renderUnits }, { onDrop } = {}) {
   const units = parts(wikitext).flatMap(({ label, paragraphs }) => {
-    const passages = groupProse(paragraphs, { quoteStyle: "corner", onDrop });
+    const passages = groupProse(paragraphs, { quoteStyle: "corner", onDrop, marks: true });
     return renderUnits(passages, restoreLines).map((unit) => ({ section: label, ...unit }));
   });
   for (const { text } of units) {

@@ -48,7 +48,7 @@
 
 import { cleanWikitext, isBreak, paragraphs, splitHeadings, wsBatch } from "./_wikisource.mjs";
 import { applyErrata, hanjaReadingPairs, HANJA, keepPlayable, normalizeKo, splitScenes, stripHanjaGlosses } from "./_ko-text.mjs";
-import { byScene, keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { byScene, keepBreaks } from "../../lib/scenes.mjs";
 import { PROSE_DEFAULTS } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
 
@@ -940,10 +940,12 @@ const MIN_KEEP = scaled(PROSE_DEFAULTS.minKeep, "ko");
  * minKeep when there is no earlier passage to merge it into (and reports it through onDrop): a short first paragraph before a
  * long sentence ('위아래, 동서남북, 모두 불이다.'), or the first of a run of very short sentences ('사랑?
  * 즐거움? 정신적? 육적? …'). Each such fragment goes back at the start of the next passage (or the end
- * of the last one), with its own quotation marks. Passages left out for being over-long stay out.
+ * of the last one), with its own quotation marks. Passages left out for being over-long stay out. Returns units
+ * { text, opens?, closes? } with the marks groupProse added at their edges (`marks`), for a later merge: a passage a
+ * fragment goes before or after keeps only those still at its edges.
  */
 function groupKeepingAll(groupProse, scene, options, dropped) {
-  const passages = groupProse(scene, options);
+  const passages = groupProse(scene, { ...options, marks: true });
   const src = scene.join(" ");
   // Compared without blanks and quotation marks (groupProse adds marks to balance its passages).
   const skip = /[\s“”"‘’'「」『』]/;
@@ -977,15 +979,18 @@ function groupKeepingAll(groupProse, scene, options, dropped) {
   const out = [];
   let done = 0;
   passages.forEach((passage, k) => {
-    const core = squash(passage);
+    const core = squash(passage.text);
     const found = flat.indexOf(core, done);
-    if (found < 0) throw new Error(`kim-dong-in-stories: lost track of a passage: ${passage.slice(0, 60)}`);
-    const lost = found > done ? restore(done, found, passages[k - 1], passage) : "";
+    if (found < 0) throw new Error(`kim-dong-in-stories: lost track of a passage: ${passage.text.slice(0, 60)}`);
+    const lost = found > done ? restore(done, found, passages[k - 1]?.text, passage.text) : "";
     const isDropped = lost && dropped.some((d) => squash(lost).includes(squash(d)));
-    out.push(lost && !isDropped ? `${lost} ${passage}` : passage);
+    out.push(lost && !isDropped ? { text: `${lost} ${passage.text}`, ...(passage.closes ? { closes: passage.closes } : {}) } : passage);
     done = found + core.length;
   });
-  if (done < flat.length && out.length) out[out.length - 1] += ` ${restore(done, flat.length, passages.at(-1), undefined)}`;
+  if (done < flat.length && out.length) {
+    const last = out.at(-1);
+    out[out.length - 1] = { text: `${last.text} ${restore(done, flat.length, passages.at(-1).text, undefined)}`, ...(last.opens ? { opens: last.opens } : {}) };
+  }
   return out;
 }
 
@@ -1005,7 +1010,7 @@ function storyUnits(story, raw, { groupProse, detectQuoteStyle, renderUnits }) {
   // after a hard break (byScene).
   const units = sections.flatMap((s) => {
     const passages = byScene(splitScenes(s.paras.map(protectAsides)), (scene) => groupKeepingAll(groupProse, scene, options, dropped));
-    return keepBreaks(passages, renderUnits(textsOf(passages), (text) => releaseAsides(restoreLines(text)))).map((unit) => ({ section: s.label, ...unit }));
+    return keepBreaks(passages, renderUnits(passages, (text) => releaseAsides(restoreLines(text)))).map((unit) => ({ section: s.label, ...unit }));
   });
   return keepPlayable(units, {
     ...story.playable,

@@ -83,7 +83,7 @@ describe("Illusions perdues (illusions-perdues)", () => {
 
   it("opens on the dedication to Victor Hugo and closes on Balzac's dates, without the volume's matter", () => {
     expect(texts[0].startsWith(DEDICATION)).toBe(true);
-    expect(passageWith("Votre sincère admirateur")).toBe("Je suis heureux, monsieur, de pouvoir me dire ainsi\nVotre sincère admirateur et ami,\nDE BALZAC.");
+    expect(passageWith("Votre sincère admirateur").endsWith("n'en excepte aucune\u202F?\nJe suis heureux, monsieur, de pouvoir me dire ainsi\nVotre sincère admirateur et ami,\nDE BALZAC.")).toBe(true);
     expect(book.passages.find(([section]) => section === 1)![2].startsWith(FIRST)).toBe(true);
     expect(texts.at(-1)!.endsWith(LAST)).toBe(true);
     for (const left of ["Au lecteur", "HUITIÈME VOLUME", "TABLE DES MATIÈRES", "Corrections", "remplacé par «", "Illustration", "MARTINET", "HOUSSIAUX"]) {
@@ -96,7 +96,7 @@ describe("Illusions perdues (illusions-perdues)", () => {
     expect(passageWith("LA MARGUERITE")).toContain("DEUXIÈME SONNET.\nLA MARGUERITE.\nJe suis la marguerite, et j'étais la plus belle\nDes fleurs dont s'étoilait le gazon velouté.");
     expect(passageWith("ignoble CHARDON")).toContain("Honnit, siffla, railla ce calice vulgaire.\n\nPuis, le maître, en passant, la brisa sans pardon\u202F;");
     expect(passageWith("COMTE SIXTE")).toContain("carte de visite\u00A0:\nLE COMTE SIXTE DU CHATELET\n\nGentilhomme ordinaire de la Chambre du Roi,\nPréfet de la Charente, Conseiller d'Etat.");
-    expect(passageWith("Pharmacie de POSTEL")).toMatch(/sur un fond vert\u00A0:\nPharmacie de POSTEL, successeur de CHARDON\.$/);
+    expect(passageWith("Pharmacie de POSTEL")).toMatch(/sur un fond vert\u00A0:\nPharmacie de POSTEL, successeur de CHARDON\.\nLe nom de son père/);
     // The newspaper's ⁂ stays, the print's own mark.
     expect(count(all, /⁂/g)).toBe(4);
   });
@@ -105,7 +105,7 @@ describe("Illusions perdues (illusions-perdues)", () => {
     expect(passageWith("Protêt 12 35")).toMatch(
       /^Principal 1,000\nProtêt 12 35\nCommission à un demi pour cent 5\nCommission de courtage d'un quart p\. cent 2 50\nTimbre de notre retraite et du présent 1 35\nIntérêts et ports de lettres 3\n1,024 20\nChange de place à un et un quart pour 0\/0 sur 1,024 20\. 13 25\n1,037 45\nMille trente-sept francs/,
     );
-    expect(passageWith("Compte de retour\u00A0: 1,037 fr. 45 c.")).toMatch(/^Billet du 30 avril dernier, souscrit par Séchard fils, ordre Lucien de Rubempré \(2 mai\)\. Compte de retour\u00A0: 1,037 fr\. 45 c\.\n\(5 Mai\.\)\n/);
+    expect(passageWith("Compte de retour\u00A0: 1,037 fr. 45 c.")).toMatch(/elle a été copiée\.\nBillet du 30 avril dernier, souscrit par Séchard fils, ordre Lucien de Rubempré \(2 mai\)\. Compte de retour\u00A0: 1,037 fr\. 45 c\.\n\(5 Mai\.\)\n/);
     expect(passageWith("Total 889")).toContain("Arrêt confirmatif du jugement 250\nTotal 889\nBillet du 31 mai 1,037 45\nDénonciation à Lucien 8 75\n1,046 20\n");
     expect(all).not.toMatch(/\d\u202F»|----|====|—-/);
   });

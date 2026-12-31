@@ -79,7 +79,7 @@ describe("Boule de suif (boule-de-suif)", () => {
 
   it("opens on the routed army and closes on Boule de suif's tears, without the heading or the other stories", () => {
     expect(texts[0].startsWith(FIRST)).toBe(true);
-    expect(plain(texts.at(-1)!)).toBe(LAST);
+    expect(plain(texts.at(-1)!).endsWith(` ${LAST}`)).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(4);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(96);
     for (const left of ["BOULE DE SUIF", "SOIRÉES DE MÉDAN", "Zola", "Huysmans", "L’Attaque du moulin"]) expect(all, left).not.toContain(left);

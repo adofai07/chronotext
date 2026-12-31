@@ -163,10 +163,11 @@ describe("Les Femmes savantes (les-femmes-savantes)", () => {
     expect(new Set(texts).size).toBe(texts.length);
   });
 
-  it("ends every passage on a sentence but where Trissotin's reading is broken in on, with its guillemets paired", () => {
-    const cut = texts.filter((text) => !endsComplete(text.trim(), "fr"));
-    expect(cut).toHaveLength(1);
-    expect(cut[0].endsWith("TRISSOTIN. Quoi\u202F! sans respecter votre rang,\nElle se prend a votre sang,")).toBe(true);
+  it("ends every passage on a sentence, where Trissotin's reading is broken in on too, with its guillemets paired", () => {
+    // The passage as cut that ends where the reading is broken in on, which the reviews join to the next.
+    expect(texts.filter((text) => !endsComplete(text.trim(), "fr"))).toEqual([]);
+    expect(texts.filter((text) => text.includes("Elle se prend a votre sang,"))).toHaveLength(1);
+    expect(texts.find((text) => text.includes("Elle se prend a votre sang,"))).toContain("TRISSOTIN. Quoi\u202F! sans respecter votre rang,\nElle se prend a votre sang,\nPHILAMINTE, ARMANDE ET BÉLISE. Ah\u202F!\n");
     expect(texts.filter((text) => quotesUnpaired(text, "fr"))).toEqual([]);
   });
 

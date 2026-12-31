@@ -113,9 +113,9 @@ describe("Le Comte de Monte-Cristo (le-comte-de-monte-cristo)", () => {
     expect(passageWith("Ce trésor qui peu monter")).toMatch(/\n«\u202FCe trésor qui peu monter à deux\nd’écus romains dans l’angle le plus él\n/);
     expect(passageWith("ant été invité à dîner par Sa Sainteté\n")).toMatch(/\nloigné de la deuxième,\nte propriété, comme à mon\nar † Spada\.\u202F»$/);
     expect(texts.filter((text) => text.includes("\nEdmond Dantès.\nBonapartiste enragé\u202F; a pris une part active au retour de l’île d’Elbe.\nÀ tenir au plus grand secret"))).toHaveLength(1);
-    expect(passageWith("Coupé, trente-cinq francs")).toMatch(/\nCoupé, trente-cinq francs, ci 35 fr\.\nDe Châlons à Lyon, vous allez par le bateau à vapeur, six francs, ci 6\n[\s\S]*\nTotal 114 fr\.$/);
+    expect(passageWith("Coupé, trente-cinq francs")).toMatch(/\nCoupé, trente-cinq francs, ci 35 fr\.\nDe Châlons à Lyon, vous allez par le bateau à vapeur, six francs, ci 6\n[\s\S]*\nTotal 114 fr\.\nMettons cent vingt, ajouta Albert/);
     expect(all).not.toContain("Dépenses de route, Total");
-    expect(passageWith("Tous les méchants sont buveurs d’eau")).toMatch(/\nTous les méchants sont buveurs d’eau,\nC’est bien prouvé par le déluge\.$/);
+    expect(passageWith("Tous les méchants sont buveurs d’eau")).toMatch(/\nTous les méchants sont buveurs d’eau,\nC’est bien prouvé par le déluge\.\n—\u00A0Vous disiez, Monsieur,/);
   });
 
   it("keeps the text clean: no markup, NFC, a card's length", () => {

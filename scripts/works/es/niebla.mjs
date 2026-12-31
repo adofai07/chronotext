@@ -199,7 +199,7 @@ export function buildUnits(text, helpers) {
   const units = parsed.flatMap(({ label, paragraphs, seams }) =>
     byScene(scenes(paragraphs), (scene) =>
       helpers
-        .renderUnits(groupCut(scene, helpers, { quoteStyle, fragments: "before", onDrop: (t) => dropped.push(t) }), (t) => restoreLines(restoreSeams(t, seams)))
+        .renderUnits(groupCut(scene, helpers, { quoteStyle, fragments: "before", onDrop: (t) => dropped.push(t), marks: true }), (t) => restoreLines(restoreSeams(t, seams)))
         .map((unit) => ({ section: label, ...unit })),
     ),
   );

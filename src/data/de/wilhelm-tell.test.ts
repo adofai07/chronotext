@@ -112,7 +112,7 @@ describe("Wilhelm Tell (wilhelm-tell)", () => {
   });
 
   it("opens on the Fischerknabe's song and closes on Rudenz freeing his serfs", () => {
-    expect(texts[0]).toBe("FISCHERKNABE. Es lächelt der See, er ladet zum Bade,\nDer Knabe schlief ein am grünen Gestade,\nDa hört er ein Klingen,\nWie Flöten so süß,\nWie Stimmen der Engel\nIm Paradieß.");
+    expect(texts[0].startsWith("FISCHERKNABE. Es lächelt der See, er ladet zum Bade,\nDer Knabe schlief ein am grünen Gestade,\nDa hört er ein Klingen,\nWie Flöten so süß,\nWie Stimmen der Engel\nIm Paradieß.")).toBe(true);
     expect(texts.at(-1)!.endsWith("BERTHA. Wohlan!\nSo reich ich diesem Jüngling meine Rechte,\nDie freie Schweizerin dem freien Mann!\nRUDENZ. Und frei erklär’ ich alle meine Knechte.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);

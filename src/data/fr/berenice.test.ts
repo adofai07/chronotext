@@ -159,8 +159,8 @@ describe("Bérénice (berenice)", () => {
       "Elle sortait, Seigneur. → Elle sortait, seigneur.",
       "vouliez vous soustraire. → vouliez vous soustraire,",
     ]);
-    expect(passageWith("Elle sortait, seigneur.")).toMatch(/Charge le ciel de vœux pour vos prospérités\.\nElle sortait, seigneur\.$/);
-    expect(passageWith("Trop aimable princesse")).toMatch(/^TITUS\. Trop aimable princesse\u202F!\nHélas\u202F!/);
+    expect(passageWith("Elle sortait, seigneur.")).toMatch(/Charge le ciel de vœux pour vos prospérités\.\nElle sortait, seigneur\.\nTITUS\. Trop aimable princesse/);
+    expect(passageWith("Trop aimable princesse")).toMatch(/\nTITUS\. Trop aimable princesse\u202F!\nHélas\u202F!/);
     for (const kept of [
       "La Judée en pâlit\u00A0: le triste Antiochus\nSe compta le premier",
       "viendront joindre les leurs\u202F;",

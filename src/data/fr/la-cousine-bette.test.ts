@@ -79,7 +79,7 @@ describe("La Cousine Bette (la-cousine-bette)", () => {
     expect(texts.at(-1)!.endsWith(LAST)).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
-    expect(passageWith("De votre affectionné serviteur")).toMatch(/des PARENTS PAUVRES\nDe votre affectionné serviteur,\nDE BALZAC\.\nParis, août-septembre 1846\.$/);
+    expect(passageWith("De votre affectionné serviteur")).toMatch(/des PARENTS PAUVRES\nDe votre affectionné serviteur,\nDE BALZAC\.\nParis, août-septembre 1846\.\nVers le milieu du mois de juillet/);
     for (const left of ["PREMIER ÉPISODE", "LE PÈRE PRODIGUE", "LES PARENTS PAUVRES.", "DEUXIÈME ÉPISODE", "Illustration", "(LA COUSINE BETTE.)", "MADAME MARNELLE", "Disponible dans le volume", "Note de transcription", "gutenberg.org"]) {
       expect(all, left).not.toContain(left);
     }

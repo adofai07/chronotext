@@ -97,7 +97,8 @@ describe("La vida es sueño (la-vida-es-sueno)", () => {
 
   it("keeps Segismundo's soliloquies whole in their lines", () => {
     expect(passageWith("Pues el delito mayor")).toContain("Pues el delito mayor\nDel hombre es haber nacido.");
-    expect(passageWith("Mas lisonjero me vi.")).toMatch(/Mas lisonjero me vi\.\n¿Qué es la vida\? — Un frenesí\.$/);
+    // The reviews join the soliloquy's last stanzas, each line on its own.
+    expect(passageWith("Mas lisonjero me vi.")).toContain("Mas lisonjero me vi.\n¿Qué es la vida? — Un frenesí.\n¿Qué es la vida? — Una ilusión,\n");
     // "sueño son", as the transcription reads the scan.
     expect(passageWith("¿Qué es la vida? — Una ilusión,")).toMatch(/Que toda la vida es sueño,\nY los sueños sueño son\.$/);
   });

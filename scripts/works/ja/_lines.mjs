@@ -441,18 +441,19 @@ export function cutLong(paragraphs, splitSentences, report = {}) {
 }
 
 /**
- * One section's passages, [{ text, joinBefore?, breakBefore? }]: its paragraphs (with markRanges' marks and BREAKs)
- * grouped scene by scene with the work's groupProse, run-on paragraphs joined first (joinRunOns), the ranges kept on
- * their lines (keepRanges) and short passages joined to a neighbour (joinShort), then the line breaks put in,
- * each passage's joinBefore taken from them (renderUnits); the first passage of each scene after the first opens
- * after a hard break (`breakBefore`, byScene in scripts/lib/scenes.mjs). A sentence longer than a card is cut at its
- * clause ends rather than left out (cutLong), and counted in `cutLong` (a report object) when one is given. With
- * `unclosedQuotes`, the text opens speech with 「 and never closes it (福翁自伝, as the 1899 book prints it):
+ * One section's passages, [{ text, joinBefore?, breakBefore?, opens?, closes? }]: its paragraphs (with markRanges'
+ * marks and BREAKs) grouped scene by scene with the work's groupProse, run-on paragraphs joined first (joinRunOns),
+ * the ranges kept on their lines (keepRanges) and short passages joined to a neighbour (joinShort), then the line
+ * breaks put in, each passage's joinBefore taken from them (renderUnits); the first passage of each scene after the
+ * first opens after a hard break (`breakBefore`, byScene in scripts/lib/scenes.mjs). A sentence longer than a card is
+ * cut at its clause ends rather than left out (cutLong), and counted in `cutLong` (a report object) when one is given.
+ * With `unclosedQuotes`, the text opens speech with 「 and never closes it (福翁自伝, as the 1899 book prints it):
  * groupProse is then given a quotation style the text never uses (“ ”), so it neither closes nor reopens a 「
  * across passages, and passages are joined whatever their marks. With `asides` (ASIDES, or the brackets it names),
  * an aside in brackets is kept whole where the sentence holding it fits on a card (keepAsides, after the run-ons are
  * joined), and closed and reopened where a passage still cuts it, the marks added recorded as the units' `opens` and
- * `closes` with those groupProse added (closeAsides; 高野聖). Other `options` go to groupProse.
+ * `closes` with those groupProse added (closeAsides; 高野聖); without, the units record groupProse's alone. Other
+ * `options` go to groupProse.
  */
 export function groupSection(paragraphs, { groupProse, renderUnits, detectQuoteStyle, splitSentences }, { cutLong: report, unclosedQuotes = false, asides, ...options } = {}) {
   const joined = asides ? keepAsides(joinRunOns(setLines(paragraphs)), asides) : joinRunOns(setLines(paragraphs));
@@ -460,7 +461,12 @@ export function groupSection(paragraphs, { groupProse, renderUnits, detectQuoteS
   const quoteStyle = unclosedQuotes ? "curly" : (options.quoteStyle ?? detectQuoteStyle(scenes.flat().join("")));
   const balanced = unclosedQuotes ? () => true : undefined;
   const passages = byScene(scenes, (scene) => joinShort(keepRanges(groupProse(scene, { ...options, quoteStyle, minKeep: 1 }), balanced), balanced));
-  if (!asides) return keepBreaks(passages, renderUnits(textsOf(passages), renderLines), "groupSection");
+  if (!asides) {
+    const units = keepBreaks(passages, renderUnits(textsOf(passages), renderLines), "groupSection");
+    // The quotation marks groupProse added where a passage cuts a quotation, recorded as the units' `opens` and
+    // `closes` (closeAsides, with no asides); a text that never closes its 「 has none.
+    return unclosedQuotes ? units : closeAsides(units, joined, "groupSection", { pairs: {}, render: renderLines });
+  }
   const render = (text) => showAsides(renderLines(text));
   return closeAsides(keepBreaks(passages, renderUnits(textsOf(passages), render), "groupSection"), joined, "groupSection", { pairs: asides, render });
 }

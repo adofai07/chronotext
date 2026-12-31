@@ -87,7 +87,9 @@ describe("Azul... (azul)", () => {
     expect(passageWith("Eros, Vita, Lumen.")).toMatch(/^Eros, Vita, Lumen\.\nEn las pálidas tardes\nyerran nubes tranquilas\n/);
     expect(passageWith("¡Sí, seré siempre un gandul,")).toMatch(/si mal no recuerdo:\n¡Sí, seré siempre un gandul,\nlo cual aplaudo y celebro,\nmientras sea mi cerebro\njaula del pájaro azul!$/);
     expect(passageWith("que saludan triunfantes la Libertad.")).toContain("¡Hijo del Nuevo Mundo! la humanidad\n\noiga, sobre la frente de las naciones,");
-    expect(passageWith("Ponme a los pies de Suzette")).toMatch(/conserva el obsequio en memoria de tu\nRobert\.»$/);
+    // The letter's signature on a line of its own, and the narration after it starts a line again, where a merge joins
+    // the two too.
+    expect(passageWith("Ponme a los pies de Suzette")).toMatch(/conserva el obsequio en memoria de tu\nRobert\.»(?:$|\nNi más, ni menos\.)/);
     expect(all).not.toContain("Hong Kon»");
   });
 

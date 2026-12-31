@@ -52,7 +52,9 @@ describe("joinUnits by language", () => {
     const units = [unit("»Nimmermehr,«", { section: "A", closes: "«" }), unit("»sprach er.«", { section: "A", opens: "»" }), unit("Der Rabe.", { section: "B" }), unit("»Nimmermehr!«", { section: "B" })];
     const merged = (lang) => mergeRepeats(units, { maxLength: 300, sentences: { lang } }).units.map((u) => u.text);
     expect(merged("de")).toEqual(["»Nimmermehr, sprach er.«", "Der Rabe. »Nimmermehr!«"]);
-    expect(merged("es")[0]).toBe("»Nimmermehr,« »sprach er.«");
+    // In Spanish the marks do not mirror each other, so the join would leave them inside the block: the repeat joins
+    // the neighbour on its other side, and the first copy, unique then, stays as it is.
+    expect(merged("es")).toEqual(["»Nimmermehr,«", "»sprach er.«", "Der Rabe. »Nimmermehr!«"]);
     expect(mergeRepeats(units, { maxLength: 300, sentences: { lang: "es" }, lang: "de" }).units[0].text).toBe("»Nimmermehr, sprach er.«");
   });
 });
@@ -174,5 +176,59 @@ describe("marks a cut added", () => {
     expect(joinable({ text: "„a“", closes: "“" }, { text: "„b“", opens: "„" })).toBe(true);
     expect(joinable({ text: "a" }, { text: "„b“", opens: "„" })).toBe(false);
     expect(joinable({ text: "FAUST. a" }, { text: "FAUST. „b“", opens: "„", speaker: "FAUST. " })).toBe(false);
+    expect(joinable({ text: "FAUST. „a“", closes: "“" }, { text: "FAUST. „b“", opens: "„", speaker: "FAUST. " })).toBe(true);
+  });
+
+  it("join no unit whose closing marks a cut added the next does not reopen, which would stay inside the block (joinable)", () => {
+    const unit = (text, extra = {}) => ({ bookIndex: 0, section: "Erster Teil", text, ...extra });
+    // The schoolmaster's „ opens the tale, which the print never closes: the passage is closed with a mark of its own.
+    const also = unit("„Nun, wo blieben wir denn? Also:”", { closes: "”" });
+    const tale = unit("Hauke hatte sein väterliches Erbe angetreten.");
+    expect(joinable(also, tale)).toBe(false);
+    // The first reply of a dialogue a French print quotes whole, closed where the next reply opens with its dash.
+    expect(joinable(unit("«\u202FAinsi, nous sommes sans nouvelles\u202F?\u202F»", { closes: "\u202F»" }), unit("— Sans nouvelles, sire."), "fr")).toBe(false);
+    // Marks that do not mirror each other, or that the texts do not hold where the join would drop them.
+    expect(joinable(unit("„Ja,“", { closes: "“" }), unit("»nein.«", { opens: "»" }), "de")).toBe(false);
+    expect(joinable(unit("LE COMTE. Ainsi… »", { closes: " »" }), unit("FIGARO. « Nuls.", { opens: "« " }), "fr")).toBe(false);
+    // No merge makes such a join: not a verbatim repeat's, which takes the neighbour on the other side, though the
+    // block it makes is longer.
+    const night = "Nein, sagte er, und ging hinaus in die Nacht.";
+    const units = [also, unit("Ja."), unit(night), unit("Ja.")];
+    expect(mergeRepeats(units, { lang: "de" }).units.map((u) => u.text)).toEqual([also.text, `Ja. ${night} Ja.`]);
+  });
+
+  it("join a unit to the next that carries its quotation on with a guillemet de suite, dropping the » a cut added", () => {
+    const unit = (text, extra = {}) => ({ bookIndex: 0, section: "I", text, ...extra });
+    // A letter quoted over two paragraphs: « … / » …, the first closed where a passage ends after it.
+    const first = unit("«\u202FJe pars ce soir.\u202F»", { closes: "\u202F»" });
+    const next = unit("»\u202FSi vous désirez me revoir, écrivez.\u202F»", { closes: "\u202F»", joinBefore: "\n" });
+    for (const lang of ["fr", undefined]) {
+      expect(joinable(first, next, lang)).toBe(true);
+      expect(joinUnits(first, next, " ", lang)).toMatchObject({ text: "«\u202FJe pars ce soir.\n»\u202FSi vous désirez me revoir, écrivez.\u202F»", closes: "\u202F»" });
+    }
+    // Spanish sets its comillas de seguir with no space after it.
+    const carta = [unit("«Parto esta noche.»", { closes: "»" }), unit("»Si queréis verme, escribidme.»")];
+    expect(joinUnits(carta[0], carta[1], " ", "es").text).toBe("«Parto esta noche. »Si queréis verme, escribidme.»");
+    // Not in a language whose » opens a quotation, nor after a mark that is not the closing guillemet.
+    expect(joinable({ ...carta[0], closes: "«", text: "»Ich gehe heute.«" }, unit("»Schreibt mir.«"), "de")).toBe(false);
+    expect(joinable(carta[0], carta[1], "de")).toBe(false);
+  });
+
+  it("join a unit to the next that reopens its quotation with a mark of the print's own, keeping both marks", () => {
+    const unit = (text, extra = {}) => ({ bookIndex: 0, section: "I", text, ...extra });
+    // A speech over two paragraphs, which the print reopens at the second: “… / “…”. A passage that ends with the
+    // first closes it, as one that holds both does ("…In haste” “Yours ever,"), and the block pairs its marks.
+    const first = unit("“I have a long story to tell.”", { closes: "”" });
+    const next = unit("“It began on a winter night.”");
+    for (const lang of ["en", undefined]) {
+      expect(joinable(first, next, lang)).toBe(true);
+      expect(joinUnits(first, next, " ", lang).text).toBe("“I have a long story to tell.” “It began on a winter night.”");
+    }
+    // Straight marks so too. Not a mark that opens nothing of the kind, nor a German print's „, which may open a new
+    // speech after one it leaves unclosed (Bunte Steine's „… nach Hause. / „Ja Konrad,“ sagte das Mädchen).
+    expect(joinable(unit('"I have a long story."', { closes: '"' }), unit('"It began."'))).toBe(true);
+    expect(joinable(first, unit("‘It began,’ he said."), "en")).toBe(false);
+    expect(joinable(first, unit("It began on a winter night."), "en")).toBe(false);
+    expect(joinable(unit("„Wir gehen nach Hause.“", { closes: "“" }), unit("„Ja Konrad,“ sagte das Mädchen."), "de")).toBe(false);
   });
 });

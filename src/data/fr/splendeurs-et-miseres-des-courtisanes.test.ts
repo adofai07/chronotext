@@ -95,7 +95,7 @@ describe("Splendeurs et misères des courtisanes (splendeurs-et-miseres-des-cour
     expect(texts[0]).toBe(DEDICATION);
     expect(passageWith("Août 1838.")).toMatch(/je vous prie de rappeler\nVotre sincèrement affectionné,\nDE BALZAC\.\nAoût 1838\.$/);
     expect(firstOf(1).startsWith(FIRST)).toBe(true);
-    expect(texts.at(-1)).toBe(LAST);
+    expect(texts.at(-1)!.endsWith(LAST)).toBe(true);
     expect(passageWith("Paris, mars 1846.")).toMatch(/plus ou moins vrais\.\nParis, mars 1846\.$/);
     for (const left of ["Au lecteur", "LA MAISON NUCINGEN", "UN PRINCE DE LA BOHÊME", "L’INITIÉ", "FIN DU ONZIÈME VOLUME", "TABLE DES MATIÈRES", "Corrections", "remplacé par «", "Illustration", "MARTINET", "HOUSSIAUX"]) {
       expect(all, left).not.toContain(left);
@@ -108,16 +108,16 @@ describe("Splendeurs et misères des courtisanes (splendeurs-et-miseres-des-cour
   });
 
   it("keeps the letters, the will and the documents on lines of their own", () => {
-    expect(passageWith("Lundi, 13 mai 1830")).toMatch(/^ESTHER A LUCIEN\.\nLundi, 13 mai 1830\n\(MON DERNIER JOUR, A DIX HEURES DU MATIN\.\)\n«\u202FMon Lucien, je n’ai pas une heure à vivre\./);
+    expect(passageWith("Lundi, 13 mai 1830")).toMatch(/signée par celle qu’on croyait la victime d’un crime\.\nESTHER A LUCIEN\.\nLundi, 13 mai 1830\n\(MON DERNIER JOUR, A DIX HEURES DU MATIN\.\)\n«\u202FMon Lucien, je n’ai pas une heure à vivre\./);
     expect(passageWith("GEORGES D’ESTOURNY")).toMatch(/sur ses cartes\u00A0:\nGEORGES D’ESTOURNY\.$/);
     expect(passageWith("CECI EST MON TESTAMENT")).toContain("Voici ce qu’il écrivit.\n»\u202FCECI EST MON TESTAMENT.\n»\u202FA la Conciergerie, ce quinze mai 1830.");
   });
 
   it("closes the speeches the fourth part's print leaves open, and the duchess's words after the cry they quote", () => {
     expect(passageWith("de l’apoplexie de Pichegru")).toMatch(/l’apoplexie de Pichegru\.\.\.\u202F»$/);
-    expect(passageWith("quartier des tantes")).toBe("—\u00A0«\u202FJe ne mène pas là Votre Seigneurie, dit-il, car c’est le quartier des tantes...\u202F» —\u00A0«\u202FHao\u202F! fit lord Durham, et qu’est-ce\u202F?\u202F»");
+    expect(passageWith("quartier des tantes")).toContain("en faisant un geste de dégoût. —\u00A0«\u202FJe ne mène pas là Votre Seigneurie, dit-il, car c’est le quartier des tantes...\u202F» —\u00A0«\u202FHao\u202F! fit lord Durham, et qu’est-ce\u202F?\u202F» —\u00A0«\u202FC’est le troisième sexe, milord.\u202F»");
     expect(passageWith("trois cent mille francs...")).toContain("vous lègue trois cent mille francs...\u202F» —\u00A0Pauvre\u202F!");
-    expect(passageWith("est la vérité...")).toMatch(/Ce que je vous dis est la vérité\.\.\.\u202F»$/);
+    expect(passageWith("est la vérité...")).toMatch(/Ce que je vous dis est la vérité\.\.\.\u202F» —\u00A0Avec vous, Jacques Collin,/);
     expect(passageWith("plus fort que vous.")).toBe("»\u202FJe tiens l’honneur de trois grandes familles, et vous ne tenez que la vie de trois forçats, reprit Jacques Collin, je suis plus fort que vous.\u202F»");
     expect(passageWith("en vous embrassant...")).toMatch(/l’exemple en vous embrassant\.\.\.\u202F»$/);
     // The print closes the duchess's words and the cry they quote with one mark: the second is put in.

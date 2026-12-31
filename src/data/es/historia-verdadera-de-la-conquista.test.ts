@@ -103,8 +103,9 @@ describe("Historia verdadera de la conquista de la Nueva España (historia-verda
       expect(text.length).toBeLessThanOrEqual(715);
     }
     const lengths = texts.map((text) => text.length).sort((a, b) => a - b);
-    // As cut: a median of 428 characters, within the corpus tests' limit (462, src/data/books.test.ts).
-    expect(lengths[Math.floor(lengths.length / 2)]).toBeLessThanOrEqual(462);
+    // As cut: a median of 428 characters, 472 after the reviews' merges, within the corpus tests' limit (528,
+    // src/data/books.test.ts).
+    expect(lengths[Math.floor(lengths.length / 2)]).toBeLessThanOrEqual(528);
     expect(new Set(texts).size).toBe(texts.length);
   });
 

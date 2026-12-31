@@ -70,8 +70,9 @@ describe("風の又三郎 (kaze-no-matasaburo)", () => {
     expect(opening(4).startsWith("次の朝は霧がじめじめ降って")).toBe(true);
     expect(opening(5).startsWith("次の朝、授業の前みんなが運動場で")).toBe(true);
     expect(opening(6).startsWith(`${SONG}\n${WIND}\n先ごろ、`)).toBe(true);
-    // Only the first day is dated in the text.
-    expect(opening(0)).not.toContain("九月一日");
+    // Only the first day is dated in the text, in a sentence of its narrative, which the reviews join to the song.
+    expect(opening(0)).toContain(`${SONG}\n谷川の岸に小さな学校がありました。`);
+    expect(opening(0)).toContain("さわやかな九月一日の朝でした。");
     expect(texts.filter((text) => text.includes("九月一日"))).toHaveLength(1);
   });
 

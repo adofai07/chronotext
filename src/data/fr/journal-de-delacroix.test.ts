@@ -99,7 +99,7 @@ describe("Journal de Eugène Delacroix (journal-de-delacroix)", () => {
 
   it("keeps the accounts on their lines, without the marks of their columns", () => {
     expect(passageWith("A Provost, environ")).toBe("A Provost, environ............................ 8 fr.\nA Émilie Robert, aujourd'hui.................. 12 fr.");
-    expect(passageWith("Hommes jouant aux échecs")).toMatch(/^—\u00A0Weill a emporté ce matin\u00A0:\nL'Odalisque, et m'a donné 200 fr\.\nHommes jouant aux échecs 200\nHomme dévoré par le lion 500\n—\u00A0\(Lefebvre\)\n/);
+    expect(passageWith("Hommes jouant aux échecs")).toMatch(/\n—\u00A0Weill a emporté ce matin\u00A0:\nL'Odalisque, et m'a donné 200 fr\.\nHommes jouant aux échecs 200\nHomme dévoré par le lion 500\n—\u00A0\(Lefebvre\)\n/);
     expect(passageWith("Marchand d'oranges")).toMatch(/^Vue de Tanger\.+\nMarchand d'oranges\.+ 1\.500\nSaint Thomas\.+\nLa Fiancée d'Abydos\.+\n/);
     expect(passageWith("pour le Maréchal marocain")).toContain("pour le Maréchal marocain.... 800\n1er marché avec Weill\u00A0:");
   });

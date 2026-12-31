@@ -128,8 +128,8 @@ describe("Die Leute von Seldwyla (die-leute-von-seldwyla)", () => {
   it("sets the letters' salutations and the sermon's Amen on lines of their own, and reads the signature with its sentence", () => {
     expect(passageWith("Teuerste Freundin meiner Seele!")).toMatch(/folgender Brief:\n»Teuerste Freundin meiner Seele!/);
     expect(passageWith("»Edler Mann!")).toMatch(/zu Hause fand:\n»Edler Mann!/);
-    expect(passageWith("Käthchen Ambach.«")).toMatch(/womit ich mich zeichne Ihre ergebenste Käthchen Ambach\.«$/);
-    expect(passageWith("Hundertmal dich selbst erneun.")).toMatch(/Hundertmal dich selbst erneun\.\n»?Amen!«$/);
+    expect(passageWith("Käthchen Ambach.«")).toMatch(/womit ich mich zeichne Ihre ergebenste Käthchen Ambach\.« Als Viggi diesen Brief gelesen,/);
+    expect(passageWith("Hundertmal dich selbst erneun.")).toMatch(/Hundertmal dich selbst erneun\.\n»?Amen!«\nHatte er dermaßen wohlklingend/);
   });
 
   it("starts a passage at each of the edition's blank lines inside a story", () => {

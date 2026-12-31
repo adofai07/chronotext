@@ -50,7 +50,7 @@ export function buildUnits(text, { groupProse, detectQuoteStyle }, report = { dr
   return sections.flatMap(({ path: [part, number], paragraphs }) => {
     const quoteStyle = detectQuoteStyle(paragraphs.join(""));
     // Scene by scene; the first passage of each scene after the first opens after a hard break (byScene).
-    return byScene(splitScenes(paragraphs), (scene) => groupProse(scene, { quoteStyle, fragments: "before", onDrop: (dropped) => report.dropped.push(dropped) })).map(
+    return byScene(splitScenes(paragraphs), (scene) => groupProse(scene, { quoteStyle, fragments: "before", onDrop: (dropped) => report.dropped.push(dropped), marks: true })).map(
       (unit) => ({ section: chapterLabel(part, number), ...unit }),
     );
   });

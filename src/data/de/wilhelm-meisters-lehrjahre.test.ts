@@ -104,7 +104,7 @@ describe("Wilhelm Meisters Lehrjahre (wilhelm-meisters-lehrjahre)", () => {
     expect(all).toContain("Nur wer die Sehnsucht kennt,\nWeiß was ich leide!");
     expect(passageWith("Erstling der Jugend")).toMatch(/(^|\n)Chor\.\nErstling der Jugend in unserm Kreise, sey willkommen!/);
     expect(passageWith("Ach! wie ungern brachten wir ihn her!")).toMatch(/(^|\n)Knaben\.\nAch! wie ungern brachten wir ihn her!/);
-    expect(passageWith("Wohl verwahrt ist nun der Schatz!")).toMatch(/^Die Jünglinge\.\nWohl verwahrt ist nun der Schatz!/);
+    expect(passageWith("Wohl verwahrt ist nun der Schatz!")).toMatch(/fingen zugleich ihren Gesang an\.\nDie Jünglinge\.\nWohl verwahrt ist nun der Schatz!/);
   });
 
   it("closes a quotation with «, as German sets guillemets, and applies the readings of the scans", () => {

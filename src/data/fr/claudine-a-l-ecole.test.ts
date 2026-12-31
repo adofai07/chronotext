@@ -132,8 +132,8 @@ describe("Claudine à l'école (claudine-a-l-ecole)", () => {
     expect(cut.length).toBeLessThanOrEqual(CUT);
     expect(texts.filter((text) => quotesUnpaired(text, "fr"))).toEqual([]);
     // Roubaud breaks into Luce's exchange with guillemets of his own, as the print sets them: the exchange closes before.
-    expect(passageWith("Mademoiselle Claudine\u202F»")).toMatch(/^—\u00A0«\u202FMademoiselle Claudine\u202F»\u202F! fait une voix derrière nous\./);
-    expect(passageWith("plus que Marie à passer")).toMatch(/plus que Marie à passer\.\u202F»$/);
+    // The reviews join the two, the one after the other.
+    expect(passageWith("Mademoiselle Claudine\u202F»")).toMatch(/plus que Marie à passer\.\u202F» —\u00A0«\u202FMademoiselle Claudine\u202F»\u202F! fait une voix derrière nous\./);
     // The sentence rules are given the abbreviations the text uses (M., Mme, Mlle …), so no passage ends on one.
     expect(texts.filter((text) => /(?:^|[\s\u00A0])(?:M|MM|Mme|Mmes|Mlle|Mlles|St|Ste|chap)\.?$/u.test(text.trim()))).toEqual([]);
   });

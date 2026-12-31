@@ -95,7 +95,7 @@ describe("Contes de la bécasse (contes-de-la-becasse)", () => {
   });
 
   it("sets the row of dots in Un Normand and the testament's signature on lines of their own", () => {
-    expect(passageWith(".".repeat(41))).toMatch(/^\.{41}\nCette supplique se termine ainsi\u00A0:/);
+    expect(passageWith(".".repeat(41))).toMatch(/\u202F»\n\.{41}\nCette supplique se termine ainsi\u00A0:/);
     expect(passageWith("MATHILDE DE CROIXLUCE")).toMatch(/mon dernier désir\.\n«\u202FMATHILDE DE CROIXLUCE\.\u202F»$/);
   });
 
@@ -108,8 +108,8 @@ describe("Contes de la bécasse (contes-de-la-becasse)", () => {
     for (const kept of ["enbaumée", "leur fourches", "Non de D..."]) expect(all, kept).toContain(kept);
     expect(passageWith("Ça, mon ami, dis-je à Labarbe")).toMatch(/traitât de «\u202Fcochon\u202F»\u202F\?\u202F»$/);
     // Labarbe's speech closes with the words he quotes, each with its own mark.
-    expect(passageWith("Tiens, Labarbe n'a pas volé")).toMatch(/après vous avoir vue\u00A0: «\u202FTiens, Labarbe n'a pas volé ce qui lui arrive, mais il a de la chance tout de même\.\u202F»\u202F»$/);
-    expect(passageWith("Voilà le seul amour profond")).toMatch(/dans ma vie\.$/);
+    expect(passageWith("Tiens, Labarbe n'a pas volé")).toMatch(/après vous avoir vue\u00A0: «\u202FTiens, Labarbe n'a pas volé ce qui lui arrive, mais il a de la chance tout de même\.\u202F»\u202F» Elle se remit à rire/);
+    expect(passageWith("Voilà le seul amour profond")).toMatch(/dans ma vie\. Le médecin se tut\./);
   });
 
   it("keeps the text clean, in the printing's spelling: no markup, NFC, a card's length", () => {

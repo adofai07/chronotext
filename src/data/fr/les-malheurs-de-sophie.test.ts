@@ -144,7 +144,7 @@ describe("Les Malheurs de Sophie (les-malheurs-de-sophie)", () => {
     expect(all).toContain("j’aurais parié que c’est Sophie qui a fait ce beau coup. —\u00A0Oh\u202F! madame, lui ai-je répondu, Sophie n’est pas capable");
     expect(all).not.toMatch(/\p{L} «\u202F\p{Ll}/u);
     // The letter Mme de Réan reads carries her speech on.
-    expect(passageWith("Ma chère amie, je viens d’acheter")).toMatch(/^»\u202FMa chère amie, je viens d’acheter une charmante boîte/);
+    expect(passageWith("Ma chère amie, je viens d’acheter")).toMatch(/en m’envoyant la boîte à ouvrage\.\n»\u202FMa chère amie, je viens d’acheter une charmante boîte/);
   });
 
   it("keeps the text clean: no markup, no marks of its own, NFC, a card's length, French spacing", () => {

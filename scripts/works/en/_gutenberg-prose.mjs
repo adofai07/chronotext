@@ -30,7 +30,7 @@
 // and at the start of a passage the mark goes, kept as the passage's joinBefore (renderUnits) so that a
 // later merge starts the line again. A passage after a scene break needs none: no merge crosses the break.
 import { continuesQuotation, PROSE_DEFAULTS, QUOTE_MARKS, quoteDepthAfter } from "../../lib/chunker.mjs";
-import { byScene, keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { byScene, keepBreaks } from "../../lib/scenes.mjs";
 
 /** U+2063 INVISIBLE SEPARATOR: a line break, kept through parsing and grouping (see Verse above). */
 export const LINE = String.fromCharCode(0x2063);
@@ -49,14 +49,16 @@ const LEAD_IN = /[:—,]["'’”]*$/;
 const LETTER = /[\p{L}\p{N}]/u;
 
 /**
- * groupProse over one section's paragraphs, putting back the short fragments it drops (see above).
- * `report(text)` is told about each passage still left out (a sentence over `hardMax`).
+ * groupProse over one section's paragraphs, putting back the short fragments it drops (see above), as units
+ * { text, opens?, closes? } with the quotation marks added at their edges (groupProse's with `marks`, and a
+ * fragment's), for a later merge (joinUnits in scripts/lib/repeats.mjs). `report(text)` is told about each passage
+ * still left out (a sentence over `hardMax`).
  */
 export function groupKeepingFragments(paragraphs, groupProse, options, report) {
   const hardMax = options.hardMax ?? PROSE_DEFAULTS.hardMax;
   const [open, close] = QUOTE_MARKS[options.quoteStyle];
   const dropped = [];
-  const passages = groupProse(paragraphs, { ...options, onDrop: (text) => dropped.push(text) });
+  const passages = groupProse(paragraphs, { ...options, onDrop: (text) => dropped.push(text), marks: true });
   if (!dropped.length) return passages;
 
   // The section as groupProse reads it: sentences and paragraphs joined by a space. Passages are found in
@@ -70,7 +72,7 @@ export function groupKeepingFragments(paragraphs, groupProse, options, report) {
   const gaps = new Map();
   const firstLetter = [];
   let cursor = 0;
-  passages.forEach((passage, i) => {
+  passages.forEach(({ text: passage }, i) => {
     const at = keys.indexOf(lettersOf(passage), cursor);
     if (at < 0) throw new Error(`a passage is not in its source: "${passage.slice(0, 60)}"`);
     firstLetter.push(letters[at]);
@@ -80,9 +82,11 @@ export function groupKeepingFragments(paragraphs, groupProse, options, report) {
   if (cursor < keys.length) gaps.set(passages.length, letters[cursor - 1] + 1);
 
   // Each passage with the fragments that join it (head before its text, tail after) and the fragments
-  // that stand alone before it; one more entry, without text, takes those after the last passage.
-  const out = [...passages, null].map((text) => ({ alone: [], head: [], text, tail: [] }));
-  const length = (...parts) => parts.flat().join(" ").length;
+  // that stand alone before it; one more entry, without text, takes those after the last passage. Each is a
+  // piece { text, opens, closes }, with the marks added at its start and end ("" where none).
+  const piece = (text, opens = "", closes = "") => ({ text, opens, closes });
+  const out = [...passages, null].map((passage) => ({ alone: [], head: [], text: passage && piece(passage.text, passage.opens, passage.closes), tail: [] }));
+  const length = (...parts) => parts.flat().map((part) => part.text).join(" ").length;
   let next = 0;
   for (const [before, from] of gaps) {
     const previous = out[before - 1];
@@ -108,34 +112,41 @@ export function groupKeepingFragments(paragraphs, groupProse, options, report) {
       const depthBefore = quoteDepthAfter(source.slice(starts[paragraph], found), options.quoteStyle, continuesQuotation(paragraphs[paragraph], options.quoteStyle) ? 1 : 0);
       const opens = depthBefore > 0;
       const closes = quoteDepthAfter(text, options.quoteStyle, depthBefore) > 0;
-      const quoted = `${opens ? open : ""}${text}${closes ? close : ""}`;
+      const quoted = piece(`${opens ? open : ""}${text}${closes ? close : ""}`, opens ? open : "", closes ? close : "");
       // Going on a speech of the passage before, inside one paragraph: its added closing mark goes again.
-      const intoPrevious = previous && opens && !startsParagraph && (previous.tail.at(-1) ?? previous.text).endsWith(close);
-      const ontoFollowing = following.text !== null && closes && !endsParagraph && (following.head[0] ?? following.text).startsWith(open);
+      const intoPrevious = previous && opens && !startsParagraph && (previous.tail.at(-1) ?? previous.text).text.endsWith(close);
+      const ontoFollowing = following.text !== null && closes && !endsParagraph && (following.head[0] ?? following.text).text.startsWith(open);
       const toFollowing = following.text !== null && length(following.head, quoted, following.text) <= hardMax;
       if (stage === 0 && !(LEAD_IN.test(text) && toFollowing) && length(previous.text, previous.tail, quoted) <= hardMax) {
         if (intoPrevious) {
           const last = previous.tail.length ? previous.tail : null;
-          if (last) last[last.length - 1] = last.at(-1).slice(0, -close.length);
-          else previous.text = previous.text.slice(0, -close.length);
-          previous.tail.push(quoted.slice(open.length));
+          const end = last ? last.at(-1) : previous.text;
+          const cut = piece(end.text.slice(0, -close.length), end.opens);
+          if (last) last[last.length - 1] = cut;
+          else previous.text = cut;
+          previous.tail.push(piece(quoted.text.slice(open.length), "", quoted.closes));
         } else previous.tail.push(quoted);
       } else if (toFollowing) {
         stage = 2;
         if (ontoFollowing && !following.head.length) {
-          following.text = following.text.slice(open.length);
-          following.head.push(quoted.slice(0, -close.length));
+          following.text = piece(following.text.text.slice(open.length), "", following.text.closes);
+          following.head.push(piece(quoted.text.slice(0, -close.length), quoted.opens));
         } else following.head.push(quoted);
       } else if (stage <= 1) {
         stage = 1;
         following.alone.push(quoted);
       } else {
-        throw new Error(`no room for a dropped passage before "${following.text.slice(0, 60)}"`);
+        throw new Error(`no room for a dropped passage before "${following.text.text.slice(0, 60)}"`);
       }
     }
   }
   if (next !== dropped.length) throw new Error(`${dropped.length - next} dropped passage(s) not found in the source: "${dropped[next].slice(0, 60)}"`);
-  return out.flatMap(({ alone, head, text, tail }) => [...alone, ...(text === null ? [] : [[...head, text, ...tail].join(" ")])]);
+  /** Pieces joined into a unit, with the marks added at the first one's start and the last one's end. */
+  const unit = (pieces) => {
+    const [first, last] = [pieces[0], pieces.at(-1)];
+    return { text: pieces.map((part) => part.text).join(" "), ...(first.opens ? { opens: first.opens } : {}), ...(last.closes ? { closes: last.closes } : {}) };
+  };
+  return out.flatMap(({ alone, head, text, tail }) => [...alone.map((part) => unit([part])), ...(text === null ? [] : [unit([...head, text, ...tail])])]);
 }
 
 /**
@@ -169,8 +180,9 @@ export function gutenbergProse({ id, title, gutenberg, prose, group = () => ({})
             console.warn(`${id}: ${section.label}: left out a sentence of ${text.length} characters, longer than a card: "${text.slice(0, 60)}…"`),
           ),
         );
-        // A passage cut where a marked line starts keeps the line break as its joinBefore (see Verse above).
-        return keepBreaks(passages, renderUnits(textsOf(passages), lines), `${id}: ${section.label}`).map((unit) => ({ section: section.label, ...unit }));
+        // A passage cut where a marked line starts keeps the line break as its joinBefore (see Verse above), and the
+        // quotation marks grouping added at its edges (renderUnits).
+        return keepBreaks(passages, renderUnits(passages, lines), `${id}: ${section.label}`).map((unit) => ({ section: section.label, ...unit }));
       });
     },
   };

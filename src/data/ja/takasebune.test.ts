@@ -31,8 +31,8 @@ describe("高瀬舟 (takasebune)", () => {
   it("is one book, 高瀬舟, cut as the short tales are", () => {
     expect(book.id).toBe("takasebune");
     expect(book.books).toEqual(["高瀬舟"]);
-    // 112 as cut; the reviews may join up to 60% of them.
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(112 * 0.4));
+    // 112 as cut; the reviews may join up to 75% of them (the corpus tests' rule for a short tale).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(112 * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(112);
   });
 
@@ -72,12 +72,14 @@ describe("高瀬舟 (takasebune)", () => {
   });
 
   it("closes and reopens the brother's plea where a cut falls inside 喜助's account", () => {
-    expect(passageWith("ようよう物が言えるようになったのでございます。")).toMatch(/ようよう物が言えるようになったのでございます。」(?:$|「『すまない。)/);
-    expect(passageWith("すまない。どうぞ堪忍してくれ。")).toMatch(/(?:^|。」)「『すまない。どうぞ堪忍してくれ。/);
-    expect(passageWith("息がそこから漏れるだけで死ねない。")).toContain("息がそこから漏れるだけで死ねない。』」");
-    expect(passageWith("深く深くと思って")).toMatch(/(?:^|』」)「『深く深くと思って/);
-    expect(passageWith("物を言うのがせつなくっていけない。")).toContain("物を言うのがせつなくっていけない。』」");
-    expect(passageWith("どうぞ手を借して抜いてくれ』と言うのでございます。")).toMatch(/(?:^|』」)「『どうぞ手を借して抜いてくれ』/);
+    // A passage that ends inside the two closes them (』」), and the next reopens them (「『); where the reviews join
+    // the two, the join drops the marks again, and the plea reads on inside the account as the print sets it.
+    expect(passageWith("ようよう物が言えるようになったのでございます。")).toMatch(/ようよう物が言えるようになったのでございます。(?:」$|『すまない。)/);
+    expect(passageWith("すまない。どうぞ堪忍してくれ。")).toMatch(/(?:^「『|ございます。『)すまない。どうぞ堪忍してくれ。/);
+    expect(passageWith("息がそこから漏れるだけで死ねない。")).toMatch(/息がそこから漏れるだけで死ねない。(?:』」$|深く深くと思って)/);
+    expect(passageWith("深く深くと思って")).toMatch(/(?:^「『|死ねない。)深く深くと思って/);
+    expect(passageWith("物を言うのがせつなくっていけない。")).toMatch(/物を言うのがせつなくっていけない。(?:』」$|どうぞ手を借して)/);
+    expect(passageWith("どうぞ手を借して抜いてくれ』と言うのでございます。")).toMatch(/(?:^「『|いけない。)どうぞ手を借して抜いてくれ』/);
   });
 
   it("keeps no notation, notes or colophon of 青空文庫", () => {

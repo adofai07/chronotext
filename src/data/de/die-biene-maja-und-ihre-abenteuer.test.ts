@@ -68,9 +68,7 @@ describe("Die Biene Maja und ihre Abenteuer (die-biene-maja-und-ihre-abenteuer)"
   });
 
   it("opens on Kassandra and closes on Maja telling the young bees her story, without the book's matter", () => {
-    expect(texts[0]).toBe(
-      "Die ältere Bienendame, die der kleinen Biene Maja behilflich war, als sie zum Leben erwachte und aus ihrer Zelle schlüpfte, hieß Kassandra und hatte großes Ansehen im Stock. Es waren damals sehr aufgeregte Tage, weil im Volk der Bienen eine Empörung ausgebrochen war, die die Königin nicht unterdrücken konnte.",
-    );
+    expect(texts[0].startsWith("Die ältere Bienendame, die der kleinen Biene Maja behilflich war, als sie zum Leben erwachte und aus ihrer Zelle schlüpfte, hieß Kassandra und hatte großes Ansehen im Stock. Es waren damals sehr aufgeregte Tage, weil im Volk der Bienen eine Empörung ausgebrochen war, die die Königin nicht unterdrücken konnte.")).toBe(true);
     expect(texts.at(-1)!.endsWith("Dort erzählte sie den jungen Bienen, die ihr gerne lauschten, die Geschichten, die wir mit ihr erlebt haben.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
@@ -97,9 +95,9 @@ describe("Die Biene Maja und ihre Abenteuer (die-biene-maja-und-ihre-abenteuer)"
   });
 
   it("sets the songs and poems in their lines and stanzas", () => {
-    expect(passageWith("Alles steht in gold und grün")).toMatch(/erklang:\nAlles steht in gold und grün\nwarm und sommerlich\.$/);
-    expect(passageWith("Nur solang die Rosen blühn")).toBe(
-      "Nur solang die Rosen blühn,\nist es schön für mich.\n\nMeine Heimat weiß ich nicht,\nköstlich ist mir dies:\ndaß ich so im Rosenlicht\nmeinen Tag genieß’.",
+    // The reviews join the song's stanzas, a blank line between them, to the prose around it.
+    expect(passageWith("Alles steht in gold und grün")).toContain(
+      "erklang:\nAlles steht in gold und grün\nwarm und sommerlich.\nNur solang die Rosen blühn,\nist es schön für mich.\n\nMeine Heimat weiß ich nicht,\nköstlich ist mir dies:\ndaß ich so im Rosenlicht\nmeinen Tag genieß’.\n\n",
     );
     expect(passageWith("Einmal hast du mich entdeckt")).toContain("Der Menschenfinger\n\nEinmal hast du mich entdeckt,\nals ich Glück im Leben hatte.");
   });

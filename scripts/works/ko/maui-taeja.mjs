@@ -69,6 +69,7 @@
 
 import { BREAK, cleanWikitext, isBreak, paragraphs, splitHeadings, splitScenes, wsBatch } from "./_wikisource.mjs";
 import { applyErrata, normalizeKo, stripHanjaGlosses, unplayable } from "./_ko-text.mjs";
+import { keepMarks } from "../../lib/chunker.mjs";
 import { byScene } from "../../lib/scenes.mjs";
 import { scaled } from "../../lib/languages.mjs";
 
@@ -1130,9 +1131,10 @@ const TAIL_ENDS = /[.!?…』」〉]$/;
 /**
  * A scene's text, with its cards as spans [start, end) of it. `render(span)` gives a card's text with
  * the speech marks it needs, as groupProse renders them: a speech begun before the card is reopened,
- * one that goes on after it is closed. `spans(passages)` places the passages in the text (it throws
- * unless each renders back to itself); `closesInside` tells whether a card ends in the middle of a
- * speech, `finishesSpeech` whether it opens in the middle of one that ends within it.
+ * one that goes on after it is closed; `added(span)` gives the marks it adds there, as { opens?, closes? }.
+ * `spans(passages)` places the passages in the text (it throws unless each renders back to itself);
+ * `closesInside` tells whether a card ends in the middle of a speech, `finishesSpeech` whether it opens in the
+ * middle of one that ends within it.
  */
 export function sceneCards(sceneText) {
   const depth = new Int32Array(sceneText.length + 1); // the 『 still open before each index
@@ -1147,7 +1149,8 @@ export function sceneCards(sceneText) {
     while (end > start && blank.test(sceneText[end - 1])) end--;
     return [start, end];
   };
-  const render = (span) => {
+  /** A card's marks reopened before it, its text, and its marks closed after it. */
+  const parts = (span) => {
     const [start, end] = trim(span);
     let d = depth[start];
     let unmatched = 0;
@@ -1155,7 +1158,12 @@ export function sceneCards(sceneText) {
       if (sceneText[i] === "『") d++;
       else if (sceneText[i] === "』") d > 0 ? d-- : unmatched++;
     }
-    return `${"『".repeat(Math.max(unmatched, depth[start] > 0 ? 1 : 0))}${sceneText.slice(start, end)}${"』".repeat(d)}`;
+    return ["『".repeat(Math.max(unmatched, depth[start] > 0 ? 1 : 0)), sceneText.slice(start, end), "』".repeat(d)];
+  };
+  const render = (span) => parts(span).join("");
+  const added = (span) => {
+    const [opens, , closes] = parts(span);
+    return { ...(opens ? { opens } : {}), ...(closes ? { closes } : {}) };
   };
   const skip = /[\s\u001F『』]/;
   const at = [];
@@ -1184,6 +1192,7 @@ export function sceneCards(sceneText) {
   return {
     sceneText,
     render,
+    added,
     spans,
     closesInside: (span) => depth[trim(span)[1]] > 0,
     finishesSpeech,
@@ -1299,7 +1308,7 @@ function playable(units, splitSentences, onDrop) {
   for (const unit of units) {
     const opensBreak = Boolean(unit.breakBefore) || pendingBreak === unit.section;
     pendingBreak = null;
-    const card = { section: unit.section, text: unit.text, ...(opensBreak ? { breakBefore: true } : {}) };
+    const card = { section: unit.section, text: unit.text, ...(opensBreak ? { breakBefore: true } : {}), ...(unit.opens ? { opens: unit.opens } : {}), ...(unit.closes ? { closes: unit.closes } : {}) };
     const rest = cutSpeech?.section === unit.section && unit.finishesSpeech ? afterSpeech(card.text, splitSentences) : null;
     cutSpeech = null;
     if (rest !== null) {
@@ -1312,6 +1321,7 @@ function playable(units, splitSentences, onDrop) {
         continue;
       }
       card.text = rest;
+      delete card.opens;
     }
     const reason = unplayable(card.text) || lostText(card.text);
     if (!reason) {
@@ -1327,8 +1337,10 @@ function playable(units, splitSentences, onDrop) {
       if (LEAD_IN.test(sentences.at(-1)) && speechDepth(prev.text) === 0) {
         const rest = sentences.slice(0, -1).join(" ");
         onDrop?.({ text: sentences.at(-1) }, "lead-in of a left-out speech");
-        if (rest.length >= MIN_KEEP) prev.text = rest;
-        else out.pop();
+        if (rest.length >= MIN_KEEP) {
+          prev.text = rest;
+          delete prev.closes;
+        } else out.pop();
       }
     }
     if (unit.closesInside) cutSpeech = unit;
@@ -1396,6 +1408,8 @@ export function buildUnits(pages, { groupProse, splitSentences }, { onDrop } = {
       return spans.map((span) => ({
         section: label(chapter),
         text: cards.render(span).replace(HELD, " "),
+        // The speech marks the card adds at its edges, for a later merge (keepMarks).
+        ...keepMarks(cards.added(span), cards.render(span).replace(HELD, " ")),
         finishesSpeech: cards.finishesSpeech(span),
         closesInside: cards.closesInside(span),
       }));

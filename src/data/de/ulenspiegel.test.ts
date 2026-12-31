@@ -127,7 +127,8 @@ describe("Ein kurtzweilig lesen von Dyl Vlenspiegel (ulenspiegel)", () => {
   it("ends a passage on a sentence but where a period runs on with virgules, within the work's cut limit", async () => {
     const { CUT_LIMIT } = await load<Module>(`../../../scripts/works/de/${ID}.mjs`);
     const cut = texts.filter((text) => !endsComplete(text.trim(), "de"));
-    expect(cut.length / texts.length).toBeLessThanOrEqual(CUT_LIMIT);
+    // A share of the passages as cut, as the corpus tests take it: the reviews' merges make the passages fewer.
+    expect(cut.length / AS_CUT).toBeLessThanOrEqual(CUT_LIMIT);
     // A cut falls after a virgule, but where a Historie ends and the print sets no stop at its end (five times).
     const unstopped = book.passages.filter(([, , text]) => !endsComplete(text.trim(), "de") && !text.endsWith(" /"));
     expect(unstopped.map(([, , text]) => text.slice(-20))).toEqual(["n wan du nit hast", "d kam gen Ertford", "lert in kennent", "nd gieng hinweg", "als man noch sicht"].map((end) => expect.stringContaining(end)));
@@ -145,7 +146,7 @@ describe("Ein kurtzweilig lesen von Dyl Vlenspiegel (ulenspiegel)", () => {
     const { START_LIMIT } = await load<Module>(`../../../scripts/works/de/${ID}.mjs`);
     const lower = texts.filter((text) => /^\p{Ll}/u.test(text));
     expect(lower.length).toBeGreaterThan(0);
-    expect(lower.length / texts.length).toBeLessThan(START_LIMIT);
+    expect(lower.length / AS_CUT).toBeLessThan(START_LIMIT);
   });
 
   it.skipIf(!existsSync(INDEX))("keeps every letter of the preface and the Historien, in order", async () => {

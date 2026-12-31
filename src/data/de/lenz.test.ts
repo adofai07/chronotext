@@ -42,8 +42,8 @@ describe("Lenz (lenz)", () => {
   it("is one book, a short tale", () => {
     expect(book.id).toBe(ID);
     expect(book.books).toEqual(["Lenz"]);
-    // The reviews may join at most 60% of the passages as cut (the corpus tests' rule).
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    // The reviews may join at most 75% of the passages as cut (the corpus tests' rule).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
   });
 
@@ -84,10 +84,11 @@ describe("Lenz (lenz)", () => {
 
   it("sets the songs in their lines, the quotation marks as the print does, and puts right the transcription", () => {
     expect(passageWith("Laß in mir die heil’gen")).toMatch(/die Stimmen wieder an:\nLaß in mir die heil’gen Schmerzen,\nTiefe Bronnen ganz aufbrechen;\nLeiden sei all’ mein Gewinnst,\nLeiden sei mein Gottesdienst\.$/);
-    expect(passageWith("Auf dieser Welt hab’ ich")).toMatch(/dann kamen die Worte:\nAuf dieser Welt hab’ ich kein’ Freud’,\nIch hab’ mein Schatz, und der ist weit\.$/);
-    // The hymn's last line ends a sentence of its own, and a passage may open there.
-    expect(passageWith("O Gott! in Deines")).toMatch(/:\nO Gott! in Deines Lichtes Welle,\nIn Deines glüh’nden Mittags Helle,\nSind meine Augen wund gewacht\.$/);
-    expect(passageWith("Wird es denn niemals")).toBe("Wird es denn niemals wieder Nacht?\nOberlin blickte ihn unwillig an und wollte gehen.");
+    expect(passageWith("Auf dieser Welt hab’ ich")).toMatch(/dann kamen die Worte:\nAuf dieser Welt hab’ ich kein’ Freud’,\nIch hab’ mein Schatz, und der ist weit\.\nDas fiel auf ihn,/);
+    // The hymn's last line ends a sentence of its own, and a passage may open there; the reviews join the two again.
+    expect(passageWith("O Gott! in Deines")).toMatch(
+      /:\nO Gott! in Deines Lichtes Welle,\nIn Deines glüh’nden Mittags Helle,\nSind meine Augen wund gewacht\.\nWird es denn niemals wieder Nacht\?\nOberlin blickte ihn unwillig an und wollte gehen\. Lenz huschte/,
+    );
     expect(passageWith("„Sehen Sie“, fing er wieder an")).toContain("„Sehen Sie“, fing er wieder an, „wenn sie so durchs Zimmer ging");
     for (const read of ["wenn ich nur unterscheiden könnte", "einige Zeilen dazu zu setzen.", "willkürlich umzugehn;", "als existire er allein,", "im Weggehn wandte er sich"]) {
       expect(all, read).toContain(read);

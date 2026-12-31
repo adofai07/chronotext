@@ -60,8 +60,10 @@ export default {
           onDrop: (text) => {
             throw new Error(`thumbelina: a sentence longer than a card would be dropped: "${text.slice(0, 80)}…"`);
           },
+          // With the quotation marks added at each passage's edges, for a later merge.
+          marks: true,
         });
-        return passages.map((text, i) => ({ section: STAGES[Math.floor((i * STAGES.length) / passages.length)], text }));
+        return passages.map((unit, i) => ({ section: STAGES[Math.floor((i * STAGES.length) / passages.length)], ...unit }));
       },
     },
   ],

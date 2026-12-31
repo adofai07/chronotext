@@ -78,10 +78,9 @@ describe("Frau Jenny Treibel (frau-jenny-treibel)", () => {
   });
 
   it("opens on the Landauer in the Adlerstraße and closes on Schmidt's way home, without the book's matter", () => {
-    expect(texts[0]).toBe(
-      "An einem der letzten Maitage, das Wetter war schon sommerlich, bog ein zurückgeschlagener Landauer vom Spittelmarkt her in die Kur- und dann in die Adlerstraße ein und hielt gleich danach vor einem, trotz seiner Front von nur fünf Fenstern, ziemlich ansehnlichen, im übrigen aber altmodischen Hause, dem ein neuer, gelbbrauner Ölfarbenanstrich wohl etwas mehr Sauberkeit, aber keine Spur von gesteigerter Schönheit gegeben hatte, beinahe das Gegenteil.",
-    );
-    expect(texts.at(-1)).toBe("»Nicht wahr, Kuh ... Kommen Sie, meine Herren, komm, Krola ... Wir wollen nach Hause gehen.«");
+    expect(texts[0].startsWith("An einem der letzten Maitage, das Wetter war schon sommerlich, bog ein zurückgeschlagener Landauer vom Spittelmarkt her in die Kur- und dann in die Adlerstraße ein und hielt gleich danach vor einem, trotz seiner Front von nur fünf Fenstern, ziemlich ansehnlichen, im übrigen aber altmodischen Hause, dem ein neuer, gelbbrauner Ölfarbenanstrich wohl etwas mehr Sauberkeit, aber keine Spur von gesteigerter Schönheit gegeben hatte, beinahe das Gegenteil.")).toBe(true);
+    // The reviews join Schmidt's last speech where a cut closed and reopened it: the marks the cut added go.
+    expect(texts.at(-1)!.endsWith("Wer es bestreitet, ist ein pecus. Nicht wahr, Kuh ... Kommen Sie, meine Herren, komm, Krola ... Wir wollen nach Hause gehen.«")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     for (const left of ["Roman aus der Berliner Gesellschaft", "Alle Rechte", "Fischer, Verlag", "Erstes Kapitel", "Druckfehler", "Transkription"]) {
@@ -91,7 +90,7 @@ describe("Frau Jenny Treibel (frau-jenny-treibel)", () => {
 
   it("makes the errata in the print's quotation marks, and keeps the transcribers' mended text and the print's spelling", () => {
     expect(passageWith("Von der George Sand")).toContain("»Gewiß«, sagte dieser. »Von der George Sand.");
-    expect(passageWith("langgedehnten")).toMatch(/^Die Kommerzienrätin antwortete mit einem langgedehnten »ja, Treibel,«/);
+    expect(passageWith("langgedehnten")).toMatch(/Nicht wahr, Jenny\?« Die Kommerzienrätin antwortete mit einem langgedehnten »ja, Treibel,«/);
     expect(passageWith("denn jeder kann sie brauchen")).toContain("denn jeder kann sie brauchen.««");
     expect(passageWith("Herr Direktor, dann bitt’ ich")).toContain("Herr Direktor, dann bitt’ ich ...««");
     for (const kept of ["persönlich widerstreitet", "»Versteht sich, Hummer.«", "Schwester Hildegard", "meine liebe Kusine Korinna", "Tür", "Gegenteil", "Mr. Nelson"]) {

@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { scaled } from "./languages.mjs";
-import { joinUnits, joinable } from "./repeats.mjs";
+import { joinUnits, joinable, keepsUnique, repeatCounts } from "./repeats.mjs";
 
 /** Bump when the review question changes, so cached answers to the old question are not reused. */
 export const REVIEW_VERSION = 2;
@@ -56,7 +56,8 @@ export const reviewable = (a, b, joiner = " ", maxMerged = MERGED_MAX) =>
 /**
  * Joins consecutive units wherever the cached review says "merge", as long as the growing block
  * still fits within MERGED_MAX (for its language: mergedMax), each with the separator its cut took
- * out (joinUnits). Keys use the
+ * out (joinUnits), and does not repeat another passage of the work word for word (keepsUnique in
+ * scripts/lib/repeats.mjs). Keys use the
  * original neighbouring texts, so the result does not depend on the order merges are applied.
  * Returns { units, merged, missing } — `missing` counts reviewable boundaries with no cached answer
  * (left unmerged).
@@ -65,6 +66,7 @@ export function applyReviews(units, title, reviews, { joiner = " ", maxMerged = 
   const out = [];
   let merged = 0;
   let missing = 0;
+  const counts = repeatCounts(units);
   units.forEach((unit, i) => {
     const previous = units[i - 1];
     const block = out.at(-1);
@@ -74,7 +76,7 @@ export function applyReviews(units, title, reviews, { joiner = " ", maxMerged = 
       else if (answer.decision === "merge") {
         // Marks a work added where it cut a quotation or note go again (joinUnits).
         const joined = joinUnits(block, unit, joiner);
-        if (joined.text.length <= mergedMax(block, maxMerged)) {
+        if (joined.text.length <= mergedMax(block, maxMerged) && keepsUnique(counts, block, unit, joined)) {
           out[out.length - 1] = joined;
           merged++;
           return;

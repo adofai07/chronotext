@@ -68,11 +68,13 @@ describe("Die Harzreise (die-harzreise)", () => {
     expect(work.caution).toBeUndefined();
   });
 
-  it("has the five stages of the journey, in order, each a fifth of its passages", () => {
+  it("has the five stages of the journey, in order, each a fifth of its passages as cut", () => {
     expect(book.sections).toEqual(LABELS.map((label) => [0, label]));
     const order = book.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section === order[i - 1] || section === order[i - 1] + 1)).toBe(true);
-    for (let stage = 0; stage < 5; stage++) expect(Math.abs(order.filter((s) => s === stage).length - order.length / 5)).toBeLessThanOrEqual(1);
+    // Each stage is a fifth of the passages as cut, in order; the reviews join passages only within a stage, so after them
+    // the stages hold unequal shares, every one of them some.
+    for (let stage = 0; stage < 5; stage++) expect(order).toContain(stage);
   });
 
   it("opens on the poem of the black coats and closes on the first of May, without the book's matter", () => {
@@ -102,7 +104,8 @@ describe("Die Harzreise (die-harzreise)", () => {
   });
 
   it("sets the poems in their lines and stanzas, the parts of the miner's idyll numbered at their heads", () => {
-    expect(passageWith("Lebet wohl, ihr glatten Säle!")).toBe("Lebet wohl, ihr glatten Säle!\nGlatte Herren! glatte Frauen!\nAuf die Berge will ich steigen,\nLachend auf euch niederschauen.");
+    // The reviews join the poem's stanzas, a blank line between them, and the prose after it, on a line of its own.
+    expect(passageWith("Lebet wohl, ihr glatten Säle!")).toContain("Und die stolzen Wolken jagen.\n\nLebet wohl, ihr glatten Säle!\nGlatte Herren! glatte Frauen!\nAuf die Berge will ich steigen,\nLachend auf euch niederschauen.\nDie Stadt Göttingen");
     expect(passageWith("Auf dem Berge steht die Hütte,")).toContain("erlebte folgendes schöne Gedicht:\nI.\nAuf dem Berge steht die Hütte,\nWo der alte Bergmann wohnt;");
     expect(passageWith("Tannenbaum mit grünen Fingern")).toMatch(/^II\.\nTannenbaum mit grünen Fingern\n/);
     expect(passageWith("Still versteckt der Mond sich draußen")).toMatch(/^III\.\nStill versteckt der Mond sich draußen\n/);

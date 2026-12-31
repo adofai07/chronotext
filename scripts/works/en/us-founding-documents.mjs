@@ -300,6 +300,7 @@ function units(sections, helpers) {
         quoteStyle,
         treat: treatDocument,
         onDrop: (text) => console.warn(`us-founding-documents: ${section.label}: left out a passage of ${text.length} characters: "${text.slice(0, 60)}…"`),
+        marks: true,
       }),
       (text) => text.replace(/ ?\uE000 ?/g, "\n").trim(),
     ).map((unit) => ({ section: section.label, ...unit })),

@@ -58,8 +58,12 @@ const SONG_LATER_LINES = ["厨子王恋しや、ほうやれほ。", "鳥も生�
 export function keepSongWhole(passages) {
   const out = [];
   for (const passage of passages) {
-    if (out.length > 0 && SONG_LATER_LINES.some((line) => passage.startsWith(`${LINE}${line}`))) out[out.length - 1] += passage;
-    else out.push(passage);
+    // Passages are texts, or units with the marks grouping added at their edges (a joined one keeps the first one's
+    // opening marks and the second one's closing marks).
+    const [text, previous] = [typeof passage === "string" ? passage : passage.text, out.at(-1)];
+    if (out.length === 0 || !SONG_LATER_LINES.some((line) => text.startsWith(`${LINE}${line}`))) out.push(passage);
+    else if (typeof previous === "string") out[out.length - 1] += text;
+    else out[out.length - 1] = { text: previous.text + text, ...(previous.opens ? { opens: previous.opens } : {}), ...(passage.closes ? { closes: passage.closes } : {}) };
   }
   return out;
 }
@@ -103,7 +107,7 @@ export function buildUnits(text, { groupProse, renderUnits, detectQuoteStyle }, 
   const quoteStyle = detectQuoteStyle(source.join(""));
   // Scene by scene; the first passage of each scene after the first opens after a hard break (byScene).
   const units = byScene(splitScenes(paragraphs), (scene) =>
-    renderUnits(keepSongWhole(groupProse(scene, { ...TALE_CHUNKS, quoteStyle, onDrop: (dropped) => report.dropped.push(dropped) })), render),
+    renderUnits(keepSongWhole(groupProse(scene, { ...TALE_CHUNKS, quoteStyle, onDrop: (dropped) => report.dropped.push(dropped), marks: true })), render),
   ).map((unit, i, all) => ({ section: stageOf(i, all.length), ...unit }));
   for (const unit of units) if (unit.text.includes(LINE)) throw new Error(`sansho-dayu: a line mark left in "${unit.text.slice(0, 60)}"`);
   return units;

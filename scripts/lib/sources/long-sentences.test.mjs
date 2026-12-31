@@ -111,6 +111,20 @@ describe("groupCut by language", () => {
     }
   });
 
+  it("records the marks it adds where it cuts a sentence inside a quotation, with `marks`", () => {
+    const helpers = helpersFor("fr");
+    const paragraph = `«\u202F${clause("fr", 400, "Il")}\u00A0; ${clause("fr", 400, "Le")}.\u202F» Il se tut.`;
+    const passages = groupCut([paragraph], helpers, { quoteStyle: "frenchAngle" });
+    const units = groupCut([paragraph], helpers, { quoteStyle: "frenchAngle", marks: true });
+    expect(units.map((unit) => unit.text)).toEqual(passages);
+    expect(units).toHaveLength(2);
+    // The first passage closes the quotation with groupProse's mark, the second reopens it with the reopening piece's.
+    expect(units[0]).toMatchObject({ closes: "\u202F»" });
+    expect(units[0].opens).toBeUndefined();
+    expect(units[1]).toMatchObject({ opens: "«" });
+    expect(units[1].text.startsWith("«Le")).toBe(true);
+  });
+
   it("takes the language from the helpers, and refuses one without rules and groupProse's card", () => {
     expect(() => groupCut(["Yes."], helpersFor("en"))).toThrow(/^groupCut: no clause rules for "en"/);
     expect(() => groupCut(["Ja."], helpersFor("de"), { hardMax: 900 })).toThrow(/hardMax/);

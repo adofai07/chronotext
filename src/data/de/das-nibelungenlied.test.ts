@@ -73,9 +73,7 @@ describe("Das Nibelungenlied (das-nibelungenlied)", () => {
     expect(texts[0]).toBe(
       "Uns ist in alten mæren wunders vil geseit\nvon helden lobebæren, von grôßer kuonheit,\nvon vreude und hôhgezîten, von weinen und von klagen,\nvon küener recken strîten muget ir nu wunder hœren sagen.",
     );
-    expect(texts.at(-1)).toBe(
-      "Ine sage iu nu niht mêre von der grôßen nôt;\ndie dâ erslagen wâren, die lâßen ligen tot —\nwie ir dinc aneviengen sît der Hiunen diet,\nhie hât daß mære ein ende: daß ist der Nibelunge liet.",
-    );
+    expect(texts.at(-1)!.endsWith("Ine sage iu nu niht mêre von der grôßen nôt;\ndie dâ erslagen wâren, die lâßen ligen tot —\nwie ir dinc aneviengen sît der Hiunen diet,\nhie hât daß mære ein ende: daß ist der Nibelunge liet.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     // The title page, the transcription's notes and contents, and manuscript b's ending with the editor's note on it.
@@ -96,9 +94,9 @@ describe("Das Nibelungenlied (das-nibelungenlied)", () => {
     expect(new Set(texts).size).toBe(texts.length);
     expect(all.split("\n\n")).toHaveLength(STROPHES);
     // The strophes B and C add, with their sigla gone, and Simrock's accents and parentheses kept.
-    expect(passageWith("In ir hôhen êren troumde")).toBe(
-      "In ir hôhen êren troumde Kríemhildè,\nwie si züge einen valken stárc schœn und wíldè,\nden ir zwên arn erkrummen, daß si daß muose sehen.\nir enkunde in dirre werlde leider nimmer geschehen.",
-    );
+    // A strophe the reviews join to the two before it, a blank line between strophes.
+    expect(passageWith("In ir hôhen êren troumde").endsWith("\n\nIn ir hôhen êren troumde Kríemhildè,\nwie si züge einen valken stárc schœn und wíldè,\nden ir zwên arn erkrummen, daß si daß muose sehen.\nir enkunde in dirre werlde leider nimmer geschehen."),
+    ).toBe(true);
     expect(passageWith("er versuohte vil der recken")).toContain("\ner versuohte vil der recken durch ellenthaften muot.\n");
     expect(passageWith("wie ir kumet über sant")).toContain("vernemet noch baß diu mære, wie ir kumet über sant.");
     expect(passageWith("welt ir durch sîne marke")).toContain("welt ir durch sîne marke. ir sult iuch wol bewarn");

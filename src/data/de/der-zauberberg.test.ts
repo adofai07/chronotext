@@ -108,7 +108,7 @@ describe("Der Zauberberg (der-zauberberg)", () => {
     expect(texts[0]).toBe(
       "Die Geschichte Hans Castorps, die wir erzählen wollen, – nicht um seinetwillen (denn der Leser wird einen einfachen, wenn auch ansprechenden jungen Menschen in ihm kennenlernen), sondern um der Geschichte willen, die uns in hohem Grade erzählenswert scheint (wobei zu Hans Castorps Gunsten denn doch erinnert werden sollte, daß es seine Geschichte ist, und daß nicht jedem jede Geschichte passiert): diese Geschichte ist sehr lange her, sie ist sozusagen schon ganz mit historischem Edelrost überzogen und unbedingt in der Zeitform der tiefsten Vergangenheit vorzutragen.",
     );
-    expect(texts.at(-1)).toBe("Wird auch aus diesem Weltfest des Todes, auch aus der schlimmen Fieberbrunst, die rings den regnerischen Abendhimmel entzündet, einmal die Liebe steigen?");
+    expect(texts.at(-1)!.endsWith("Wird auch aus diesem Weltfest des Todes, auch aus der schlimmen Fieberbrunst, die rings den regnerischen Abendhimmel entzündet, einmal die Liebe steigen?")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     for (const left of ["Gesammelte Werke", "Erste bis zehnte Auflage", "Copyright", "Alle Rechte", "FINIS OPERIS", "Hadern-Velin", "Bibliographischen Institut", "Transkription", "vorher/nachher", "Erstes Kapitel"]) {
@@ -122,7 +122,7 @@ describe("Der Zauberberg (der-zauberberg)", () => {
     }
     expect(passageWith("Die Barden sollen")).toMatch(/die Zeilen vorkamen:\n„Die Barden sollen Lieb und Wein,\nDoch öfter Tugend preisen“ –\nsang sie anfangs leise/);
     expect(passageWith("Oft ein Wort von dir")).toContain("der anfing:\n„Wie berührt mich wundersam\nOft ein Wort von dir“,\nund er war im Begriffe, hinzuzusetzen:\n„Das von deiner Lippe kam\nUnd zum Herzen mir!“ –\nals er plötzlich");
-    expect(passageWith("„Und sei–ne Zweige")).toMatch(/bewußtlos singend:\n„Und sei–ne Zweige rau–uschten,\nAls rie–fen sie mir zu –“\.$/);
+    expect(passageWith("„Und sei–ne Zweige")).toMatch(/bewußtlos singend:\n„Und sei–ne Zweige rau–uschten,\nAls rie–fen sie mir zu –“\.\nUnd so, im Getümmel/);
     // The »…« Clawdia's French sets inside a quotation.
     expect(passageWith("il m’aurait fallu te dire")).toContain("te dire »vous«!“");
   });

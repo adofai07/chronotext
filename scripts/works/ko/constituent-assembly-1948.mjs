@@ -64,6 +64,7 @@ import { resolve } from "node:path";
 import { ROOT } from "./_http.mjs";
 import { hwpParagraphs } from "./_hwp.mjs";
 import { applyErrata, keepPlayable, normalizeKo, stripHanjaGlosses } from "./_ko-text.mjs";
+import { keepMarks } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
 
 const ID = "constituent-assembly-1948";
@@ -386,17 +387,18 @@ export function splitLong(text, splitSentences) {
 /**
  * Passages of one part of a sitting, from its blocks. groupProse may make a passage as long as a card
  * allows (hardMax 900 × 0.75): only lists run past its usual 488, as splitLong cut every long sentence.
- * Returns units { text, joinBefore }: a passage cut where a line starts follows the one before on a new
- * line when the two are merged, one cut inside a line follows it after a space.
+ * Returns units { text, joinBefore, opens?, closes? }: a passage cut where a line starts follows the one before on a
+ * new line when the two are merged, one cut inside a line follows it after a space.
  */
 function groupTurns(blocks, { groupProse, splitSentences }, { onDrop }) {
   const turn = (block) => block.lines.map((line) => LINE + line.replace(ITEM, `$1${GLUE}`)).join(" ");
   const paragraphs = blocks.flatMap((block) => splitLong(turn(block), splitSentences));
-  // A passage opens on a line, or on a quotation groupProse reopens ('「' + line).
-  return groupProse(paragraphs, { quoteStyle: "corner", hardMax: 900, onDrop }).map((text, i) => ({
-    text: text.replace(/ ?\u0001/g, "\n").replace(/^(「?)\n/, "$1").split(GLUE).join(" ").split(CUT).join(""),
-    ...(i > 0 ? { joinBefore: /^「?\u0001/.test(text) ? "\n" : " " } : {}),
-  }));
+  // A passage opens on a line, or on a quotation groupProse reopens ('「' + line); it keeps the marks groupProse added
+  // at its edges, for a later merge (keepMarks).
+  return groupProse(paragraphs, { quoteStyle: "corner", hardMax: 900, onDrop, marks: true }).map((passage, i) => {
+    const text = passage.text.replace(/ ?\u0001/g, "\n").replace(/^(「?)\n/, "$1").split(GLUE).join(" ").split(CUT).join("");
+    return { text, ...(i > 0 ? { joinBefore: /^「?\u0001/.test(passage.text) ? "\n" : " " } : {}), ...keepMarks(passage, text) };
+  });
 }
 
 /**
@@ -432,9 +434,9 @@ export default {
         const onDrop = (text) => left.push(`${label(s)}: too long (${text.length}): ${text.slice(0, 50)}`);
         const passages = groupTurns(parseTurns(partLines(sittingLines(s, bytes), part)), helpers, { onDrop });
         // □ marks a character the record could not read (ILLEGIBLE) and stays; anything else unplayable goes.
-        const checked = passages.map(({ text, joinBefore }) => ({ section: label(s), text: text.replace(/□/g, ""), passage: text, joinBefore }));
+        const checked = passages.map(({ text, joinBefore, ...marks }) => ({ section: label(s), text: text.replace(/□/g, ""), passage: text, joinBefore, marks }));
         const kept = keepPlayable(checked, { onDrop: (unit, reason) => left.push(`${label(s)}: ${reason}: ${unit.passage.slice(0, 50)}`) });
-        return kept.map(({ section, passage, joinBefore }) => ({ section, text: passage, ...(joinBefore ? { joinBefore } : {}) }));
+        return kept.map(({ section, passage, joinBefore, marks }) => ({ section, text: passage, ...(joinBefore ? { joinBefore } : {}), ...marks }));
       });
       for (const line of left) console.warn(`${ID}: ${book.title}: left out ${line}`);
       return units;

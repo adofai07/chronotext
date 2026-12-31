@@ -33,7 +33,7 @@
 // confession in chapter XI, is cut here first (CUTS). Nothing of the novel is left out: the module throws if anything
 // would be, and checks that every letter of each chapter arrives.
 
-import { quoteDepthAfter } from "../../lib/chunker.mjs";
+import { keepMarks, quoteDepthAfter } from "../../lib/chunker.mjs";
 import { romanToInt } from "../../lib/parsers.mjs";
 import { byScene } from "../../lib/scenes.mjs";
 import { gutenbergText } from "./_gutenberg.mjs";
@@ -216,12 +216,12 @@ function groupSection(paragraphs, helpers, section) {
   const onDrop = (text) => {
     throw new Error(`${ID}: "${text.slice(0, 80)}…" in ${section} would be left out`);
   };
-  const units = byScene(scenes, (scene) => groupCut(scene, helpers, { quoteStyle: "angle", commas: true, fragments: "before", onDrop })).map(
-    ({ text: passage, breakBefore }) => {
+  const units = byScene(scenes, (scene) => groupCut(scene, helpers, { quoteStyle: "angle", commas: true, fragments: "before", onDrop, marks: true })).map(
+    ({ text: passage, breakBefore, ...marks }) => {
       // A passage that opens on a line of its own starts it again where a merge joins it to the passage before.
       const opensLine = /^[«“]?\u2063/.test(passage);
       const text = passage.replace(/^([«“]?)\u2063/, "$1").replace(/ ?\u2063/g, "\n");
-      return { section, text, ...(opensLine ? { joinBefore: "\n" } : {}), ...(breakBefore ? { breakBefore } : {}) };
+      return { section, text, ...(opensLine ? { joinBefore: "\n" } : {}), ...(breakBefore ? { breakBefore } : {}), ...keepMarks(marks, text) };
     },
   );
   const text = paragraphs.filter((paragraph) => paragraph !== BREAK).join(" ");

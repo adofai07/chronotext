@@ -37,7 +37,7 @@ import { respaceFromTwin, buildVocab, alignChars, foldChar, coreToken } from "./
 import { normalizeKo, stripHanjaGlosses, applyErrata, dropLines, keepPlayable, HANJA } from "./_ko-text.mjs";
 import { byScene } from "../../lib/scenes.mjs";
 import { scaled } from "../../lib/languages.mjs";
-import { detectQuoteStyle } from "../../lib/chunker.mjs";
+import { detectQuoteStyle, joinMarked, keepMarks } from "../../lib/chunker.mjs";
 
 /**
  * The stories in order of first publication. Each is a book; its section label is its title, or the
@@ -846,8 +846,8 @@ function joinOpenThoughts(passages) {
   const out = [];
   for (const passage of passages) {
     const previous = out.at(-1);
-    if (previous !== undefined && openThoughts(previous) > 0 && openThoughts(passage) < 0 && previous.length + 1 + passage.length <= scaled(650, "ko")) {
-      out[out.length - 1] = `${previous} ${passage}`;
+    if (previous !== undefined && openThoughts(previous.text) > 0 && openThoughts(passage.text) < 0 && previous.text.length + 1 + passage.text.length <= scaled(650, "ko")) {
+      out[out.length - 1] = joinMarked(previous, passage);
     } else out.push(passage);
   }
   return out;
@@ -862,8 +862,8 @@ function joinShortPassages(passages) {
   const out = [];
   for (const passage of passages) {
     const previous = out.at(-1);
-    if (previous !== undefined && (passage.length < SHORT || previous.length < SHORT) && previous.length + 1 + passage.length <= MERGED_MAX) {
-      out[out.length - 1] = `${previous} ${passage}`;
+    if (previous !== undefined && (passage.text.length < SHORT || previous.text.length < SHORT) && previous.text.length + 1 + passage.text.length <= MERGED_MAX) {
+      out[out.length - 1] = joinMarked(previous, passage);
     } else out.push(passage);
   }
   return out;
@@ -900,9 +900,10 @@ export default {
         // space, as groupProse joins sentences. The first of each scene after the first opens after a hard
         // break (byScene), which no merge crosses: the song (its lines joined by "\n") is a scene of its own.
         const passages = byScene(scenes, (scene) => {
-          const grouped = groupProse(scene, { quoteStyle, onDrop: (text) => dropped.push(`too long or a fragment (${text.length}): ${text.slice(0, 30)}`) });
-          const texts = joinShortPassages(joinOpenThoughts(grouped.map((text) => text.replaceAll(NOSPLIT, ""))));
-          return texts.map((text, i) => ({ section, text, ...(i > 0 ? { joinBefore: " " } : {}) }));
+          // Units with the marks groupProse added at their edges, for a later merge (keepMarks).
+          const grouped = groupProse(scene, { quoteStyle, onDrop: (text) => dropped.push(`too long or a fragment (${text.length}): ${text.slice(0, 30)}`), marks: true });
+          const joined = joinShortPassages(joinOpenThoughts(grouped.map((unit) => ({ ...unit, text: unit.text.replaceAll(NOSPLIT, "") }))));
+          return joined.map((unit, i) => ({ section, text: unit.text, ...(i > 0 ? { joinBefore: " " } : {}), ...keepMarks(unit, unit.text) }));
         });
         return keepPlayable(passages, { onDrop: (_, reason) => dropped.push(reason) });
       });

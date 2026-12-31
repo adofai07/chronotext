@@ -81,24 +81,26 @@ describe("Jedermann (jedermann)", () => {
     expect(work.books.map((b) => b.title)).toEqual(["Jedermann"]);
   });
 
-  it("has the five stages of the play, each a fifth of its passages, then Hofmannsthal's note", async () => {
+  it("has the five stages of the play, each a fifth of its passages as cut, then Hofmannsthal's note", async () => {
     const { STAGES } = await load<Module>(`../../../scripts/works/de/${ID}.mjs`);
     expect(STAGES).toEqual(["Anfang", "Erster Teil", "Mitte", "Letzter Teil", "Schluss"]);
     expect(book.sections).toEqual([...STAGES, "Nachwort"].map((label) => [0, label]));
     const order = book.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section === order[i - 1] || section === order[i - 1] + 1)).toBe(true);
-    const play = order.filter((s) => s < 5).length;
-    for (let stage = 0; stage < 5; stage++) expect(Math.abs(order.filter((s) => s === stage).length - play / 5)).toBeLessThanOrEqual(1);
-    expect(order.filter((s) => s === 5)).toHaveLength(2);
+    // Each stage is a fifth of the play's passages as cut, in order; the reviews join passages only within a stage, so
+    // after them the stages hold unequal shares, every one of them some.
+    for (let stage = 0; stage < 5; stage++) expect(order).toContain(stage);
+    // The note and the dates of its writing under it, which the reviews join.
+    expect(order.filter((s) => s === 5)).toHaveLength(1);
   });
 
   it("opens on the Spielansager and closes on the angels' song and the note", () => {
     expect(texts[0]).toMatch(/^SPIELANSAGER tritt vor und sagt das Spiel an\.\nJetzt habet allsamt Achtung Leut\nUnd hört was wir vorstellen heut!\n/);
-    expect(texts[2]).toMatch(/^GOTT DER HERR \(wird sichtbar auf seinem Thron und spricht\): Fürwahr mag länger das nit ertragen,\nDaß alle Kreatur gegen mich\n/);
+    expect(texts[1]).toMatch(/^GOTT DER HERR \(wird sichtbar auf seinem Thron und spricht\): Fürwahr mag länger das nit ertragen,\nDaß alle Kreatur gegen mich\n/);
     const play = book.passages.filter(([section]) => section <= 4).length - 1;
     expect(texts[play].endsWith("Die arme Seele lassen ein.\nENGEL (singen.)")).toBe(true);
-    expect(texts.at(-2)!).toMatch(/^Dieser Erneuerung des alten Spieles liegt für den Aufbau vornehmlich der anonyme englische Text des fünfzehnten Jahrhunderts zugrunde\. \(Everyman, a morality play, gedruckt zu London um 1490\.\)/);
-    expect(texts.at(-1)).toBe("Begonnen April 1903 — beendet September 1911.");
+    expect(texts.at(-1)!).toMatch(/^Dieser Erneuerung des alten Spieles liegt für den Aufbau vornehmlich der anonyme englische Text des fünfzehnten Jahrhunderts zugrunde\. \(Everyman, a morality play, gedruckt zu London um 1490\.\)/);
+    expect(texts.at(-1)!.endsWith("entnommen.\nBegonnen April 1903 — beendet September 1911.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
   });
@@ -106,7 +108,7 @@ describe("Jedermann (jedermann)", () => {
   it("keeps the stage directions: between speeches, under a name, and inside a speech", async () => {
     const { SUNG } = await load<Module>(`../../../scripts/works/de/${ID}.mjs`);
     expect(passageWith("tritt aus seinem Haus hervor")).toMatch(
-      /^JEDERMANN \(tritt aus seinem Haus hervor, ein Knecht hinter ihm\.\)\nJEDERMANN\. Spring du um meinen Hausvogt schnell,\nMuß ihm aufgeben einen Befehl\.\n\(Der Knecht geht hinein\.\)\nMein Haus hat ein gut Ansehn, das ist wahr,/,
+      /\nJEDERMANN \(tritt aus seinem Haus hervor, ein Knecht hinter ihm\.\)\nJEDERMANN\. Spring du um meinen Hausvogt schnell,\nMuß ihm aufgeben einen Befehl\.\n\(Der Knecht geht hinein\.\)\nMein Haus hat ein gut Ansehn, das ist wahr,/,
     );
     expect(passageWith("Dafür stehst du")).toContain("JEDERMANN (zum Hausvogt): Dafür stehst du an der obersten Stell,\nDaß du auf sie — da kommt mein Gesell.");
     expect(lines).toContain("JEDERMANN (sieht hin.)");

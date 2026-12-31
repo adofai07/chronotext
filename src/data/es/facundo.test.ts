@@ -68,7 +68,8 @@ describe("Facundo: Civilización y barbarie (facundo)", () => {
 
   it("opens with the first chapter's epigraph and closes with the carta-prólogo's signature", () => {
     expect(texts[0].startsWith("L'étendue des pampas est si prodigieuse qu'au nord elles son bornées par des bosquets de palmiers, et au midi par des neiges éternelles.\nHEAD.\nEl continente americano termina al Sur")).toBe(true);
-    expect(texts.at(-1)).toBe("Queda de usted su afectísimo amigo,\nDOMINGO F. SARMIENTO.\nYungay, 7 de abril de 1851.");
+    // The reviews join the signature to the letter's last paragraph, as the edition runs its valediction on.
+    expect(texts.at(-1)!.endsWith("tribulaciones y peligros. Queda de usted su afectísimo amigo,\nDOMINGO F. SARMIENTO.\nYungay, 7 de abril de 1851.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     // The 1845 Introducción, where the printing puts it, in the Apéndice.

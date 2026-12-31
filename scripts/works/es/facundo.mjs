@@ -53,6 +53,7 @@
 // at its clauses, and at a comma where no ; or : will do, then groups as groupProse does. Nothing may be left out: a
 // passage groupProse would drop stops the build, and every word is checked to arrive.
 
+import { keepMarks } from "../../lib/chunker.mjs";
 import { romanToInt } from "../../lib/parsers.mjs";
 import { gutenbergText } from "./_gutenberg.mjs";
 import { groupCut } from "./_long-sentences.mjs";
@@ -309,7 +310,10 @@ export function parseFacundo(text) {
 /** The text without blanks, line marks and the quotation marks a cut may add, to compare coverage. */
 const bare = (text) => text.replace(/[«»“”\s\uE000\uE002]+/g, "");
 
-/** Each section grouped with groupCut, nothing left out, LINE turned into line breaks: [{ section, text }]. */
+/**
+ * Each section grouped with groupCut, nothing left out, LINE turned into line breaks: [{ section, text, opens?,
+ * closes? }], with the marks a cut added (keepMarks).
+ */
 export function facundoUnits(sections, helpers) {
   return sections.flatMap(({ label, paragraphs }) => {
     const passages = groupCut(paragraphs, helpers, {
@@ -318,9 +322,13 @@ export function facundoUnits(sections, helpers) {
       onDrop: (text) => {
         throw new Error(`${ID}: ${label}: a passage would be left out: ${text.slice(0, 80)}…`);
       },
+      marks: true,
     });
-    if (bare(passages.join("")) !== bare(paragraphs.join(""))) throw new Error(`${ID}: ${label}: the passages do not hold the text`);
-    return passages.map((text) => ({ section: label, text: text.replaceAll(LINE, "\n").replaceAll(SPACE, " ") }));
+    if (bare(passages.map((passage) => passage.text).join("")) !== bare(paragraphs.join(""))) throw new Error(`${ID}: ${label}: the passages do not hold the text`);
+    return passages.map((passage) => {
+      const text = passage.text.replaceAll(LINE, "\n").replaceAll(SPACE, " ");
+      return { section: label, text, ...keepMarks(passage, text) };
+    });
   });
 }
 

@@ -123,7 +123,7 @@ describe("El burlador de Sevilla y convidado de piedra (el-burlador-de-sevilla)"
       expect(all, left).not.toContain(left);
     }
     expect(all).not.toMatch(/(?<!\p{L})Dichos(?!\p{L})/u);
-    expect(passageWith("También podéis Octavio prevenille.")).toMatch(/^REY\. También podéis Octavio prevenille\.\n/);
+    expect(passageWith("También podéis Octavio prevenille.")).toMatch(/(?:^|\n)REY\. También podéis Octavio prevenille\.\n/);
     // The 23 asides and parentheticals of the dialogue, which have no italics.
     expect(count(all, /\(/g)).toBe(23);
     expect(count(all, /\)/g)).toBe(23);

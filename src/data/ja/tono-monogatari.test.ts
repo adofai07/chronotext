@@ -78,9 +78,10 @@ describe("遠野物語 (tono-monogatari)", () => {
     const [first, ...rest] = section("119");
     expect(first === intro || first.startsWith(`${intro}\n${SONG[0]}\n`)).toBe(true);
     const song = first === intro ? rest : [first.slice(intro.length + 1), ...rest];
-    expect(song.map((text) => text.split("\n")[0]).filter((line) => !line.startsWith("一\u3000"))).toEqual(SONG);
+    // Each part's heading on a line of its own over its verses; the reviews join some parts to the one before them.
+    expect(song.flatMap((text) => text.split("\n")).filter((line) => !line.startsWith("一\u3000"))).toEqual(SONG);
     for (const text of song) for (const line of text.split("\n")) expect(SONG.includes(line) || line.startsWith("一\u3000"), line).toBe(true);
-    expect(song[0]).toBe("橋ほめ\n一\u3000まゐり来て此橋を見申せや、いかなもをざは蹈みそめたやら、わだるがくかいざるもの\n一\u3000此御馬場を見申せや、杉原七里大門まで");
+    expect(song[0].startsWith("橋ほめ\n一\u3000まゐり来て此橋を見申せや、いかなもをざは蹈みそめたやら、わだるがくかいざるもの\n一\u3000此御馬場を見申せや、杉原七里大門まで\n")).toBe(true);
   });
 
   it("keeps no markup", () => {

@@ -74,11 +74,13 @@ describe("Fräulein Else (fraeulein-else)", () => {
     expect(work.caution).toBeUndefined();
   });
 
-  it("has the five stages of the story, in order, each a fifth of its passages", () => {
+  it("has the five stages of the story, in order, each a fifth of its passages as cut", () => {
     expect(book.sections).toEqual(LABELS.map((label) => [0, label]));
     const order = book.passages.map(([section]) => section);
     expect(order.every((section, i) => i === 0 || section === order[i - 1] || section === order[i - 1] + 1)).toBe(true);
-    for (let stage = 0; stage < 5; stage++) expect(Math.abs(order.filter((s) => s === stage).length - order.length / 5)).toBeLessThanOrEqual(1);
+    // Each stage is a fifth of the passages as cut, in order; the reviews join passages only within a stage, so after them
+    // the stages hold unequal shares, every one of them some.
+    for (let stage = 0; stage < 5; stage++) expect(order).toContain(stage);
   });
 
   it("opens on the tennis court, closes as Else falls asleep, without the book's matter", () => {
@@ -120,7 +122,8 @@ describe("Fräulein Else (fraeulein-else)", () => {
       // passage cuts them, as „…“ are.
       expect((text.match(/‚/g) ?? []).length, text).toBe((text.match(/‘/g) ?? []).length);
     }
-    expect(passageWith("Ich weiß mir nicht zu raten, noch zu helfen.")).toMatch(/^‚Ich weiß mir nicht zu raten/);
+    // A cut the reviews join again: the marks it added go, and the letter reads on.
+    expect(passageWith("Ich weiß mir nicht zu raten, noch zu helfen.")).toMatch(/^‚Also, kurz und gut, die Sache mit Papa ist akut geworden\. Ich weiß mir nicht zu raten/);
   });
 
   it("makes the errata, where the transcription departs from the print", () => {

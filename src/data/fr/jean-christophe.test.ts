@@ -93,7 +93,7 @@ describe("Jean-Christophe (jean-christophe)", () => {
   it("opens on the dedication and closes on the Child's answer, without the title pages, tables or notes on publication", () => {
     expect(texts[0]).toBe("AUX AMES LIBRES, DE TOUTES LES NATIONS,\nQUI SOUFFRENT, QUI LUTTENT,\nET QUI VAINCRONT");
     expect(texts[1].startsWith("Nous adoptons pour cette édition définitive de JEAN-CHRISTOPHE une division différente")).toBe(true);
-    expect(texts.at(-1)!).toBe("Et l'Enfant dit\u00A0: —\u00A0Je suis le jour qui va naître.");
+    expect(texts.at(-1)!.endsWith(" Et l'Enfant dit\u00A0: —\u00A0Je suis le jour qui va naître.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     for (const left of ["NOUVELLE ÉDITION", "Tous droits réservés", "TABLE", "FIN DU DEUXIÈME VOLUME", "ont été publiés d'abord", "Copie textuelle", "Illustration", "Gutenberg", "*"]) {
@@ -122,8 +122,9 @@ describe("Jean-Christophe (jean-christophe)", () => {
   });
 
   it("sets verse and letters' closing lines on lines of their own", () => {
-    expect(passageWith("Hoff, o du arme Seele")).toBe(
-      "Hoff, o du arme Seele,\nHoff und sei unverzagt\u202F!\n. . . . . . . . . .\nErwarte nur der Zeit,\nSo wirst du schon erblicken\nDie Sonn der schönsten Freud.",
+    // The hymn, which the reviews join to the sentence before it and to Christophe's rendering after it.
+    expect(passageWith("Hoff, o du arme Seele")).toContain(
+      "de Paul Gerhardt.\nHoff, o du arme Seele,\nHoff und sei unverzagt\u202F!\n. . . . . . . . . .\nErwarte nur der Zeit,\nSo wirst du schon erblicken\nDie Sonn der schönsten Freud.\n«\u202FEspère, pauvre âme,\n",
     );
     expect(passageWith("Jean-Christophe Krafft.")).toMatch(/De Sa Hautement Digne, Très Sublime Altesse,\nle parfaitement soumis,\nfidèlement, très obéissant serviteur,\nJean-Christophe Krafft\.\u202F»$/);
     expect(passageWith("Otto Diener.")).toMatch(/votre très dévoué serviteur et ami\nOtto Diener\./);

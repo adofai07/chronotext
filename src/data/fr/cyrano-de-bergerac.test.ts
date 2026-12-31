@@ -132,7 +132,7 @@ describe("Cyrano de Bergerac (cyrano-de-bergerac)", () => {
       "C’est à l’âme de CYRANO que je voulais dédier ce poème. Mais puisqu’elle a passé en vous, COQUELIN, c’est à vous que je le dédie.\nE. R.",
     );
     expect(texts[1].startsWith("LE PORTIER. Holà\u202F! vos quinze sols\u202F!\nLE CAVALIER. J’entre gratis\u202F!")).toBe(true);
-    expect(texts.at(-1)).toBe("ROXANE. C’est\u202F?…\nCYRANO. Mon panache.");
+    expect(texts.at(-1)!.endsWith("ROXANE. C’est\u202F?…\nCYRANO. Mon panache.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
   });

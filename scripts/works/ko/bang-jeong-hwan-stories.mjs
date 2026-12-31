@@ -15,7 +15,7 @@
 
 import { cleanWikitext, groupSceneUnits, paragraphs, splitHeadings, wsBatch, wsGet } from "./_wikisource.mjs";
 import { applyErrata, dropLines, keepPlayable, normalizeKo, stripHanjaGlosses } from "./_ko-text.mjs";
-import { detectQuoteStyle, endsSentence } from "../../lib/chunker.mjs";
+import { detectQuoteStyle, endsSentence, keepMarks } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
 
 /** 칠칠단의 비밀: one subpage per chapter, [revid, its title as printed at the head of the page]. */
@@ -740,7 +740,9 @@ const SHORT_TAIL = 40;
 function mergeShortTail(passages) {
   const last = passages.at(-1);
   if (passages.length > 1 && !last.breakBefore && last.text.length < SHORT_TAIL && passages.at(-2).text.length + 1 + last.text.length <= scaled(320 + 80, "ko")) {
-    passages.splice(-2, 2, { ...passages.at(-2), text: `${passages.at(-2).text} ${last.text}` });
+    // The block keeps the first one's fields, and the marks grouping added at the second one's end.
+    const { closes, ...first } = passages.at(-2);
+    passages.splice(-2, 2, { ...first, text: `${first.text} ${last.text}`, ...(last.closes ? { closes: last.closes } : {}) });
   }
   return passages;
 }
@@ -755,8 +757,12 @@ function bookUnits(book, raw, { groupProse, splitSentences }) {
   // Scene by scene: the first passage of each scene after the first opens after a hard break (groupSceneUnits).
   const prose = (paras) =>
     mergeShortTail(
-      groupSceneUnits(groupProse, guardSpeech(guardThoughts(keepTogether(signOffs(joinTags(paras)), keeps, used)).map(guardTags), splitSentences), { quoteStyle, onDrop }).map(
-        (unit) => ({ ...unit, text: unit.text.replaceAll(JOINER, "").replaceAll(SIGNED, "") }),
+      groupSceneUnits(groupProse, guardSpeech(guardThoughts(keepTogether(signOffs(joinTags(paras)), keeps, used)).map(guardTags), splitSentences), { quoteStyle, onDrop, marks: true }).map(
+        (unit) => {
+          // With the marks groupProse added at its edges, for a later merge (keepMarks).
+          const text = unit.text.replaceAll(JOINER, "").replaceAll(SIGNED, "");
+          return { ...unit, text, ...keepMarks(unit, text) };
+        },
       ),
     );
   // The play's speeches and directions each take a line, so a passage of it follows the one before on a new line.

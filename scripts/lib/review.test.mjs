@@ -77,3 +77,34 @@ describe("marks a cut added, which no merge leaves inside a block", () => {
     expect(applyReviews(cut, "T", mirrored).units.map((u) => u.text)).toEqual(["「行こう。 早く。」"]);
   });
 });
+
+describe("a verbatim repeat, which no review's merge makes", () => {
+  const unit = (text) => ({ bookIndex: 0, section: "Vierter Unterabschnitt", text });
+  // A statute repeats two paragraphs in two of its sections; the verbatim repeats' merge joined them in the second.
+  const units = [
+    unit("§ 342d Pflichten."),
+    unit("(4) Die Pflichten erlöschen."),
+    unit("(5) Umsatzerlöse sind der Betrag."),
+    unit("§ 342e Zweigniederlassungen."),
+    unit("(4) Die Pflichten erlöschen. (5) Umsatzerlöse sind der Betrag."),
+  ];
+
+  it("is not made by the boundary review's", () => {
+    const merge = (...pairs) => new Map(pairs.map((i) => [reviewKey("HGB", units[i].text, units[i + 1].text), { decision: "merge", reason: "" }]));
+    const { units: out, merged } = applyReviews(units, "HGB", merge(1));
+    expect(out.map((u) => u.text)).toEqual(units.map((u) => u.text));
+    expect(merged).toBe(0);
+    // The same join, in a block that repeats nothing, is made.
+    expect(applyReviews(units, "HGB", merge(0, 1)).units.map((u) => u.text)).toEqual([
+      "§ 342d Pflichten. (4) Die Pflichten erlöschen. (5) Umsatzerlöse sind der Betrag.",
+      ...units.slice(3).map((u) => u.text),
+    ]);
+  });
+
+  it("is not made by the placement review's", () => {
+    const contexts = placementContexts(units);
+    const joins = ["none", "next", "none", "none", "none"];
+    const answers = new Map(contexts.map(({ unit: u, previous, next }, i) => [placementKey("HGB", previous, u.text, next), { placeable: joins[i] === "none", join: joins[i], reason: "" }]));
+    expect(applyPlacements(units, "HGB", answers).units.map((u) => u.text)).toEqual(units.map((u) => u.text));
+  });
+});

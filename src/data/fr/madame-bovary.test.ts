@@ -105,13 +105,13 @@ describe("Madame Bovary (madame-bovary)", () => {
   });
 
   it("sets the songs and Rodolphe's signature on lines of their own", () => {
-    expect(passageWith("Un soir, t'en souvient-il")).toMatch(/même elle se mit à chanter\u00A0:\nUn soir, t'en souvient-il, nous voguions, etc\.$/);
+    expect(passageWith("Un soir, t'en souvient-il")).toMatch(/même elle se mit à chanter\u00A0:\nUn soir, t'en souvient-il, nous voguions, etc\.\nSa voix harmonieuse/);
     expect(passageWith("Il chantait une petite chanson")).toContain(
       "en suivant les voitures\u00A0:\nSouvent la chaleur d'un beau jour\nFait rêver fillette à l'amour.\nEt il y avait dans tout le reste",
     );
     expect(passageWith("Pour amasser diligemment")).toContain("béante.\nPour amasser diligemment\nLes épis que la faux moissonne,\nMa Nanette va s'inclinant\nVers le sillon qui nous les donne.");
     expect(passageWith("Il souffla bien fort")).toMatch(/^Il souffla bien fort ce jour-là,\nEt le jupon court s'envola\u202F!\nUne convulsion la rabattit/);
-    expect(passageWith("«\u202FVotre ami.\u202F»")).toMatch(/Oui, c'est cela\u202F!\n«\u202FVotre ami\.\u202F»$/);
+    expect(passageWith("«\u202FVotre ami.\u202F»")).toMatch(/Oui, c'est cela\u202F!\n«\u202FVotre ami\.\u202F»\nIl relut sa lettre\./);
   });
 
   it("keeps the text clean, in the printing's spelling: no markup, NFC, a card's length", () => {

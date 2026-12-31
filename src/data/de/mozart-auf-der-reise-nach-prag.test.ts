@@ -92,11 +92,12 @@ describe("Mozart auf der Reise nach Prag (mozart-auf-der-reise-nach-prag)", () =
     expect(passageWith("Mögen Ihn die Götter")).toMatch(
       /zu singen:\nMögen Ihn die Götter stärken\nZu den angenehmen Werken —\nMax \(fortfahrend\)\.\nWovon der da Ponte weder,\nNoch der große Schikaneder —\nMozart\.\nNoch bi Gott der Componist\n’s Mindest’ weiß zu dieser Frist!$/,
     );
-    expect(passageWith("Haupt-Spitzbub")).toBe(
-      "Graf.\nAlle, alle soll sie jener\nHaupt-Spitzbub von Italiene\nNoch erleben, wünsch’ ich sehr,\nUnser Signor Bonbonnière!\nMax.\nGut, ich geb’ ihm hundert Jahre —\nMozart.\nWenn ihn nicht sammt seiner Waare —\nAlle drei con forza.\nNoch der Teufel holt vorher,\nUnsern Monsieur Bonbonnière.",
-    );
+    // The toast, which the reviews join to the sentence after it, on a line of its own.
+    expect(passageWith("Haupt-Spitzbub").startsWith(
+      "Graf.\nAlle, alle soll sie jener\nHaupt-Spitzbub von Italiene\nNoch erleben, wünsch’ ich sehr,\nUnser Signor Bonbonnière!\nMax.\nGut, ich geb’ ihm hundert Jahre —\nMozart.\nWenn ihn nicht sammt seiner Waare —\nAlle drei con forza.\nNoch der Teufel holt vorher,\nUnsern Monsieur Bonbonnière.\nDurch des Grafen ausnehmende Singlust",
+    )).toBe(true);
     expect(passageWith("Giovinette")).toMatch(/des Liedchens:\nGiovinette, che fatte all’ amore, che fatte all’ amore,\nNon lasciate/);
-    expect(passageWith("Che piacer")).toMatch(/^Che piacer, che piacer che sarà!\nAh la la! Ah la la u\. s\. f\.\n„Mittlerweile/);
+    expect(passageWith("Che piacer")).toMatch(/che passi l’età!\nSe nel seno vi bulica il core, vi bulica il core,\nIl remedio vedete lo quà! La la la! La la la!\nChe piacer, che piacer che sarà!\nAh la la! Ah la la u\. s\. f\.\n„Mittlerweile/);
     expect(all).toContain("Ihm der Mund zu wässern an;\n\nLächelnd nimmt der Gott der Töne");
     expect(passageWith("Ein Tännlein grünet wo")).toMatch(/^Ein Tännlein grünet wo,\nWer weiß, im Walde;/);
   });

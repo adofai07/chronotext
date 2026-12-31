@@ -25,8 +25,8 @@ describe("舞姫 (maihime)", () => {
   it("is one book, 舞姫, cut as the short tales are", () => {
     expect(book.id).toBe("maihime");
     expect(book.books).toEqual(["舞姫"]);
-    // 246 as cut; the reviews may join up to 60% of them.
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(246 * 0.4));
+    // 246 as cut; the reviews may join up to 75% of them (the corpus tests' rule for a short tale).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(246 * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(246);
   });
 

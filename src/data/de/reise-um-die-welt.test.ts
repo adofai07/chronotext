@@ -74,7 +74,7 @@ describe("Reise um die Welt (reise-um-die-welt)", () => {
     );
     expect(passageWith("allerunterthänigster")).toMatch(/(?:^|\n)Eurer Majestät\nLondon,\nden 1sten Sept\. 1777\.\nallerunterthänigster, getreuester und gehorsamster\nGeorg Forster\.$/);
     expect(passageWith("London, den 24sten März 1777.")).toMatch(/\nLondon, den 24sten März 1777\.\nGeorg Forster\.$|^London, den 24sten März 1777\.\nGeorg Forster\.$/);
-    expect(texts.at(-1)).toBe("— Vedi insieme l’uno e l’altro polo,\nLe Stelle vaghe, e lor viaggio torto;\nE vedi, ’l veder nostro quanto è corto!\nPetrarca");
+    expect(texts.at(-1)!.endsWith("— Vedi insieme l’uno e l’altro polo,\nLe Stelle vaghe, e lor viaggio torto;\nE vedi, ’l veder nostro quanto è corto!\nPetrarca")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     for (const left of ["Anzeige einiger Druckfehler", "An den Buchbinder", "Inhalt des ersten Theils", "Mit allergnädigsten Freyheiten", "Haude und Spener"]) expect(all, left).not.toContain(left);
@@ -94,10 +94,10 @@ describe("Reise um die Welt (reise-um-die-welt)", () => {
   it("sets the print's quotation marks as German sets them, but for the two it leaves unpaired", async () => {
     const { ORPHANS } = await load<Module>(`../../../scripts/works/de/${ID}.mjs`);
     // The repeated marks at the lines' starts are gone, each quotation opens with „ and closes with “.
-    expect(passageWith("Malz-Infusion (wort")).toContain("„Ich habe, sagt er, die Malz-Infusion (wort, Würze, Maische,) auf der ganzen Reise, in allen scorbutischen Fällen, äußerst nützlich befunden.“");
+    expect(passageWith("Malz-Infusion (wort")).toContain("„Ich habe, sagt er, die Malz-Infusion (wort, Würze, Maische,) auf der ganzen Reise, in allen scorbutischen Fällen, äußerst nützlich befunden. Zwar habe ich sie nur selten");
     expect(passageWith("liegt an der südlichen Küste")).toContain("— „liegt an der südlichen Küste derselben");
     expect(passageWith("sagte O-Retti")).toMatch(/Gut, „sagte O-Retti, wenn du meinen Freund siehest, .* bin abzugehen\.“/);
-    expect(passageWith("kein Coralchen")).toMatch(/„Ist denn kein Coralchen für das liebe Mütterchen da\?“$/);
+    expect(passageWith("kein Coralchen")).toMatch(/„Ist denn kein Coralchen für das liebe Mütterchen da\?“ Das hieß nun/);
     expect(all).not.toMatch(/[”‟]|“\p{L}/u);
     const unpaired = texts.filter((text) => curlyUnpaired(text, "de"));
     expect(unpaired).toHaveLength(ORPHANS.length);

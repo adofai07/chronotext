@@ -27,7 +27,7 @@
 // Sections: the thirty-one chapters, labelled by their titles as the print heads them (はしがき … 怪盗捕縛).
 // Passages: groupProse at the usual size, scene by scene.
 
-import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { keepBreaks } from "../../lib/scenes.mjs";
 import { BREAK, groupSceneUnits, loadAozora, parseAozora } from "./_aozora.mjs";
 
 const CARD = "https://www.aozora.gr.jp/cards/001779/card57228.html";
@@ -117,8 +117,8 @@ function units(raw, { groupProse, renderUnits }) {
     throw new Error(`kaijin-nijumenso: a passage would be left out (${text.length} characters): "${text.slice(0, 40)}…"`);
   };
   return sections.flatMap(({ label, paragraphs }) => {
-    const passages = groupSceneUnits(groupProse, setBoxes(label, paragraphs), { quoteStyle: "corner", onDrop });
-    return keepBreaks(passages, renderUnits(textsOf(passages), lines)).map((unit) => ({ section: label, ...unit }));
+    const passages = groupSceneUnits(groupProse, setBoxes(label, paragraphs), { quoteStyle: "corner", onDrop, marks: true });
+    return keepBreaks(passages, renderUnits(passages, lines)).map((unit) => ({ section: label, ...unit }));
   });
 }
 

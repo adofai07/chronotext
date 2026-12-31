@@ -99,8 +99,8 @@ describe("El sí de las niñas (el-si-de-las-ninas)", () => {
     expect(all).not.toMatch(/\(_|_\)|^DON DIEGO, SIMON\.$/m);
     expect(passageWith("Rita amiga, por Dios")).toContain("¿Qué fuga es esta?... Rita amiga, por Dios, ten cuidado");
     expect(passageWith("aquel caribe de D. Bruno")).toContain("aquel caribe de D. Bruno (Dios le haya coronado de gloria) los veinte y los treinta reales");
-    // The letter Don Diego reads out, in its «», whole.
-    expect(passageWith("«Bien mio:")).toMatch(/^DON DIEGO\. «Bien mio: si no consigo hablar con usted, .* olvide para siempre á su infeliz amigo\.—Cárlos de Urbina\.»$/);
+    // The letter Don Diego reads out, in its «», whole (the reviews join the speeches after it).
+    expect(passageWith("«Bien mio:")).toMatch(/^DON DIEGO\. «Bien mio: si no consigo hablar con usted, .* olvide para siempre á su infeliz amigo\.—Cárlos de Urbina\.»(?:\n|$)/);
     // Doña Francisca at the window: her speech goes on after the direction it opens with.
     expect(passageWith("DOÑA FRANCISCA. Yo soy...")).toMatch(/DOÑA FRANCISCA\. Yo soy\.\.\.$/);
   });

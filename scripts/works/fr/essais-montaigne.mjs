@@ -39,11 +39,12 @@
 // Grouping: groupBlocks (scripts/lib/sources/prose-verse.mjs) per chapter: the prose as paragraphs, as Michaud breaks
 // it, and each quotation in verse as a block of its lines, which a passage keeps together and ends only where a line
 // does (the prose after a quotation often carries the sentence on, and starts a line); the sonnets each as their
-// numeral and their stanzas, a blank line between two. It groups with groupCut, as groupProse does, after cutting each
-// sentence longer than a card at its clauses, after a comma where no ; or : will do, since Montaigne's periods run on
-// over many; a fragment too short for a passage of its own joins a neighbour. Each passage is read back against the
-// blocks, character by character, which proves that nothing is lost, repeated or changed. Nothing of the Essais is left
-// out: the module throws if anything would be.
+// numeral and their stanzas, a blank line between two, and each grouped on its own, the first passage of each after
+// the first opening after a hard break (`breakBefore`), which no merge crosses. It groups with groupCut, as groupProse
+// does, after cutting each sentence longer than a card at its clauses, after a comma where no ; or : will do, since
+// Montaigne's periods run on over many; a fragment too short for a passage of its own joins a neighbour. Each passage
+// is read back against the blocks, character by character, which proves that nothing is lost, repeated or changed.
+// Nothing of the Essais is left out: the module throws if anything would be.
 
 import { frenchSpacing } from "../../lib/french-spacing.mjs";
 import { gutenbergText } from "../../lib/sources/gutenberg.mjs";
@@ -223,9 +224,20 @@ export function sectionsOf(texts) {
   return { sections, openings };
 }
 
-/** One section's units: groupBlocks', with the book and section. */
+/**
+ * One section's units: groupBlocks', with the book and section. La Boétie's sonnets are grouped one at a time, each
+ * from its numeral (the first with the chapter's prose and the heading over them), and the first unit of each sonnet
+ * after the first opens after a hard break (`breakBefore`), so that no passage and no merge runs the end of one sonnet
+ * into the next, as none runs one fable into the next.
+ */
 function groupChapter({ book, label, blocks }, helpers) {
-  const units = groupBlocks(blocks, helpers, { what: `${ID}: ${book}, ${label}`, quoteStyle: "frenchAngle", commas: true, fragments: "before" });
+  const group = (run) => groupBlocks(run, helpers, { what: `${ID}: ${book}, ${label}`, quoteStyle: "frenchAngle", commas: true, fragments: "before" });
+  const sonnets = blocks.some((block) => block.verse && block.text === SONNETS.heading);
+  const numerals = sonnets ? blocks.flatMap((block, i) => (block.verse && /^[IVXL]+$/.test(block.text) ? [i] : [])) : [];
+  const starts = [0, ...numerals.slice(1)];
+  const units = starts.flatMap((start, k) =>
+    group(blocks.slice(start, starts[k + 1]).map((block, i) => (i === 0 ? { ...block, before: " " } : block))).map((unit, i) => (k > 0 && i === 0 ? { ...unit, breakBefore: true } : unit)),
+  );
   return units.map((unit) => ({ book, section: label, ...unit }));
 }
 

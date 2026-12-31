@@ -59,7 +59,7 @@
 // song / '하루 종일 피땀을 흘리고 집으로 돌아오는 평화의 노래이다.') stays in one passage with them.
 
 import { wsBatch, wsGet, cleanWikitext, splitHeadings, paragraphs, BREAK, isBreak, groupSceneUnits } from "./_wikisource.mjs";
-import { keepBreaks, textsOf } from "../../lib/scenes.mjs";
+import { keepBreaks } from "../../lib/scenes.mjs";
 import { normalizeKo, stripHanjaGlosses, applyErrata, keepPlayable } from "./_ko-text.mjs";
 import { QUOTE_MARKS, continuesQuotation, quoteDepthAfter } from "../../lib/chunker.mjs";
 import { scaled } from "../../lib/languages.mjs";
@@ -923,8 +923,10 @@ const books = STORIES.map((story) => ({
           // Over the length cap, or a fragment under minKeep that could not merge into the passage before it.
           console.warn(`kang-kyeong-ae-fiction ${story.title}: dropped a passage (${text.length} characters): ${text.slice(0, 60)}…`);
         },
+        // With the marks groupProse added at each passage's edges, which its unit keeps for a later merge.
+        marks: true,
       });
-      return keepBreaks(passages, renderUnits(textsOf(passages), (text) => setOffSongs(unmark(text), songTexts))).map((unit) => ({ section: label, ...unit }));
+      return keepBreaks(passages, renderUnits(passages, (text) => setOffSongs(unmark(text), songTexts))).map((unit) => ({ section: label, ...unit }));
     });
     return keepPlayable(units, {
       ...story.playable,

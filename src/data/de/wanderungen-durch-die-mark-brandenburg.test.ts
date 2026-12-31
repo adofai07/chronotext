@@ -112,7 +112,7 @@ describe("Wanderungen durch die Mark Brandenburg (wanderungen-durch-die-mark-bra
     expect(passageWith("Noch ragt der Bau")).toBe("Noch ragt der Bau, doch auf den breiten Treppen\nKein Leben mehr, kein Rauschen seidner Schleppen,\nDie alten Mauern stehen öd und leer,\n’s sind noch die alten und — sie sind’s nicht mehr.");
     expect(passageWith("Mein Herr ist König im Land")).toMatch(/Mein Herr ist König im Land,\nIch herrsch’ im Garten der Rosen\.\nUhland\./);
     // An inscription keeps the print's lines; the verse letter's lines set over two in the narrow columns are one.
-    expect(passageWith("Jetté par sa naissance")).toMatch(/\nJetté par sa naissance dans ce tourbillon de vaine fumée\nque le vulgaire appelle\ngloire et grandeur,\nmais dont le sage connoit le néant etc\.$/);
+    expect(passageWith("Jetté par sa naissance")).toMatch(/\nJetté par sa naissance dans ce tourbillon de vaine fumée\nque le vulgaire appelle\ngloire et grandeur,\nmais dont le sage connoit le néant etc\.\nDen weiteren Wortlaut/);
     expect(passageWith("Vainement l’envieux")).toContain("Sous les yeux d’Émilie, élève de Newton\nVous effacez de Thou, vous surpassez Maron.");
     expect(passageWith("Unter den Augen Emiliens")).toContain("Unter den Augen Emiliens, der Schülerin Newtons,\nUebertriffst Du de Thou, übertriffst Du Maron.");
     expect(passageWith("Kuno v. Thümens ehlich Gemahl")).toContain("Die tugendsame Frau Anna gut\nv. Schlabrendorff das edle Blut,");
@@ -128,8 +128,8 @@ describe("Wanderungen durch die Mark Brandenburg (wanderungen-durch-die-mark-bra
     expect(passageWith("Mecklenburg-Schwerin (Friedrich Wilhelm).“")).toMatch(/\(Friedrich Wilhelm\)\.“$/);
     expect(passageWith("und darunter: „August Gullielm")).toBeTruthy();
     expect(passageWith("1796; „Gedichte,“ erster Band")).toContain("1797; „Gedichte,“ zweiter Band");
-    expect(passageWith("gest. den 26. April 1838.“")).toMatch(/„F\. W\. A\. Schmidt, .* gest\. den 26\. April 1838\.“$/);
-    expect(passageWith("Rückseite: „Ich will euch wiedersehen")).toMatch(/^Rückseite: „Ich will euch wiedersehen .* von euch nehmen\.“/);
+    expect(passageWith("gest. den 26. April 1838.“")).toMatch(/„F\. W\. A\. Schmidt, .* gest\. den 26\. April 1838\.“ Rückseite:/);
+    expect(passageWith("Rückseite: „Ich will euch wiedersehen")).toMatch(/ Rückseite: „Ich will euch wiedersehen .* von euch nehmen\.“/);
     expect(passageWith("Condé aux lignes de Fribourg;")).toContain("»Condé aux lignes de Fribourg;« das andere: »Henri à la bataille de Prague.«");
     expect(all).not.toMatch(/[”‟‛]|“\p{L}|,\p{L}/u);
     for (const text of texts) {

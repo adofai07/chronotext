@@ -88,9 +88,7 @@ describe("Code civil des Français (code-civil-des-francais)", () => {
     expect(texts[0]).toBe(
       "Article 1er\nLes lois sont exécutoires dans tout le territoire français, en vertu de la promulgation qui en est faite par le Premier Consul.\nElles seront exécutées dans chaque partie de la République, du moment où la promulgation en pourra être connue.",
     );
-    expect(texts.at(-1)).toBe(
-      "Signé Bonaparte, Premier Consul. Contre-signé, le Secrétaire d’état, Hugues B. Maret. Et scellé du sceau de l’État.\nVu, le Grand-Juge, Ministre de la justice, signé Regnier.\nCertifié\u00A0:\nLe Grand-Juge, Ministre de la justice\u202F;\nRegnier.",
-    );
+    expect(texts.at(-1)!.endsWith("Signé Bonaparte, Premier Consul. Contre-signé, le Secrétaire d’état, Hugues B. Maret. Et scellé du sceau de l’État.\nVu, le Grand-Juge, Ministre de la justice, signé Regnier.\nCertifié\u00A0:\nLe Grand-Juge, Ministre de la justice\u202F;\nRegnier.")).toBe(true);
     const numbers = all
       .split("\n")
       .filter((line) => /^Article (?:1er|\d+)$/.test(line))

@@ -129,7 +129,7 @@ const FORTY_THIEVES = {
  */
 const fortyThieves = (raw, { parseProse, groupProse }) =>
   parseProse(extractSubStory(raw, /^THE FORTY THIEVES$/, /^HANSEL AND GRETTEL$/), { id: "arabian-nights", ...FORTY_THIEVES }).flatMap((section) =>
-    groupProse(section.paragraphs).map((text) => ({ section: section.label, text })),
+    groupProse(section.paragraphs, { marks: true }).map((unit) => ({ section: section.label, ...unit })),
   );
 
 export default {

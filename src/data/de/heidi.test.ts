@@ -143,9 +143,7 @@ describe("Heidi (heidi)", () => {
   });
 
   it("opens on the path up from Mayenfeld and closes on the Großmama's coming, without the book's matter", () => {
-    expect(texts[0]).toBe(
-      "Vom freundlichen Dorfe Mayenfeld führt ein Fußweg durch grüne, baumreiche Fluren bis zum Fuße der Höhen, die von dieser Seite groß und ernst auf das Thal herniederschauen.",
-    );
+    expect(texts[0].startsWith("Vom freundlichen Dorfe Mayenfeld führt ein Fußweg durch grüne, baumreiche Fluren bis zum Fuße der Höhen, die von dieser Seite groß und ernst auf das Thal herniederschauen.")).toBe(true);
     expect(texts.at(-1)!.endsWith("da kommen alle Dinge bald in die erwünschte Ordnung und Richtigkeit, nach außen wie nach innen.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     // The title page, the table of contents, the series' signature line and the printer's line.
@@ -177,12 +175,8 @@ describe("Heidi (heidi)", () => {
   });
 
   it("opens the second book on the doctor's walk to the Sesemanns' and closes on the grandmother's hymn", () => {
-    expect(texts2[0]).toBe(
-      "Der freundliche Herr Doktor, der den Entscheid gegeben hatte, daß das Kind Heidi wieder in seine Heimat zurückgebracht werden sollte, ging eben durch die breite Straße dem Hause Sesemann zu. Es war ein sonniger Septembermorgen, so licht und lieblich, daß man hätte denken können, alle Menschen müßten sich darüber freuen.",
-    );
-    expect(texts2.at(-1)).toBe(
-      "Zuletzt aber sagte die Großmutter: „Heidi, lies mir ein Lob- und Danklied! Es ist mir, als könne ich nur noch loben und preisen und unserem Gott im Himmel Dank sagen für alles, was er an uns getan hat.“",
-    );
+    expect(texts2[0].startsWith("Der freundliche Herr Doktor, der den Entscheid gegeben hatte, daß das Kind Heidi wieder in seine Heimat zurückgebracht werden sollte, ging eben durch die breite Straße dem Hause Sesemann zu. Es war ein sonniger Septembermorgen, so licht und lieblich, daß man hätte denken können, alle Menschen müßten sich darüber freuen.")).toBe(true);
+    expect(texts2.at(-1)!.endsWith("Zuletzt aber sagte die Großmutter: „Heidi, lies mir ein Lob- und Danklied! Es ist mir, als könne ich nur noch loben und preisen und unserem Gott im Himmel Dank sagen für alles, was er an uns getan hat.“")).toBe(true);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     // Directmedia's additions: the "Erstdruck" line and the printer's line, which the keyed text does not have.
     for (const left of ["Erstdruck", "Diogenes", "Perthes", "Gotha"]) expect(all2, left).not.toContain(left);

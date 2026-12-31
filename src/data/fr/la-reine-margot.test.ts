@@ -104,7 +104,7 @@ describe("La Reine Margot (la-reine-margot)", () => {
   it("keeps the verse, the lines set apart and the letters' closing lines on lines of their own", () => {
     expect(passageWith("Pourquoi doncques")).toMatch(/^Pourquoi doncques, quand je veux\nOu mordre tes beaux cheveux,\n/);
     expect(passageWith("Pourquoi doncques")).toMatch(/T’aura mise en sa nacelle\u202F\?\n\nAprès ton dernier trépas,\n/);
-    expect(passageWith("Et vera incessu")).toMatch(/comme dit Virgilius Maro\u00A0:\nEt vera incessu patuit dea\.$/);
+    expect(passageWith("Et vera incessu")).toMatch(/comme dit Virgilius Maro\u00A0:\nEt vera incessu patuit dea\.\n—\u00A0Eh bien\u202F\?/);
     expect(passageWith("Annibal comte de Coconnas")).toMatch(
       /\n»\u202FDe Votre Altesse royale,\n»\u202FMonseigneur,\n»\u202FLe très humble et très obéissant\n»\u202FAnnibal comte de Coconnas,\n»\u202Fami inséparable de M\. de La Mole\.\u202F»$/,
     );

@@ -130,7 +130,8 @@ describe("Les Faux-Monnayeurs (les-faux-monnayeurs)", () => {
     expect(texts.filter((text) => markupFor("fr").test(text) || bad.test(text))).toEqual([]);
     expect(texts.filter((text) => text.normalize("NFC") !== text || text.length < 11 || text.length > scaled(650, "fr"))).toEqual([]);
     expect(texts.filter((text) => spacingFault(text, "fr"))).toEqual([]);
-    expect(texts.filter((text) => text.includes("\n")).length).toBe(56);
+    // The passages with lines set apart (55 after the reviews join two of them).
+    expect(texts.filter((text) => text.includes("\n")).length).toBe(55);
     for (const kept of ["Bernard", "Olivier", "Édouard", "Profitendieu", "Passavant", "Strouvilhou", "La Pérouse", "Boris", "Journal d’Édouard", "XVIIe siècle", "LE RÉGIME CELLULAIRE", "cœur"]) expect(all, kept).toContain(kept);
     expect(new Set(texts).size).toBe(texts.length);
   });

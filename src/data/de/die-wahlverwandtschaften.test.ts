@@ -88,12 +88,8 @@ describe("Die Wahlverwandtschaften (die-wahlverwandtschaften)", () => {
   });
 
   it("opens on Eduard in his nursery and closes on the lovers at rest side by side", () => {
-    expect(texts[0]).toBe(
-      "Eduard — so nennen wir einen reichen Baron im besten Mannesalter — Eduard hatte in seiner Baumschule die schönste Stunde eines Aprilnachmittags zugebracht, um frisch erhaltene Pfropfreiser auf junge Stämme zu bringen.",
-    );
-    expect(texts.at(-1)).toBe(
-      "So ruhen die Liebenden neben einander. Friede schwebt über ihrer Stätte, heitere verwandte Engelsbilder schauen vom Gewölbe auf sie herab, und welch ein freundlicher Augenblick wird es seyn, wenn sie dereinst wieder zusammen erwachen.",
-    );
+    expect(texts[0].startsWith("Eduard — so nennen wir einen reichen Baron im besten Mannesalter — Eduard hatte in seiner Baumschule die schönste Stunde eines Aprilnachmittags zugebracht, um frisch erhaltene Pfropfreiser auf junge Stämme zu bringen.")).toBe(true);
+    expect(texts.at(-1)!.endsWith("So ruhen die Liebenden neben einander. Friede schwebt über ihrer Stätte, heitere verwandte Engelsbilder schauen vom Gewölbe auf sie herab, und welch ein freundlicher Augenblick wird es seyn, wenn sie dereinst wieder zusammen erwachen.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
   });

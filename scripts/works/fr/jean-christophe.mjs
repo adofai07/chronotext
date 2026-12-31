@@ -250,8 +250,9 @@ const PROSE_SHAPED = ["Mais Olivier, haussant doucement", "_Il est aussi peu en 
  * own: a block whose text is one of these, or opens with one of the longer ones.
  */
 const LETTER_LINES = [
-  // Christophe's letter to the Grand Duke, Otto's and Christophe's letters (tome I).
-  "_ô Très Sublime Altesse!_", "aurai-je la téméraire audace", "jeter les yeux sur eux et sur leur jeune auteur", "_De Sa Hautement Digne", "_Jean-Christophe Krafft._»", "Otto Diener.", "Christophe.»",
+  // Christophe's letter to the Grand Duke, Otto's and Christophe's letters, and the salutations of two letters in
+  // Minna's part, after which the letter's text starts a line again (tome I).
+  "_ô Très Sublime Altesse!_", "aurai-je la téméraire audace", "jeter les yeux sur eux et sur leur jeune auteur", "_De Sa Hautement Digne", "_Jean-Christophe Krafft._»", "Otto Diener.", "Christophe.»", "«Madame,", "«Cher Monsieur,",
   // The last stanza of Gerhardt's hymn in French, and Louisa's letter (tome II).
   "Ce qu'il a décidé,", "Maman.",
   // The letters of Olivier's mother, of Christophe and of Colette (tome III).

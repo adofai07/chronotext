@@ -64,8 +64,8 @@ describe("Bahnwärter Thiel (bahnwaerter-thiel)", () => {
   });
 
   it("opens in the church at Neu-Zittau and closes in the Charité, without the volume's other matter", () => {
-    expect(texts[0]).toBe("Allsonntäglich saß der Bahnwärter Thiel in der Kirche zu Neu-Zittau, ausgenommen die Tage, an denen er Dienst hatte oder krank war und zu Bette lag.");
-    expect(texts.at(-1)).toBe("Noch bei der Einlieferung hielt er das braune Mützchen in Händen und bewachte es mit eifersüchtiger Sorgfalt und Zärtlichkeit.");
+    expect(texts[0].startsWith("Allsonntäglich saß der Bahnwärter Thiel in der Kirche zu Neu-Zittau, ausgenommen die Tage, an denen er Dienst hatte oder krank war und zu Bette lag.")).toBe(true);
+    expect(texts.at(-1)!.endsWith("Noch bei der Einlieferung hielt er das braune Mützchen in Händen und bewachte es mit eifersüchtiger Sorgfalt und Zärtlichkeit.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     // The two scenes the asterisks part in the third part each open a passage.

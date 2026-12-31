@@ -88,7 +88,7 @@ describe("Histoire de ma vie (histoire-de-ma-vie)", () => {
   });
 
   it("opens on Sand's epigraph and closes on the Conclusion's date", () => {
-    expect(texts[0]).toBe("Charité envers les autres\u202F;\nDignité envers soi-même\u202F;\nSincérité devant Dieu.\nTelle est l’épigraphe du livre que j’entreprends\n15 avril 1847.");
+    expect(texts[0].startsWith("Charité envers les autres\u202F;\nDignité envers soi-même\u202F;\nSincérité devant Dieu.\nTelle est l’épigraphe du livre que j’entreprends\n15 avril 1847.")).toBe(true);
     expect(texts.at(-1)!.endsWith(LAST)).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);

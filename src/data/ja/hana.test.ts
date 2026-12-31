@@ -34,8 +34,8 @@ describe("鼻 (hana)", () => {
   it("is one book, cut as the short tales are", () => {
     expect(book.id).toBe("hana");
     expect(book.books).toEqual(["鼻"]);
-    // 110 as cut; the reviews may join at most 60% of them (the corpus tests' rule).
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    // 110 as cut; the reviews may join at most 75% of them (the corpus tests' rule).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
   });
 

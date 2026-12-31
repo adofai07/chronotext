@@ -221,6 +221,7 @@ function units(raw, helpers) {
           // No. 60) stands alone rather than being left out.
           minKeep: 25,
           onDrop: (text) => console.warn(`us-founding-documents: ${section.label}: left out a sentence of ${text.length} characters: "${text.slice(0, 60)}…"`),
+          marks: true,
         },
       ),
       (text) => text.replaceAll(GLUE, "").replace(/ ?\uE000/g, "\n").replace(/^\n/, ""),

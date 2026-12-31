@@ -110,7 +110,7 @@ describe("Der Golem (der-golem)", () => {
     expect(passageWith("1000 fl Belohnung")).toContain("1000 fl Belohnung\n\nÄlterer Herr ...... schwarz gekleidet ...........\n................... Signalement:");
     expect(passageWith("ALOIS OTSCHIN")).toContain("Tür.\nALOIS OTSCHIN\nPolizeirat\nlas ich auf der Porzellantafel.");
     expect(passageWith("Innocenz Charousek.“")).toContain("gedenken Sie zuweilen\nIhres\naufrichtigen und dankbaren\nInnocenz Charousek.“\nTief erschüttert");
-    expect(passageWith("Prag im Juli")).toBe("Prag im Juli\ngezeichnet\nDr. Freiherr von Leisetreter.“");
+    expect(passageWith("Prag im Juli").endsWith("das Verfahren gegen ihn einzustellen.\nPrag im Juli\ngezeichnet\nDr. Freiherr von Leisetreter.“")).toBe(true);
     expect(passageWith("Mein lieber und verehrter Meister Pernath!")).toBe("„Mein lieber und verehrter Meister Pernath!“");
   });
 

@@ -82,8 +82,8 @@ describe("Die Waffen nieder! (die-waffen-nieder)", () => {
   });
 
   it("opens on Martha at seventeen and closes on her vision of Friedrich in the garden, without the volumes' matter", () => {
-    expect(texts[0]).toBe("Mit siebzehn Jahren war ich ein recht überspanntes Ding. Das könnte ich wohl heute nicht mehr wissen, wenn die aufbewahrten Tagebuchblätter nicht wären.");
-    expect(texts.at(-1)).toBe("„Nicht wahr“ — lächelt er zu mir herüber — „wir sind ein glückliches altes Paar?“ Weh’ mir! — — —");
+    expect(texts[0].startsWith("Mit siebzehn Jahren war ich ein recht überspanntes Ding. Das könnte ich wohl heute nicht mehr wissen, wenn die aufbewahrten Tagebuchblätter nicht wären.")).toBe(true);
+    expect(texts.at(-1)!.endsWith("„Nicht wahr“ — lächelt er zu mir herüber — „wir sind ein glückliches altes Paar?“ Weh’ mir! — — —")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     // The title page, the volumes' ends and the printer's line; the footnotes (Boulanger, Weill's letters, the
@@ -130,7 +130,7 @@ describe("Die Waffen nieder! (die-waffen-nieder)", () => {
     expect(passageWith("International Arbitration")).toMatch(/geschrieben hat:\nInternational Arbitration and Peace\nAssociation\. London 41, Outer Temple\nJuly 1889\.\nMadame, You have honoured me/);
     expect(passageWith("Yours truly")).toMatch(/my profound esteem\.\nYours truly\nHodgson Pratt\.\nDie interparlamentarische Konferenz/);
     expect(passageWith("Benedek.“")).toMatch(/Es lebe der Kaiser!\nBenedek\.“$/);
-    expect(passageWith("Grumitz, 28. Juni 1866.")).toMatch(/^Grumitz, 28\. Juni 1866\.\n„Teurer: Ich lebe nicht/);
+    expect(passageWith("Grumitz, 28. Juni 1866.")).toMatch(/von welchen Gefühlen ich damals erfüllt war\.\nGrumitz, 28\. Juni 1866\.\n„Teurer: Ich lebe nicht/);
     expect(passageWith("Meine Rüstung ist die defensive")).toMatch(/fortgeführt:\nMeine Rüstung ist die defensive,\nDeine Rüstung ist die offensive,\nIch muß rüsten, weil du rüstest,/);
     // Every line break is a line set apart's or a poem's: no paragraph of prose is cut across one.
     for (const text of texts) for (const line of text.split("\n")) expect(line.length, line).toBeLessThanOrEqual(683);

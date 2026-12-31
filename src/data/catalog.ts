@@ -19,7 +19,7 @@ export const CATALOG: WorkMeta[] = [
       "A Christmas Carol"
     ],
     "file": "books/a-christmas-carol.json",
-    "bytes": 163167
+    "bytes": 163139
   },
   {
     "id": "a-farewell-to-arms",
@@ -31,14 +31,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1929",
     "description": "The Italian front, the retreat from Caporetto and the escape to Switzerland, in five books.",
-    "passageCount": 2216,
+    "passageCount": 1221,
     "unitCount": 2748,
     "bookCount": 1,
     "books": [
       "A Farewell to Arms"
     ],
     "file": "books/a-farewell-to-arms.json",
-    "bytes": 510445
+    "bytes": 498789
   },
   {
     "id": "a-la-recherche-du-temps-perdu",
@@ -51,7 +51,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1913–1927",
     "description": "Du coucher de Combray à la matinée chez la princesse de Guermantes, le narrateur traverse l'amour de Swann pour Odette, ses propres amours pour Gilberte et Albertine, le monde des Guermantes et des Verdurin, et retrouve dans la mémoire involontaire la vocation d'écrire.",
-    "passageCount": 23933,
+    "passageCount": 16266,
     "unitCount": 23933,
     "bookCount": 7,
     "books": [
@@ -64,7 +64,7 @@ export const CATALOG: WorkMeta[] = [
       "Le Temps retrouvé"
     ],
     "file": "books/a-la-recherche-du-temps-perdu.json",
-    "bytes": 7981150
+    "bytes": 7891071
   },
   {
     "id": "a-little-princess",
@@ -76,14 +76,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1905",
     "description": "Sara Crewe at Miss Minchin's Seminary: show pupil, then attic drudge, and the magic of the Indian gentleman.",
-    "passageCount": 1161,
+    "passageCount": 1159,
     "unitCount": 1644,
     "bookCount": 1,
     "books": [
       "A Little Princess"
     ],
     "file": "books/a-little-princess.json",
-    "bytes": 377310
+    "bytes": 377228
   },
   {
     "id": "a-rebours",
@@ -96,14 +96,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1884",
     "description": "Retiré à Fontenay, le duc Jean des Esseintes, dernier rejeton d'une race épuisée, se compose une vie d'artifices, de livres, de parfums et de pierreries, jusqu'à ce que la maladie le rende à Paris.",
-    "passageCount": 1414,
+    "passageCount": 996,
     "unitCount": 1414,
     "bookCount": 1,
     "books": [
       "À rebours"
     ],
     "file": "books/a-rebours.json",
-    "bytes": 470383
+    "bytes": 465691
   },
   {
     "id": "a-tale-of-two-cities",
@@ -115,14 +115,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1859",
     "description": "Recalled to Life, the Golden Thread and the Track of a Storm — London and Paris in revolution.",
-    "passageCount": 2286,
+    "passageCount": 1813,
     "unitCount": 3231,
     "bookCount": 1,
     "books": [
       "A Tale of Two Cities"
     ],
     "file": "books/a-tale-of-two-cities.json",
-    "bytes": 787134
+    "bytes": 781334
   },
   {
     "id": "adolphe",
@@ -135,14 +135,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1816",
     "description": "Le jeune Adolphe séduit par vanité Ellénore, la compagne du comte de P***, qui quitte tout pour le suivre ; il n'ose ni l'aimer ni la quitter, et elle meurt d'apprendre qu'il voulait rompre.",
-    "passageCount": 663,
+    "passageCount": 396,
     "unitCount": 663,
     "bookCount": 1,
     "books": [
       "Adolphe"
     ],
     "file": "books/adolphe.json",
-    "bytes": 186871
+    "bytes": 183947
   },
   {
     "id": "huckleberry-finn",
@@ -154,14 +154,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1884",
     "description": "Huck and Jim down the Mississippi, from St. Petersburg to the Phelps farm.",
-    "passageCount": 1472,
+    "passageCount": 1466,
     "unitCount": 2236,
     "bookCount": 1,
     "books": [
       "Adventures of Huckleberry Finn"
     ],
     "file": "books/huckleberry-finn.json",
-    "bytes": 578452
+    "bytes": 578122
   },
   {
     "id": "aesops-fables",
@@ -180,7 +180,7 @@ export const CATALOG: WorkMeta[] = [
       "Aesop's Fables"
     ],
     "file": "books/aesops-fables.json",
-    "bytes": 200582
+    "bytes": 200558
   },
   {
     "id": "alice",
@@ -192,7 +192,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1865 / 1871",
     "description": "Alice's Adventures in Wonderland and Through the Looking-Glass, complete — rabbit-hole to Red Queen.",
-    "passageCount": 1018,
+    "passageCount": 1027,
     "unitCount": 1372,
     "bookCount": 2,
     "books": [
@@ -200,7 +200,7 @@ export const CATALOG: WorkMeta[] = [
       "Through the Looking-Glass"
     ],
     "file": "books/alice.json",
-    "bytes": 324423
+    "bytes": 324493
   },
   {
     "id": "all-quiet-on-the-western-front",
@@ -212,14 +212,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1929",
     "description": "Paul Bäumer's war, from the rest camp behind the lines to the quiet October day in 1918.",
-    "passageCount": 996,
+    "passageCount": 998,
     "unitCount": 1611,
     "bookCount": 1,
     "books": [
       "All Quiet on the Western Front"
     ],
     "file": "books/all-quiet-on-the-western-front.json",
-    "bytes": 348260
+    "bytes": 348245
   },
   {
     "id": "also-sprach-zarathustra",
@@ -236,7 +236,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/nietzsche_zarathustra01_1883"
     },
-    "passageCount": 2764,
+    "passageCount": 1523,
     "unitCount": 2777,
     "bookCount": 4,
     "books": [
@@ -246,7 +246,7 @@ export const CATALOG: WorkMeta[] = [
       "Vierter und letzter Theil"
     ],
     "file": "books/also-sprach-zarathustra.json",
-    "bytes": 565358
+    "bytes": 550344
   },
   {
     "id": "andromaque",
@@ -259,14 +259,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1668",
     "description": "À Buthrote, Oreste aime Hermione, qui aime Pyrrhus, qui aime Andromaque, fidèle à Hector ; la captive consent à épouser Pyrrhus pour sauver son fils, et Oreste tue le roi sur l'ordre d'Hermione avant de sombrer dans la folie, la tragédie avec l'épître à Madame et les deux préfaces de Racine.",
-    "passageCount": 334,
+    "passageCount": 212,
     "unitCount": 334,
     "bookCount": 1,
     "books": [
       "Andromaque"
     ],
     "file": "books/andromaque.json",
-    "bytes": 103779
+    "bytes": 102054
   },
   {
     "id": "anna-karenina",
@@ -278,14 +278,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1878",
     "description": "All eight parts, from the Oblonskys' unhappy household to Levin's faith under the summer stars.",
-    "passageCount": 6653,
+    "passageCount": 5399,
     "unitCount": 8571,
     "bookCount": 1,
     "books": [
       "Anna Karenina"
     ],
     "file": "books/anna-karenina.json",
-    "bytes": 2087057
+    "bytes": 2071027
   },
   {
     "id": "anne-of-green-gables",
@@ -297,14 +297,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1908",
     "description": "The orphan sent to Green Gables by mistake, from the White Way of Delight to the bend in the road.",
-    "passageCount": 1660,
+    "passageCount": 1662,
     "unitCount": 2150,
     "bookCount": 1,
     "books": [
       "Anne of Green Gables"
     ],
     "file": "books/anne-of-green-gables.json",
-    "bytes": 592705
+    "bytes": 592273
   },
   {
     "id": "around-the-world-in-eighty-days",
@@ -316,14 +316,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1873",
     "description": "Phileas Fogg's wager, from the Reform Club to the eightieth evening.",
-    "passageCount": 1134,
+    "passageCount": 1133,
     "unitCount": 1662,
     "bookCount": 1,
     "books": [
       "Around the World in Eighty Days"
     ],
     "file": "books/around-the-world-in-eighty-days.json",
-    "bytes": 379475
+    "bytes": 379447
   },
   {
     "id": "arrets-de-la-cour-de-cassation",
@@ -340,14 +340,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "DILA, base CASS, fichier Freemium_cass_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
       "url": "https://echanges.dila.gouv.fr/OPENDATA/CASS/Freemium_cass_global_20261108-140000.tar.gz"
     },
-    "passageCount": 102,
+    "passageCount": 78,
     "unitCount": 102,
     "bookCount": 1,
     "books": [
       "Arrêts de la Cour de cassation"
     ],
     "file": "books/arrets-de-la-cour-de-cassation.json",
-    "bytes": 36198
+    "bytes": 35974
   },
   {
     "id": "arsene-lupin-gentleman-cambrioleur",
@@ -360,7 +360,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1907",
     "description": "De son arrestation à bord de la Provence à sa rencontre avec Herlock Sholmès au château de Thibermesnil, les neuf premières aventures d'Arsène Lupin, le cambrioleur aux mille déguisements que traque l'inspecteur Ganimard.",
-    "passageCount": 1576,
+    "passageCount": 758,
     "unitCount": 1576,
     "bookCount": 9,
     "books": [
@@ -375,7 +375,7 @@ export const CATALOG: WorkMeta[] = [
       "Herlock Sholmès arrive trop tard"
     ],
     "file": "books/arsene-lupin-gentleman-cambrioleur.json",
-    "bytes": 366662
+    "bytes": 357793
   },
   {
     "id": "au-bonheur-des-dames",
@@ -388,14 +388,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1883",
     "description": "Arrivée de Valognes avec ses deux frères, Denise Baudu devient vendeuse au Bonheur des Dames, le grand magasin d'Octave Mouret qui ruine le petit commerce du quartier, et finit par accepter la main de son patron.",
-    "passageCount": 3920,
+    "passageCount": 2088,
     "unitCount": 3920,
     "bookCount": 1,
     "books": [
       "Au Bonheur des Dames"
     ],
     "file": "books/au-bonheur-des-dames.json",
-    "bytes": 1009446
+    "bytes": 989315
   },
   {
     "id": "aus-dem-leben-eines-taugenichts",
@@ -412,14 +412,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/eichendorff_taugenichts_1826"
     },
-    "passageCount": 717,
+    "passageCount": 437,
     "unitCount": 717,
     "bookCount": 1,
     "books": [
       "Aus dem Leben eines Taugenichts"
     ],
     "file": "books/aus-dem-leben-eines-taugenichts.json",
-    "bytes": 201936
+    "bytes": 198962
   },
   {
     "id": "dichtung-und-wahrheit",
@@ -436,14 +436,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/goethe_leben01_1811"
     },
-    "passageCount": 5289,
+    "passageCount": 3302,
     "unitCount": 5289,
     "bookCount": 1,
     "books": [
       "Aus meinem Leben. Dichtung und Wahrheit"
     ],
     "file": "books/dichtung-und-wahrheit.json",
-    "bytes": 1497846
+    "bytes": 1475748
   },
   {
     "id": "azul",
@@ -456,7 +456,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1888 / 1890",
     "description": "Desde El Rey Burgués hasta los Medallones de Leconte de Lisle a Díaz Mirón, los cuentos y versos con que Darío abrió el modernismo.",
-    "passageCount": 543,
+    "passageCount": 379,
     "unitCount": 613,
     "bookCount": 16,
     "books": [
@@ -478,7 +478,7 @@ export const CATALOG: WorkMeta[] = [
       "Medallones"
     ],
     "file": "books/azul.json",
-    "bytes": 154492
+    "bytes": 152725
   },
   {
     "id": "bahnwaerter-thiel",
@@ -491,14 +491,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1892",
     "description": "Der Bahnwärter Thiel, der in seinem Wärterhäuschen im märkischen Kiefernforst das Andenken seiner toten ersten Frau Minna pflegt, sieht zu, wie seine zweite Frau Lene seinen Sohn Tobias quält, bis der Junge vom Schnellzug erfasst wird und Thiel im Wahnsinn Lene und ihr Kind erschlägt.",
-    "passageCount": 294,
+    "passageCount": 154,
     "unitCount": 294,
     "bookCount": 1,
     "books": [
       "Bahnwärter Thiel"
     ],
     "file": "books/bahnwaerter-thiel.json",
-    "bytes": 72147
+    "bytes": 70639
   },
   {
     "id": "bambi",
@@ -510,14 +510,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1923",
     "description": "A roe deer's life in the forest, from the thicket where he is born to the old stag's last lesson.",
-    "passageCount": 772,
+    "passageCount": 775,
     "unitCount": 1137,
     "bookCount": 1,
     "books": [
       "Bambi"
     ],
     "file": "books/bambi.json",
-    "bytes": 240488
+    "bytes": 240438
   },
   {
     "id": "bel-ami",
@@ -530,14 +530,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1885",
     "description": "Ancien sous-officier sans le sou, Georges Duroy entre à la Vie française grâce à son camarade Forestier et, de maîtresse en mariage, se pousse dans le journalisme, la politique et la fortune jusqu'à épouser la fille de son patron.",
-    "passageCount": 2997,
+    "passageCount": 1441,
     "unitCount": 2997,
     "bookCount": 1,
     "books": [
       "Bel-Ami"
     ],
     "file": "books/bel-ami.json",
-    "bytes": 694734
+    "bytes": 677374
   },
   {
     "id": "berenice",
@@ -550,14 +550,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1671",
     "description": "Devenu empereur, Titus doit renvoyer de Rome la reine Bérénice, qu'il aime et dont il est aimé, tandis qu'Antiochus l'aime en silence ; tous trois se séparent sans que le sang coule, la tragédie avec l'épître à Colbert et la préface de Racine.",
-    "passageCount": 295,
+    "passageCount": 190,
     "unitCount": 295,
     "bookCount": 1,
     "books": [
       "Bérénice"
     ],
     "file": "books/berenice.json",
-    "bytes": 94733
+    "bytes": 93155
   },
   {
     "id": "bluebeard",
@@ -589,14 +589,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1880",
     "description": "Pendant l'hiver de 1870, une diligence quitte Rouen occupé ; à Tôtes, un officier prussien la retient jusqu'à ce que Boule de suif, une fille galante, cède à ses avances sous la pression des bourgeois qui l'en méprisent ensuite.",
-    "passageCount": 343,
+    "passageCount": 203,
     "unitCount": 343,
     "bookCount": 1,
     "books": [
       "Boule de suif"
     ],
     "file": "books/boule-de-suif.json",
-    "bytes": 92679
+    "bytes": 91165
   },
   {
     "id": "bouvard-et-pecuchet",
@@ -609,14 +609,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1881 / 1885",
     "description": "Deux copistes parisiens, Bouvard et Pécuchet, retirés à Chavignolles grâce à un héritage, essaient tour à tour l'agriculture, la chimie, l'histoire, la politique, l'amour et la religion, et échouent en tout.",
-    "passageCount": 2605,
+    "passageCount": 1428,
     "unitCount": 2605,
     "bookCount": 1,
     "books": [
       "Bouvard et Pécuchet"
     ],
     "file": "books/bouvard-et-pecuchet.json",
-    "bytes": 607133
+    "bytes": 593190
   },
   {
     "id": "brief-einer-unbekannten",
@@ -629,14 +629,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1922",
     "description": "An seinem einundvierzigsten Geburtstag liest der Wiener Romanschriftsteller R. den Brief einer Frau, die ihn seit ihrer Kindheit geliebt hat, ein Kind von ihm hatte und die er nie erkannte.",
-    "passageCount": 337,
+    "passageCount": 203,
     "unitCount": 337,
     "bookCount": 1,
     "books": [
       "Brief einer Unbekannten"
     ],
     "file": "books/brief-einer-unbekannten.json",
-    "bytes": 92388
+    "bytes": 90953
   },
   {
     "id": "britannicus",
@@ -649,14 +649,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1670",
     "description": "Néron fait enlever Junie, la fiancée de son frère Britannicus, s'affranchit de sa mère Agrippine et, poussé par Narcisse contre les conseils de Burrhus, empoisonne son rival, la tragédie avec l'épître au duc de Chevreuse et les deux préfaces de Racine.",
-    "passageCount": 382,
+    "passageCount": 252,
     "unitCount": 384,
     "bookCount": 1,
     "books": [
       "Britannicus"
     ],
     "file": "books/britannicus.json",
-    "bytes": 118304
+    "bytes": 116445
   },
   {
     "id": "buddenbrooks",
@@ -669,14 +669,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1901",
     "description": "Über vier Generationen erzählt der Roman vom Niedergang der norddeutschen Kaufmannsfamilie Buddenbrook, von Tonys gescheiterten Ehen, Christians Haltlosigkeit und Thomas’ erschöpfter Pflichterfüllung bis zum frühen Tod des musikalischen Hanno.",
-    "passageCount": 5660,
+    "passageCount": 3425,
     "unitCount": 5660,
     "bookCount": 1,
     "books": [
       "Buddenbrooks"
     ],
     "file": "books/buddenbrooks.json",
-    "bytes": 1613661
+    "bytes": 1586906
   },
   {
     "id": "bunte-steine",
@@ -693,7 +693,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/stifter_steine01_1853"
     },
-    "passageCount": 2274,
+    "passageCount": 1465,
     "unitCount": 2274,
     "bookCount": 8,
     "books": [
@@ -707,7 +707,7 @@ export const CATALOG: WorkMeta[] = [
       "Bergmilch"
     ],
     "file": "books/bunte-steine.json",
-    "bytes": 648665
+    "bytes": 639824
   },
   {
     "id": "buergerliches-gesetzbuch",
@@ -724,7 +724,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
       "url": "https://www.gesetze-im-internet.de/bgb/"
     },
-    "passageCount": 4544,
+    "passageCount": 3984,
     "unitCount": 4544,
     "bookCount": 5,
     "books": [
@@ -735,7 +735,7 @@ export const CATALOG: WorkMeta[] = [
       "Buch 5: Erbrecht"
     ],
     "file": "books/buergerliches-gesetzbuch.json",
-    "bytes": 1692132
+    "bytes": 1686093
   },
   {
     "id": "candide",
@@ -748,14 +748,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1759",
     "description": "Chassé du château de Thunder-ten-tronckh, Candide court le monde, de la guerre à l'Inquisition et de l'Eldorado à Constantinople, et voit l'optimisme de son maître Pangloss démenti à chaque pas.",
-    "passageCount": 610,
+    "passageCount": 448,
     "unitCount": 610,
     "bookCount": 1,
     "books": [
       "Candide, ou l'Optimisme"
     ],
     "file": "books/candide.json",
-    "bytes": 209051
+    "bytes": 206893
   },
   {
     "id": "carmen",
@@ -768,14 +768,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1847",
     "description": "En Andalousie, un archéologue rencontre le bandit don José, qui lui conte avant d'être garrotté comment il a déserté pour la bohémienne Carmen, est devenu contrebandier, puis l'a tuée parce qu'elle ne l'aimait plus.",
-    "passageCount": 502,
+    "passageCount": 288,
     "unitCount": 502,
     "bookCount": 1,
     "books": [
       "Carmen"
     ],
     "file": "books/carmen.json",
-    "bytes": 133348
+    "bytes": 131067
   },
   {
     "id": "cartas-de-relacion",
@@ -789,7 +789,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1519–1526",
     "description": "Desde la carta de la Villa Rica de la Veracruz en 1519 hasta la expedición a las Hibueras, la conquista de México contada a Carlos V en cinco cartas.",
     "caution": "ocr",
-    "passageCount": 2119,
+    "passageCount": 1954,
     "unitCount": 2295,
     "bookCount": 5,
     "books": [
@@ -800,7 +800,7 @@ export const CATALOG: WorkMeta[] = [
       "Quinta carta de relación"
     ],
     "file": "books/cartas-de-relacion.json",
-    "bytes": 942045
+    "bytes": 940273
   },
   {
     "id": "bolivar",
@@ -814,7 +814,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1812–1830",
     "description": "Desde el Manifiesto de Cartagena de 1812 hasta su última proclama de 1830, seis textos del Libertador, con la Carta de Jamaica y el Discurso de Angostura.",
     "caution": "unproofread",
-    "passageCount": 489,
+    "passageCount": 366,
     "unitCount": 606,
     "bookCount": 6,
     "books": [
@@ -826,7 +826,7 @@ export const CATALOG: WorkMeta[] = [
       "Última proclama"
     ],
     "file": "books/bolivar.json",
-    "bytes": 171956
+    "bytes": 170650
   },
   {
     "id": "cheri",
@@ -839,14 +839,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1920",
     "description": "Après six ans de liaison, Léa de Lonval, courtisane vieillissante, voit Chéri, le fils de son amie Charlotte Peloux, épouser la jeune Edmée, puis le renvoie à sa femme quand il revient à elle.",
-    "passageCount": 1080,
+    "passageCount": 523,
     "unitCount": 1080,
     "bookCount": 1,
     "books": [
       "Chéri"
     ],
     "file": "books/cheri.json",
-    "bytes": 255762
+    "bytes": 249517
   },
   {
     "id": "chroniques-froissart",
@@ -859,14 +859,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "c. 1370",
     "description": "Le premier livre, du règne d'Édouard II aux campagnes de Du Guesclin, avec Crécy, le siège de Calais, Poitiers et la Jacquerie, tel que Froissart l'a appris des chevaliers et des hérauts.",
-    "passageCount": 10389,
+    "passageCount": 6598,
     "unitCount": 10389,
     "bookCount": 1,
     "books": [
       "Livre premier"
     ],
     "file": "books/chroniques-froissart.json",
-    "bytes": 3006552
+    "bytes": 2958138
   },
   {
     "id": "cinderella",
@@ -885,7 +885,7 @@ export const CATALOG: WorkMeta[] = [
       "Cinderella"
     ],
     "file": "books/cinderella.json",
-    "bytes": 14193
+    "bytes": 14187
   },
   {
     "id": "cinna",
@@ -898,14 +898,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1643",
     "description": "Poussé par Émilie, qui veut venger son père, Cinna conspire avec Maxime contre l'empereur Auguste ; trahi et démasqué, il reçoit d'Auguste un pardon qui désarme les conjurés.",
-    "passageCount": 300,
+    "passageCount": 207,
     "unitCount": 300,
     "bookCount": 1,
     "books": [
       "Cinna ou la Clémence d'Auguste"
     ],
     "file": "books/cinna.json",
-    "bytes": 99289
+    "bytes": 98049
   },
   {
     "id": "cinq-semaines-en-ballon",
@@ -918,14 +918,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1863",
     "description": "Le docteur Samuel Fergusson, son ami Dick Kennedy et son domestique Joe traversent l'Afrique d'est en ouest à bord du Victoria, un ballon dont le docteur règle l'altitude sans perdre de gaz.",
-    "passageCount": 2209,
+    "passageCount": 1377,
     "unitCount": 2209,
     "bookCount": 1,
     "books": [
       "Cinq semaines en ballon"
     ],
     "file": "books/cinq-semaines-en-ballon.json",
-    "bytes": 540857
+    "bytes": 530690
   },
   {
     "id": "claude-constitution",
@@ -957,14 +957,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1900",
     "description": "À Montigny, Claudine, quinze ans, raconte une année de l'école communale, les amours de la directrice Mlle Sergent et de l'institutrice Aimée Lanthenay, le brevet et l'inauguration des écoles par le ministre.",
-    "passageCount": 1915,
+    "passageCount": 1018,
     "unitCount": 1915,
     "bookCount": 1,
     "books": [
       "Claudine à l'école"
     ],
     "file": "books/claudine-a-l-ecole.json",
-    "bytes": 493404
+    "bytes": 483681
   },
   {
     "id": "code-civil-des-francais",
@@ -977,7 +977,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1804",
     "description": "Du titre préliminaire sur les lois aux personnes, au mariage et au divorce, à la propriété, aux successions, aux contrats et aux hypothèques, le code civil de 1804 dans son édition originale et seule officielle.",
-    "passageCount": 2325,
+    "passageCount": 1834,
     "unitCount": 2325,
     "bookCount": 5,
     "books": [
@@ -988,7 +988,7 @@ export const CATALOG: WorkMeta[] = [
       "Loi sur la réunion des lois civiles en un seul corps"
     ],
     "file": "books/code-civil-des-francais.json",
-    "bytes": 717738
+    "bytes": 712550
   },
   {
     "id": "code-de-procedure-civile",
@@ -1005,7 +1005,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "DILA, base LEGI, fichier Freemium_legi_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
       "url": "https://echanges.dila.gouv.fr/OPENDATA/LEGI/Freemium_legi_global_20261108-140000.tar.gz"
     },
-    "passageCount": 2830,
+    "passageCount": 2254,
     "unitCount": 2830,
     "bookCount": 7,
     "books": [
@@ -1018,7 +1018,7 @@ export const CATALOG: WorkMeta[] = [
       "Annexes"
     ],
     "file": "books/code-de-procedure-civile.json",
-    "bytes": 950735
+    "bytes": 944654
   },
   {
     "id": "code-de-procedure-penale",
@@ -1035,7 +1035,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "DILA, base LEGI, fichier Freemium_legi_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
       "url": "https://echanges.dila.gouv.fr/OPENDATA/LEGI/Freemium_legi_global_20261108-140000.tar.gz"
     },
-    "passageCount": 5893,
+    "passageCount": 5115,
     "unitCount": 5893,
     "bookCount": 8,
     "books": [
@@ -1049,7 +1049,7 @@ export const CATALOG: WorkMeta[] = [
       "Livre VI : Dispositions relatives à l'outre-mer"
     ],
     "file": "books/code-de-procedure-penale.json",
-    "bytes": 2369136
+    "bytes": 2361087
   },
   {
     "id": "code-du-travail",
@@ -1066,7 +1066,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "DILA, base LEGI, fichier Freemium_legi_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
       "url": "https://echanges.dila.gouv.fr/OPENDATA/LEGI/Freemium_legi_global_20261108-140000.tar.gz"
     },
-    "passageCount": 7596,
+    "passageCount": 6605,
     "unitCount": 7596,
     "bookCount": 9,
     "books": [
@@ -1081,7 +1081,7 @@ export const CATALOG: WorkMeta[] = [
       "Huitième partie : Contrôle de l'application de la législation du travail"
     ],
     "file": "books/code-du-travail.json",
-    "bytes": 2981225
+    "bytes": 2970393
   },
   {
     "id": "code-penal",
@@ -1098,7 +1098,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "DILA, base LEGI, fichier Freemium_legi_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
       "url": "https://echanges.dila.gouv.fr/OPENDATA/LEGI/Freemium_legi_global_20261108-140000.tar.gz"
     },
-    "passageCount": 2365,
+    "passageCount": 2096,
     "unitCount": 2365,
     "bookCount": 2,
     "books": [
@@ -1106,7 +1106,7 @@ export const CATALOG: WorkMeta[] = [
       "Partie réglementaire - Décrets en Conseil d'Etat"
     ],
     "file": "books/code-penal.json",
-    "bytes": 964885
+    "bytes": 962164
   },
   {
     "id": "constituciones-espanolas",
@@ -1124,7 +1124,7 @@ export const CATALOG: WorkMeta[] = [
       "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229"
     },
     "caution": "unproofread",
-    "passageCount": 1160,
+    "passageCount": 1013,
     "unitCount": 1227,
     "bookCount": 8,
     "books": [
@@ -1138,7 +1138,7 @@ export const CATALOG: WorkMeta[] = [
       "Constitución de 1978"
     ],
     "file": "books/constituciones-espanolas.json",
-    "bytes": 403806
+    "bytes": 402311
   },
   {
     "id": "contes-cruels",
@@ -1151,7 +1151,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1883",
     "description": "Des demoiselles de Bienfilâtre à L'Annonciateur, les vingt-huit contes du recueil, de Véra, l'épouse morte que l'amour du comte d'Athol fait revivre, à L'Intersigne et à la Machine à gloire.",
-    "passageCount": 1919,
+    "passageCount": 1065,
     "unitCount": 1921,
     "bookCount": 28,
     "books": [
@@ -1185,7 +1185,7 @@ export const CATALOG: WorkMeta[] = [
       "L'Annonciateur"
     ],
     "file": "books/contes-cruels.json",
-    "bytes": 504591
+    "bytes": 494841
   },
   {
     "id": "contes-de-la-becasse",
@@ -1198,7 +1198,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1883",
     "description": "Des histoires que le vieux baron des Ravots fait conter à ses amis devant une tête de bécasse jusqu'à l'aventure de Walter Schnaffs, les dix-sept contes du recueil, avec La Peur, Aux Champs et La Rempailleuse.",
-    "passageCount": 907,
+    "passageCount": 476,
     "unitCount": 907,
     "bookCount": 17,
     "books": [
@@ -1221,7 +1221,7 @@ export const CATALOG: WorkMeta[] = [
       "L'Aventure de Walter Schnaffs"
     ],
     "file": "books/contes-de-la-becasse.json",
-    "bytes": 223363
+    "bytes": 218411
   },
   {
     "id": "crime-and-punishment",
@@ -1233,14 +1233,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1867",
     "description": "Six parts and the Epilogue — Raskolnikov's crime, his duel with Porfiry, and Siberia.",
-    "passageCount": 3427,
+    "passageCount": 2720,
     "unitCount": 4591,
     "bookCount": 1,
     "books": [
       "Crime and Punishment"
     ],
     "file": "books/crime-and-punishment.json",
-    "bytes": 1196479
+    "bytes": 1187036
   },
   {
     "id": "cuentos-de-amor-de-locura-y-de-muerte",
@@ -1253,7 +1253,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1917",
     "description": "Desde Una estación de amor hasta La meningitis y su sombra, los dieciocho cuentos de Quiroga, con La gallina degollada y El almohadón de pluma.",
-    "passageCount": 1047,
+    "passageCount": 652,
     "unitCount": 1344,
     "bookCount": 18,
     "books": [
@@ -1277,7 +1277,7 @@ export const CATALOG: WorkMeta[] = [
       "La meningitis y su sombra"
     ],
     "file": "books/cuentos-de-amor-de-locura-y-de-muerte.json",
-    "bytes": 311813
+    "bytes": 307289
   },
   {
     "id": "cuentos-de-la-selva",
@@ -1291,7 +1291,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1918",
     "description": "Desde la tortuga gigante que lleva a un cazador enfermo hasta la abeja haragana, los ocho cuentos de animales que Quiroga escribió para los niños.",
     "caution": "unproofread",
-    "passageCount": 363,
+    "passageCount": 243,
     "unitCount": 449,
     "bookCount": 8,
     "books": [
@@ -1305,7 +1305,7 @@ export const CATALOG: WorkMeta[] = [
       "La abeja haragana"
     ],
     "file": "books/cuentos-de-la-selva.json",
-    "bytes": 105222
+    "bytes": 103942
   },
   {
     "id": "cyrano-de-bergerac",
@@ -1318,14 +1318,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1898",
     "description": "Cadet de Gascogne, poète et bretteur au nez démesuré, Cyrano prête ses mots au beau Christian pour séduire Roxane, sa cousine, qu'il aime en secret, et ne se trahit qu'au soir de sa mort, quinze ans plus tard, la comédie héroïque en cinq actes en vers.",
-    "passageCount": 729,
+    "passageCount": 373,
     "unitCount": 729,
     "bookCount": 1,
     "books": [
       "Cyrano de Bergerac"
     ],
     "file": "books/cyrano-de-bergerac.json",
-    "bytes": 177493
+    "bytes": 173092
   },
   {
     "id": "daddy-long-legs",
@@ -1361,14 +1361,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/buechner_werke_1879"
     },
-    "passageCount": 517,
+    "passageCount": 300,
     "unitCount": 517,
     "bookCount": 1,
     "books": [
       "Dantons Tod"
     ],
     "file": "books/dantons-tod.json",
-    "bytes": 138835
+    "bytes": 135878
   },
   {
     "id": "das-erdbeben-in-chili",
@@ -1385,14 +1385,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:r0tx.0"
     },
-    "passageCount": 127,
+    "passageCount": 85,
     "unitCount": 127,
     "bookCount": 1,
     "books": [
       "Das Erdbeben in Chili"
     ],
     "file": "books/das-erdbeben-in-chili.json",
-    "bytes": 37100
+    "bytes": 36641
   },
   {
     "id": "das-fraeulein-von-scuderi",
@@ -1409,14 +1409,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:q5r4.0"
     },
-    "passageCount": 506,
+    "passageCount": 351,
     "unitCount": 506,
     "bookCount": 1,
     "books": [
       "Das Fräulein von Scuderi"
     ],
     "file": "books/das-fraeulein-von-scuderi.json",
-    "bytes": 160653
+    "bytes": 158946
   },
   {
     "id": "grundgesetz-und-verfassungen",
@@ -1433,7 +1433,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "gesetze-im-internet.de (Grundgesetz)",
       "url": "https://www.gesetze-im-internet.de/gg/"
     },
-    "passageCount": 863,
+    "passageCount": 750,
     "unitCount": 863,
     "bookCount": 3,
     "books": [
@@ -1442,7 +1442,7 @@ export const CATALOG: WorkMeta[] = [
       "Verfassung des Deutschen Reichs (1919)"
     ],
     "file": "books/grundgesetz-und-verfassungen.json",
-    "bytes": 313059
+    "bytes": 311886
   },
   {
     "id": "septembertestament",
@@ -1459,7 +1459,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/luther_septembertestament_1522"
     },
-    "passageCount": 3223,
+    "passageCount": 3075,
     "unitCount": 3223,
     "bookCount": 28,
     "books": [
@@ -1493,7 +1493,7 @@ export const CATALOG: WorkMeta[] = [
       "Die offinbarung Johannis"
     ],
     "file": "books/septembertestament.json",
-    "bytes": 1126909
+    "bytes": 1125174
   },
   {
     "id": "das-nibelungenlied",
@@ -1506,14 +1506,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "c. 1200 / 1892",
     "description": "Das mittelhochdeutsche Heldenepos, in Karl Simrocks Ausgabe: Sîvrit gewinnt in Worms Kriemhilt und hilft Gunther, Prünhilt zu bezwingen, wird nach dem Streit der Königinnen von Hagene erschlagen und von Kriemhilt Jahre später an Etzels Hof gerächt, wo die Burgunden alle untergehen.",
-    "passageCount": 2406,
+    "passageCount": 1426,
     "unitCount": 2406,
     "bookCount": 1,
     "books": [
       "Der Nibelunge liet"
     ],
     "file": "books/das-nibelungenlied.json",
-    "bytes": 535626
+    "bytes": 527287
   },
   {
     "id": "das-schloss",
@@ -1526,14 +1526,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1926",
     "description": "Der Landvermesser K. kommt in ein verschneites Dorf unter dem Schloss des Grafen Westwest, das ihn gerufen haben soll, und sucht vergeblich zu den Herren des Schlosses vorzudringen und im Dorf Fuß zu fassen, während er mit der Schankmagd Frieda zusammenlebt und die Geschichte der geächteten Familie des Boten Barnabas erfährt.",
-    "passageCount": 1717,
+    "passageCount": 1204,
     "unitCount": 1717,
     "bookCount": 1,
     "books": [
       "Das Schloß"
     ],
     "file": "books/das-schloss.json",
-    "bytes": 577038
+    "bytes": 570973
   },
   {
     "id": "das-urteil",
@@ -1546,14 +1546,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1913",
     "description": "Der junge Kaufmann Georg Bendemann hat seinem Jugendfreund in Petersburg endlich von seiner Verlobung geschrieben, gerät darüber mit seinem alten Vater in Streit und wird von ihm zum Tode des Ertrinkens verurteilt, worauf er sich von der Brücke in den Fluss fallen lässt.",
-    "passageCount": 91,
+    "passageCount": 59,
     "unitCount": 91,
     "bookCount": 1,
     "books": [
       "Das Urteil"
     ],
     "file": "books/das-urteil.json",
-    "bytes": 26748
+    "bytes": 26409
   },
   {
     "id": "de-l-esprit-des-lois",
@@ -1566,14 +1566,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1748",
     "description": "Montesquieu y rapporte les lois de chaque peuple à la nature et au principe de son gouvernement, au climat, au sol, au commerce, à la religion et aux mœurs, distingue les trois pouvoirs dont la séparation garantit la liberté et retrace l'histoire des lois féodales des Francs.",
-    "passageCount": 5134,
+    "passageCount": 3055,
     "unitCount": 5134,
     "bookCount": 1,
     "books": [
       "De l'esprit des lois"
     ],
     "file": "books/de-l-esprit-des-lois.json",
-    "bytes": 1405162
+    "bytes": 1379135
   },
   {
     "id": "de-la-democratie-en-amerique",
@@ -1586,14 +1586,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1835–1840",
     "description": "De la commune de la Nouvelle-Angleterre à la constitution fédérale, de la tyrannie de la majorité au sort des Indiens et des Noirs, Tocqueville étudie la démocratie américaine et ce que l'égalité fait aux idées, aux mœurs et au pouvoir.",
-    "passageCount": 6806,
+    "passageCount": 4064,
     "unitCount": 6806,
     "bookCount": 1,
     "books": [
       "De la démocratie en Amérique"
     ],
     "file": "books/de-la-democratie-en-amerique.json",
-    "bytes": 1813870
+    "bytes": 1782337
   },
   {
     "id": "de-la-terre-a-la-lune",
@@ -1606,7 +1606,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1865 / 1870",
     "description": "Du projet du Gun-Club de Baltimore jusqu'au retour des trois voyageurs dans le Pacifique, le boulet tiré de Floride vers la Lune avec Barbicane, Nicholl et Michel Ardan à son bord.",
-    "passageCount": 2919,
+    "passageCount": 1790,
     "unitCount": 2919,
     "bookCount": 2,
     "books": [
@@ -1614,7 +1614,7 @@ export const CATALOG: WorkMeta[] = [
       "Autour de la Lune"
     ],
     "file": "books/de-la-terre-a-la-lune.json",
-    "bytes": 748830
+    "bytes": 735333
   },
   {
     "id": "decisions-du-conseil-constitutionnel",
@@ -1631,14 +1631,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "DILA, base CONSTIT, fichier Freemium_constit_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
       "url": "https://echanges.dila.gouv.fr/OPENDATA/CONSTIT/Freemium_constit_global_20261108-140000.tar.gz"
     },
-    "passageCount": 1951,
+    "passageCount": 1574,
     "unitCount": 1951,
     "bookCount": 1,
     "books": [
       "Décisions du Conseil constitutionnel"
     ],
     "file": "books/decisions-du-conseil-constitutionnel.json",
-    "bytes": 748564
+    "bytes": 744329
   },
   {
     "id": "simplicissimus",
@@ -1655,14 +1655,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/grimmelshausen_simplicissimus_1669"
     },
-    "passageCount": 3211,
+    "passageCount": 2823,
     "unitCount": 3211,
     "bookCount": 1,
     "books": [
       "Der Abentheurliche Simplicissimus Teutsch"
     ],
     "file": "books/simplicissimus.json",
-    "bytes": 1238531
+    "bytes": 1233874
   },
   {
     "id": "der-amoklaeufer",
@@ -1675,14 +1675,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1922",
     "description": "Auf der Überfahrt von Kalkutta nach Europa erzählt ein Arzt dem Erzähler nachts an Deck, wie ihn eine verschleierte Engländerin, der er die verlangte Hilfe verweigerte, in einer tropischen Station zum Amokläufer machte.",
-    "passageCount": 420,
+    "passageCount": 293,
     "unitCount": 420,
     "bookCount": 1,
     "books": [
       "Der Amokläufer"
     ],
     "file": "books/der-amoklaeufer.json",
-    "bytes": 122739
+    "bytes": 121328
   },
   {
     "id": "der-arme-spielmann",
@@ -1699,14 +1699,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:nq0f.0"
     },
-    "passageCount": 361,
+    "passageCount": 224,
     "unitCount": 361,
     "bookCount": 1,
     "books": [
       "Der arme Spielmann"
     ],
     "file": "books/der-arme-spielmann.json",
-    "bytes": 100567
+    "bytes": 99064
   },
   {
     "id": "der-biberpelz",
@@ -1723,14 +1723,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/hauptmann_biberpelz_1893"
     },
-    "passageCount": 546,
+    "passageCount": 261,
     "unitCount": 546,
     "bookCount": 1,
     "books": [
       "Der Biberpelz"
     ],
     "file": "books/der-biberpelz.json",
-    "bytes": 124127
+    "bytes": 120822
   },
   {
     "id": "der-blonde-eckbert",
@@ -1743,14 +1743,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1797",
     "description": "Bertha erzählt ihrem Mann Eckbert und seinem Freund Walther, wie sie als Kind einer Alten im Wald entlief und den Vogel mitnahm, der Perlen und Edelsteine legte; als Walther den Namen nennt, den sie für ihren Hund vergessen hatte, beginnt das Grauen, das Eckbert in Mord und Wahnsinn treibt.",
-    "passageCount": 163,
+    "passageCount": 91,
     "unitCount": 163,
     "bookCount": 1,
     "books": [
       "Der blonde Eckbert"
     ],
     "file": "books/der-blonde-eckbert.json",
-    "bytes": 41889
+    "bytes": 41124
   },
   {
     "id": "der-geisterseher",
@@ -1767,14 +1767,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/schiller_geisterseher_1789"
     },
-    "passageCount": 993,
+    "passageCount": 606,
     "unitCount": 993,
     "bookCount": 1,
     "books": [
       "Der Geisterseher"
     ],
     "file": "books/der-geisterseher.json",
-    "bytes": 283662
+    "bytes": 279335
   },
   {
     "id": "der-gestiefelte-kater",
@@ -1791,14 +1791,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/tieck_phantasus02_1812"
     },
-    "passageCount": 442,
+    "passageCount": 256,
     "unitCount": 442,
     "bookCount": 1,
     "books": [
       "Der gestiefelte Kater"
     ],
     "file": "books/der-gestiefelte-kater.json",
-    "bytes": 117043
+    "bytes": 114863
   },
   {
     "id": "der-goldne-topf",
@@ -1811,14 +1811,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1814",
     "description": "Der ungeschickte Student Anselmus verliebt sich in Dresden in eine goldgrüne Schlange im Holunderbusch, die Tochter des Archivarius Lindhorst, der in Wahrheit ein verbannter Salamander aus Atlantis ist, und gewinnt sie beim Abschreiben geheimnisvoller Handschriften gegen die Ränke eines alten Äpfelweibs und die bürgerlichen Hoffnungen der Konrektorstochter Veronika.",
-    "passageCount": 654,
+    "passageCount": 449,
     "unitCount": 654,
     "bookCount": 1,
     "books": [
       "Der goldne Topf"
     ],
     "file": "books/der-goldne-topf.json",
-    "bytes": 200915
+    "bytes": 198656
   },
   {
     "id": "der-golem",
@@ -1831,14 +1831,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1915",
     "description": "Unter dem vertauschten Hut eines Fremden träumt der Erzähler das Leben des Gemmenschneiders Athanasius Pernath im Prager Ghetto, dem der Golem begegnet, der Hillels Tochter Mirjam liebt, in die Rache des Studenten Charousek an dem Trödler Wassertrum gerät und unschuldig des Mordes angeklagt wird.",
-    "passageCount": 2028,
+    "passageCount": 1090,
     "unitCount": 2028,
     "bookCount": 1,
     "books": [
       "Der Golem"
     ],
     "file": "books/der-golem.json",
-    "bytes": 492910
+    "bytes": 482161
   },
   {
     "id": "der-gruene-heinrich",
@@ -1855,7 +1855,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:qt4g.0"
     },
-    "passageCount": 5909,
+    "passageCount": 3770,
     "unitCount": 5909,
     "bookCount": 4,
     "books": [
@@ -1865,7 +1865,7 @@ export const CATALOG: WorkMeta[] = [
       "Vierter Band"
     ],
     "file": "books/der-gruene-heinrich.json",
-    "bytes": 1729979
+    "bytes": 1704915
   },
   {
     "id": "der-nachsommer",
@@ -1882,7 +1882,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/stifter_nachsommer01_1857"
     },
-    "passageCount": 5562,
+    "passageCount": 3647,
     "unitCount": 5562,
     "bookCount": 3,
     "books": [
@@ -1891,7 +1891,7 @@ export const CATALOG: WorkMeta[] = [
       "Dritter Band"
     ],
     "file": "books/der-nachsommer.json",
-    "bytes": 1652447
+    "bytes": 1630381
   },
   {
     "id": "der-prozess",
@@ -1904,14 +1904,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1925",
     "description": "Der Bankprokurist Josef K. wird am Morgen seines dreißigsten Geburtstags verhaftet, ohne zu erfahren, wessen man ihn anklagt, sucht ein Jahr lang vergeblich Hilfe gegen ein Gericht in Dachkammern und Kanzleien, beim Advokaten Huld, bei Leni, beim Maler Titorelli und beim Geistlichen im Dom, der ihm die Legende vom Türhüter erzählt, bis ihn am Vorabend seines nächsten Geburtstags zwei Herren in einen Steinbruch führen und erstechen.",
-    "passageCount": 1558,
+    "passageCount": 1033,
     "unitCount": 1558,
     "bookCount": 1,
     "books": [
       "Der Prozess"
     ],
     "file": "books/der-prozess.json",
-    "bytes": 481860
+    "bytes": 476053
   },
   {
     "id": "der-sandmann",
@@ -1928,14 +1928,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/hoffmann_nachtstuecke01_1817"
     },
-    "passageCount": 304,
+    "passageCount": 195,
     "unitCount": 304,
     "bookCount": 1,
     "books": [
       "Der Sandmann"
     ],
     "file": "books/der-sandmann.json",
-    "bytes": 85179
+    "bytes": 83988
   },
   {
     "id": "der-schimmelreiter",
@@ -1952,14 +1952,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/storm_schimmelreiter_1888"
     },
-    "passageCount": 921,
+    "passageCount": 532,
     "unitCount": 921,
     "bookCount": 1,
     "books": [
       "Der Schimmelreiter"
     ],
     "file": "books/der-schimmelreiter.json",
-    "bytes": 252492
+    "bytes": 248254
   },
   {
     "id": "der-stechlin",
@@ -1976,14 +1976,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/fontane_stechlin_1899"
     },
-    "passageCount": 2805,
+    "passageCount": 1791,
     "unitCount": 2805,
     "bookCount": 1,
     "books": [
       "Der Stechlin"
     ],
     "file": "books/der-stechlin.json",
-    "bytes": 853522
+    "bytes": 840976
   },
   {
     "id": "der-struwwelpeter",
@@ -1996,14 +1996,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1845",
     "description": "Vom Struwwelpeter mit den langen Nägeln über den bösen Friederich, Paulinchen und das Feuerzeug, den Daumenlutscher und den Suppen-Kaspar bis zum Zappel-Philipp, Hanns Guck-in-die-Luft und dem fliegenden Robert: die gereimten Geschichten von Kindern, die nicht hören wollen.",
-    "passageCount": 93,
+    "passageCount": 52,
     "unitCount": 93,
     "bookCount": 1,
     "books": [
       "Der Struwwelpeter"
     ],
     "file": "books/der-struwwelpeter.json",
-    "bytes": 11650
+    "bytes": 11257
   },
   {
     "id": "der-tod-in-venedig",
@@ -2016,14 +2016,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1912",
     "description": "Der alternde Schriftsteller Gustav von Aschenbach reist nach Venedig, verfällt dort der Schönheit des polnischen Knaben Tadzio, bleibt trotz der heimlich grassierenden Cholera in der Stadt und stirbt am Strand des Lido.",
-    "passageCount": 636,
+    "passageCount": 388,
     "unitCount": 636,
     "bookCount": 1,
     "books": [
       "Der Tod in Venedig"
     ],
     "file": "books/der-tod-in-venedig.json",
-    "bytes": 179743
+    "bytes": 177071
   },
   {
     "id": "der-untertan",
@@ -2036,14 +2036,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1918",
     "description": "Diederich Heßling, Sohn eines Papierfabrikanten in der Kleinstadt Netzig, buckelt nach oben und tritt nach unten, kommt als Korpsstudent, Fabrikherr und lauter Kaisertreuer durch Intrigen und eine reiche Heirat in der Stadt zur Macht und weiht im Gewitter das Denkmal Kaiser Wilhelms des Großen ein.",
-    "passageCount": 3456,
+    "passageCount": 1927,
     "unitCount": 3456,
     "bookCount": 1,
     "books": [
       "Der Untertan"
     ],
     "file": "books/der-untertan.json",
-    "bytes": 911597
+    "bytes": 895022
   },
   {
     "id": "der-zauberberg",
@@ -2056,7 +2056,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1924",
     "description": "Der junge Hamburger Hans Castorp besucht seinen Vetter Joachim in einem Lungensanatorium bei Davos, bleibt sieben Jahre, verliebt sich in Clawdia Chauchat, lauscht den Streitgesprächen Settembrinis und Naphtas und kehrt erst mit dem Ausbruch des Weltkriegs ins Flachland zurück.",
-    "passageCount": 6949,
+    "passageCount": 4609,
     "unitCount": 6949,
     "bookCount": 2,
     "books": [
@@ -2064,7 +2064,7 @@ export const CATALOG: WorkMeta[] = [
       "Zweiter Band"
     ],
     "file": "books/der-zauberberg.json",
-    "bytes": 2164540
+    "bytes": 2136510
   },
   {
     "id": "der-zerbrochne-krug",
@@ -2081,14 +2081,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/kleist_krug_1811"
     },
-    "passageCount": 429,
+    "passageCount": 232,
     "unitCount": 429,
     "bookCount": 1,
     "books": [
       "Der zerbrochne Krug"
     ],
     "file": "books/der-zerbrochne-krug.json",
-    "bytes": 106893
+    "bytes": 104681
   },
   {
     "id": "deutschland-ein-wintermaerchen",
@@ -2101,14 +2101,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1844",
     "description": "Im November 1843 reist der Dichter aus dem Pariser Exil über Aachen, Köln und den Teutoburger Wald nach Hamburg, spottet über Preußen, Zensur und Kirche, träumt im Kyffhäuser vom Kaiser Rotbart und schaut am Ende im Nachtstuhl der Göttin Hammonia die Zukunft Deutschlands.",
-    "passageCount": 323,
+    "passageCount": 248,
     "unitCount": 323,
     "bookCount": 1,
     "books": [
       "Deutschland. Ein Wintermärchen"
     ],
     "file": "books/deutschland-ein-wintermaerchen.json",
-    "bytes": 82250
+    "bytes": 81616
   },
   {
     "id": "diario-de-a-bordo",
@@ -2122,14 +2122,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1492–1493",
     "description": "Desde el prólogo a los Reyes Católicos hasta la vuelta a Saltés el 15 de marzo de 1493, el diario del primer viaje de Colón en el extracto de Las Casas.",
     "caution": "unproofread",
-    "passageCount": 863,
+    "passageCount": 683,
     "unitCount": 954,
     "bookCount": 1,
     "books": [
       "Diario de a bordo"
     ],
     "file": "books/diario-de-a-bordo.json",
-    "bytes": 304333
+    "bytes": 302050
   },
   {
     "id": "die-aufzeichnungen-des-malte-laurids-brigge",
@@ -2146,7 +2146,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:tbvd.0"
     },
-    "passageCount": 1493,
+    "passageCount": 890,
     "unitCount": 1493,
     "bookCount": 2,
     "books": [
@@ -2154,7 +2154,7 @@ export const CATALOG: WorkMeta[] = [
       "Zweites Bändchen"
     ],
     "file": "books/die-aufzeichnungen-des-malte-laurids-brigge.json",
-    "bytes": 384914
+    "bytes": 378444
   },
   {
     "id": "die-biene-maja-und-ihre-abenteuer",
@@ -2167,14 +2167,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1912",
     "description": "Die junge Biene Maja verlässt neugierig ihren Stock, lernt bei Grashüpfer, Fliege, Spinne, Mistkäfer und Elfen die Welt kennen, gerät in die Räuberburg der Hornissen und rettet ihr Volk, indem sie heimkehrt und die Königin vor dem Überfall warnt.",
-    "passageCount": 914,
+    "passageCount": 530,
     "unitCount": 914,
     "bookCount": 1,
     "books": [
       "Die Biene Maja und ihre Abenteuer"
     ],
     "file": "books/die-biene-maja-und-ihre-abenteuer.json",
-    "bytes": 241320
+    "bytes": 236998
   },
   {
     "id": "die-chronik-der-sperlingsgasse",
@@ -2187,14 +2187,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1856",
     "description": "Der alte Johannes Wachholder schreibt von November bis Mai in seiner Stube in der Sperlingsgasse einer großen Stadt die Erinnerungen an seine Jugendliebe Marie, an ihre Tochter Elise, die er großgezogen hat, und an die Nachbarn und Freunde der kleinen Gasse auf.",
-    "passageCount": 1248,
+    "passageCount": 732,
     "unitCount": 1248,
     "bookCount": 1,
     "books": [
       "Die Chronik der Sperlingsgasse"
     ],
     "file": "books/die-chronik-der-sperlingsgasse.json",
-    "bytes": 337163
+    "bytes": 330514
   },
   {
     "id": "die-elixiere-des-teufels",
@@ -2211,7 +2211,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/hoffmann_elixiere01_1815"
     },
-    "passageCount": 2363,
+    "passageCount": 1576,
     "unitCount": 2363,
     "bookCount": 2,
     "books": [
@@ -2219,7 +2219,7 @@ export const CATALOG: WorkMeta[] = [
       "Zweiter Band"
     ],
     "file": "books/die-elixiere-des-teufels.json",
-    "bytes": 730319
+    "bytes": 721416
   },
   {
     "id": "die-entstehung-der-kontinente-und-ozeane",
@@ -2232,14 +2232,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1915",
     "description": "Wegener begründet aus Geodäsie, Geophysik, Geologie, Paläontologie und Paläoklima, dass die Kontinente als leichtere Schollen im schwereren Sima schwimmen und sich seit dem Zerfall einer einstigen Landmasse verschoben haben, und fragt nach den verschiebenden Kräften.",
-    "passageCount": 1657,
+    "passageCount": 1032,
     "unitCount": 1657,
     "bookCount": 1,
     "books": [
       "Die Entstehung der Kontinente und Ozeane"
     ],
     "file": "books/die-entstehung-der-kontinente-und-ozeane.json",
-    "bytes": 471238
+    "bytes": 464311
   },
   {
     "id": "die-harzreise",
@@ -2252,14 +2252,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1826",
     "description": "Im Herbst 1824 wandert der Göttinger Student aus der Stadt der Würste und der Universität über Osterode, Clausthal und Goslar auf den Brocken und hinab ins Ilsetal und spottet unterwegs in Prosa und Versen über Philister, Professoren und Studenten.",
-    "passageCount": 503,
+    "passageCount": 323,
     "unitCount": 503,
     "bookCount": 1,
     "books": [
       "Die Harzreise"
     ],
     "file": "books/die-harzreise.json",
-    "bytes": 144838
+    "bytes": 142981
   },
   {
     "id": "die-judenbuche",
@@ -2272,14 +2272,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1842",
     "description": "Im westfälischen Dorf B. wächst Friedrich Mergel unter Holzfrevlern auf, gerät unter den Einfluss seines Onkels Simon und flieht, als der Jude Aaron erschlagen im Wald gefunden wird; achtundzwanzig Jahre später kehrt er unter falschem Namen zurück und hängt sich an der Buche auf, in die die Juden ihren Fluch geschnitten haben.",
-    "passageCount": 417,
+    "passageCount": 234,
     "unitCount": 417,
     "bookCount": 1,
     "books": [
       "Die Judenbuche"
     ],
     "file": "books/die-judenbuche.json",
-    "bytes": 110197
+    "bytes": 108232
   },
   {
     "id": "die-leiden-des-jungen-werthers",
@@ -2296,14 +2296,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/goethe_werther01_1774"
     },
-    "passageCount": 862,
+    "passageCount": 519,
     "unitCount": 862,
     "bookCount": 1,
     "books": [
       "Die Leiden des jungen Werthers"
     ],
     "file": "books/die-leiden-des-jungen-werthers.json",
-    "bytes": 227076
+    "bytes": 223089
   },
   {
     "id": "die-leute-von-seldwyla",
@@ -2320,7 +2320,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:qsth.0"
     },
-    "passageCount": 4226,
+    "passageCount": 2662,
     "unitCount": 4226,
     "bookCount": 2,
     "books": [
@@ -2328,7 +2328,7 @@ export const CATALOG: WorkMeta[] = [
       "Zweiter Band"
     ],
     "file": "books/die-leute-von-seldwyla.json",
-    "bytes": 1250343
+    "bytes": 1232893
   },
   {
     "id": "die-marquise-von-o",
@@ -2345,14 +2345,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:r0zb.0"
     },
-    "passageCount": 354,
+    "passageCount": 209,
     "unitCount": 354,
     "bookCount": 1,
     "books": [
       "Die Marquise von O...."
     ],
     "file": "books/die-marquise-von-o.json",
-    "bytes": 98870
+    "bytes": 97332
   },
   {
     "id": "die-raeuber",
@@ -2369,14 +2369,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/schiller_raeuber_1781"
     },
-    "passageCount": 876,
+    "passageCount": 564,
     "unitCount": 876,
     "bookCount": 1,
     "books": [
       "Die Räuber"
     ],
     "file": "books/die-raeuber.json",
-    "bytes": 259392
+    "bytes": 255298
   },
   {
     "id": "die-schwarze-spinne",
@@ -2393,14 +2393,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/gotthelf_sagen_1842"
     },
-    "passageCount": 560,
+    "passageCount": 449,
     "unitCount": 560,
     "bookCount": 1,
     "books": [
       "Die schwarze Spinne"
     ],
     "file": "books/die-schwarze-spinne.json",
-    "bytes": 193529
+    "bytes": 192101
   },
   {
     "id": "die-verwandlung",
@@ -2413,14 +2413,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1915",
     "description": "Der Handlungsreisende Gregor Samsa erwacht eines Morgens als ungeheueres Ungeziefer, wird von Eltern und Schwester, die er bisher ernährt hat, in seinem Zimmer eingeschlossen und nach und nach vergessen, bis er stirbt und die Familie aufatmend ins Freie fährt.",
-    "passageCount": 431,
+    "passageCount": 275,
     "unitCount": 431,
     "bookCount": 1,
     "books": [
       "Die Verwandlung"
     ],
     "file": "books/die-verwandlung.json",
-    "bytes": 128389
+    "bytes": 126705
   },
   {
     "id": "die-verwirrungen-des-zoeglings-toerless",
@@ -2433,14 +2433,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1906",
     "description": "Im Konvikt einer kleinen Stadt im Osten der Monarchie sieht der junge Törleß zu, wie seine Mitschüler Beineberg und Reiting den Kameraden Basini, den sie beim Stehlen ertappt haben, erpressen und quälen, und sucht dabei in der Mathematik und in sich selbst nach dem, was sich nicht in Worte fassen lässt.",
-    "passageCount": 1368,
+    "passageCount": 772,
     "unitCount": 1368,
     "bookCount": 1,
     "books": [
       "Die Verwirrungen des Zöglings Törleß"
     ],
     "file": "books/die-verwirrungen-des-zoeglings-toerless.json",
-    "bytes": 349915
+    "bytes": 343424
   },
   {
     "id": "die-waffen-nieder",
@@ -2453,14 +2453,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1889",
     "description": "Aus ihren roten Heften erzählt die Generalstochter Martha, wie sie ihren ersten Mann im Krieg von 1859 verliert, mit ihrem zweiten, Friedrich Tilling, die Kriege von 1864, 1866 und 1870 durchlebt und zur Gegnerin des Krieges wird, bis Friedrich im belagerten Paris als vermeintlicher Spion erschossen wird.",
-    "passageCount": 3278,
+    "passageCount": 1973,
     "unitCount": 3278,
     "bookCount": 1,
     "books": [
       "Die Waffen nieder!"
     ],
     "file": "books/die-waffen-nieder.json",
-    "bytes": 930215
+    "bytes": 915872
   },
   {
     "id": "die-wahlverwandtschaften",
@@ -2477,14 +2477,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/goethe_wahlverw01_1809"
     },
-    "passageCount": 2048,
+    "passageCount": 1189,
     "unitCount": 2048,
     "bookCount": 1,
     "books": [
       "Die Wahlverwandtschaften"
     ],
     "file": "books/die-wahlverwandtschaften.json",
-    "bytes": 546417
+    "bytes": 536643
   },
   {
     "id": "die-weber",
@@ -2501,14 +2501,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/hauptmann_weber_1892"
     },
-    "passageCount": 670,
+    "passageCount": 366,
     "unitCount": 670,
     "bookCount": 1,
     "books": [
       "Die Weber"
     ],
     "file": "books/die-weber.json",
-    "bytes": 172861
+    "bytes": 168852
   },
   {
     "id": "discours-de-la-methode",
@@ -2521,14 +2521,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1637",
     "description": "Descartes raconte comment, déçu par ce qu'il avait appris au collège, il s'est fait une méthode pour bien conduire sa raison, en a tiré une morale par provision et, doutant de tout, a trouvé dans sa propre pensée le premier principe de sa philosophie.",
-    "passageCount": 350,
+    "passageCount": 281,
     "unitCount": 350,
     "bookCount": 1,
     "books": [
       "Discours de la méthode"
     ],
     "file": "books/discours-de-la-methode.json",
-    "bytes": 134010
+    "bytes": 133269
   },
   {
     "id": "don-karlos",
@@ -2545,14 +2545,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/schiller_domkarlos_1787"
     },
-    "passageCount": 1144,
+    "passageCount": 646,
     "unitCount": 1144,
     "bookCount": 1,
     "books": [
       "Dom Karlos, Infant von Spanien"
     ],
     "file": "books/don-karlos.json",
-    "bytes": 314257
+    "bytes": 307417
   },
   {
     "id": "don-quijote",
@@ -2565,14 +2565,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1605 / 1615",
     "description": "Desde el hidalgo que perdió el juicio leyendo libros de caballerías hasta su muerte, ya Alonso Quijano el Bueno, las dos partes de la historia.",
-    "passageCount": 5640,
+    "passageCount": 4608,
     "unitCount": 6681,
     "bookCount": 1,
     "books": [
       "Don Quijote de la Mancha"
     ],
     "file": "books/don-quijote.json",
-    "bytes": 2190629
+    "bytes": 2178169
   },
   {
     "id": "don-quixote",
@@ -2584,14 +2584,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1605 / 1615",
     "description": "Both parts, from the gentleman of La Mancha who lost his wits over books of chivalry to his deathbed.",
-    "passageCount": 6204,
+    "passageCount": 5162,
     "unitCount": 6839,
     "bookCount": 1,
     "books": [
       "Don Quixote"
     ],
     "file": "books/don-quixote.json",
-    "bytes": 2240652
+    "bytes": 2227778
   },
   {
     "id": "dona-perfecta",
@@ -2604,14 +2604,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1876",
     "description": "Desde la llegada de Pepe Rey a Villahorrenda hasta las cartas que cuentan su muerte, la guerra que le hacen su tía y Orbajosa por casarse con Rosarito.",
-    "passageCount": 1198,
+    "passageCount": 819,
     "unitCount": 1609,
     "bookCount": 1,
     "books": [
       "Doña Perfecta"
     ],
     "file": "books/dona-perfecta.json",
-    "bytes": 404737
+    "bytes": 400411
   },
   {
     "id": "dracula",
@@ -2623,14 +2623,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1897",
     "description": "Journals, letters and telegrams, from Jonathan Harker's train to Bistritz to the race against sunset.",
-    "passageCount": 2507,
+    "passageCount": 1988,
     "unitCount": 3311,
     "bookCount": 1,
     "books": [
       "Dracula"
     ],
     "file": "books/dracula.json",
-    "bytes": 869530
+    "bytes": 863340
   },
   {
     "id": "orientzyklus",
@@ -2643,7 +2643,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1892",
     "description": "Die ersten zwei Bände von Karl Mays Orientzyklus, „Durch Wüste und Harem“ und „Durchs wilde Kurdistan“: der Ich-Erzähler Kara Ben Nemsi reitet mit seinem Diener Hadschi Halef Omar durch die Sahara, Ägypten und Arabien zu den Haddedihn am Tigris und zieht mit ihnen und den Dschesidi in die Berge Kurdistans.",
-    "passageCount": 8669,
+    "passageCount": 5158,
     "unitCount": 8669,
     "bookCount": 2,
     "books": [
@@ -2651,7 +2651,7 @@ export const CATALOG: WorkMeta[] = [
       "Durchs wilde Kurdistan"
     ],
     "file": "books/orientzyklus.json",
-    "bytes": 1991652
+    "bytes": 1951569
   },
   {
     "id": "effi-briest",
@@ -2668,14 +2668,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/fontane_briest_1896"
     },
-    "passageCount": 2162,
+    "passageCount": 1344,
     "unitCount": 2162,
     "bookCount": 1,
     "books": [
       "Effi Briest"
     ],
     "file": "books/effi-briest.json",
-    "bytes": 636385
+    "bytes": 626526
   },
   {
     "id": "egmont",
@@ -2692,14 +2692,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:11g9w.0"
     },
-    "passageCount": 610,
+    "passageCount": 354,
     "unitCount": 610,
     "bookCount": 1,
     "books": [
       "Egmont"
     ],
     "file": "books/egmont.json",
-    "bytes": 163920
+    "bytes": 160426
   },
   {
     "id": "ein-hungerkuenstler",
@@ -2712,7 +2712,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1924",
     "description": "Kafkas letztes Buch, vier Geschichten von Künstlern und ihrem Publikum: der Trapezkünstler, der sein Trapez nicht mehr verlassen will, die kleine Frau, die sich über den Erzähler ärgert, der Hungerkünstler, an dessen Käfig niemand mehr stehen bleibt, und die Sängerin Josefine im Volk der Mäuse.",
-    "passageCount": 294,
+    "passageCount": 191,
     "unitCount": 294,
     "bookCount": 4,
     "books": [
@@ -2722,7 +2722,7 @@ export const CATALOG: WorkMeta[] = [
       "Josefine, die Sängerin oder das Volk der Mäuse"
     ],
     "file": "books/ein-hungerkuenstler.json",
-    "bytes": 90089
+    "bytes": 88995
   },
   {
     "id": "ulenspiegel",
@@ -2735,14 +2735,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1515",
     "description": "Die Streiche des Bauernsohns Till Eulenspiegel aus Kneitlingen, der die Worte der Leute beim Wort nimmt und als Bäckerknecht, Schmied, Schuster, Arzt und Narr Bürger, Bauern, Fürsten und Pfaffen narrt, bis er in Mölln stirbt und stehend begraben wird, im Straßburger Druck von 1515.",
-    "passageCount": 1022,
+    "passageCount": 842,
     "unitCount": 1022,
     "bookCount": 1,
     "books": [
       "Ein kurtzweilig lesen von Dyl Vlenspiegel"
     ],
     "file": "books/ulenspiegel.json",
-    "bytes": 288982
+    "bytes": 286868
   },
   {
     "id": "el-burlador-de-sevilla",
@@ -2755,14 +2755,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1630",
     "description": "Desde la burla de don Juan a la duquesa Isabela en Nápoles hasta la cena con la estatua del comendador, la comedia entera en sus tres jornadas.",
-    "passageCount": 401,
+    "passageCount": 214,
     "unitCount": 476,
     "bookCount": 1,
     "books": [
       "El burlador de Sevilla y convidado de piedra"
     ],
     "file": "books/el-burlador-de-sevilla.json",
-    "bytes": 99291
+    "bytes": 96514
   },
   {
     "id": "el-coloquio-de-los-perros",
@@ -2775,14 +2775,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1613",
     "description": "Desde la noche en que Cipión y Berganza se descubren capaces de hablar hasta el alba que interrumpe su coloquio, la última de las novelas ejemplares.",
-    "passageCount": 319,
+    "passageCount": 280,
     "unitCount": 364,
     "bookCount": 1,
     "books": [
       "El coloquio de los perros"
     ],
     "file": "books/el-coloquio-de-los-perros.json",
-    "bytes": 133185
+    "bytes": 132721
   },
   {
     "id": "el-conde-lucanor",
@@ -2795,7 +2795,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "c. 1335",
     "description": "Desde el exemplo del rey que probó a su privado hasta el tratado de la quinta parte, los cuentos y proverbios con que Patronio aconseja al conde Lucanor.",
-    "passageCount": 1278,
+    "passageCount": 996,
     "unitCount": 1451,
     "bookCount": 5,
     "books": [
@@ -2806,7 +2806,7 @@ export const CATALOG: WorkMeta[] = [
       "Quinta parte"
     ],
     "file": "books/el-conde-lucanor.json",
-    "bytes": 426459
+    "bytes": 423202
   },
   {
     "id": "el-juguete-rabioso",
@@ -2820,14 +2820,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1926",
     "description": "Desde el club de ladrones de la adolescencia de Silvio Astier hasta su traición al Rengo, la novela de un muchacho de Buenos Aires que quiere ser alguien.",
     "caution": "unproofread",
-    "passageCount": 827,
+    "passageCount": 547,
     "unitCount": 1127,
     "bookCount": 1,
     "books": [
       "El juguete rabioso"
     ],
     "file": "books/el-juguete-rabioso.json",
-    "bytes": 250960
+    "bytes": 247957
   },
   {
     "id": "el-si-de-las-ninas",
@@ -2840,14 +2840,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1806",
     "description": "Desde la impaciencia de don Diego en la posada de Alcalá hasta su bendición a doña Francisca y don Carlos, la comedia entera en sus tres actos.",
-    "passageCount": 346,
+    "passageCount": 219,
     "unitCount": 430,
     "bookCount": 1,
     "books": [
       "El sí de las niñas"
     ],
     "file": "books/el-si-de-las-ninas.json",
-    "bytes": 106820
+    "bytes": 104911
   },
   {
     "id": "el-sombrero-de-tres-picos",
@@ -2861,14 +2861,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1874",
     "description": "Desde el cabrero que contaba la historia en una cortijada hasta los esposos que vuelven a su molino, el Corregidor enamorado de la molinera señá Frasquita y la venganza del tío Lucas.",
     "caution": "ocr",
-    "passageCount": 481,
+    "passageCount": 335,
     "unitCount": 666,
     "bookCount": 1,
     "books": [
       "El sombrero de tres picos"
     ],
     "file": "books/el-sombrero-de-tres-picos.json",
-    "bytes": 161995
+    "bytes": 160305
   },
   {
     "id": "emilia-galotti",
@@ -2885,14 +2885,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/lessing_emilia_1772"
     },
-    "passageCount": 552,
+    "passageCount": 277,
     "unitCount": 552,
     "bookCount": 1,
     "books": [
       "Emilia Galotti"
     ],
     "file": "books/emilia-galotti.json",
-    "bytes": 136162
+    "bytes": 132135
   },
   {
     "id": "entscheidungen-des-bundesverfassungsgerichts",
@@ -2905,7 +2905,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1957–2021",
     "description": "Neun Entscheidungen, die das Verfassungsrecht der Bundesrepublik geprägt haben, von der allgemeinen Handlungsfreiheit im Elfes-Urteil über die Ausstrahlungswirkung der Grundrechte, die informationelle Selbstbestimmung, „Soldaten sind Mörder“, die Mauerschützen, den Abschuss entführter Flugzeuge, den Vertrag von Lissabon und das NPD-Verbotsverfahren bis zum Klimaschutz.",
-    "passageCount": 6737,
+    "passageCount": 4400,
     "unitCount": 6737,
     "bookCount": 9,
     "books": [
@@ -2920,7 +2920,7 @@ export const CATALOG: WorkMeta[] = [
       "Klimaschutz (2021)"
     ],
     "file": "books/entscheidungen-des-bundesverfassungsgerichts.json",
-    "bytes": 2024928
+    "bytes": 1997133
   },
   {
     "id": "episodios-nacionales-primera-serie",
@@ -2933,7 +2933,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1873–1875",
     "description": "Desde la niñez de Gabriel Araceli en Cádiz y Trafalgar hasta la batalla de los Arapiles, los diez primeros Episodios Nacionales, la guerra de 1805 a 1812.",
-    "passageCount": 11814,
+    "passageCount": 8852,
     "unitCount": 16270,
     "bookCount": 10,
     "books": [
@@ -2949,7 +2949,7 @@ export const CATALOG: WorkMeta[] = [
       "La batalla de los Arapiles"
     ],
     "file": "books/episodios-nacionales-primera-serie.json",
-    "bytes": 4225254
+    "bytes": 4188379
   },
   {
     "id": "essais-montaigne",
@@ -2962,8 +2962,8 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1580–1588",
     "description": "Les trois livres où Montaigne s'essaie sur l'amitié, les cannibales, l'éducation des enfants, la mort, l'expérience et sur lui-même, dans le texte de 1595.",
-    "passageCount": 9154,
-    "unitCount": 9154,
+    "passageCount": 6019,
+    "unitCount": 9156,
     "bookCount": 3,
     "books": [
       "Livre premier",
@@ -2971,7 +2971,7 @@ export const CATALOG: WorkMeta[] = [
       "Livre troisième"
     ],
     "file": "books/essais-montaigne.json",
-    "bytes": 2613494
+    "bytes": 2576503
   },
   {
     "id": "eugenie-grandet",
@@ -2984,14 +2984,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1833",
     "description": "À Saumur, la fille de l'avare Grandet, l'ancien tonnelier devenu millionnaire, donne son cœur et son or à son cousin Charles, qui part chercher fortune aux Indes.",
-    "passageCount": 1592,
+    "passageCount": 869,
     "unitCount": 1592,
     "bookCount": 1,
     "books": [
       "Eugénie Grandet"
     ],
     "file": "books/eugenie-grandet.json",
-    "bytes": 409633
+    "bytes": 401887
   },
   {
     "id": "fables-la-fontaine",
@@ -3004,7 +3004,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1668–1694",
     "description": "De La Cigale et la Fourmi au Juge arbitre, l'Hospitalier et le Solitaire, les douze livres de fables en vers où La Fontaine fait parler les bêtes, après Ésope et Pilpay, pour instruire les hommes.",
-    "passageCount": 1811,
+    "passageCount": 1132,
     "unitCount": 1811,
     "bookCount": 12,
     "books": [
@@ -3022,7 +3022,7 @@ export const CATALOG: WorkMeta[] = [
       "Livre douzième"
     ],
     "file": "books/fables-la-fontaine.json",
-    "bytes": 498212
+    "bytes": 490717
   },
   {
     "id": "fabulas-samaniego",
@@ -3035,7 +3035,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1781–1784",
     "description": "Desde la dedicatoria a los alumnos del Seminario Vascongado hasta la fábula del Elefante y los demás animales, las 157 fábulas de sus nueve libros.",
-    "passageCount": 727,
+    "passageCount": 438,
     "unitCount": 858,
     "bookCount": 9,
     "books": [
@@ -3050,7 +3050,7 @@ export const CATALOG: WorkMeta[] = [
       "Libro nono"
     ],
     "file": "books/fabulas-samaniego.json",
-    "bytes": 172011
+    "bytes": 168781
   },
   {
     "id": "facundo",
@@ -3063,14 +3063,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1845",
     "description": "Desde la pampa, el rastreador y el gaucho malo hasta Rosas y los documentos del apéndice, la vida de Facundo Quiroga como cifra de civilización y barbarie.",
-    "passageCount": 1659,
+    "passageCount": 1251,
     "unitCount": 2016,
     "bookCount": 1,
     "books": [
       "Facundo"
     ],
     "file": "books/facundo.json",
-    "bytes": 594805
+    "bytes": 590263
   },
   {
     "id": "faust",
@@ -3087,7 +3087,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/goethe_faust01_1808"
     },
-    "passageCount": 1991,
+    "passageCount": 1135,
     "unitCount": 1991,
     "bookCount": 2,
     "books": [
@@ -3095,7 +3095,7 @@ export const CATALOG: WorkMeta[] = [
       "Der Tragödie zweiter Teil"
     ],
     "file": "books/faust.json",
-    "bytes": 524944
+    "bytes": 511456
   },
   {
     "id": "flegeljahre",
@@ -3112,14 +3112,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/paul_flegeljahre01_1804"
     },
-    "passageCount": 3502,
+    "passageCount": 2367,
     "unitCount": 3502,
     "bookCount": 1,
     "books": [
       "Flegeljahre"
     ],
     "file": "books/flegeljahre.json",
-    "bytes": 1081419
+    "bytes": 1067883
   },
   {
     "id": "fortunata-y-jacinta",
@@ -3132,14 +3132,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1886–1887",
     "description": "Desde las primeras noticias de Juanito Santa Cruz hasta Maxi Rubín camino de Leganés, las dos historias de casadas en el Madrid de la Restauración.",
-    "passageCount": 6541,
+    "passageCount": 4824,
     "unitCount": 8882,
     "bookCount": 1,
     "books": [
       "Fortunata y Jacinta"
     ],
     "file": "books/fortunata-y-jacinta.json",
-    "bytes": 2386418
+    "bytes": 2365262
   },
   {
     "id": "frankenstein",
@@ -3151,14 +3151,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1818 / 1831",
     "description": "The complete text, from Robert Walton's letters to the final pursuit across the Arctic ice.",
-    "passageCount": 1119,
+    "passageCount": 1126,
     "unitCount": 1588,
     "bookCount": 1,
     "books": [
       "Frankenstein"
     ],
     "file": "books/frankenstein.json",
-    "bytes": 433897
+    "bytes": 433665
   },
   {
     "id": "frau-jenny-treibel",
@@ -3171,14 +3171,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1892",
     "description": "Die Berliner Kommerzienrätin Jenny Treibel, Tochter eines kleinen Materialwarenhändlers, schwärmt für Poesie und das Höhere, verhindert aber mit allen Mitteln, dass ihr Sohn Leopold die mittellose Professorentochter Korinna Schmidt heiratet, die am Ende ihren Vetter Marcell nimmt.",
-    "passageCount": 1275,
+    "passageCount": 843,
     "unitCount": 1275,
     "bookCount": 1,
     "books": [
       "Frau Jenny Treibel"
     ],
     "file": "books/frau-jenny-treibel.json",
-    "bytes": 402566
+    "bytes": 397538
   },
   {
     "id": "fraeulein-else",
@@ -3191,14 +3191,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1924",
     "description": "Die neunzehnjährige Else soll in einem Hotel in San Martino den Kunsthändler Dorsday um das Geld für ihren verschuldeten Vater bitten, und als er verlangt, sie dafür nackt zu sehen, entblößt sie sich vor allen im Musiksalon des Hotels und nimmt Veronal, ganz in ihrem inneren Monolog erzählt.",
-    "passageCount": 846,
+    "passageCount": 353,
     "unitCount": 846,
     "bookCount": 1,
     "books": [
       "Fräulein Else"
     ],
     "file": "books/fraeulein-else.json",
-    "bytes": 159450
+    "bytes": 154084
   },
   {
     "id": "fruehlings-erwachen",
@@ -3211,14 +3211,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1891",
     "description": "Von Wendlas vierzehntem Geburtstag bis zu Melchiors Begegnung mit dem vermummten Herrn auf dem Friedhof, die Kindertragödie in ihren drei Akten.",
-    "passageCount": 505,
+    "passageCount": 283,
     "unitCount": 505,
     "bookCount": 1,
     "books": [
       "Frühlings Erwachen"
     ],
     "file": "books/fruehlings-erwachen.json",
-    "bytes": 134077
+    "bytes": 130863
   },
   {
     "id": "fuenteovejuna",
@@ -3231,14 +3231,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1619",
     "description": "Desde la llegada del Comendador a la villa hasta el perdón de los Reyes Católicos a todo el pueblo, la comedia entera en sus tres actos.",
-    "passageCount": 326,
+    "passageCount": 179,
     "unitCount": 375,
     "bookCount": 1,
     "books": [
       "Fuenteovejuna"
     ],
     "file": "books/fuenteovejuna.json",
-    "bytes": 82798
+    "bytes": 80783
   },
   {
     "id": "gedanken-und-erinnerungen",
@@ -3255,7 +3255,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/bismarck_erinnerungen01_1898"
     },
-    "passageCount": 4443,
+    "passageCount": 2997,
     "unitCount": 4443,
     "bookCount": 2,
     "books": [
@@ -3263,7 +3263,7 @@ export const CATALOG: WorkMeta[] = [
       "Zweiter Band"
     ],
     "file": "books/gedanken-und-erinnerungen.json",
-    "bytes": 1362710
+    "bytes": 1345716
   },
   {
     "id": "germinal",
@@ -3276,14 +3276,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1885",
     "description": "Embauché au Voreux, la fosse de Montsou, le machineur Étienne Lantier partage la misère des Maheu, mène la grève des mineurs contre la Compagnie et réchappe de la mine noyée où meurt Catherine.",
-    "passageCount": 4350,
+    "passageCount": 2320,
     "unitCount": 4350,
     "bookCount": 1,
     "books": [
       "Germinal"
     ],
     "file": "books/germinal.json",
-    "bytes": 1114975
+    "bytes": 1091694
   },
   {
     "id": "geschichte-des-dreissigjaehrigen-kriegs",
@@ -3296,14 +3296,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1790–1792",
     "description": "Schiller erzählt den Krieg vom Prager Fenstersturz und der Schlacht am Weißen Berg über Gustav Adolfs Siegeszug bis zu seinem Tod bei Lützen, von Wallensteins Aufstieg und Ermordung in Eger bis zum Westfälischen Frieden, in den fünf Büchern seines Damenkalenders.",
-    "passageCount": 3520,
+    "passageCount": 2128,
     "unitCount": 3520,
     "bookCount": 1,
     "books": [
       "Geschichte des dreyßigjährigen Kriegs"
     ],
     "file": "books/geschichte-des-dreissigjaehrigen-kriegs.json",
-    "bytes": 948827
+    "bytes": 933892
   },
   {
     "id": "gespraeche-mit-goethe",
@@ -3320,7 +3320,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/eckermann_goethe01_1836"
     },
-    "passageCount": 4919,
+    "passageCount": 3261,
     "unitCount": 4919,
     "bookCount": 3,
     "books": [
@@ -3329,7 +3329,7 @@ export const CATALOG: WorkMeta[] = [
       "Dritter Theil"
     ],
     "file": "books/gespraeche-mit-goethe.json",
-    "bytes": 1497385
+    "bytes": 1475671
   },
   {
     "id": "gobseck",
@@ -3342,14 +3342,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1830",
     "description": "Un soir chez la vicomtesse de Grandlieu, l'avoué Derville raconte la vie de l'usurier Gobseck et la ruine de la comtesse de Restaud, pour plaider la cause du jeune Ernest qu'aime Camille.",
-    "passageCount": 489,
+    "passageCount": 288,
     "unitCount": 489,
     "bookCount": 1,
     "books": [
       "Gobseck"
     ],
     "file": "books/gobseck.json",
-    "bytes": 132559
+    "bytes": 130402
   },
   {
     "id": "goetz-von-berlichingen",
@@ -3366,14 +3366,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/goethe_goetz_1773"
     },
-    "passageCount": 743,
+    "passageCount": 385,
     "unitCount": 743,
     "bookCount": 1,
     "books": [
       "Götz von Berlichingen mit der eisernen Hand"
     ],
     "file": "books/goetz-von-berlichingen.json",
-    "bytes": 180244
+    "bytes": 175587
   },
   {
     "id": "great-expectations",
@@ -3385,14 +3385,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1861",
     "description": "Pip's three stages, from the convict in the churchyard to the evening mists over the ruins of Satis House.",
-    "passageCount": 3582,
+    "passageCount": 2448,
     "unitCount": 4269,
     "bookCount": 1,
     "books": [
       "Great Expectations"
     ],
     "file": "books/great-expectations.json",
-    "bytes": 1049501
+    "bytes": 1036138
   },
   {
     "id": "gullivers-travels",
@@ -3404,14 +3404,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1726",
     "description": "All four voyages — Lilliput, Brobdingnag, Laputa and the land of the Houyhnhnms.",
-    "passageCount": 1475,
+    "passageCount": 1477,
     "unitCount": 1968,
     "bookCount": 1,
     "books": [
       "Gulliver's Travels"
     ],
     "file": "books/gullivers-travels.json",
-    "bytes": 545448
+    "bytes": 545365
   },
   {
     "id": "hamlet",
@@ -3423,14 +3423,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "c. 1600",
     "description": "The complete play, Act I, Scene I on the battlements to Fortinbras's volley in Act V.",
-    "passageCount": 528,
+    "passageCount": 518,
     "unitCount": 669,
     "bookCount": 1,
     "books": [
       "Hamlet"
     ],
     "file": "books/hamlet.json",
-    "bytes": 180399
+    "bytes": 180280
   },
   {
     "id": "handelsgesetzbuch",
@@ -3447,14 +3447,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
       "url": "https://www.gesetze-im-internet.de/hgb/"
     },
-    "passageCount": 2071,
+    "passageCount": 1826,
     "unitCount": 2071,
     "bookCount": 1,
     "books": [
       "Handelsgesetzbuch"
     ],
     "file": "books/handelsgesetzbuch.json",
-    "bytes": 850585
+    "bytes": 847992
   },
   {
     "id": "hansel-and-gretel",
@@ -3489,7 +3489,7 @@ export const CATALOG: WorkMeta[] = [
     "credit": {
       "text": "Deutsches Textarchiv · TextGrid Repository"
     },
-    "passageCount": 2051,
+    "passageCount": 1209,
     "unitCount": 2051,
     "bookCount": 2,
     "books": [
@@ -3497,7 +3497,7 @@ export const CATALOG: WorkMeta[] = [
       "Heidi kann brauchen, was es gelernt hat"
     ],
     "file": "books/heidi.json",
-    "bytes": 567494
+    "bytes": 557857
   },
   {
     "id": "heinrich-von-ofterdingen",
@@ -3514,14 +3514,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/novalis_ofterdingen_1802"
     },
-    "passageCount": 1182,
+    "passageCount": 745,
     "unitCount": 1182,
     "bookCount": 1,
     "books": [
       "Heinrich von Ofterdingen"
     ],
     "file": "books/heinrich-von-ofterdingen.json",
-    "bytes": 313549
+    "bytes": 308895
   },
   {
     "id": "histoire-de-la-revolution-francaise",
@@ -3534,7 +3534,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1847–1853",
     "description": "Des élections de 1789 et de la prise de la Bastille aux fédérations, à la Terreur et à la chute de Robespierre au 9 thermidor, Michelet raconte la Révolution comme l'œuvre du peuple de France.",
-    "passageCount": 19740,
+    "passageCount": 11371,
     "unitCount": 19740,
     "bookCount": 7,
     "books": [
@@ -3547,7 +3547,7 @@ export const CATALOG: WorkMeta[] = [
       "Tome septième"
     ],
     "file": "books/histoire-de-la-revolution-francaise.json",
-    "bytes": 5326650
+    "bytes": 5225909
   },
   {
     "id": "histoire-de-ma-vie",
@@ -3560,7 +3560,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1854–1855",
     "description": "Des lettres de son père, l'officier Maurice Dupin, à l'enfance à Nohant auprès de sa grand-mère, au couvent des Anglaises, au mariage et à la vie littéraire à Paris, George Sand raconte sa famille et sa vie jusqu'en 1848.",
-    "passageCount": 13140,
+    "passageCount": 7898,
     "unitCount": 13146,
     "bookCount": 4,
     "books": [
@@ -3570,7 +3570,7 @@ export const CATALOG: WorkMeta[] = [
       "Tome quatrième"
     ],
     "file": "books/histoire-de-ma-vie.json",
-    "bytes": 3716451
+    "bytes": 3654775
   },
   {
     "id": "el-buscon",
@@ -3583,14 +3583,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1626",
     "description": "Desde la niñez de Pablos en Segovia, hijo de un barbero ladrón y de una hechicera, hasta su huida a las Indias, la vida de un buscón.",
-    "passageCount": 724,
+    "passageCount": 515,
     "unitCount": 897,
     "bookCount": 1,
     "books": [
       "Historia de la vida del Buscón"
     ],
     "file": "books/el-buscon.json",
-    "bytes": 245799
+    "bytes": 243443
   },
   {
     "id": "historia-verdadera-de-la-conquista",
@@ -3603,14 +3603,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1632",
     "description": "Desde su salida de Castilla en 1514 hasta su vejez en Guatemala, la conquista de México contada por uno de los soldados de Cortés.",
-    "passageCount": 4612,
+    "passageCount": 4307,
     "unitCount": 4816,
     "bookCount": 1,
     "books": [
       "Historia verdadera de la conquista de la Nueva España"
     ],
     "file": "books/historia-verdadera-de-la-conquista.json",
-    "bytes": 2104529
+    "bytes": 2100827
   },
   {
     "id": "horace",
@@ -3623,14 +3623,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1641",
     "description": "Rome et Albe remettent leur sort à trois frères chacune ; seul survivant, le jeune Horace tue les trois Curiaces, puis sa sœur Camille, fiancée de l'un d'eux, qui maudit Rome devant lui.",
-    "passageCount": 324,
+    "passageCount": 222,
     "unitCount": 324,
     "bookCount": 1,
     "books": [
       "Horace"
     ],
     "file": "books/horace.json",
-    "bytes": 108129
+    "bytes": 106648
   },
   {
     "id": "hyperion",
@@ -3643,7 +3643,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1797–1799",
     "description": "Der junge Grieche Hyperion erzählt seinem Freund Bellarmin in Briefen von seinem Lehrer Adamas, von der Freundschaft mit Alabanda, von seiner Liebe zu Diotima und vom gescheiterten Aufstand der Griechen gegen die Türken 1770, nach dem er, Diotima verloren, als Einsiedler in die Natur heimkehrt.",
-    "passageCount": 1192,
+    "passageCount": 720,
     "unitCount": 1192,
     "bookCount": 2,
     "books": [
@@ -3651,7 +3651,7 @@ export const CATALOG: WorkMeta[] = [
       "Zweiter Band"
     ],
     "file": "books/hyperion.json",
-    "bytes": 308063
+    "bytes": 302638
   },
   {
     "id": "illuminations",
@@ -3664,14 +3664,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1886–1895",
     "description": "Les poèmes en prose où Rimbaud fait surgir, après le Déluge, des enfances, des aubes, des villes et des parades, du Barbare au Génie, tels que les publièrent La Vogue en 1886 et Vanier en 1895.",
-    "passageCount": 225,
+    "passageCount": 148,
     "unitCount": 225,
     "bookCount": 1,
     "books": [
       "Illuminations"
     ],
     "file": "books/illuminations.json",
-    "bytes": 54467
+    "bytes": 53574
   },
   {
     "id": "illusions-perdues",
@@ -3684,14 +3684,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1837–1843",
     "description": "Le jeune poète Lucien de Rubempré quitte Angoulême pour Paris, où le journalisme et la librairie le corrompent, tandis que son ami l'imprimeur David Séchard s'épuise à inventer un papier nouveau.",
-    "passageCount": 5550,
+    "passageCount": 3150,
     "unitCount": 5550,
     "bookCount": 1,
     "books": [
       "Illusions perdues"
     ],
     "file": "books/illusions-perdues.json",
-    "bytes": 1461137
+    "bytes": 1435325
   },
   {
     "id": "immensee",
@@ -3708,14 +3708,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/storm_immensee_1852"
     },
-    "passageCount": 256,
+    "passageCount": 130,
     "unitCount": 256,
     "bookCount": 1,
     "books": [
       "Immensee"
     ],
     "file": "books/immensee.json",
-    "bytes": 62766
+    "bytes": 61427
   },
   {
     "id": "in-der-strafkolonie",
@@ -3728,14 +3728,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1919",
     "description": "Ein Forschungsreisender soll in einer Strafkolonie der Hinrichtung eines Soldaten beiwohnen, dem eine Maschine das übertretene Gebot in den Leib schreibt, und als er dem Offizier, der den Apparat des alten Kommandanten verehrt, die Unterstützung verweigert, legt sich dieser selbst unter die Egge.",
-    "passageCount": 217,
+    "passageCount": 152,
     "unitCount": 217,
     "bookCount": 1,
     "books": [
       "In der Strafkolonie"
     ],
     "file": "books/in-der-strafkolonie.json",
-    "bytes": 69460
+    "bytes": 68725
   },
   {
     "id": "indiana",
@@ -3748,14 +3748,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1832",
     "description": "Mariée à un vieux colonel qu'elle n'aime pas, la créole Indiana se donne au séduisant Raymon de Ramière, qui la trahit, avant de trouver auprès de son cousin, le taciturne sir Ralph, l'amour qu'il lui cachait.",
-    "passageCount": 2132,
+    "passageCount": 1382,
     "unitCount": 2132,
     "bookCount": 1,
     "books": [
       "Indiana"
     ],
     "file": "books/indiana.json",
-    "bytes": 626518
+    "bytes": 617497
   },
   {
     "id": "iphigenie-auf-tauris",
@@ -3772,14 +3772,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/goethe_iphigenie_1787"
     },
-    "passageCount": 325,
+    "passageCount": 207,
     "unitCount": 325,
     "bookCount": 1,
     "books": [
       "Iphigenie auf Tauris"
     ],
     "file": "books/iphigenie-auf-tauris.json",
-    "bytes": 101290
+    "bytes": 99670
   },
   {
     "id": "irrungen-wirrungen",
@@ -3796,14 +3796,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/fontane_irrungen_1888"
     },
-    "passageCount": 1174,
+    "passageCount": 722,
     "unitCount": 1174,
     "bookCount": 1,
     "books": [
       "Irrungen, Wirrungen"
     ],
     "file": "books/irrungen-wirrungen.json",
-    "bytes": 341587
+    "bytes": 336060
   },
   {
     "id": "jack-and-the-beanstalk",
@@ -3822,7 +3822,7 @@ export const CATALOG: WorkMeta[] = [
       "Jack and the Beanstalk"
     ],
     "file": "books/jack-and-the-beanstalk.json",
-    "bytes": 13486
+    "bytes": 13478
   },
   {
     "id": "jacques-le-fataliste",
@@ -3835,14 +3835,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1796 / 1875",
     "description": "Chevauchant vers une destination que le narrateur refuse de dire, Jacques tente de conter ses amours à son maître, sans cesse interrompu par l'hôtesse du Grand-Cerf, les rencontres de la route et le narrateur lui-même.",
-    "passageCount": 2408,
+    "passageCount": 1271,
     "unitCount": 2408,
     "bookCount": 1,
     "books": [
       "Jacques le Fataliste et son maître"
     ],
     "file": "books/jacques-le-fataliste.json",
-    "bytes": 556963
+    "bytes": 544926
   },
   {
     "id": "jane-eyre",
@@ -3854,14 +3854,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1847",
     "description": "From Gateshead and Lowood to Thornfield and 'Reader, I married him.'",
-    "passageCount": 2965,
+    "passageCount": 2437,
     "unitCount": 4182,
     "bookCount": 1,
     "books": [
       "Jane Eyre"
     ],
     "file": "books/jane-eyre.json",
-    "bytes": 1059243
+    "bytes": 1052965
   },
   {
     "id": "jean-christophe",
@@ -3875,7 +3875,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1904–1912",
     "description": "Du berceau rhénan où il naît au bord du fleuve jusqu'à sa mort à Paris, la vie du musicien Jean-Christophe Krafft, ses révoltes, ses amitiés et ses amours, en dix livres.",
     "caution": "unproofread",
-    "passageCount": 14160,
+    "passageCount": 7840,
     "unitCount": 14160,
     "bookCount": 10,
     "books": [
@@ -3891,7 +3891,7 @@ export const CATALOG: WorkMeta[] = [
       "La Nouvelle Journée"
     ],
     "file": "books/jean-christophe.json",
-    "bytes": 3606469
+    "bytes": 3533365
   },
   {
     "id": "jedermann",
@@ -3904,14 +3904,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1911",
     "description": "Vom Spielansager und Gottes Auftrag an den Tod bis zu Jedermanns Gang ins Grab, den ihm Glaube und Werke allein begleiten, das Spiel vom Sterben des reichen Mannes in Hofmannsthals Erneuerung.",
-    "passageCount": 335,
+    "passageCount": 175,
     "unitCount": 335,
     "bookCount": 1,
     "books": [
       "Jedermann"
     ],
     "file": "books/jedermann.json",
-    "bytes": 80004
+    "bytes": 77984
   },
   {
     "id": "journal-de-delacroix",
@@ -3924,7 +3924,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1893–1895",
     "description": "De 1822 à 1863, le peintre note ses journées de travail, ses tableaux et ses comptes, ses lectures, la musique de Chopin et de Mozart, ses voyages au Maroc et en Espagne, et ses pensées sur la couleur et sur le beau.",
-    "passageCount": 7099,
+    "passageCount": 4353,
     "unitCount": 7099,
     "bookCount": 3,
     "books": [
@@ -3933,7 +3933,7 @@ export const CATALOG: WorkMeta[] = [
       "Tome troisième"
     ],
     "file": "books/journal-de-delacroix.json",
-    "bytes": 1775298
+    "bytes": 1743239
   },
   {
     "id": "journal-des-goncourt",
@@ -3946,7 +3946,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1887–1896",
     "description": "De 1851 à 1895, les deux frères puis Edmond seul notent les dîners Magny et chez Brébant, les mots de Gavarni, de Flaubert, de Sainte-Beuve et de Daudet, le siège de Paris et la Commune, et la vie littéraire de leur temps.",
-    "passageCount": 15734,
+    "passageCount": 9896,
     "unitCount": 15734,
     "bookCount": 9,
     "books": [
@@ -3961,7 +3961,7 @@ export const CATALOG: WorkMeta[] = [
       "Tome neuvième"
     ],
     "file": "books/journal-des-goncourt.json",
-    "bytes": 4243081
+    "bytes": 4173838
   },
   {
     "id": "juerg-jenatsch",
@@ -3978,14 +3978,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:sd2m.0"
     },
-    "passageCount": 1784,
+    "passageCount": 1092,
     "unitCount": 1784,
     "bookCount": 1,
     "books": [
       "Jürg Jenatsch"
     ],
     "file": "books/juerg-jenatsch.json",
-    "bytes": 514614
+    "bytes": 506571
   },
   {
     "id": "kabale-und-liebe",
@@ -4002,14 +4002,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/schiller_kabale_1784"
     },
-    "passageCount": 694,
+    "passageCount": 394,
     "unitCount": 694,
     "bookCount": 1,
     "books": [
       "Kabale und Liebe"
     ],
     "file": "books/kabale-und-liebe.json",
-    "bytes": 185943
+    "bytes": 181838
   },
   {
     "id": "kinder-und-hausmaerchen",
@@ -4022,7 +4022,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1812–1815",
     "description": "Vom Froschkönig bis zum goldenen Schlüssel die zweihundert Märchen der Brüder Grimm in ihrer letzten Ausgabe, mit Rotkäppchen, Hänsel und Gretel, Aschenputtel, Rumpelstilzchen und Schneewittchen, den Mundartmärchen und den zehn Kinderlegenden.",
-    "passageCount": 5860,
+    "passageCount": 3823,
     "unitCount": 5882,
     "bookCount": 2,
     "books": [
@@ -4030,7 +4030,7 @@ export const CATALOG: WorkMeta[] = [
       "Zweiter Band"
     ],
     "file": "books/kinder-und-hausmaerchen.json",
-    "bytes": 1630725
+    "bytes": 1606050
   },
   {
     "id": "king-lear",
@@ -4042,14 +4042,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "c. 1606",
     "description": "The complete play, from the division of the kingdom among Lear's daughters through the storm on the heath to the dead march.",
-    "passageCount": 494,
+    "passageCount": 482,
     "unitCount": 600,
     "bookCount": 1,
     "books": [
       "King Lear"
     ],
     "file": "books/king-lear.json",
-    "bytes": 155582
+    "bytes": 155444
   },
   {
     "id": "koenigliche-hoheit",
@@ -4062,14 +4062,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1909",
     "description": "Prinz Klaus Heinrich, mit einer verkümmerten linken Hand geboren, führt in einem verschuldeten kleinen Großherzogtum ein Leben bloßer Repräsentation und findet in der Liebe zu Imma Spoelmann, der Tochter eines amerikanischen Milliardärs, zu einem strengen Glück, das auch sein Land vor dem Bankrott rettet.",
-    "passageCount": 2645,
+    "passageCount": 1680,
     "unitCount": 2645,
     "bookCount": 1,
     "books": [
       "Königliche Hoheit"
     ],
     "file": "books/koenigliche-hoheit.json",
-    "bytes": 771480
+    "bytes": 760968
   },
   {
     "id": "kritik-der-reinen-vernunft",
@@ -4086,14 +4086,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/kant_rvernunft_1781"
     },
-    "passageCount": 3851,
+    "passageCount": 2673,
     "unitCount": 3851,
     "bookCount": 1,
     "books": [
       "Critik der reinen Vernunft"
     ],
     "file": "books/kritik-der-reinen-vernunft.json",
-    "bytes": 1240434
+    "bytes": 1226233
   },
   {
     "id": "l-ancien-regime-et-la-revolution",
@@ -4106,14 +4106,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1856",
     "description": "Des droits féodaux à la centralisation, de la tutelle administrative aux gens de lettres, Tocqueville montre que la Révolution est sortie de l'Ancien Régime qu'elle a détruit, et pourquoi elle a éclaté en France.",
-    "passageCount": 1729,
+    "passageCount": 1050,
     "unitCount": 1729,
     "bookCount": 1,
     "books": [
       "L'Ancien Régime et la Révolution"
     ],
     "file": "books/l-ancien-regime-et-la-revolution.json",
-    "bytes": 491003
+    "bytes": 483184
   },
   {
     "id": "l-assommoir",
@@ -4126,14 +4126,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1877",
     "description": "Abandonnée par Lantier dans un garni du boulevard de la Chapelle, la blanchisseuse Gervaise épouse le zingueur Coupeau, ouvre sa boutique rue de la Goutte-d'Or, puis sombre avec lui dans l'alcool de l'Assommoir du père Colombe et meurt de misère.",
-    "passageCount": 4007,
+    "passageCount": 2311,
     "unitCount": 4007,
     "bookCount": 1,
     "books": [
       "L'Assommoir"
     ],
     "file": "books/l-assommoir.json",
-    "bytes": 1053438
+    "bytes": 1034827
   },
   {
     "id": "l-ecole-des-femmes",
@@ -4146,14 +4146,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1663",
     "description": "Arnolphe, qui a fait élever Agnès dans l'ignorance pour l'épouser sans crainte, reçoit les confidences du jeune Horace, son rival, sans pouvoir empêcher leur amour, la comédie en cinq actes avec l'épître à Madame et la préface de Molière.",
-    "passageCount": 374,
+    "passageCount": 243,
     "unitCount": 374,
     "bookCount": 1,
     "books": [
       "L'École des femmes"
     ],
     "file": "books/l-ecole-des-femmes.json",
-    "bytes": 106441
+    "bytes": 104685
   },
   {
     "id": "l-education-sentimentale",
@@ -4166,14 +4166,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1869",
     "description": "De 1840 au coup d'État de 1851, Frédéric Moreau aime en vain Mme Arnoux, entre Rosanette, Mme Dambreuse, ses amis Deslauriers et Sénécal et la révolution de 1848.",
-    "passageCount": 4010,
+    "passageCount": 2278,
     "unitCount": 4010,
     "bookCount": 1,
     "books": [
       "L'Éducation sentimentale"
     ],
     "file": "books/l-education-sentimentale.json",
-    "bytes": 968436
+    "bytes": 946658
   },
   {
     "id": "l-homme-qui-rit",
@@ -4186,14 +4186,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1869",
     "description": "De la nuit de Portland où les comprachicos abandonnent un enfant au visage mutilé jusqu'à la Chambre des lords, Gwynplaine, l'homme qui rit, entre Ursus, Dea l'aveugle et la duchesse Josiane.",
-    "passageCount": 5464,
+    "passageCount": 3125,
     "unitCount": 5464,
     "bookCount": 1,
     "books": [
       "L'Homme qui rit"
     ],
     "file": "books/l-homme-qui-rit.json",
-    "bytes": 1318142
+    "bytes": 1289964
   },
   {
     "id": "l-ile-des-esclaves",
@@ -4207,14 +4207,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1725",
     "description": "Jetés par un naufrage sur l'île où les esclaves révoltés font changer de condition maîtres et serviteurs, Iphicrate et Euphrosine doivent servir Arlequin et Cléanthis, la comédie en un acte où Marivaux renverse les rôles pour corriger l'orgueil des maîtres.",
     "caution": "unproofread",
-    "passageCount": 186,
+    "passageCount": 120,
     "unitCount": 186,
     "bookCount": 1,
     "books": [
       "L'Île des esclaves"
     ],
     "file": "books/l-ile-des-esclaves.json",
-    "bytes": 53541
+    "bytes": 52745
   },
   {
     "id": "l-ile-des-pingouins",
@@ -4227,14 +4227,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1908",
     "description": "Des pingouins que saint Maël baptise par erreur à la ville géante des temps futurs, l'histoire de la Pingouinie, ses saints, ses rois, sa république et ses affaires.",
-    "passageCount": 2007,
+    "passageCount": 1187,
     "unitCount": 2007,
     "bookCount": 1,
     "books": [
       "L'Île des Pingouins"
     ],
     "file": "books/l-ile-des-pingouins.json",
-    "bytes": 541995
+    "bytes": 532373
   },
   {
     "id": "l-ile-mysterieuse",
@@ -4247,14 +4247,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1874–1875",
     "description": "Échappés de Richmond en ballon pendant la guerre de Sécession, l'ingénieur Cyrus Smith et quatre compagnons échouent sur une île du Pacifique, la colonisent et y sentent veiller une présence secrète.",
-    "passageCount": 5472,
+    "passageCount": 3305,
     "unitCount": 5472,
     "bookCount": 1,
     "books": [
       "L'Île mystérieuse"
     ],
     "file": "books/l-ile-mysterieuse.json",
-    "bytes": 1353387
+    "bytes": 1327525
   },
   {
     "id": "l-illusion-comique",
@@ -4267,14 +4267,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1639",
     "description": "Dans la grotte du magicien Alcandre, Pridamant, qui cherche son fils Clindor, voit les aventures du jeune homme auprès du capitan Matamore et d'Isabelle, puis sa mort, avant de découvrir qu'il regardait des comédiens jouer une tragédie.",
-    "passageCount": 338,
+    "passageCount": 225,
     "unitCount": 338,
     "bookCount": 1,
     "books": [
       "L'Illusion comique"
     ],
     "file": "books/l-illusion-comique.json",
-    "bytes": 96757
+    "bytes": 95275
   },
   {
     "id": "l-immoraliste",
@@ -4287,14 +4287,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1902",
     "description": "Jeune érudit tout juste marié à Marceline, Michel guérit de la tuberculose à Biskra, s'éveille à la sensualité et à une liberté sans morale, et entraîne sa femme malade jusqu'à Touggourt, où elle meurt.",
-    "passageCount": 975,
+    "passageCount": 562,
     "unitCount": 975,
     "bookCount": 1,
     "books": [
       "L'Immoraliste"
     ],
     "file": "books/l-immoraliste.json",
-    "bytes": 254163
+    "bytes": 249503
   },
   {
     "id": "l-ingenu",
@@ -4307,14 +4307,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1767",
     "description": "Débarqué en Basse-Bretagne, un jeune Huron baptisé malgré lui s'éprend de la belle Saint-Yves, découvre la cour de Louis XIV et la Bastille, d'où elle ne le tire qu'au prix de son honneur et de sa vie.",
-    "passageCount": 515,
+    "passageCount": 335,
     "unitCount": 515,
     "bookCount": 1,
     "books": [
       "L'Ingénu"
     ],
     "file": "books/l-ingenu.json",
-    "bytes": 150580
+    "bytes": 148449
   },
   {
     "id": "la-bete-humaine",
@@ -4327,14 +4327,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1890",
     "description": "Mécanicien de la Lison sur la ligne du Havre, Jacques Lantier, que hante une folie héréditaire du meurtre, devient l'amant de Séverine, complice de son mari Roubaud dans l'assassinat du président Grandmorin, et finit par la poignarder.",
-    "passageCount": 3224,
+    "passageCount": 1815,
     "unitCount": 3224,
     "bookCount": 1,
     "books": [
       "La Bête humaine"
     ],
     "file": "books/la-bete-humaine.json",
-    "bytes": 844701
+    "bytes": 829377
   },
   {
     "id": "la-celestina",
@@ -4347,14 +4347,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1499 / 1502",
     "description": "Desde el encuentro de Calisto y Melibea en la huerta hasta el llanto de Pleberio por su hija, la tragicomedia de los amantes y de la vieja Celestina.",
-    "passageCount": 1240,
+    "passageCount": 872,
     "unitCount": 1428,
     "bookCount": 1,
     "books": [
       "La Celestina"
     ],
     "file": "books/la-celestina.json",
-    "bytes": 402090
+    "bytes": 396386
   },
   {
     "id": "la-chanson-de-roland",
@@ -4367,14 +4367,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "c. 1100 / 1922",
     "description": "Dans le texte en ancien français du manuscrit d'Oxford édité par Joseph Bédier, Roland, trahi par Ganelon, meurt à Roncevaux avec l'arrière-garde de Charlemagne, qui le venge sur les Sarrasins de Marsile et de Baligant puis fait juger le traître.",
-    "passageCount": 555,
+    "passageCount": 384,
     "unitCount": 555,
     "bookCount": 1,
     "books": [
       "La Chanson de Roland"
     ],
     "file": "books/la-chanson-de-roland.json",
-    "bytes": 181834
+    "bytes": 179029
   },
   {
     "id": "la-chartreuse-de-parme",
@@ -4387,14 +4387,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1839",
     "description": "Fabrice del Dongo erre à Waterloo sans comprendre la bataille, puis, protégé à la cour de Parme par sa tante la duchesse Sanseverina et le comte Mosca, s'éprend dans la tour Farnèse de Clélia Conti, la fille de son geôlier.",
-    "passageCount": 4277,
+    "passageCount": 2535,
     "unitCount": 4277,
     "bookCount": 1,
     "books": [
       "La Chartreuse de Parme"
     ],
     "file": "books/la-chartreuse-de-parme.json",
-    "bytes": 1173934
+    "bytes": 1154022
   },
   {
     "id": "constitution-de-1958",
@@ -4411,7 +4411,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "DILA, base LEGI, fichier Freemium_legi_global_20261108-140000.tar.gz du 8 novembre 2026 (Licence Ouverte 2.0)",
       "url": "https://echanges.dila.gouv.fr/OPENDATA/LEGI/Freemium_legi_global_20261108-140000.tar.gz"
     },
-    "passageCount": 243,
+    "passageCount": 206,
     "unitCount": 243,
     "bookCount": 2,
     "books": [
@@ -4419,7 +4419,7 @@ export const CATALOG: WorkMeta[] = [
       "Constitution du 4 octobre 1958"
     ],
     "file": "books/constitution-de-1958.json",
-    "bytes": 84108
+    "bytes": 83744
   },
   {
     "id": "la-cousine-bette",
@@ -4432,14 +4432,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1847",
     "description": "Dans le Paris de la monarchie de Juillet, Lisbeth Fischer, la parente pauvre des Hulot, se venge de sa famille en livrant le baron, libertin sans frein, à la rapace Valérie Marneffe.",
-    "passageCount": 3738,
+    "passageCount": 2078,
     "unitCount": 3738,
     "bookCount": 1,
     "books": [
       "La Cousine Bette"
     ],
     "file": "books/la-cousine-bette.json",
-    "bytes": 963593
+    "bytes": 945676
   },
   {
     "id": "la-debacle",
@@ -4452,14 +4452,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1892",
     "description": "Du camp de Mulhouse au désastre de Sedan, puis à la Commune, le caporal Jean Macquart et le volontaire Maurice Levasseur traversent ensemble la guerre de 1870, jusqu'à ce que Jean, dans l'armée de Versailles, blesse à mort son ami sur une barricade.",
-    "passageCount": 4827,
+    "passageCount": 2749,
     "unitCount": 4827,
     "bookCount": 1,
     "books": [
       "La Débâcle"
     ],
     "file": "books/la-debacle.json",
-    "bytes": 1265863
+    "bytes": 1242352
   },
   {
     "id": "la-edad-de-oro",
@@ -4472,7 +4472,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1889",
     "description": "Desde la carta a los niños que abre el primer número hasta La última página del cuarto, la revista entera que Martí escribió para los niños de América.",
-    "passageCount": 1136,
+    "passageCount": 866,
     "unitCount": 1246,
     "bookCount": 4,
     "books": [
@@ -4482,7 +4482,7 @@ export const CATALOG: WorkMeta[] = [
       "Número 4"
     ],
     "file": "books/la-edad-de-oro.json",
-    "bytes": 374017
+    "bytes": 370949
   },
   {
     "id": "la-guerre-des-boutons",
@@ -4495,14 +4495,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1912",
     "description": "Les garçons de Longeverne et ceux de Velrans, deux villages voisins du Doubs, se font une guerre sans merci où chaque prisonnier est dépouillé de ses boutons, et Lebrac, chef des Longevernes, lève un trésor de guerre et bâtit une cabane dans la forêt.",
-    "passageCount": 1762,
+    "passageCount": 982,
     "unitCount": 1762,
     "bookCount": 1,
     "books": [
       "La Guerre des boutons"
     ],
     "file": "books/la-guerre-des-boutons.json",
-    "bytes": 449406
+    "bytes": 440378
   },
   {
     "id": "la-maison-tellier",
@@ -4515,7 +4515,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1881",
     "description": "De la maison de Fécamp dont les filles s'en vont à une première communion jusqu'à la Grenouillère de La Femme de Paul, les neuf nouvelles du recueil, avec Histoire d'une fille de ferme et Une partie de campagne.",
-    "passageCount": 1177,
+    "passageCount": 690,
     "unitCount": 1177,
     "bookCount": 9,
     "books": [
@@ -4530,7 +4530,7 @@ export const CATALOG: WorkMeta[] = [
       "La Femme de Paul"
     ],
     "file": "books/la-maison-tellier.json",
-    "bytes": 300303
+    "bytes": 294762
   },
   {
     "id": "la-peau-de-chagrin",
@@ -4543,14 +4543,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1831",
     "description": "Ruiné et prêt à se jeter dans la Seine, Raphaël de Valentin reçoit d'un antiquaire une peau d'onagre qui exauce tous ses désirs, mais rétrécit à chacun d'eux avec les jours qui lui restent à vivre.",
-    "passageCount": 2187,
+    "passageCount": 1347,
     "unitCount": 2187,
     "bookCount": 1,
     "books": [
       "La Peau de chagrin"
     ],
     "file": "books/la-peau-de-chagrin.json",
-    "bytes": 595090
+    "bytes": 586113
   },
   {
     "id": "la-petite-fadette",
@@ -4563,14 +4563,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1849",
     "description": "Dans le Berry, Landry, l'un des deux bessons du père Barbeau, s'éprend de la petite Fadette, la sauvageonne que tout le pays tient pour une sorcière, au grand désespoir de son frère jumeau Sylvinet.",
-    "passageCount": 1293,
+    "passageCount": 762,
     "unitCount": 1293,
     "bookCount": 1,
     "books": [
       "La Petite Fadette"
     ],
     "file": "books/la-petite-fadette.json",
-    "bytes": 352674
+    "bytes": 346594
   },
   {
     "id": "la-porte-etroite",
@@ -4583,14 +4583,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1909",
     "description": "Jérôme aime depuis l'enfance sa cousine Alissa, qui l'aime aussi mais se refuse à lui pour suivre la porte étroite de la sainteté, et meurt seule, laissant un journal où elle dit son combat.",
-    "passageCount": 932,
+    "passageCount": 539,
     "unitCount": 932,
     "bookCount": 1,
     "books": [
       "La Porte étroite"
     ],
     "file": "books/la-porte-etroite.json",
-    "bytes": 245505
+    "bytes": 241240
   },
   {
     "id": "la-princesse-de-cleves",
@@ -4603,14 +4603,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1678",
     "description": "À la cour d'Henri II, Mlle de Chartres épouse le prince de Clèves sans l'aimer, s'éprend du duc de Nemours, avoue cette passion à son mari et, veuve, renonce à celui qu'elle aime.",
-    "passageCount": 1293,
+    "passageCount": 789,
     "unitCount": 1293,
     "bookCount": 1,
     "books": [
       "La Princesse de Clèves"
     ],
     "file": "books/la-princesse-de-cleves.json",
-    "bytes": 368377
+    "bytes": 362969
   },
   {
     "id": "la-regenta",
@@ -4623,14 +4623,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1884–1885",
     "description": "Desde la siesta de la heroica ciudad de Vetusta hasta el beso de Celedonio en la catedral, la historia de Ana Ozores entre el Magistral y Álvaro Mesía.",
-    "passageCount": 5562,
+    "passageCount": 3840,
     "unitCount": 6979,
     "bookCount": 1,
     "books": [
       "La Regenta"
     ],
     "file": "books/la-regenta.json",
-    "bytes": 1868870
+    "bytes": 1849151
   },
   {
     "id": "la-reine-margot",
@@ -4643,14 +4643,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1845",
     "description": "Des noces de Marguerite de Valois et d'Henri de Navarre à la Saint-Barthélemy et à la mort de Charles IX, la reine Margot, son amant La Mole et son ami Coconnas pris dans les complots de Catherine de Médicis.",
-    "passageCount": 5619,
+    "passageCount": 2820,
     "unitCount": 5619,
     "bookCount": 1,
     "books": [
       "La Reine Margot"
     ],
     "file": "books/la-reine-margot.json",
-    "bytes": 1346861
+    "bytes": 1314564
   },
   {
     "id": "la-religieuse",
@@ -4663,14 +4663,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1796 / 1875",
     "description": "Enfant illégitime que sa famille veut oublier, Suzanne Simonin est forcée de prendre le voile et raconte au marquis de Croismare ses souffrances dans trois couvents, de la persécution de Longchamp aux avances de la supérieure d'Arpajon.",
-    "passageCount": 1430,
+    "passageCount": 903,
     "unitCount": 1430,
     "bookCount": 1,
     "books": [
       "La Religieuse"
     ],
     "file": "books/la-religieuse.json",
-    "bytes": 388807
+    "bytes": 382885
   },
   {
     "id": "reina-valera-1909",
@@ -4683,7 +4683,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "1909",
     "description": "Desde el Génesis hasta el Apocalipsis, los 66 libros del Antiguo y el Nuevo Testamento en la traducción de Reina y Valera, revisión de 1909.",
-    "passageCount": 18532,
+    "passageCount": 12649,
     "unitCount": 19236,
     "bookCount": 66,
     "books": [
@@ -4755,7 +4755,7 @@ export const CATALOG: WorkMeta[] = [
       "Apocalipsis"
     ],
     "file": "books/reina-valera-1909.json",
-    "bytes": 4328806
+    "bytes": 4224792
   },
   {
     "id": "la-symphonie-pastorale",
@@ -4768,14 +4768,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1919",
     "description": "Dans le journal qu'il tient l'hiver dans le Jura, un pasteur raconte comment il a recueilli et instruit Gertrude, une jeune aveugle qu'il aime sans se l'avouer, et que l'opération qui lui rend la vue mène à la mort.",
-    "passageCount": 479,
+    "passageCount": 275,
     "unitCount": 479,
     "bookCount": 1,
     "books": [
       "La Symphonie pastorale"
     ],
     "file": "books/la-symphonie-pastorale.json",
-    "bytes": 126166
+    "bytes": 123984
   },
   {
     "id": "la-tulipe-noire",
@@ -4788,14 +4788,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1850",
     "description": "Dans la Hollande de 1672, au lendemain du massacre des frères de Witt, le tulipier Cornélius van Baerle, jeté en prison à Lœvestein, fait fleurir avec Rosa, la fille du geôlier, la tulipe noire que lui dispute l'envieux Boxtel.",
-    "passageCount": 1928,
+    "passageCount": 1017,
     "unitCount": 1928,
     "bookCount": 1,
     "books": [
       "La Tulipe noire"
     ],
     "file": "books/la-tulipe-noire.json",
-    "bytes": 473207
+    "bytes": 462789
   },
   {
     "id": "la-verite-en-marche",
@@ -4808,14 +4808,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1901",
     "description": "De M. Scheurer-Kestner à la lettre au président Loubet, les articles et les lettres où Zola défend Dreyfus de 1897 à 1900, avec J'accuse…! adressé à Félix Faure et la défense de la mémoire de son père.",
-    "passageCount": 1524,
+    "passageCount": 916,
     "unitCount": 1524,
     "bookCount": 1,
     "books": [
       "La Vérité en marche"
     ],
     "file": "books/la-verite-en-marche.json",
-    "bytes": 404036
+    "bytes": 397149
   },
   {
     "id": "lazarillo-de-tormes",
@@ -4828,14 +4828,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1554",
     "description": "Desde el nacimiento de Lázaro en el río Tormes y su aprendizaje con el ciego hasta su boda en Toledo, ya pregonero, la vida de un mozo de muchos amos.",
-    "passageCount": 288,
+    "passageCount": 219,
     "unitCount": 353,
     "bookCount": 1,
     "books": [
       "La vida de Lazarillo de Tormes"
     ],
     "file": "books/lazarillo-de-tormes.json",
-    "bytes": 102789
+    "bytes": 102043
   },
   {
     "id": "la-vida-es-sueno",
@@ -4849,14 +4849,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1636",
     "description": "Desde Rosaura perdida en los montes de Polonia hasta el perdón del príncipe que aprendió en sueños, la comedia entera en sus tres jornadas.",
     "caution": "unproofread",
-    "passageCount": 316,
+    "passageCount": 224,
     "unitCount": 401,
     "bookCount": 1,
     "books": [
       "La vida es sueño"
     ],
     "file": "books/la-vida-es-sueno.json",
-    "bytes": 105688
+    "bytes": 104372
   },
   {
     "id": "la-voragine",
@@ -4869,14 +4869,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1924",
     "description": "Desde la fuga de Arturo Cova con Alicia por los llanos de Casanare hasta el último cable del cónsul, la selva y las caucherías que devoran a los hombres.",
-    "passageCount": 1605,
+    "passageCount": 1105,
     "unitCount": 2161,
     "bookCount": 1,
     "books": [
       "La vorágine"
     ],
     "file": "books/la-voragine.json",
-    "bytes": 517238
+    "bytes": 511110
   },
   {
     "id": "le-barbier-de-seville",
@@ -4890,14 +4890,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1775",
     "description": "Déguisé en bachelier Lindor, en soldat ivre puis en maître de musique, le comte Almaviva s'introduit chez le docteur Bartholo avec l'aide du barbier Figaro pour enlever Rosine, que son tuteur veut épouser, la comédie en quatre actes de Beaumarchais.",
     "caution": "ocr",
-    "passageCount": 606,
+    "passageCount": 486,
     "unitCount": 606,
     "bookCount": 1,
     "books": [
       "Le Barbier de Séville"
     ],
     "file": "books/le-barbier-de-seville.json",
-    "bytes": 154132
+    "bytes": 152802
   },
   {
     "id": "le-ble-en-herbe",
@@ -4910,14 +4910,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1923",
     "description": "Sur la côte bretonne, Philippe et Vinca, amis d'enfance de seize et quinze ans, voient leur amour troublé quand une dame en blanc, Mme Dalleray, fait de Philippe son amant d'un été.",
-    "passageCount": 829,
+    "passageCount": 466,
     "unitCount": 829,
     "bookCount": 1,
     "books": [
       "Le Blé en herbe"
     ],
     "file": "books/le-ble-en-herbe.json",
-    "bytes": 202271
+    "bytes": 198170
   },
   {
     "id": "le-bourgeois-gentilhomme",
@@ -4931,14 +4931,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1671",
     "description": "Monsieur Jourdain, riche bourgeois qui veut devenir gentilhomme, prend des leçons de danse, d'armes et de philosophie, se laisse duper par le comte Dorante et finit fait mamamouchi pour marier sa fille au fils du Grand Turc.",
     "caution": "ocr",
-    "passageCount": 517,
+    "passageCount": 423,
     "unitCount": 517,
     "bookCount": 1,
     "books": [
       "Le Bourgeois gentilhomme"
     ],
     "file": "books/le-bourgeois-gentilhomme.json",
-    "bytes": 129235
+    "bytes": 127958
   },
   {
     "id": "le-capitaine-fracasse",
@@ -4951,14 +4951,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1863",
     "description": "Sous Louis XIII, le baron de Sigognac quitte son château en ruine pour suivre une troupe de comédiens ambulants, joue les Matamores sous le nom de capitaine Fracasse et dispute la jeune Isabelle au duc de Vallombreuse.",
-    "passageCount": 4266,
+    "passageCount": 2770,
     "unitCount": 4266,
     "bookCount": 1,
     "books": [
       "Le Capitaine Fracasse"
     ],
     "file": "books/le-capitaine-fracasse.json",
-    "bytes": 1242202
+    "bytes": 1224500
   },
   {
     "id": "le-cid",
@@ -4971,14 +4971,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1637",
     "description": "Pour venger l'affront fait à son vieux père, Rodrigue tue en duel le comte de Gormas, père de Chimène qu'il aime ; elle demande sa mort au roi de Castille, jusqu'à ce que sa victoire sur les Maures fasse de lui le Cid.",
-    "passageCount": 383,
+    "passageCount": 250,
     "unitCount": 383,
     "bookCount": 1,
     "books": [
       "Le Cid"
     ],
     "file": "books/le-cid.json",
-    "bytes": 118579
+    "bytes": 116639
   },
   {
     "id": "le-colonel-chabert",
@@ -4991,14 +4991,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1832",
     "description": "Laissé pour mort à Eylau, le colonel Chabert revient dans le Paris de la Restauration réclamer à l'avoué Derville son nom, sa fortune et sa femme, devenue la comtesse Ferraud.",
-    "passageCount": 583,
+    "passageCount": 340,
     "unitCount": 583,
     "bookCount": 1,
     "books": [
       "Le Colonel Chabert"
     ],
     "file": "books/le-colonel-chabert.json",
-    "bytes": 151599
+    "bytes": 149025
   },
   {
     "id": "le-comte-de-monte-cristo",
@@ -5011,14 +5011,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1844–1846",
     "description": "Trahi le jour de ses fiançailles et jeté au château d'If, le marin Edmond Dantès s'évade au bout de quatorze ans, s'empare du trésor que lui a révélé l'abbé Faria et revient sous le nom de comte de Monte-Cristo se venger de Fernand, de Danglars et de Villefort.",
-    "passageCount": 12656,
+    "passageCount": 6780,
     "unitCount": 12658,
     "bookCount": 1,
     "books": [
       "Le Comte de Monte-Cristo"
     ],
     "file": "books/le-comte-de-monte-cristo.json",
-    "bytes": 3141557
+    "bytes": 3071919
   },
   {
     "id": "le-cousin-pons",
@@ -5031,14 +5031,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1847",
     "description": "Vieux musicien gourmand et collectionneur, le bonhomme Pons, que ses riches cousins chassent de leur table, meurt dépouillé de ses trésors par la portière Cibot et les gens d'affaires, sous les yeux de son ami Schmucke.",
-    "passageCount": 2669,
+    "passageCount": 1510,
     "unitCount": 2669,
     "bookCount": 1,
     "books": [
       "Le Cousin Pons"
     ],
     "file": "books/le-cousin-pons.json",
-    "bytes": 692996
+    "bytes": 680572
   },
   {
     "id": "le-dernier-jour-d-un-condamne",
@@ -5051,14 +5051,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1829",
     "description": "De Bicêtre à la place de Grève, les dernières semaines puis les dernières heures d'un condamné à mort, écrites de sa main jusqu'à l'heure de l'exécution.",
-    "passageCount": 877,
+    "passageCount": 497,
     "unitCount": 877,
     "bookCount": 1,
     "books": [
       "Le Dernier Jour d'un condamné"
     ],
     "file": "books/le-dernier-jour-d-un-condamne.json",
-    "bytes": 218018
+    "bytes": 213722
   },
   {
     "id": "le-fantome-de-l-opera",
@@ -5072,14 +5072,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1910",
     "description": "Des apparitions qui hantent l'Opéra de Paris jusqu'à la demeure du Lac, l'amour d'Erik, le fantôme au visage de mort, pour la cantatrice Christine Daaé, que lui dispute le vicomte Raoul de Chagny.",
     "caution": "unproofread",
-    "passageCount": 2658,
+    "passageCount": 1409,
     "unitCount": 2658,
     "bookCount": 1,
     "books": [
       "Le Fantôme de l'Opéra"
     ],
     "file": "books/le-fantome-de-l-opera.json",
-    "bytes": 661284
+    "bytes": 646939
   },
   {
     "id": "le-grand-meaulnes",
@@ -5093,14 +5093,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1913",
     "description": "Pensionnaire au cours de M. Seurel à Sainte-Agathe, Augustin Meaulnes s'égare un soir d'hiver dans un domaine mystérieux où se donne une fête étrange, y rencontre Yvonne de Galais et passe sa jeunesse à chercher le chemin perdu, que raconte son ami François.",
     "caution": "unproofread",
-    "passageCount": 1635,
+    "passageCount": 926,
     "unitCount": 1635,
     "bookCount": 1,
     "books": [
       "Le Grand Meaulnes"
     ],
     "file": "books/le-grand-meaulnes.json",
-    "bytes": 413398
+    "bytes": 405098
   },
   {
     "id": "le-horla",
@@ -5113,14 +5113,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1887",
     "description": "Du 8 mai au 10 septembre, le journal d'un homme qui sent rôder dans sa maison au bord de la Seine un être invisible qui boit son eau et lui prend sa volonté, jusqu'à l'incendie où il croit le tuer.",
-    "passageCount": 242,
+    "passageCount": 150,
     "unitCount": 242,
     "bookCount": 1,
     "books": [
       "Le Horla"
     ],
     "file": "books/le-horla.json",
-    "bytes": 58546
+    "bytes": 57499
   },
   {
     "id": "le-jeu-de-l-amour-et-du-hasard",
@@ -5134,14 +5134,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1730",
     "description": "Promise à Dorante, qu'elle ne connaît pas, Silvia prend la place de sa suivante Lisette pour l'observer, sans savoir qu'il a eu la même idée et vient chez monsieur Orgon déguisé en valet sous le nom de Bourguignon, la comédie en trois actes de Marivaux.",
     "caution": "ocr",
-    "passageCount": 385,
+    "passageCount": 300,
     "unitCount": 385,
     "bookCount": 1,
     "books": [
       "Le Jeu de l'amour et du hasard"
     ],
     "file": "books/le-jeu-de-l-amour-et-du-hasard.json",
-    "bytes": 97111
+    "bytes": 96129
   },
   {
     "id": "le-malade-imaginaire",
@@ -5154,14 +5154,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1682 / 1910",
     "description": "Argan, malade imaginaire aux mains de monsieur Purgon, veut marier sa fille Angélique au jeune Thomas Diafoirus jusqu'à ce que Toinette et Béralde le détrompent et lui conseillent de se faire médecin lui-même.",
-    "passageCount": 511,
+    "passageCount": 312,
     "unitCount": 513,
     "bookCount": 1,
     "books": [
       "Le Malade imaginaire"
     ],
     "file": "books/le-malade-imaginaire.json",
-    "bytes": 128443
+    "bytes": 125873
   },
   {
     "id": "le-misanthrope",
@@ -5175,14 +5175,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1667",
     "description": "Alceste, qui hait la complaisance et les flatteries du monde, aime pourtant la coquette Célimène, se brouille avec Oronte pour un sonnet et finit par fuir la société des hommes.",
     "caution": "ocr",
-    "passageCount": 351,
+    "passageCount": 297,
     "unitCount": 351,
     "bookCount": 1,
     "books": [
       "Le Misanthrope"
     ],
     "file": "books/le-misanthrope.json",
-    "bytes": 103476
+    "bytes": 102834
   },
   {
     "id": "le-mystere-de-la-chambre-jaune",
@@ -5195,14 +5195,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1908",
     "description": "Au Glandier, Mlle Stangerson est frappée dans une chambre close d'où l'assassin s'est évanoui, et le jeune reporter Joseph Rouletabille, aux prises avec le grand policier Frédéric Larsan, perce le mystère.",
-    "passageCount": 2051,
+    "passageCount": 1185,
     "unitCount": 2051,
     "bookCount": 1,
     "books": [
       "Le Mystère de la chambre jaune"
     ],
     "file": "books/le-mystere-de-la-chambre-jaune.json",
-    "bytes": 564954
+    "bytes": 554819
   },
   {
     "id": "le-pere-goriot",
@@ -5215,14 +5215,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1835",
     "description": "À la pension Vauquer, l'étudiant Eugène de Rastignac voit le vieux Goriot se ruiner pour ses deux filles, tandis que Vautrin lui enseigne comment on parvient dans le monde.",
-    "passageCount": 2295,
+    "passageCount": 1297,
     "unitCount": 2295,
     "bookCount": 1,
     "books": [
       "Le Père Goriot"
     ],
     "file": "books/le-pere-goriot.json",
-    "bytes": 579884
+    "bytes": 569116
   },
   {
     "id": "le-roman-de-renart",
@@ -5235,14 +5235,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "c. 1175–1250 / 1826",
     "description": "Les trente-deux branches en ancien français publiées par Méon, où Renart le goupil dupe Ysengrin le loup, Chantecler le coq, Tibert le chat et Brun l'ours, comparaît à la cour du roi Noble et se joue de tous jusqu'à sa mort feinte.",
-    "passageCount": 3320,
+    "passageCount": 2149,
     "unitCount": 3320,
     "bookCount": 1,
     "books": [
       "Le Roman de Renart"
     ],
     "file": "books/le-roman-de-renart.json",
-    "bytes": 1004410
+    "bytes": 992068
   },
   {
     "id": "le-roman-de-tristan-et-iseut",
@@ -5255,14 +5255,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1900",
     "description": "Neveu du roi Marc de Cornouailles, Tristan ramène d'Irlande Iseut la Blonde, promise à son oncle, mais tous deux boivent en mer le philtre qui les lie d'un amour plus fort que la loi, l'exil et la mort.",
-    "passageCount": 899,
+    "passageCount": 611,
     "unitCount": 899,
     "bookCount": 1,
     "books": [
       "Le Roman de Tristan et Iseut"
     ],
     "file": "books/le-roman-de-tristan-et-iseut.json",
-    "bytes": 249490
+    "bytes": 245756
   },
   {
     "id": "le-spleen-de-paris",
@@ -5275,14 +5275,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1869",
     "description": "Les cinquante poèmes en prose, de L'Étranger aux Bons Chiens, où Baudelaire promène dans Paris ses foules, ses veuves, ses vieux saltimbanques et ses pauvres, que la première édition intitule Petits poëmes en prose.",
-    "passageCount": 605,
+    "passageCount": 411,
     "unitCount": 605,
     "bookCount": 1,
     "books": [
       "Petits poëmes en prose"
     ],
     "file": "books/le-spleen-de-paris.json",
-    "bytes": 179317
+    "bytes": 176937
   },
   {
     "id": "le-tartuffe",
@@ -5296,14 +5296,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1669",
     "description": "Orgon, entiché du faux dévot Tartuffe, lui promet sa fille Mariane et lui donne tous ses biens, jusqu'à ce qu'Elmire le cache sous une table pour qu'il entende l'imposteur la séduire, la comédie en cinq actes avec la préface et les trois placets au roi.",
     "caution": "ocr",
-    "passageCount": 471,
+    "passageCount": 396,
     "unitCount": 471,
     "bookCount": 1,
     "books": [
       "Le Tartuffe"
     ],
     "file": "books/le-tartuffe.json",
-    "bytes": 134982
+    "bytes": 134079
   },
   {
     "id": "le-tour-du-monde-en-quatre-vingts-jours",
@@ -5316,14 +5316,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1873",
     "description": "Du pari conclu au Reform-Club jusqu'au retour à Londres, le voyage de Phileas Fogg et de Passepartout autour du monde en quatre-vingts jours, poursuivis par l'inspecteur Fix.",
-    "passageCount": 1913,
+    "passageCount": 1248,
     "unitCount": 1913,
     "bookCount": 1,
     "books": [
       "Le Tour du monde en quatre-vingts jours"
     ],
     "file": "books/le-tour-du-monde-en-quatre-vingts-jours.json",
-    "bytes": 459242
+    "bytes": 451373
   },
   {
     "id": "le-ventre-de-paris",
@@ -5336,14 +5336,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1873",
     "description": "Évadé du bagne de Cayenne, Florent revient à Paris chez son frère Quenu, charcutier prospère au bord des Halles, se fait inspecteur à la marée et complote contre l'Empire, jusqu'à ce que sa belle-sœur, la belle Lisa, le dénonce.",
-    "passageCount": 2781,
+    "passageCount": 1599,
     "unitCount": 2781,
     "bookCount": 1,
     "books": [
       "Le Ventre de Paris"
     ],
     "file": "books/le-ventre-de-paris.json",
-    "bytes": 738294
+    "bytes": 725605
   },
   {
     "id": "le-vicomte-de-bragelonne",
@@ -5356,14 +5356,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1848–1850",
     "description": "De la restauration de Charles II à la mort de d'Artagnan, les mousquetaires vieillis au service du jeune Louis XIV, entre Fouquet et Colbert, l'amour malheureux de Raoul pour Louise de La Vallière et le complot d'Aramis autour du prisonnier masqué de la Bastille.",
-    "passageCount": 19197,
+    "passageCount": 9312,
     "unitCount": 19197,
     "bookCount": 1,
     "books": [
       "Le Vicomte de Bragelonne"
     ],
     "file": "books/le-vicomte-de-bragelonne.json",
-    "bytes": 4422404
+    "bytes": 4300241
   },
   {
     "id": "lebens-ansichten-des-katers-murr",
@@ -5380,7 +5380,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:q5t3.0"
     },
-    "passageCount": 2974,
+    "passageCount": 2009,
     "unitCount": 2974,
     "bookCount": 2,
     "books": [
@@ -5388,7 +5388,7 @@ export const CATALOG: WorkMeta[] = [
       "Zweiter Band"
     ],
     "file": "books/lebens-ansichten-des-katers-murr.json",
-    "bytes": 926313
+    "bytes": 915435
   },
   {
     "id": "lenz",
@@ -5405,14 +5405,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/buechner_werke_1879"
     },
-    "passageCount": 196,
+    "passageCount": 131,
     "unitCount": 196,
     "bookCount": 1,
     "books": [
       "Lenz"
     ],
     "file": "books/lenz.json",
-    "bytes": 56803
+    "bytes": 56116
   },
   {
     "id": "leonce-und-lena",
@@ -5429,14 +5429,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/buechner_werke_1879"
     },
-    "passageCount": 247,
+    "passageCount": 159,
     "unitCount": 247,
     "bookCount": 1,
     "books": [
       "Leonce und Lena"
     ],
     "file": "books/leonce-und-lena.json",
-    "bytes": 65073
+    "bytes": 63896
   },
   {
     "id": "les-chants-de-maldoror",
@@ -5449,14 +5449,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1869",
     "description": "Les six chants où Maldoror, en guerre contre Dieu et les hommes, salue le vieil océan, s'unit à la femelle du requin et, du haut de la colonne Vendôme, fait tournoyer au bout d'une corde le jeune Mervyn.",
-    "passageCount": 1570,
+    "passageCount": 1109,
     "unitCount": 1572,
     "bookCount": 1,
     "books": [
       "Les Chants de Maldoror"
     ],
     "file": "books/les-chants-de-maldoror.json",
-    "bytes": 497330
+    "bytes": 492234
   },
   {
     "id": "les-confessions",
@@ -5469,14 +5469,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1782–1789 / 1889",
     "description": "De son enfance à Genève à sa fuite de l'île Saint-Pierre, Rousseau raconte sa vie sans rien taire : le ruban volé, madame de Warens et les Charmettes, Thérèse, Diderot et Grimm, madame d'Houdetot et l'Ermitage, et les persécutions qui suivirent l'Émile.",
-    "passageCount": 5754,
+    "passageCount": 3519,
     "unitCount": 5754,
     "bookCount": 1,
     "books": [
       "Les Confessions"
     ],
     "file": "books/les-confessions.json",
-    "bytes": 1651908
+    "bytes": 1627453
   },
   {
     "id": "les-dieux-ont-soif",
@@ -5489,14 +5489,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1912",
     "description": "Sous la Terreur, le peintre Évariste Gamelin, devenu juré au Tribunal révolutionnaire, envoie à l'échafaud le vieux Brotteaux et l'émigré Maubel, qu'il croit le séducteur d'Élodie, puis y monte à son tour avec Robespierre après Thermidor.",
-    "passageCount": 1704,
+    "passageCount": 973,
     "unitCount": 1704,
     "bookCount": 1,
     "books": [
       "Les Dieux ont soif"
     ],
     "file": "books/les-dieux-ont-soif.json",
-    "bytes": 454297
+    "bytes": 446002
   },
   {
     "id": "les-faux-monnayeurs",
@@ -5509,14 +5509,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1925",
     "description": "Autour de Bernard Profitendieu, qui se découvre bâtard et fuit sa famille, d'Olivier Molinier et de son oncle Édouard, romancier qui tient le journal du livre qu'il écrit, des lycéens écoulent de la fausse monnaie jusqu'au suicide du petit Boris.",
-    "passageCount": 2787,
+    "passageCount": 1538,
     "unitCount": 2787,
     "bookCount": 1,
     "books": [
       "Les Faux-Monnayeurs"
     ],
     "file": "books/les-faux-monnayeurs.json",
-    "bytes": 745505
+    "bytes": 728785
   },
   {
     "id": "les-femmes-savantes",
@@ -5530,14 +5530,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1672",
     "description": "Philaminte, entichée de science et de bel esprit avec sa fille Armande et sa belle-sœur Bélise, veut marier sa cadette Henriette au pédant Trissotin, quand Henriette aime Clitandre, et seule une fausse nouvelle de ruine montée par Ariste démasque le prétendant.",
     "caution": "ocr",
-    "passageCount": 396,
+    "passageCount": 333,
     "unitCount": 396,
     "bookCount": 1,
     "books": [
       "Les Femmes savantes"
     ],
     "file": "books/les-femmes-savantes.json",
-    "bytes": 107815
+    "bytes": 107108
   },
   {
     "id": "les-fleurs-du-mal",
@@ -5550,14 +5550,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1857",
     "description": "Les cent vingt-six poèmes de l'édition de 1861, de Bénédiction au Voyage, où le poète passe du spleen à l'idéal, erre dans les Tableaux parisiens et cherche dans le vin, la révolte et la mort l'oubli de l'Ennui.",
-    "passageCount": 643,
+    "passageCount": 440,
     "unitCount": 647,
     "bookCount": 1,
     "books": [
       "Les Fleurs du mal"
     ],
     "file": "books/les-fleurs-du-mal.json",
-    "bytes": 164587
+    "bytes": 162591
   },
   {
     "id": "les-fourberies-de-scapin",
@@ -5571,14 +5571,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1671",
     "description": "Pendant l'absence de leurs pères, Octave a épousé Hyacinte et Léandre s'est épris de Zerbinette, et le valet Scapin soutire aux deux vieillards l'argent qu'il leur faut, jusqu'à rouer de coups Géronte caché dans un sac.",
     "caution": "ocr",
-    "passageCount": 367,
+    "passageCount": 290,
     "unitCount": 367,
     "bookCount": 1,
     "books": [
       "Les Fourberies de Scapin"
     ],
     "file": "books/les-fourberies-de-scapin.json",
-    "bytes": 91898
+    "bytes": 90913
   },
   {
     "id": "les-malheurs-de-sophie",
@@ -5592,14 +5592,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1858",
     "description": "Gourmande, coléreuse et désobéissante, la petite Sophie de Réan fait fondre sa poupée de cire, sale les poissons de sa mère et mange en cachette les fruits confits, jusqu'au jour où elle part pour l'Amérique avec son cousin Paul.",
     "caution": "ocr",
-    "passageCount": 927,
+    "passageCount": 763,
     "unitCount": 927,
     "bookCount": 1,
     "books": [
       "Les Malheurs de Sophie"
     ],
     "file": "books/les-malheurs-de-sophie.json",
-    "bytes": 218235
+    "bytes": 216258
   },
   {
     "id": "les-miserables",
@@ -5611,14 +5611,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1862",
     "description": "All five volumes, from the Bishop of Digne to Jean Valjean's unmarked grave.",
-    "passageCount": 10265,
+    "passageCount": 7831,
     "unitCount": 13620,
     "bookCount": 1,
     "books": [
       "Les Misérables"
     ],
     "file": "books/les-miserables.json",
-    "bytes": 3241311
+    "bytes": 3209969
   },
   {
     "id": "les-miserables-fr",
@@ -5631,14 +5631,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1862",
     "description": "Du bagnard Jean Valjean, que la bonté de l'évêque Myriel arrache au mal, à Fantine, à Cosette qu'il élève, à Marius et aux barricades de juin 1832, sous la traque obstinée de l'inspecteur Javert.",
-    "passageCount": 13449,
+    "passageCount": 8001,
     "unitCount": 13453,
     "bookCount": 1,
     "books": [
       "Les Misérables"
     ],
     "file": "books/les-miserables-fr.json",
-    "bytes": 3448039
+    "bytes": 3380089
   },
   {
     "id": "les-reveries-du-promeneur-solitaire",
@@ -5651,14 +5651,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1782 / 1882",
     "description": "Seul et se croyant proscrit de tous, Rousseau converse avec son âme en dix promenades, de sa chute à Ménilmontant et du mensonge qui perdit Marion à l'île de Saint-Pierre, à la botanique et au souvenir de Mme de Warens.",
-    "passageCount": 838,
+    "passageCount": 684,
     "unitCount": 838,
     "bookCount": 1,
     "books": [
       "Les Rêveries du promeneur solitaire"
     ],
     "file": "books/les-reveries-du-promeneur-solitaire.json",
-    "bytes": 253728
+    "bytes": 252065
   },
   {
     "id": "les-travailleurs-de-la-mer",
@@ -5671,14 +5671,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1866",
     "description": "De l'archipel de la Manche au rocher des Douvres, Gilliatt arrache à la mer la machine de la Durande pour gagner la main de Déruchette.",
-    "passageCount": 3880,
+    "passageCount": 3007,
     "unitCount": 3880,
     "bookCount": 1,
     "books": [
       "Les Travailleurs de la mer"
     ],
     "file": "books/les-travailleurs-de-la-mer.json",
-    "bytes": 947259
+    "bytes": 936700
   },
   {
     "id": "les-trois-mousquetaires",
@@ -5691,14 +5691,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1844",
     "description": "Monté de Gascogne à Paris pour entrer aux mousquetaires du roi, le jeune d'Artagnan se lie à Athos, Porthos et Aramis, sauve l'honneur d'Anne d'Autriche dans l'affaire des ferrets et affronte le cardinal de Richelieu et Milady.",
-    "passageCount": 6028,
+    "passageCount": 4180,
     "unitCount": 6028,
     "bookCount": 1,
     "books": [
       "Les Trois Mousquetaires"
     ],
     "file": "books/les-trois-mousquetaires.json",
-    "bytes": 1482766
+    "bytes": 1461078
   },
   {
     "id": "lettres-de-mon-moulin",
@@ -5711,14 +5711,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1869",
     "description": "Depuis un moulin de Provence, les lettres de Daudet à ses amis de Paris : la chèvre de M. Seguin qui se bat contre le loup, le secret de maître Cornille, la mule du pape, le curé de Cucugnan et l'élixir du père Gaucher.",
-    "passageCount": 1166,
+    "passageCount": 949,
     "unitCount": 1166,
     "bookCount": 1,
     "books": [
       "Lettres de mon moulin"
     ],
     "file": "books/lettres-de-mon-moulin.json",
-    "bytes": 303998
+    "bytes": 301430
   },
   {
     "id": "lettres-persanes",
@@ -5731,14 +5731,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1721",
     "description": "Deux Persans, Usbek et Rica, voyagent jusqu'à Paris et décrivent dans leurs lettres les mœurs, la religion et le gouvernement des Français, tandis que le sérail laissé à Ispahan se révolte en l'absence d'Usbek.",
-    "passageCount": 1882,
+    "passageCount": 1517,
     "unitCount": 1882,
     "bookCount": 1,
     "books": [
       "Lettres persanes"
     ],
     "file": "books/lettres-persanes.json",
-    "bytes": 526898
+    "bytes": 522429
   },
   {
     "id": "leutnant-gustl",
@@ -5755,14 +5755,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:v3v2.0"
     },
-    "passageCount": 322,
+    "passageCount": 270,
     "unitCount": 322,
     "bookCount": 1,
     "books": [
       "Leutnant Gustl"
     ],
     "file": "books/leutnant-gustl.json",
-    "bytes": 81018
+    "bytes": 80480
   },
   {
     "id": "ley-de-enjuiciamiento-criminal",
@@ -5780,7 +5780,7 @@ export const CATALOG: WorkMeta[] = [
       "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1882-6036"
     },
     "caution": "ocr-part",
-    "passageCount": 1907,
+    "passageCount": 1711,
     "unitCount": 2078,
     "bookCount": 2,
     "books": [
@@ -5788,7 +5788,7 @@ export const CATALOG: WorkMeta[] = [
       "Ley de Enjuiciamiento Criminal"
     ],
     "file": "books/ley-de-enjuiciamiento-criminal.json",
-    "bytes": 787167
+    "bytes": 785107
   },
   {
     "id": "leyendas-becquer",
@@ -5802,7 +5802,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1858–1871",
     "description": "Desde el mundo que los chiquillos de Brahma crean jugando hasta la estatua de una dama en el pórtico de una iglesia castellana, las veintiuna leyendas de las Obras de 1885.",
     "caution": "ocr",
-    "passageCount": 1471,
+    "passageCount": 1137,
     "unitCount": 1831,
     "bookCount": 21,
     "books": [
@@ -5829,7 +5829,7 @@ export const CATALOG: WorkMeta[] = [
       "La mujer de piedra"
     ],
     "file": "books/leyendas-becquer.json",
-    "bytes": 527103
+    "bytes": 522955
   },
   {
     "id": "libro-de-la-vida",
@@ -5843,14 +5843,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1565",
     "description": "Desde su niñez en Ávila y su entrada en la Encarnación hasta la fundación de San José, su vida y sus grados de oración contados por ella misma a sus confesores.",
     "caution": "ocr",
-    "passageCount": 1689,
+    "passageCount": 1443,
     "unitCount": 2073,
     "bookCount": 1,
     "books": [
       "Libro de la vida"
     ],
     "file": "books/libro-de-la-vida.json",
-    "bytes": 622851
+    "bytes": 620058
   },
   {
     "id": "lichtenstein",
@@ -5867,14 +5867,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:pkft.0"
     },
-    "passageCount": 2727,
+    "passageCount": 2173,
     "unitCount": 2727,
     "bookCount": 1,
     "books": [
       "Lichtenstein"
     ],
     "file": "books/lichtenstein.json",
-    "bytes": 811007
+    "bytes": 804552
   },
   {
     "id": "little-red-riding-hood",
@@ -5893,7 +5893,7 @@ export const CATALOG: WorkMeta[] = [
       "Little Red Riding Hood"
     ],
     "file": "books/little-red-riding-hood.json",
-    "bytes": 8117
+    "bytes": 8111
   },
   {
     "id": "little-women",
@@ -5905,14 +5905,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1868 / 1869",
     "description": "Meg, Jo, Beth and Amy March, both parts — from the Christmas without presents to the harvest at Plumfield.",
-    "passageCount": 3517,
+    "passageCount": 2428,
     "unitCount": 4284,
     "bookCount": 1,
     "books": [
       "Little Women"
     ],
     "file": "books/little-women.json",
-    "bytes": 1057973
+    "bytes": 1045344
   },
   {
     "id": "lorenzaccio",
@@ -5925,14 +5925,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1834",
     "description": "Pour délivrer Florence du duc Alexandre de Médicis, son cousin, Lorenzo s'est fait le compagnon de ses débauches ; il le tue, mais les républicains ne bougent pas, Lorenzo est assassiné à Venise et Côme de Médicis prend le pouvoir, le drame en cinq actes.",
-    "passageCount": 817,
+    "passageCount": 694,
     "unitCount": 817,
     "bookCount": 1,
     "books": [
       "Lorenzaccio"
     ],
     "file": "books/lorenzaccio.json",
-    "bytes": 223125
+    "bytes": 221642
   },
   {
     "id": "los-cuatro-jinetes-del-apocalipsis",
@@ -5945,14 +5945,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1916",
     "description": "Desde la cita de Julio Desnoyers en la Capilla Expiatoria hasta su tumba en los campos del Marne, la Gran Guerra vista por una familia franco-argentina.",
-    "passageCount": 2506,
+    "passageCount": 1736,
     "unitCount": 3243,
     "bookCount": 1,
     "books": [
       "Los cuatro jinetes del Apocalipsis"
     ],
     "file": "books/los-cuatro-jinetes-del-apocalipsis.json",
-    "bytes": 848167
+    "bytes": 839782
   },
   {
     "id": "los-pazos-de-ulloa",
@@ -5965,14 +5965,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1886",
     "description": "Desde la llegada del capellán Julián a los Pazos hasta su vuelta, diez años después, ante el nicho de Nucha, la ruina de la casa de Ulloa y de su señor.",
-    "passageCount": 1498,
+    "passageCount": 1086,
     "unitCount": 1944,
     "bookCount": 1,
     "books": [
       "Los pazos de Ulloa"
     ],
     "file": "books/los-pazos-de-ulloa.json",
-    "bytes": 522854
+    "bytes": 518171
   },
   {
     "id": "luces-de-bohemia",
@@ -5985,14 +5985,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1920 / 1924",
     "description": "Desde la buhardilla de Max Estrella, poeta ciego, hasta la taberna de Pica Lagartos tras su muerte, el esperpento entero en sus quince escenas.",
-    "passageCount": 440,
+    "passageCount": 266,
     "unitCount": 528,
     "bookCount": 1,
     "books": [
       "Luces de bohemia"
     ],
     "file": "books/luces-de-bohemia.json",
-    "bytes": 125526
+    "bytes": 123429
   },
   {
     "id": "macbeth",
@@ -6004,14 +6004,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "c. 1606",
     "description": "The complete play, from the three Witches in thunder and lightning to Malcolm hailed King of Scotland.",
-    "passageCount": 314,
+    "passageCount": 311,
     "unitCount": 385,
     "bookCount": 1,
     "books": [
       "Macbeth"
     ],
     "file": "books/macbeth.json",
-    "bytes": 104095
+    "bytes": 104079
   },
   {
     "id": "madame-bovary",
@@ -6024,14 +6024,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1857",
     "description": "Mariée à Charles Bovary, médecin de campagne à Tostes puis à Yonville, Emma rêve de la vie des romans, se donne à Rodolphe puis à Léon, s'endette auprès de Lheureux et s'empoisonne à l'arsenic.",
-    "passageCount": 2947,
+    "passageCount": 2323,
     "unitCount": 2947,
     "bookCount": 1,
     "books": [
       "Madame Bovary"
     ],
     "file": "books/madame-bovary.json",
-    "bytes": 746523
+    "bytes": 739257
   },
   {
     "id": "mademoiselle-de-maupin",
@@ -6044,14 +6044,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1835–1836",
     "description": "Las des femmes qu'il ne sait aimer, le jeune d'Albert s'éprend du beau cavalier Théodore, que Rosette aime aussi, avant de découvrir sous son habit Madeleine de Maupin, partie seule à la découverte des hommes.",
-    "passageCount": 2768,
+    "passageCount": 2239,
     "unitCount": 2768,
     "bookCount": 1,
     "books": [
       "Mademoiselle de Maupin"
     ],
     "file": "books/mademoiselle-de-maupin.json",
-    "bytes": 837244
+    "bytes": 831386
   },
   {
     "id": "manifest-der-kommunistischen-partei",
@@ -6064,14 +6064,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1848",
     "description": "Vom Gespenst des Kommunismus, das in Europa umgeht, über die Geschichte als Geschichte von Klassenkämpfen und die Abrechnung mit dem reaktionären, dem Bourgeois- und dem utopistischen Sozialismus bis zum Ruf „Proletarier aller Länder vereinigt Euch!“",
-    "passageCount": 305,
+    "passageCount": 250,
     "unitCount": 305,
     "bookCount": 1,
     "books": [
       "Manifest der Kommunistischen Partei"
     ],
     "file": "books/manifest-der-kommunistischen-partei.json",
-    "bytes": 77590
+    "bytes": 77007
   },
   {
     "id": "manon-lescaut",
@@ -6084,14 +6084,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1731",
     "description": "Le jeune chevalier des Grieux sacrifie sa famille, sa fortune et son honneur à l'inconstante Manon Lescaut, la suit jusqu'en Louisiane où elle est déportée, et la voit mourir dans le désert.",
-    "passageCount": 1257,
+    "passageCount": 966,
     "unitCount": 1257,
     "bookCount": 1,
     "books": [
       "Manon Lescaut"
     ],
     "file": "books/manon-lescaut.json",
-    "bytes": 377168
+    "bytes": 373937
   },
   {
     "id": "maerchen-almanache",
@@ -6108,7 +6108,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:pkd2.0"
     },
-    "passageCount": 2738,
+    "passageCount": 2283,
     "unitCount": 2738,
     "bookCount": 3,
     "books": [
@@ -6117,7 +6117,7 @@ export const CATALOG: WorkMeta[] = [
       "Märchen-Almanach auf das Jahr 1828"
     ],
     "file": "books/maerchen-almanache.json",
-    "bytes": 804096
+    "bytes": 798745
   },
   {
     "id": "maria",
@@ -6130,14 +6130,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1867",
     "description": "Desde el regreso de Efraín a la hacienda del valle del Cauca hasta la despedida ante la tumba de María, la novela romántica de la América hispana.",
-    "passageCount": 1627,
+    "passageCount": 1116,
     "unitCount": 2205,
     "bookCount": 1,
     "books": [
       "María"
     ],
     "file": "books/maria.json",
-    "bytes": 537486
+    "bytes": 531535
   },
   {
     "id": "maria-stuart",
@@ -6154,14 +6154,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/schiller_stuart_1801"
     },
-    "passageCount": 720,
+    "passageCount": 581,
     "unitCount": 720,
     "bookCount": 1,
     "books": [
       "Maria Stuart"
     ],
     "file": "books/maria-stuart.json",
-    "bytes": 199811
+    "bytes": 197930
   },
   {
     "id": "martin-fierro",
@@ -6174,7 +6174,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1872 / 1879",
     "description": "Desde «Aquí me pongo a cantar» hasta los consejos a sus hijos y el adiós del cantor, El gaucho Martín Fierro y La vuelta de Martín Fierro enteros.",
-    "passageCount": 1095,
+    "passageCount": 596,
     "unitCount": 1155,
     "bookCount": 2,
     "books": [
@@ -6182,7 +6182,7 @@ export const CATALOG: WorkMeta[] = [
       "La vuelta de Martín Fierro"
     ],
     "file": "books/martin-fierro.json",
-    "bytes": 209281
+    "bytes": 205026
   },
   {
     "id": "max-und-moritz",
@@ -6195,14 +6195,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1865",
     "description": "Die sieben Streiche der bösen Buben Max und Moritz an der Witwe Bolte, dem Schneider Böck, dem Lehrer Lämpel, dem Onkel Fritz und dem Bäcker, bis sie dem Bauern Mecke in die Hände fallen und in der Mühle zu Schrot gemahlen werden.",
-    "passageCount": 103,
+    "passageCount": 90,
     "unitCount": 103,
     "bookCount": 1,
     "books": [
       "Max und Moritz"
     ],
     "file": "books/max-und-moritz.json",
-    "bytes": 14889
+    "bytes": 14768
   },
   {
     "id": "memoires-d-outre-tombe",
@@ -6215,7 +6215,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1849–1850 / 1910",
     "description": "De son enfance à Saint-Malo et à Combourg jusqu'à sa vieillesse, Chateaubriand raconte sa vie de voyageur, d'écrivain et d'homme d'État : l'Amérique, l'émigration à Londres, le Génie du christianisme, Napoléon, les ambassades de Berlin, de Londres et de Rome, la chute de Charles X et l'exil des Bourbons.",
-    "passageCount": 14732,
+    "passageCount": 12682,
     "unitCount": 14736,
     "bookCount": 6,
     "books": [
@@ -6227,7 +6227,7 @@ export const CATALOG: WorkMeta[] = [
       "Tome sixième"
     ],
     "file": "books/memoires-d-outre-tombe.json",
-    "bytes": 4382488
+    "bytes": 4356032
   },
   {
     "id": "michael-kohlhaas",
@@ -6244,14 +6244,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:r0th.0"
     },
-    "passageCount": 621,
+    "passageCount": 548,
     "unitCount": 621,
     "bookCount": 1,
     "books": [
       "Michael Kohlhaas"
     ],
     "file": "books/michael-kohlhaas.json",
-    "bytes": 232594
+    "bytes": 231801
   },
   {
     "id": "michel-strogoff",
@@ -6264,14 +6264,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1876",
     "description": "Courrier du czar, Michel Strogoff traverse la Sibérie envahie par les Tartares de Féofar-Khan pour porter au grand-duc, à Irkoutsk, l'avertissement de la trahison d'Ivan Ogareff.",
-    "passageCount": 2931,
+    "passageCount": 2249,
     "unitCount": 2931,
     "bookCount": 1,
     "books": [
       "Michel Strogoff"
     ],
     "file": "books/michel-strogoff.json",
-    "bytes": 714877
+    "bytes": 706605
   },
   {
     "id": "micromegas",
@@ -6284,14 +6284,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1752",
     "description": "Un géant de l'étoile Sirius et un nain de Saturne voyagent de planète en planète jusqu'à la Terre, où ils découvrent les hommes, atomes pensants qui savent mesurer les astres et ignorent ce qu'est leur âme.",
-    "passageCount": 137,
+    "passageCount": 117,
     "unitCount": 137,
     "bookCount": 1,
     "books": [
       "Micromégas"
     ],
     "file": "books/micromegas.json",
-    "bytes": 43680
+    "bytes": 43435
   },
   {
     "id": "minna-von-barnhelm",
@@ -6308,14 +6308,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/lessing_minna_1767"
     },
-    "passageCount": 668,
+    "passageCount": 508,
     "unitCount": 668,
     "bookCount": 1,
     "books": [
       "Minna von Barnhelm"
     ],
     "file": "books/minna-von-barnhelm.json",
-    "bytes": 167654
+    "bytes": 165540
   },
   {
     "id": "moby-dick",
@@ -6327,14 +6327,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1851",
     "description": "All 135 chapters and the Epilogue, from 'Call me Ishmael' to the closing of the great shroud of the sea.",
-    "passageCount": 3658,
+    "passageCount": 2824,
     "unitCount": 4562,
     "bookCount": 1,
     "books": [
       "Moby-Dick"
     ],
     "file": "books/moby-dick.json",
-    "bytes": 1209571
+    "bytes": 1199437
   },
   {
     "id": "mozart-auf-der-reise-nach-prag",
@@ -6351,14 +6351,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/moerike_mozart_1856"
     },
-    "passageCount": 442,
+    "passageCount": 354,
     "unitCount": 442,
     "bookCount": 1,
     "books": [
       "Mozart auf der Reise nach Prag"
     ],
     "file": "books/mozart-auf-der-reise-nach-prag.json",
-    "bytes": 137028
+    "bytes": 136049
   },
   {
     "id": "nana",
@@ -6371,14 +6371,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1880",
     "description": "Révélée dans la Blonde Vénus au théâtre des Variétés, Nana, la fille de Gervaise, devient la courtisane qui ruine le comte Muffat et ses amants, avant de mourir de la petite vérole à la veille de la guerre de 1870.",
-    "passageCount": 3827,
+    "passageCount": 2894,
     "unitCount": 3827,
     "bookCount": 1,
     "books": [
       "Nana"
     ],
     "file": "books/nana.json",
-    "bytes": 956476
+    "bytes": 946219
   },
   {
     "id": "apollo-11",
@@ -6390,14 +6390,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1969",
     "description": "Every word between Houston and the crew, launch to splashdown — readouts, the landing and the first steps.",
-    "passageCount": 2191,
+    "passageCount": 2131,
     "unitCount": 3752,
     "bookCount": 1,
     "books": [
       "Apollo 11"
     ],
     "file": "books/apollo-11.json",
-    "bytes": 766865
+    "bytes": 766130
   },
   {
     "id": "nathan-der-weise",
@@ -6414,14 +6414,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/lessing_nathan_1779"
     },
-    "passageCount": 731,
+    "passageCount": 542,
     "unitCount": 731,
     "bookCount": 1,
     "books": [
       "Nathan der Weise"
     ],
     "file": "books/nathan-der-weise.json",
-    "bytes": 199005
+    "bytes": 196721
   },
   {
     "id": "naufragios",
@@ -6434,14 +6434,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1542",
     "description": "Desde la salida de la armada de Narváez en 1527 hasta la vuelta a España, el naufragio en la Florida y ocho años a pie hasta la Nueva España.",
-    "passageCount": 505,
+    "passageCount": 443,
     "unitCount": 565,
     "bookCount": 1,
     "books": [
       "Naufragios"
     ],
     "file": "books/naufragios.json",
-    "bytes": 211162
+    "bytes": 210464
   },
   {
     "id": "niebla",
@@ -6454,14 +6454,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1914",
     "description": "Desde el prólogo de Víctor Goti hasta la oración fúnebre del perro Orfeo, la nivola de Augusto Pérez, el personaje que se rebela contra su autor.",
-    "passageCount": 958,
+    "passageCount": 695,
     "unitCount": 1446,
     "bookCount": 1,
     "books": [
       "Niebla"
     ],
     "file": "books/niebla.json",
-    "bytes": 341657
+    "bytes": 338556
   },
   {
     "id": "notre-dame-de-paris",
@@ -6474,14 +6474,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1831",
     "description": "Du jour des Rois de 1482 au gibet de Montfaucon, la Esmeralda entre Claude Frollo, Phœbus et Quasimodo, le sonneur bossu de Notre-Dame.",
-    "passageCount": 4417,
+    "passageCount": 3373,
     "unitCount": 4417,
     "bookCount": 1,
     "books": [
       "Notre-Dame de Paris"
     ],
     "file": "books/notre-dame-de-paris.json",
-    "bytes": 1126930
+    "bytes": 1114819
   },
   {
     "id": "nussknacker-und-mausekoenig",
@@ -6498,14 +6498,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:q5rm.0"
     },
-    "passageCount": 462,
+    "passageCount": 409,
     "unitCount": 462,
     "bookCount": 1,
     "books": [
       "Nußknacker und Mausekönig"
     ],
     "file": "books/nussknacker-und-mausekoenig.json",
-    "bytes": 141310
+    "bytes": 140687
   },
   {
     "id": "oliver-twist",
@@ -6517,14 +6517,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1838",
     "description": "From the workhouse and 'Please, sir, I want some more' to Fagin's last night alive.",
-    "passageCount": 3198,
+    "passageCount": 2184,
     "unitCount": 3743,
     "bookCount": 1,
     "books": [
       "Oliver Twist"
     ],
     "file": "books/oliver-twist.json",
-    "bytes": 930893
+    "bytes": 918920
   },
   {
     "id": "on-ne-badine-pas-avec-l-amour",
@@ -6537,14 +6537,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1834",
     "description": "Perdican et sa cousine Camille, sortie du couvent, s'aiment sans vouloir se l'avouer, et le jeu d'orgueil où Perdican courtise la paysanne Rosette pour piquer Camille finit par la mort de Rosette, la comédie en trois actes de Musset.",
-    "passageCount": 326,
+    "passageCount": 269,
     "unitCount": 326,
     "bookCount": 1,
     "books": [
       "On ne badine pas avec l'amour"
     ],
     "file": "books/on-ne-badine-pas-avec-l-amour.json",
-    "bytes": 88496
+    "bytes": 87855
   },
   {
     "id": "origin-of-species",
@@ -6563,7 +6563,7 @@ export const CATALOG: WorkMeta[] = [
       "On the Origin of Species"
     ],
     "file": "books/origin-of-species.json",
-    "bytes": 903069
+    "bytes": 903065
   },
   {
     "id": "openai-model-spec",
@@ -6594,14 +6594,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "c. 1604",
     "description": "The complete play, from Iago's night alarm in a Venice street to the tragic loading of the bed in Cyprus.",
-    "passageCount": 490,
+    "passageCount": 479,
     "unitCount": 621,
     "bookCount": 1,
     "books": [
       "Othello"
     ],
     "file": "books/othello.json",
-    "bytes": 157528
+    "bytes": 157390
   },
   {
     "id": "penthesilea",
@@ -6618,14 +6618,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:r0n2.0"
     },
-    "passageCount": 560,
+    "passageCount": 469,
     "unitCount": 560,
     "bookCount": 1,
     "books": [
       "Penthesilea"
     ],
     "file": "books/penthesilea.json",
-    "bytes": 160062
+    "bytes": 158723
   },
   {
     "id": "pepita-jimenez",
@@ -6638,14 +6638,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1874",
     "description": "Desde las cartas del seminarista Luis de Vargas a su tío el deán hasta las de su padre en el epílogo, su amor por la joven viuda Pepita Jiménez.",
-    "passageCount": 996,
+    "passageCount": 709,
     "unitCount": 1226,
     "bookCount": 1,
     "books": [
       "Pepita Jiménez"
     ],
     "file": "books/pepita-jimenez.json",
-    "bytes": 331114
+    "bytes": 327861
   },
   {
     "id": "peter-pan",
@@ -6657,14 +6657,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1911",
     "description": "Peter and Wendy, complete — the Darling nursery, the Neverland and Wendy grown up.",
-    "passageCount": 885,
+    "passageCount": 882,
     "unitCount": 1267,
     "bookCount": 1,
     "books": [
       "Peter Pan"
     ],
     "file": "books/peter-pan.json",
-    "bytes": 269596
+    "bytes": 269562
   },
   {
     "id": "peter-schlemihls-wundersame-geschichte",
@@ -6677,14 +6677,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1814",
     "description": "Peter Schlemihl verkauft dem geheimnisvollen Mann im grauen Rock seinen Schatten für einen nie leer werdenden Glückssäckel, wird als Schattenloser von den Menschen gemieden und verliert seine Braut Mina, weist aber den Tausch seiner Seele gegen den Schatten zurück und durchwandert mit Siebenmeilenstiefeln als Naturforscher die Welt.",
-    "passageCount": 476,
+    "passageCount": 388,
     "unitCount": 476,
     "bookCount": 1,
     "books": [
       "Peter Schlemihls wundersame Geschichte"
     ],
     "file": "books/peter-schlemihls-wundersame-geschichte.json",
-    "bytes": 134940
+    "bytes": 133998
   },
   {
     "id": "phedre",
@@ -6697,14 +6697,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1677",
     "description": "Brûlée d'un amour coupable pour Hippolyte, le fils de son époux Thésée qu'on croit mort, Phèdre se déclare, puis laisse Œnone accuser le jeune homme au retour du roi, qui le livre à la colère de Neptune, la tragédie en cinq actes avec la préface de Racine.",
-    "passageCount": 313,
+    "passageCount": 282,
     "unitCount": 313,
     "bookCount": 1,
     "books": [
       "Phèdre"
     ],
     "file": "books/phedre.json",
-    "bytes": 98763
+    "bytes": 98334
   },
   {
     "id": "pierre-et-jean",
@@ -6717,7 +6717,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1888",
     "description": "Au Havre, l'héritage qu'un vieil ami de la famille laisse à Jean Roland fait soupçonner à son frère Pierre, médecin jaloux, la faute de leur mère, et le pousse à partir comme médecin d'un paquebot ; l'essai de Maupassant sur le roman ouvre le volume.",
-    "passageCount": 1263,
+    "passageCount": 886,
     "unitCount": 1263,
     "bookCount": 2,
     "books": [
@@ -6725,7 +6725,7 @@ export const CATALOG: WorkMeta[] = [
       "Pierre et Jean"
     ],
     "file": "books/pierre-et-jean.json",
-    "bytes": 311103
+    "bytes": 307074
   },
   {
     "id": "plenarprotokolle-des-deutschen-bundestages",
@@ -6743,14 +6743,14 @@ export const CATALOG: WorkMeta[] = [
       "url": "https://www.bundestag.de/services/opendata"
     },
     "caution": "machine-read",
-    "passageCount": 7357,
+    "passageCount": 5321,
     "unitCount": 7357,
     "bookCount": 1,
     "books": [
       "Plenarprotokolle des Deutschen Bundestages"
     ],
     "file": "books/plenarprotokolle-des-deutschen-bundestages.json",
-    "bytes": 1893433
+    "bytes": 1872537
   },
   {
     "id": "poil-de-carotte",
@@ -6763,14 +6763,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1894",
     "description": "Cadet roux de la famille Lepic, souffre-douleur de sa mère et ignoré de son père, Poil de Carotte grandit entre corvées et brimades, jusqu'au jour où il ose dire non.",
-    "passageCount": 975,
+    "passageCount": 748,
     "unitCount": 975,
     "bookCount": 1,
     "books": [
       "Poil de Carotte"
     ],
     "file": "books/poil-de-carotte.json",
-    "bytes": 214182
+    "bytes": 211577
   },
   {
     "id": "pole-poppenspaeler",
@@ -6787,14 +6787,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/storm_waldwinkel_1875"
     },
-    "passageCount": 450,
+    "passageCount": 348,
     "unitCount": 450,
     "bookCount": 1,
     "books": [
       "Pole Poppenspäler"
     ],
     "file": "books/pole-poppenspaeler.json",
-    "bytes": 119118
+    "bytes": 118020
   },
   {
     "id": "pride-and-prejudice",
@@ -6806,14 +6806,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1813",
     "description": "The complete novel — manners, misjudgement and marriage, from Netherfield to Pemberley.",
-    "passageCount": 2025,
+    "passageCount": 1599,
     "unitCount": 2657,
     "bookCount": 1,
     "books": [
       "Pride and Prejudice"
     ],
     "file": "books/pride-and-prejudice.json",
-    "bytes": 713612
+    "bytes": 708356
   },
   {
     "id": "prinz-friedrich-von-homburg",
@@ -6830,14 +6830,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:r10b.0"
     },
-    "passageCount": 385,
+    "passageCount": 302,
     "unitCount": 385,
     "bookCount": 1,
     "books": [
       "Prinz Friedrich von Homburg"
     ],
     "file": "books/prinz-friedrich-von-homburg.json",
-    "bytes": 106789
+    "bytes": 105638
   },
   {
     "id": "professor-unrat",
@@ -6850,14 +6850,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1905",
     "description": "Der Gymnasialprofessor Raat, den die ganze Stadt Unrat nennt, folgt seinen Schülern in den Blauen Engel, verfällt der Sängerin Rosa Fröhlich, heiratet sie, als er sein Amt verliert, und zieht die Bürger der Stadt in seinem Haus in Spiel und Ausschweifung, bis man ihn verhaftet.",
-    "passageCount": 1643,
+    "passageCount": 1266,
     "unitCount": 1643,
     "bookCount": 1,
     "books": [
       "Professor Unrat"
     ],
     "file": "books/professor-unrat.json",
-    "bytes": 407913
+    "bytes": 403687
   },
   {
     "id": "puss-in-boots",
@@ -6888,7 +6888,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "code",
     "yearLabel": "2000–2025",
     "description": "Every accepted, active and final PEP in the public domain, from PEP 1 to the 8000s — prose only, code examples removed.",
-    "passageCount": 18576,
+    "passageCount": 18539,
     "unitCount": 26280,
     "bookCount": 394,
     "books": [
@@ -7288,7 +7288,7 @@ export const CATALOG: WorkMeta[] = [
       "PEP 8108 — 2027 Term Steering Council election"
     ],
     "file": "books/python-peps.json",
-    "bytes": 6144293
+    "bytes": 6143792
   },
   {
     "id": "rapunzel",
@@ -7320,14 +7320,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1894",
     "description": "Desde el primer diente que se le cae al rey Buby hasta su oración por los Gilitos pobres, el cuento de su viaje nocturno con Ratón Pérez.",
-    "passageCount": 93,
+    "passageCount": 48,
     "unitCount": 122,
     "bookCount": 1,
     "books": [
       "Ratón Pérez"
     ],
     "file": "books/raton-perez.json",
-    "bytes": 23357
+    "bytes": 22877
   },
   {
     "id": "reigen",
@@ -7340,14 +7340,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1903",
     "description": "Von der Dirne und dem Soldaten an der Augartenbrücke bis zum Grafen, der im Zimmer derselben Dirne erwacht, die zehn Dialoge, in denen jede Figur der nächsten die Hand reicht.",
-    "passageCount": 559,
+    "passageCount": 415,
     "unitCount": 559,
     "bookCount": 1,
     "books": [
       "Reigen"
     ],
     "file": "books/reigen.json",
-    "bytes": 128292
+    "bytes": 126710
   },
   {
     "id": "reineke-fuchs",
@@ -7364,14 +7364,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:11h5b.0"
     },
-    "passageCount": 794,
+    "passageCount": 698,
     "unitCount": 794,
     "bookCount": 1,
     "books": [
       "Reineke Fuchs"
     ],
     "file": "books/reineke-fuchs.json",
-    "bytes": 266558
+    "bytes": 265465
   },
   {
     "id": "reise-in-die-aequinoktial-gegenden",
@@ -7388,7 +7388,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/humboldt_aequinoktial01_1859"
     },
-    "passageCount": 10341,
+    "passageCount": 8206,
     "unitCount": 10341,
     "bookCount": 4,
     "books": [
@@ -7398,7 +7398,7 @@ export const CATALOG: WorkMeta[] = [
       "Vierter Band"
     ],
     "file": "books/reise-in-die-aequinoktial-gegenden.json",
-    "bytes": 2806472
+    "bytes": 2782031
   },
   {
     "id": "reise-um-die-welt",
@@ -7415,7 +7415,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/forster_reise01_1778"
     },
-    "passageCount": 8235,
+    "passageCount": 6124,
     "unitCount": 8235,
     "bookCount": 2,
     "books": [
@@ -7423,7 +7423,7 @@ export const CATALOG: WorkMeta[] = [
       "Zweeter Band"
     ],
     "file": "books/reise-um-die-welt.json",
-    "bytes": 2226977
+    "bytes": 2202639
   },
   {
     "id": "respuesta-a-sor-filotea",
@@ -7436,14 +7436,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1691",
     "description": "Desde la disculpa por su largo silencio hasta la firma de 1691, la carta en que sor Juana cuenta su vida de estudiosa y defiende el saber de las mujeres.",
-    "passageCount": 250,
+    "passageCount": 190,
     "unitCount": 323,
     "bookCount": 1,
     "books": [
       "Respuesta a sor Filotea de la Cruz"
     ],
     "file": "books/respuesta-a-sor-filotea.json",
-    "bytes": 81321
+    "bytes": 80686
   },
   {
     "id": "rheinsberg",
@@ -7460,14 +7460,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:wm4b.0"
     },
-    "passageCount": 281,
+    "passageCount": 185,
     "unitCount": 281,
     "bookCount": 1,
     "books": [
       "Rheinsberg"
     ],
     "file": "books/rheinsberg.json",
-    "bytes": 61731
+    "bytes": 60680
   },
   {
     "id": "rinconete-y-cortadillo",
@@ -7481,14 +7481,14 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1613",
     "description": "Desde el encuentro de dos muchachos en la venta del Molinillo hasta su entrada en la cofradía de Monipodio, la novela ejemplar de Rincón y Cortado.",
     "caution": "unproofread",
-    "passageCount": 220,
+    "passageCount": 172,
     "unitCount": 267,
     "bookCount": 1,
     "books": [
       "Rinconete y Cortadillo"
     ],
     "file": "books/rinconete-y-cortadillo.json",
-    "bytes": 80586
+    "bytes": 80069
   },
   {
     "id": "robinson-crusoe",
@@ -7507,7 +7507,7 @@ export const CATALOG: WorkMeta[] = [
       "Robinson Crusoe"
     ],
     "file": "books/robinson-crusoe.json",
-    "bytes": 560592
+    "bytes": 560574
   },
   {
     "id": "romeo-and-juliet",
@@ -7519,14 +7519,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1597",
     "description": "The complete play, from the Chorus's 'two households' to the Prince's closing woe.",
-    "passageCount": 447,
+    "passageCount": 437,
     "unitCount": 566,
     "bookCount": 1,
     "books": [
       "Romeo and Juliet"
     ],
     "file": "books/romeo-and-juliet.json",
-    "bytes": 145049
+    "bytes": 144914
   },
   {
     "id": "rumpelstiltskin",
@@ -7558,14 +7558,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1838",
     "description": "Instrument de la vengeance de don Salluste contre la reine, son laquais Ruy Blas devient sous le nom de don César le ministre aimé de Marie de Neubourg, puis tue son maître et s'empoisonne, le drame en cinq actes avec la préface et la note de Hugo.",
-    "passageCount": 581,
+    "passageCount": 478,
     "unitCount": 581,
     "bookCount": 1,
     "books": [
       "Ruy Blas"
     ],
     "file": "books/ruy-blas.json",
-    "bytes": 167442
+    "bytes": 165948
   },
   {
     "id": "salammbo",
@@ -7578,14 +7578,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1862",
     "description": "Après la première guerre punique, les mercenaires que Carthage ne paie pas se soulèvent, et le Libyen Matho, épris de Salammbô, fille d'Hamilcar, lui vole le voile sacré de Tanit.",
-    "passageCount": 2584,
+    "passageCount": 2079,
     "unitCount": 2584,
     "bookCount": 1,
     "books": [
       "Salammbô"
     ],
     "file": "books/salammbo.json",
-    "bytes": 671574
+    "bytes": 665653
   },
   {
     "id": "sans-famille",
@@ -7598,14 +7598,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1878",
     "description": "Enfant trouvé vendu par le mari de sa nourrice au vieux musicien ambulant Vitalis, Rémi parcourt la France avec ses chiens et le singe Joli-Cœur, survit à la mine inondée et à Londres avec son ami Mattia, et retrouve enfin sa mère, Mme Milligan.",
-    "passageCount": 4546,
+    "passageCount": 3289,
     "unitCount": 4546,
     "bookCount": 1,
     "books": [
       "Sans famille"
     ],
     "file": "books/sans-famille.json",
-    "bytes": 1159103
+    "bytes": 1144551
   },
   {
     "id": "sense-and-sensibility",
@@ -7617,14 +7617,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1811",
     "description": "Elinor and Marianne Dashwood, from Norland Park to Delaford, in fifty chapters.",
-    "passageCount": 1688,
+    "passageCount": 1691,
     "unitCount": 2420,
     "bookCount": 1,
     "books": [
       "Sense and Sensibility"
     ],
     "file": "books/sense-and-sensibility.json",
-    "bytes": 686888
+    "bytes": 686538
   },
   {
     "id": "sherlock-holmes",
@@ -7636,7 +7636,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1887–1902",
     "description": "Four full books: A Study in Scarlet, The Sign of the Four, the twelve Adventures and The Hound of the Baskervilles.",
-    "passageCount": 3991,
+    "passageCount": 3259,
     "unitCount": 5438,
     "bookCount": 4,
     "books": [
@@ -7646,7 +7646,7 @@ export const CATALOG: WorkMeta[] = [
       "The Hound of the Baskervilles"
     ],
     "file": "books/sherlock-holmes.json",
-    "bytes": 1425118
+    "bytes": 1415568
   },
   {
     "id": "siebenkaes",
@@ -7663,7 +7663,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:qmrw.0"
     },
-    "passageCount": 3739,
+    "passageCount": 3271,
     "unitCount": 3739,
     "bookCount": 4,
     "books": [
@@ -7673,7 +7673,7 @@ export const CATALOG: WorkMeta[] = [
       "Viertes Bändchen"
     ],
     "file": "books/siebenkaes.json",
-    "bytes": 1196875
+    "bytes": 1191368
   },
   {
     "id": "sleeping-beauty",
@@ -7724,14 +7724,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1838–1847",
     "description": "Sous la soutane de l'abbé Carlos Herrera, le forçat Vautrin pousse Lucien de Rubempré vers un grand mariage, en vendant au baron de Nucingen la courtisane Esther, qui aime Lucien.",
-    "passageCount": 4652,
+    "passageCount": 3657,
     "unitCount": 4652,
     "bookCount": 1,
     "books": [
       "Splendeurs et misères des courtisanes"
     ],
     "file": "books/splendeurs-et-miseres-des-courtisanes.json",
-    "bytes": 1207209
+    "bytes": 1196426
   },
   {
     "id": "stopfkuchen",
@@ -7748,14 +7748,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/raabe_stopfkuchen_1891"
     },
-    "passageCount": 1261,
+    "passageCount": 1067,
     "unitCount": 1261,
     "bookCount": 1,
     "books": [
       "Stopfkuchen"
     ],
     "file": "books/stopfkuchen.json",
-    "bytes": 423471
+    "bytes": 421129
   },
   {
     "id": "strafgesetzbuch",
@@ -7772,14 +7772,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
       "url": "https://www.gesetze-im-internet.de/stgb/"
     },
-    "passageCount": 1291,
+    "passageCount": 1258,
     "unitCount": 1291,
     "bookCount": 1,
     "books": [
       "Strafgesetzbuch"
     ],
     "file": "books/strafgesetzbuch.json",
-    "bytes": 532397
+    "bytes": 532052
   },
   {
     "id": "strafprozessordnung",
@@ -7796,14 +7796,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
       "url": "https://www.gesetze-im-internet.de/stpo/"
     },
-    "passageCount": 1765,
+    "passageCount": 1707,
     "unitCount": 1765,
     "bookCount": 1,
     "books": [
       "Strafprozeßordnung"
     ],
     "file": "books/strafprozessordnung.json",
-    "bytes": 704991
+    "bytes": 704370
   },
   {
     "id": "jekyll-and-hyde",
@@ -7815,14 +7815,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1886",
     "description": "From the story of the door to Henry Jekyll's full statement of the case.",
-    "passageCount": 390,
+    "passageCount": 388,
     "unitCount": 565,
     "bookCount": 1,
     "books": [
       "Strange Case of Dr. Jekyll and Mr. Hyde"
     ],
     "file": "books/jekyll-and-hyde.json",
-    "bytes": 144206
+    "bytes": 144146
   },
   {
     "id": "tartarin-de-tarascon",
@@ -7835,14 +7835,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1872",
     "description": "Tartarin, rentier de Tarascon nourri de récits de chasse, part pour l'Algérie tuer des lions afin de tenir parole devant sa ville, se fait dépouiller par un faux prince monténégrin et n'abat qu'un vieux lion aveugle et apprivoisé.",
-    "passageCount": 699,
+    "passageCount": 556,
     "unitCount": 699,
     "bookCount": 1,
     "books": [
       "Tartarin de Tarascon"
     ],
     "file": "books/tartarin-de-tarascon.json",
-    "bytes": 180864
+    "bytes": 179038
   },
   {
     "id": "911-commission-report",
@@ -7854,14 +7854,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "2004",
     "description": "All thirteen chapters, from 'We Have Some Planes' to 'How to Do It? A Different Way of Organizing the Government.'",
-    "passageCount": 3735,
+    "passageCount": 3737,
     "unitCount": 4929,
     "bookCount": 1,
     "books": [
       "The 9/11 Commission Report"
     ],
     "file": "books/911-commission-report.json",
-    "bytes": 1195128
+    "bytes": 1195130
   },
   {
     "id": "pinocchio",
@@ -7880,7 +7880,7 @@ export const CATALOG: WorkMeta[] = [
       "The Adventures of Pinocchio"
     ],
     "file": "books/pinocchio.json",
-    "bytes": 222088
+    "bytes": 221988
   },
   {
     "id": "tom-sawyer",
@@ -7892,14 +7892,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1876",
     "description": "Whitewashing the fence, the murder in the graveyard, Jackson's Island and the treasure in McDougal's cave.",
-    "passageCount": 1143,
+    "passageCount": 1139,
     "unitCount": 1747,
     "bookCount": 1,
     "books": [
       "The Adventures of Tom Sawyer"
     ],
     "file": "books/tom-sawyer.json",
-    "bytes": 409270
+    "bytes": 409098
   },
   {
     "id": "arabian-nights",
@@ -7911,7 +7911,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1704–1717 / 1898",
     "description": "Lang's Arabian Nights Entertainments — Scheherazade, Sindbad's seven voyages, Aladdin, the Enchanted Horse — and Ali Baba's Forty Thieves from his Blue Fairy Book.",
-    "passageCount": 1885,
+    "passageCount": 1884,
     "unitCount": 2523,
     "bookCount": 2,
     "books": [
@@ -7919,7 +7919,7 @@ export const CATALOG: WorkMeta[] = [
       "The Blue Fairy Book"
     ],
     "file": "books/arabian-nights.json",
-    "bytes": 632232
+    "bytes": 632084
   },
   {
     "id": "art-of-war",
@@ -7950,14 +7950,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1791",
     "description": "From a Boston boyhood to the Pennsylvania Assembly — the printer's own account.",
-    "passageCount": 901,
+    "passageCount": 902,
     "unitCount": 1297,
     "bookCount": 1,
     "books": [
       "The Autobiography of Benjamin Franklin"
     ],
     "file": "books/franklin-autobiography.json",
-    "bytes": 345940
+    "bytes": 345929
   },
   {
     "id": "darwin-autobiography",
@@ -7969,14 +7969,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1887",
     "description": "Recollections of the development of his mind and character, from Shrewsbury to Down.",
-    "passageCount": 371,
+    "passageCount": 369,
     "unitCount": 530,
     "bookCount": 1,
     "books": [
       "The Autobiography of Charles Darwin"
     ],
     "file": "books/darwin-autobiography.json",
-    "bytes": 129813
+    "bytes": 129785
   },
   {
     "id": "bsb-bible",
@@ -7988,7 +7988,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "2022",
     "description": "All 66 books in clear modern English, Genesis to Revelation. Public domain since 2023.",
-    "passageCount": 19749,
+    "passageCount": 13626,
     "unitCount": 21636,
     "bookCount": 66,
     "books": [
@@ -8060,7 +8060,7 @@ export const CATALOG: WorkMeta[] = [
       "Revelation"
     ],
     "file": "books/bsb-bible.json",
-    "bytes": 4331925
+    "bytes": 4227448
   },
   {
     "id": "kjv-bible",
@@ -8072,7 +8072,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "1611",
     "description": "Every verse of all 66 books, Genesis to Revelation. A Genesis verse beside one from Acts is fair game.",
-    "passageCount": 20236,
+    "passageCount": 14110,
     "unitCount": 21329,
     "bookCount": 66,
     "books": [
@@ -8144,7 +8144,7 @@ export const CATALOG: WorkMeta[] = [
       "Revelation"
     ],
     "file": "books/kjv-bible.json",
-    "bytes": 4554744
+    "bytes": 4452176
   },
   {
     "id": "book-of-mormon",
@@ -8156,7 +8156,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "1830",
     "description": "All fifteen books, 1 Nephi to Moroni, verse by verse.",
-    "passageCount": 5372,
+    "passageCount": 3992,
     "unitCount": 5988,
     "bookCount": 15,
     "books": [
@@ -8177,7 +8177,7 @@ export const CATALOG: WorkMeta[] = [
       "Moroni"
     ],
     "file": "books/book-of-mormon.json",
-    "bytes": 1513661
+    "bytes": 1494328
   },
   {
     "id": "bremen-town-musicians",
@@ -8208,14 +8208,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1880",
     "description": "Four parts and the Epilogue — a father's murder, the Grand Inquisitor, Mitya's trial and the speech at the stone.",
-    "passageCount": 6531,
+    "passageCount": 4733,
     "unitCount": 7645,
     "bookCount": 1,
     "books": [
       "The Brothers Karamazov"
     ],
     "file": "books/brothers-karamazov.json",
-    "bytes": 2054931
+    "bytes": 2032960
   },
   {
     "id": "communist-manifesto",
@@ -8246,14 +8246,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1844–1846",
     "description": "All 117 chapters, from the Pharaon's return to Marseilles to 'Wait and hope.'",
-    "passageCount": 7933,
+    "passageCount": 6230,
     "unitCount": 11175,
     "bookCount": 1,
     "books": [
       "The Count of Monte Cristo"
     ],
     "file": "books/count-of-monte-cristo.json",
-    "bytes": 2751850
+    "bytes": 2730728
   },
   {
     "id": "divine-comedy",
@@ -8265,7 +8265,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "c. 1308–1321 / 1867",
     "description": "All one hundred cantos in Longfellow's line-for-line verse, from the forest dark to 'the Love which moves the sun and the other stars.'",
-    "passageCount": 1677,
+    "passageCount": 1665,
     "unitCount": 2186,
     "bookCount": 3,
     "books": [
@@ -8274,7 +8274,7 @@ export const CATALOG: WorkMeta[] = [
       "Paradiso"
     ],
     "file": "books/divine-comedy.json",
-    "bytes": 670704
+    "bytes": 670437
   },
   {
     "id": "emperors-new-clothes",
@@ -8316,7 +8316,7 @@ export const CATALOG: WorkMeta[] = [
       "The Amendments"
     ],
     "file": "books/us-founding-documents.json",
-    "bytes": 1214609
+    "bytes": 1214593
   },
   {
     "id": "frog-prince",
@@ -8347,14 +8347,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1925",
     "description": "All nine chapters of West Egg, green light and the boats against the current.",
-    "passageCount": 878,
+    "passageCount": 871,
     "unitCount": 1322,
     "bookCount": 1,
     "books": [
       "The Great Gatsby"
     ],
     "file": "books/great-gatsby.json",
-    "bytes": 285069
+    "bytes": 284960
   },
   {
     "id": "hunchback-of-notre-dame",
@@ -8366,14 +8366,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1831",
     "description": "Eleven books of Paris in 1482 — Esmeralda, Quasimodo and the cathedral.",
-    "passageCount": 3217,
+    "passageCount": 2442,
     "unitCount": 4235,
     "bookCount": 1,
     "books": [
       "The Hunchback of Notre-Dame"
     ],
     "file": "books/hunchback-of-notre-dame.json",
-    "bytes": 1058821
+    "bytes": 1049530
   },
   {
     "id": "iliad",
@@ -8385,14 +8385,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "c. 8th c. BC / 1898",
     "description": "All twenty-four books in Butler's prose, from the anger of Achilles to the funeral of Hector tamer of horses.",
-    "passageCount": 2338,
+    "passageCount": 2332,
     "unitCount": 2882,
     "bookCount": 1,
     "books": [
       "The Iliad"
     ],
     "file": "books/iliad.json",
-    "bytes": 839096
+    "bytes": 839036
   },
   {
     "id": "jungle-book",
@@ -8404,14 +8404,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1894",
     "description": "Mowgli among the Seeonee wolves, the White Seal, Rikki-tikki-tavi, Toomai of the Elephants and Her Majesty's Servants — every story and every song.",
-    "passageCount": 981,
+    "passageCount": 978,
     "unitCount": 1171,
     "bookCount": 1,
     "books": [
       "The Jungle Book"
     ],
     "file": "books/jungle-book.json",
-    "bytes": 287270
+    "bytes": 287168
   },
   {
     "id": "mozart-letters",
@@ -8423,14 +8423,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1769–1781",
     "description": "Letter by letter from Salzburg, Italy, Mannheim and Paris — dates revealed only after you submit.",
-    "passageCount": 1191,
+    "passageCount": 1190,
     "unitCount": 1822,
     "bookCount": 1,
     "books": [
       "The Letters of Mozart"
     ],
     "file": "books/mozart-letters.json",
-    "bytes": 457095
+    "bytes": 457074
   },
   {
     "id": "lincoln-douglas-debates",
@@ -8442,14 +8442,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1858",
     "description": "Lincoln's speeches in all seven joint debates, Ottawa to Alton (Douglas's are not in this edition).",
-    "passageCount": 878,
+    "passageCount": 879,
     "unitCount": 1317,
     "bookCount": 1,
     "books": [
       "The Lincoln–Douglas Debates"
     ],
     "file": "books/lincoln-douglas-debates.json",
-    "bytes": 350135
+    "bytes": 350128
   },
   {
     "id": "little-match-girl",
@@ -8480,14 +8480,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1837",
     "description": "From Hans Andersen's Fairy Tales: the Sea King's youngest daughter, the sea witch's bargain and the daughters of the air.",
-    "passageCount": 236,
+    "passageCount": 234,
     "unitCount": 336,
     "bookCount": 1,
     "books": [
       "The Little Mermaid"
     ],
     "file": "books/little-mermaid.json",
-    "bytes": 51028
+    "bytes": 50998
   },
   {
     "id": "titanic",
@@ -8518,14 +8518,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1915",
     "description": "Gregor Samsa's transformation, in three parts.",
-    "passageCount": 352,
+    "passageCount": 353,
     "unitCount": 452,
     "bookCount": 1,
     "books": [
       "The Metamorphosis"
     ],
     "file": "books/the-metamorphosis.json",
-    "bytes": 120808
+    "bytes": 120809
   },
   {
     "id": "murder-at-the-vicarage",
@@ -8537,14 +8537,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1930",
     "description": "Miss Marple's first full-length case, told by the vicar of St. Mary Mead.",
-    "passageCount": 1041,
+    "passageCount": 1049,
     "unitCount": 1959,
     "bookCount": 1,
     "books": [
       "The Murder at the Vicarage"
     ],
     "file": "books/murder-at-the-vicarage.json",
-    "bytes": 403825
+    "bytes": 403673
   },
   {
     "id": "nuremberg-trial",
@@ -8556,7 +8556,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1945–1946",
     "description": "Indictment, the first twenty-nine days of proceedings, and the Judgment — dates hidden until you submit.",
-    "passageCount": 12401,
+    "passageCount": 12432,
     "unitCount": 18128,
     "bookCount": 5,
     "books": [
@@ -8567,7 +8567,7 @@ export const CATALOG: WorkMeta[] = [
       "Judgment & Sentences"
     ],
     "file": "books/nuremberg-trial.json",
-    "bytes": 4777272
+    "bytes": 4775312
   },
   {
     "id": "odyssey",
@@ -8579,14 +8579,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "c. 8th c. BC / 1900",
     "description": "All twenty-four books in Butler's prose, from the invocation of the Muse to Minerva's peace on Ithaca.",
-    "passageCount": 1695,
+    "passageCount": 1697,
     "unitCount": 2015,
     "bookCount": 1,
     "books": [
       "The Odyssey"
     ],
     "file": "books/odyssey.json",
-    "bytes": 634593
+    "bytes": 634079
   },
   {
     "id": "oedipus-trilogy",
@@ -8598,7 +8598,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "c. 429–401 BCE",
     "description": "Oedipus the King, Oedipus at Colonus and Antigone, played as one continuous story.",
-    "passageCount": 578,
+    "passageCount": 558,
     "unitCount": 780,
     "bookCount": 3,
     "books": [
@@ -8607,7 +8607,7 @@ export const CATALOG: WorkMeta[] = [
       "Antigone"
     ],
     "file": "books/oedipus-trilogy.json",
-    "bytes": 194245
+    "bytes": 193973
   },
   {
     "id": "phantom-of-the-opera",
@@ -8619,14 +8619,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1910",
     "description": "From the Prologue's proof that the Opera ghost existed to Erik's last secret.",
-    "passageCount": 1391,
+    "passageCount": 1397,
     "unitCount": 2015,
     "bookCount": 1,
     "books": [
       "The Phantom of the Opera"
     ],
     "file": "books/phantom-of-the-opera.json",
-    "bytes": 472096
+    "bytes": 471999
   },
   {
     "id": "picture-of-dorian-gray",
@@ -8638,14 +8638,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1891",
     "description": "Twenty chapters of a portrait that ages in the attic.",
-    "passageCount": 1175,
+    "passageCount": 1180,
     "unitCount": 1773,
     "bookCount": 1,
     "books": [
       "The Picture of Dorian Gray"
     ],
     "file": "books/picture-of-dorian-gray.json",
-    "bytes": 437880
+    "bytes": 437571
   },
   {
     "id": "the-prince",
@@ -8664,7 +8664,7 @@ export const CATALOG: WorkMeta[] = [
       "The Prince"
     ],
     "file": "books/the-prince.json",
-    "bytes": 174804
+    "bytes": 174798
   },
   {
     "id": "the-secret-garden",
@@ -8676,14 +8676,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1911",
     "description": "Mary Lennox, the locked garden at Misselthwaite Manor, Dickon and his creatures, and Colin on his feet.",
-    "passageCount": 1328,
+    "passageCount": 1332,
     "unitCount": 1946,
     "bookCount": 1,
     "books": [
       "The Secret Garden"
     ],
     "file": "books/the-secret-garden.json",
-    "bytes": 457828
+    "bytes": 457678
   },
   {
     "id": "helen-keller-story",
@@ -8695,14 +8695,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1903",
     "description": "Part I, Chapters I–XXIII: Tuscumbia, Anne Sullivan, w-a-t-e-r and Radcliffe.",
-    "passageCount": 605,
+    "passageCount": 604,
     "unitCount": 858,
     "bookCount": 1,
     "books": [
       "The Story of My Life"
     ],
     "file": "books/helen-keller-story.json",
-    "bytes": 208196
+    "bytes": 208187
   },
   {
     "id": "the-sun-also-rises",
@@ -8714,14 +8714,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1926",
     "description": "Paris, the fiesta at Pamplona and the road to Madrid, in three books.",
-    "passageCount": 1143,
+    "passageCount": 1150,
     "unitCount": 2150,
     "bookCount": 1,
     "books": [
       "The Sun Also Rises"
     ],
     "file": "books/the-sun-also-rises.json",
-    "bytes": 388105
+    "bytes": 387934
   },
   {
     "id": "peter-rabbit",
@@ -8771,14 +8771,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1895",
     "description": "The Time Traveller's own account of the Eloi, the Morlocks and the dying sun, told after dinner in Richmond.",
-    "passageCount": 557,
+    "passageCount": 573,
     "unitCount": 756,
     "bookCount": 1,
     "books": [
       "The Time Machine"
     ],
     "file": "books/the-time-machine.json",
-    "bytes": 189651
+    "bytes": 189099
   },
   {
     "id": "marco-polo",
@@ -8790,14 +8790,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "c. 1300 / 1903",
     "description": "The Prologue and all four books of the narrative — Yule's notes, essays and indices removed.",
-    "passageCount": 1610,
+    "passageCount": 1607,
     "unitCount": 2376,
     "bookCount": 1,
     "books": [
       "The Travels of Marco Polo"
     ],
     "file": "books/marco-polo.json",
-    "bytes": 578530
+    "bytes": 578467
   },
   {
     "id": "ugly-duckling",
@@ -8809,14 +8809,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1843",
     "description": "From Hans Andersen's Fairy Tales: the last egg to hatch, a hard winter alone and the swans on the lake in spring.",
-    "passageCount": 105,
+    "passageCount": 106,
     "unitCount": 146,
     "bookCount": 1,
     "books": [
       "The Ugly Duckling"
     ],
     "file": "books/ugly-duckling.json",
-    "bytes": 22003
+    "bytes": 22004
   },
   {
     "id": "the-war-of-the-worlds",
@@ -8828,14 +8828,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1898",
     "description": "From the falling star on Horsell Common to the silenced Martians on Primrose Hill, in two books.",
-    "passageCount": 1052,
+    "passageCount": 1050,
     "unitCount": 1456,
     "bookCount": 1,
     "books": [
       "The War of the Worlds"
     ],
     "file": "books/the-war-of-the-worlds.json",
-    "bytes": 350598
+    "bytes": 350510
   },
   {
     "id": "wizard-of-oz",
@@ -8847,14 +8847,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1900",
     "description": "From the Kansas cyclone down the yellow brick road to the Emerald City and home again.",
-    "passageCount": 739,
+    "passageCount": 738,
     "unitCount": 947,
     "bookCount": 1,
     "books": [
       "The Wonderful Wizard of Oz"
     ],
     "file": "books/wizard-of-oz.json",
-    "bytes": 217229
+    "bytes": 217167
   },
   {
     "id": "therese-raquin",
@@ -8867,14 +8867,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1867",
     "description": "Mariée sans amour à son cousin Camille, Thérèse Raquin devient la maîtresse du peintre Laurent, noie avec lui son mari dans la Seine, puis l'épouse sous les yeux de madame Raquin, paralysée et muette, jusqu'au double suicide des amants.",
-    "passageCount": 1751,
+    "passageCount": 1470,
     "unitCount": 1751,
     "bookCount": 1,
     "books": [
       "Thérèse Raquin"
     ],
     "file": "books/therese-raquin.json",
-    "bytes": 458543
+    "bytes": 455307
   },
   {
     "id": "thumbelina",
@@ -8893,7 +8893,7 @@ export const CATALOG: WorkMeta[] = [
       "Thumbelina"
     ],
     "file": "books/thumbelina.json",
-    "bytes": 24612
+    "bytes": 24608
   },
   {
     "id": "tonio-kroeger",
@@ -8906,14 +8906,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1903",
     "description": "Der Konsulssohn Tonio Kröger liebt als Schüler den blonden Hans Hansen und die blonde Inge Holm, wird in München ein gefeierter Dichter, der sich zwischen Kunst und bürgerlichem Leben fremd fühlt, und sieht auf einer Reise nach Dänemark die beiden bei einem Tanzabend wieder, ohne sie anzusprechen.",
-    "passageCount": 517,
+    "passageCount": 431,
     "unitCount": 517,
     "bookCount": 1,
     "books": [
       "Tonio Kröger"
     ],
     "file": "books/tonio-kroeger.json",
-    "bytes": 146169
+    "bytes": 145200
   },
   {
     "id": "tradiciones-peruanas",
@@ -8926,7 +8926,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1872–1910",
     "description": "Desde el sermón del padre Samamé en Huacho hasta Gethsemaní, cincuenta y una tradiciones del Perú virreinal y republicano en la selección de 1918.",
-    "passageCount": 1664,
+    "passageCount": 1176,
     "unitCount": 2022,
     "bookCount": 51,
     "books": [
@@ -8983,7 +8983,7 @@ export const CATALOG: WorkMeta[] = [
       "Gethsemaní"
     ],
     "file": "books/tradiciones-peruanas.json",
-    "bytes": 533591
+    "bytes": 527773
   },
   {
     "id": "traite-elementaire-de-chimie",
@@ -8996,14 +8996,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1789",
     "description": "Du calorique et de l'analyse de l'air à la décomposition de l'eau, à la fermentation et aux appareils du laboratoire, Lavoisier expose la chimie nouvelle, l'oxygène et sa nomenclature.",
-    "passageCount": 2209,
+    "passageCount": 1734,
     "unitCount": 2209,
     "bookCount": 1,
     "books": [
       "Traité élémentaire de chimie"
     ],
     "file": "books/traite-elementaire-de-chimie.json",
-    "bytes": 647062
+    "bytes": 641555
   },
   {
     "id": "traumnovelle",
@@ -9016,14 +9016,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1926",
     "description": "Nach einer Redoute gestehen sich der Wiener Arzt Fridolin und seine Frau Albertine heimliche Begierden, und Fridolin irrt eine Nacht lang durch die Stadt bis in eine geheime Maskengesellschaft, aus der ihn eine Unbekannte um den Preis ihres Lebens auslöst, während Albertine im Traum ihren Verrat an ihm erlebt.",
-    "passageCount": 655,
+    "passageCount": 512,
     "unitCount": 655,
     "bookCount": 1,
     "books": [
       "Traumnovelle"
     ],
     "file": "books/traumnovelle.json",
-    "bytes": 177849
+    "bytes": 176302
   },
   {
     "id": "treasure-island",
@@ -9035,14 +9035,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1883",
     "description": "Six parts, from the old sea-dog at the Admiral Benbow to Silver's last escape.",
-    "passageCount": 1059,
+    "passageCount": 1047,
     "unitCount": 1548,
     "bookCount": 1,
     "books": [
       "Treasure Island"
     ],
     "file": "books/treasure-island.json",
-    "bytes": 379831
+    "bytes": 379540
   },
   {
     "id": "trois-contes",
@@ -9055,7 +9055,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1877",
     "description": "La servante Félicité et son perroquet Loulou, Julien le chasseur maudit qui tue ses parents puis porte le lépreux, et Hérodias qui obtient la tête de Iaokanann par la danse de Salomé.",
-    "passageCount": 804,
+    "passageCount": 679,
     "unitCount": 804,
     "bookCount": 3,
     "books": [
@@ -9064,7 +9064,7 @@ export const CATALOG: WorkMeta[] = [
       "Hérodias"
     ],
     "file": "books/trois-contes.json",
-    "bytes": 201723
+    "bytes": 200322
   },
   {
     "id": "twenty-thousand-leagues",
@@ -9076,14 +9076,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1869–1870",
     "description": "Aboard the Nautilus with Captain Nemo, from the shifting reef to the Maelstrom.",
-    "passageCount": 2031,
+    "passageCount": 1473,
     "unitCount": 2576,
     "bookCount": 1,
     "books": [
       "Twenty Thousand Leagues Under the Seas"
     ],
     "file": "books/twenty-thousand-leagues.json",
-    "bytes": 618905
+    "bytes": 612372
   },
   {
     "id": "state-of-the-union",
@@ -9095,7 +9095,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1790–2008",
     "description": "All 222 addresses from Washington to George W. Bush, president by president — dates hidden until you submit.",
-    "passageCount": 25237,
+    "passageCount": 25249,
     "unitCount": 40431,
     "bookCount": 41,
     "books": [
@@ -9142,7 +9142,7 @@ export const CATALOG: WorkMeta[] = [
       "George W. Bush"
     ],
     "file": "books/state-of-the-union.json",
-    "bytes": 10362138
+    "bytes": 10362124
   },
   {
     "id": "supreme-court",
@@ -9155,7 +9155,7 @@ export const CATALOG: WorkMeta[] = [
     "yearLabel": "1803–2010",
     "description": "Twenty-four landmark cases from Marbury v. Madison to Citizens United, with their concurrences and dissents.",
     "caution": "machine-read",
-    "passageCount": 5498,
+    "passageCount": 5510,
     "unitCount": 8119,
     "bookCount": 24,
     "books": [
@@ -9185,7 +9185,7 @@ export const CATALOG: WorkMeta[] = [
       "Citizens United v. FEC (2010)"
     ],
     "file": "books/supreme-court.json",
-    "bytes": 2141110
+    "bytes": 2141004
   },
   {
     "id": "ubu-roi",
@@ -9198,14 +9198,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "play",
     "yearLabel": "1896",
     "description": "Poussé par la Mère Ubu, le Père Ubu massacre le roi Venceslas, s’empare du trône de Pologne et décervelle nobles, magistrats et financiers, jusqu’à ce que Bougrelas et l’armée russe le chassent vers la France.",
-    "passageCount": 318,
+    "passageCount": 271,
     "unitCount": 318,
     "bookCount": 1,
     "books": [
       "Ubu roi"
     ],
     "file": "books/ubu-roi.json",
-    "bytes": 74582
+    "bytes": 74014
   },
   {
     "id": "undine",
@@ -9222,14 +9222,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/fouque_undine_1811"
     },
-    "passageCount": 656,
+    "passageCount": 496,
     "unitCount": 656,
     "bookCount": 1,
     "books": [
       "Undine"
     ],
     "file": "books/undine.json",
-    "bytes": 176758
+    "bytes": 174987
   },
   {
     "id": "une-saison-en-enfer",
@@ -9242,14 +9242,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1873",
     "description": "Neuf proses où un damné raconte sa saison en enfer, son sang païen, les délires de la Vierge folle et de l'Époux infernal et l'alchimie du verbe, avant de vouloir être absolument moderne.",
-    "passageCount": 193,
+    "passageCount": 176,
     "unitCount": 193,
     "bookCount": 1,
     "books": [
       "Une saison en enfer"
     ],
     "file": "books/une-saison-en-enfer.json",
-    "bytes": 46806
+    "bytes": 46613
   },
   {
     "id": "unterm-birnbaum",
@@ -9262,14 +9262,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1885",
     "description": "Der verschuldete Kaufmann und Gastwirt Abel Hradscheck im Oderbruchdorf Tschechin ermordet mit Hilfe seiner Frau den polnischen Handlungsreisenden Szulski, lenkt den Verdacht mit dem alten Gerippe eines Franzosen unter seinem Birnbaum geschickt von sich ab und wird am Ende tot im Keller gefunden, wo er die Leiche ausgraben wollte.",
-    "passageCount": 836,
+    "passageCount": 599,
     "unitCount": 836,
     "bookCount": 1,
     "books": [
       "Unterm Birnbaum"
     ],
     "file": "books/unterm-birnbaum.json",
-    "bytes": 217341
+    "bytes": 214578
   },
   {
     "id": "verwaltungsverfahrensgesetz",
@@ -9286,14 +9286,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
       "url": "https://www.gesetze-im-internet.de/vwvfg/"
     },
-    "passageCount": 346,
+    "passageCount": 342,
     "unitCount": 346,
     "bookCount": 1,
     "books": [
       "Verwaltungsverfahrensgesetz"
     ],
     "file": "books/verwaltungsverfahrensgesetz.json",
-    "bytes": 137878
+    "bytes": 137832
   },
   {
     "id": "vingt-ans-apres",
@@ -9306,14 +9306,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1845",
     "description": "Sous la Fronde, vingt ans après leurs exploits, d'Artagnan et Porthos servent Mazarin quand Athos et Aramis le combattent, puis les quatre mousquetaires réunis tentent de sauver Charles Ier de l'échafaud et affrontent Mordaunt, le fils de Milady.",
-    "passageCount": 7594,
+    "passageCount": 5094,
     "unitCount": 7594,
     "bookCount": 1,
     "books": [
       "Vingt ans après"
     ],
     "file": "books/vingt-ans-apres.json",
-    "bytes": 1850590
+    "bytes": 1821560
   },
   {
     "id": "vingt-mille-lieues-sous-les-mers",
@@ -9326,14 +9326,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1869–1870",
     "description": "De la chasse au prétendu narwal jusqu'au Maelstrom, le professeur Aronnax, Conseil et Ned Land prisonniers du capitaine Nemo à bord du Nautilus, autour du monde sous les mers.",
-    "passageCount": 3784,
+    "passageCount": 2927,
     "unitCount": 3784,
     "bookCount": 1,
     "books": [
       "Vingt mille lieues sous les mers"
     ],
     "file": "books/vingt-mille-lieues-sous-les-mers.json",
-    "bytes": 952112
+    "bytes": 941621
   },
   {
     "id": "voyage-au-centre-de-la-terre",
@@ -9346,14 +9346,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1864",
     "description": "Sur la foi d'un cryptogramme runique, le professeur Lidenbrock, son neveu Axel et le guide Hans descendent par le cratère du Sneffels jusqu'à une mer souterraine peuplée de monstres d'un autre âge.",
-    "passageCount": 1933,
+    "passageCount": 1447,
     "unitCount": 1933,
     "bookCount": 1,
     "books": [
       "Voyage au centre de la Terre"
     ],
     "file": "books/voyage-au-centre-de-la-terre.json",
-    "bytes": 466379
+    "bytes": 460312
   },
   {
     "id": "wallenstein",
@@ -9370,7 +9370,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:twxm.0"
     },
-    "passageCount": 1465,
+    "passageCount": 1174,
     "unitCount": 1465,
     "bookCount": 3,
     "books": [
@@ -9379,7 +9379,7 @@ export const CATALOG: WorkMeta[] = [
       "Wallensteins Tod"
     ],
     "file": "books/wallenstein.json",
-    "bytes": 388296
+    "bytes": 384238
   },
   {
     "id": "wanderungen-durch-die-mark-brandenburg",
@@ -9396,7 +9396,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/fontane_brandenburg01_1862"
     },
-    "passageCount": 10732,
+    "passageCount": 8170,
     "unitCount": 10732,
     "bookCount": 4,
     "books": [
@@ -9406,7 +9406,7 @@ export const CATALOG: WorkMeta[] = [
       "Spreeland. Beeskow-Storkow und Barnim-Teltow"
     ],
     "file": "books/wanderungen-durch-die-mark-brandenburg.json",
-    "bytes": 2998551
+    "bytes": 2967174
   },
   {
     "id": "war-and-peace",
@@ -9418,14 +9418,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1869",
     "description": "All fifteen books and both epilogues, from Anna Pávlovna's soirée to the philosophy of history.",
-    "passageCount": 10567,
+    "passageCount": 7886,
     "unitCount": 13829,
     "bookCount": 1,
     "books": [
       "War and Peace"
     ],
     "file": "books/war-and-peace.json",
-    "bytes": 3366451
+    "bytes": 3332412
   },
   {
     "id": "wilhelm-meisters-lehrjahre",
@@ -9442,14 +9442,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/goethe_lehrjahre01_1795"
     },
-    "passageCount": 4883,
+    "passageCount": 3793,
     "unitCount": 4883,
     "bookCount": 1,
     "books": [
       "Wilhelm Meisters Lehrjahre"
     ],
     "file": "books/wilhelm-meisters-lehrjahre.json",
-    "bytes": 1314802
+    "bytes": 1302138
   },
   {
     "id": "wilhelm-meisters-wanderjahre",
@@ -9466,14 +9466,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "TextGrid Repository",
       "url": "https://textgridrep.org/textgrid:11h9j.0"
     },
-    "passageCount": 3588,
+    "passageCount": 2830,
     "unitCount": 3588,
     "bookCount": 1,
     "books": [
       "Wilhelm Meisters Wanderjahre"
     ],
     "file": "books/wilhelm-meisters-wanderjahre.json",
-    "bytes": 1030712
+    "bytes": 1021924
   },
   {
     "id": "wilhelm-tell",
@@ -9490,14 +9490,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/schiller_tell_1804"
     },
-    "passageCount": 623,
+    "passageCount": 542,
     "unitCount": 623,
     "bookCount": 1,
     "books": [
       "Wilhelm Tell"
     ],
     "file": "books/wilhelm-tell.json",
-    "bytes": 166645
+    "bytes": 165569
   },
   {
     "id": "winnie-the-pooh",
@@ -9509,7 +9509,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1926 / 1928",
     "description": "Winnie-the-Pooh and The House at Pooh Corner, complete — from Edward Bear bumping downstairs to the enchanted place at the top of the Forest.",
-    "passageCount": 885,
+    "passageCount": 881,
     "unitCount": 1340,
     "bookCount": 2,
     "books": [
@@ -9517,7 +9517,7 @@ export const CATALOG: WorkMeta[] = [
       "The House at Pooh Corner"
     ],
     "file": "books/winnie-the-pooh.json",
-    "bytes": 278707
+    "bytes": 278618
   },
   {
     "id": "woyzeck",
@@ -9534,14 +9534,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "Deutsches Textarchiv",
       "url": "https://www.deutschestextarchiv.de/buechner_werke_1879"
     },
-    "passageCount": 217,
+    "passageCount": 181,
     "unitCount": 217,
     "bookCount": 1,
     "books": [
       "Woyzeck"
     ],
     "file": "books/woyzeck.json",
-    "bytes": 49092
+    "bytes": 48576
   },
   {
     "id": "wuthering-heights",
@@ -9553,14 +9553,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1847",
     "description": "Nelly Dean's story of Heathcliff and Catherine, from Lockwood's snowbound night to the three headstones on the moor.",
-    "passageCount": 2254,
+    "passageCount": 1550,
     "unitCount": 2610,
     "bookCount": 1,
     "books": [
       "Wuthering Heights"
     ],
     "file": "books/wuthering-heights.json",
-    "bytes": 686094
+    "bytes": 677689
   },
   {
     "id": "zadig",
@@ -9573,14 +9573,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1747",
     "description": "À Babylone, le sage Zadig, tour à tour comblé et persécuté, ministre, fugitif puis esclave, apprend de l'ermite Jesrad que la Providence passe les vues des hommes, et finit roi auprès d'Astarté.",
-    "passageCount": 536,
+    "passageCount": 462,
     "unitCount": 536,
     "bookCount": 1,
     "books": [
       "Zadig, ou la Destinée"
     ],
     "file": "books/zadig.json",
-    "bytes": 166566
+    "bytes": 165662
   },
   {
     "id": "zivilprozessordnung",
@@ -9597,14 +9597,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "gesetze-im-internet.de (Bundesministerium der Justiz und Bundesamt für Justiz)",
       "url": "https://www.gesetze-im-internet.de/zpo/"
     },
-    "passageCount": 2145,
+    "passageCount": 2055,
     "unitCount": 2145,
     "bookCount": 1,
     "books": [
       "Zivilprozessordnung"
     ],
     "file": "books/zivilprozessordnung.json",
-    "bytes": 810835
+    "bytes": 809872
   },
   {
     "id": "zum-ewigen-frieden",
@@ -9617,14 +9617,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1795",
     "description": "Kant entwirft in der Form eines Friedensvertrags sechs Präliminarartikel und drei Definitivartikel für einen dauerhaften Frieden unter den Staaten, mit republikanischer Verfassung, einem Föderalism freier Staaten und dem Weltbürgerrecht der Hospitalität, und prüft im Anhang die Politik an der Moral.",
-    "passageCount": 238,
+    "passageCount": 212,
     "unitCount": 238,
     "bookCount": 1,
     "books": [
       "Zum ewigen Frieden"
     ],
     "file": "books/zum-ewigen-frieden.json",
-    "bytes": 89453
+    "bytes": 89173
   },
   {
     "id": "kang-kyeong-ae-fiction",
@@ -9637,7 +9637,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1931–1937",
     "description": "장편 『인간문제』와 「소금」, 「지하촌」을 비롯해 황해도 농촌에서 간도까지 굶주림과 계급, 여성의 삶을 그린 소설 열아홉 편.",
-    "passageCount": 2574,
+    "passageCount": 2588,
     "unitCount": 4290,
     "bookCount": 19,
     "books": [
@@ -9662,7 +9662,7 @@ export const CATALOG: WorkMeta[] = [
       "마약"
     ],
     "file": "books/kang-kyeong-ae-fiction.json",
-    "bytes": 1294149
+    "bytes": 1294074
   },
   {
     "id": "modern-korean-essays",
@@ -9675,7 +9675,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1922–1940",
     "description": "현진건의 「고도 순례 ― 경주」와 나도향의 「그믐달」에서 이효석의 「낙엽을 태우면서」와 이상의 「권태」까지, 일제강점기 작가 다섯 사람의 수필 예순두 편.",
-    "passageCount": 828,
+    "passageCount": 821,
     "unitCount": 1447,
     "bookCount": 5,
     "books": [
@@ -9686,7 +9686,7 @@ export const CATALOG: WorkMeta[] = [
       "김유정 수필"
     ],
     "file": "books/modern-korean-essays.json",
-    "bytes": 507058
+    "bytes": 506957
   },
   {
     "id": "kim-dong-in-stories",
@@ -9699,7 +9699,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1919–1930",
     "description": "『창조』의 「약한 자의 슬픔」부터 「신앙으로」까지, 「배따라기」·「감자」·「광염 소나타」를 비롯한 김동인의 단편 서른세 편.",
-    "passageCount": 2581,
+    "passageCount": 2403,
     "unitCount": 4401,
     "bookCount": 33,
     "books": [
@@ -9738,7 +9738,7 @@ export const CATALOG: WorkMeta[] = [
       "신앙으로"
     ],
     "file": "books/kim-dong-in-stories.json",
-    "bytes": 1300710
+    "bytes": 1298225
   },
   {
     "id": "kim-yu-jeong-stories",
@@ -9751,7 +9751,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1933–1937",
     "description": "「봄·봄」과 「동백꽃」을 비롯해 강원도 산골과 서울 뒷골목의 가난한 사람들을 해학으로 그린 단편 스물네 편.",
-    "passageCount": 1062,
+    "passageCount": 1050,
     "unitCount": 1855,
     "bookCount": 24,
     "books": [
@@ -9781,7 +9781,7 @@ export const CATALOG: WorkMeta[] = [
       "연기"
     ],
     "file": "books/kim-yu-jeong-stories.json",
-    "bytes": 623517
+    "bytes": 623365
   },
   {
     "id": "presidential-speeches",
@@ -9834,7 +9834,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "국가법령정보센터(법제처)",
       "url": "https://www.law.go.kr"
     },
-    "passageCount": 860,
+    "passageCount": 800,
     "unitCount": 879,
     "bookCount": 27,
     "books": [
@@ -9867,7 +9867,7 @@ export const CATALOG: WorkMeta[] = [
       "2021. 1. 26. 중대재해 처벌 등에 관한 법률 (법률 제17907호)"
     ],
     "file": "books/landmark-laws.json",
-    "bytes": 506323
+    "bytes": 505698
   },
   {
     "id": "constitution-history",
@@ -9880,14 +9880,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1948–1987",
     "description": "1948년 제헌 헌법의 전문부터 1987년 제9차 개정 헌법의 부칙까지, 제헌 헌법 전체와 아홉 차례의 개정이 바꾸거나 새로 넣은 조문.",
-    "passageCount": 404,
+    "passageCount": 345,
     "unitCount": 416,
     "bookCount": 1,
     "books": [
       "대한민국 헌법 변천사"
     ],
     "file": "books/constitution-history.json",
-    "bytes": 207604
+    "bytes": 207028
   },
   {
     "id": "maui-taeja",
@@ -9900,14 +9900,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1926–1927",
     "description": "버림받은 왕자 궁예의 흥망에서 고려에 항복하기를 거부하고 베옷 차림으로 금강산에 든 마지막 태자까지, 신라의 몰락을 그린 역사 소설.",
-    "passageCount": 1970,
+    "passageCount": 1968,
     "unitCount": 2400,
     "bookCount": 1,
     "books": [
       "마의태자"
     ],
     "file": "books/maui-taeja.json",
-    "bytes": 926225
+    "bytes": 926091
   },
   {
     "id": "bang-jeong-hwan-stories",
@@ -9949,7 +9949,7 @@ export const CATALOG: WorkMeta[] = [
       "노래 주머니"
     ],
     "file": "books/bang-jeong-hwan-stories.json",
-    "bytes": 426846
+    "bytes": 426826
   },
   {
     "id": "samguk-sagi",
@@ -9966,7 +9966,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "국사편찬위원회 한국사데이터베이스 원문, 공공누리 제1유형",
       "url": "https://www.data.go.kr/data/15053635/fileData.do"
     },
-    "passageCount": 2809,
+    "passageCount": 2805,
     "unitCount": 3308,
     "bookCount": 4,
     "books": [
@@ -9976,7 +9976,7 @@ export const CATALOG: WorkMeta[] = [
       "열전"
     ],
     "file": "books/samguk-sagi.json",
-    "bytes": 573477
+    "bytes": 573424
   },
   {
     "id": "samguk-yusa",
@@ -9993,7 +9993,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "국사편찬위원회 한국사데이터베이스 원문, 공공누리 제1유형",
       "url": "https://www.data.go.kr/data/15053634/fileData.do"
     },
-    "passageCount": 1169,
+    "passageCount": 1167,
     "unitCount": 1514,
     "bookCount": 8,
     "books": [
@@ -10007,7 +10007,7 @@ export const CATALOG: WorkMeta[] = [
       "효선"
     ],
     "file": "books/samguk-yusa.json",
-    "bytes": 303017
+    "bytes": 302991
   },
   {
     "id": "sangnoksu",
@@ -10020,14 +10020,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1935–1936",
     "description": "한곡리와 청석골에서 농촌 계몽에 젊음을 바친 박동혁과 채영신의 이야기.",
-    "passageCount": 1110,
+    "passageCount": 1088,
     "unitCount": 1507,
     "bookCount": 1,
     "books": [
       "상록수"
     ],
     "file": "books/sangnoksu.json",
-    "bytes": 610851
+    "bytes": 610579
   },
   {
     "id": "krv-bible",
@@ -10172,7 +10172,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1930–1939",
     "description": "유일한 장편 『12월 12일』에서 「지주회시」와 「날개」를 거쳐 「실화」와 「김유정」까지, 이상의 소설 열세 편.",
-    "passageCount": 994,
+    "passageCount": 966,
     "unitCount": 1619,
     "bookCount": 13,
     "books": [
@@ -10191,7 +10191,7 @@ export const CATALOG: WorkMeta[] = [
       "김유정"
     ],
     "file": "books/yi-sang-fiction.json",
-    "bytes": 564742
+    "bytes": 564359
   },
   {
     "id": "yi-hyo-seok-stories",
@@ -10204,7 +10204,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1926–1943",
     "description": "동반자 작가 시절의 「도시와 유령」과 「노령근해」에서 「메밀꽃 필 무렵」을 거쳐 「하얼빈」과 「풀잎」까지, 발표순으로 엮은 이효석의 단편 쉰여섯 편.",
-    "passageCount": 2843,
+    "passageCount": 2861,
     "unitCount": 4592,
     "bookCount": 56,
     "books": [
@@ -10266,7 +10266,7 @@ export const CATALOG: WorkMeta[] = [
       "사냥"
     ],
     "file": "books/yi-hyo-seok-stories.json",
-    "bytes": 1613741
+    "bytes": 1613702
   },
   {
     "id": "colonial-era-poems",
@@ -10279,7 +10279,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1939–1955",
     "description": "심훈의 『그날이 오면』, 『박용철 전집』의 시집, 윤동주의 『하늘과 바람과 별과 시』 — 일제강점기를 살다 간 세 시인의 유고 시집.",
-    "passageCount": 364,
+    "passageCount": 355,
     "unitCount": 441,
     "bookCount": 3,
     "books": [
@@ -10288,7 +10288,7 @@ export const CATALOG: WorkMeta[] = [
       "하늘과 바람과 별과 시"
     ],
     "file": "books/colonial-era-poems.json",
-    "bytes": 183332
+    "bytes": 183230
   },
   {
     "id": "constituent-assembly-1948",
@@ -10316,7 +10316,7 @@ export const CATALOG: WorkMeta[] = [
       "정부 수립"
     ],
     "file": "books/constituent-assembly-1948.json",
-    "bytes": 1799281
+    "bytes": 1799249
   },
   {
     "id": "hanjungnok",
@@ -10350,7 +10350,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "1920–1931",
     "description": "「희생화」와 「빈처」에서 「운수 좋은 날」·「B사감과 러브레터」·「고향」을 거쳐 「서투른 도적」까지, 식민지 조선의 가난과 지식인의 번민을 그린 현진건의 단편 열아홉 편.",
-    "passageCount": 833,
+    "passageCount": 835,
     "unitCount": 1490,
     "bookCount": 19,
     "books": [
@@ -10375,7 +10375,7 @@ export const CATALOG: WorkMeta[] = [
       "서투른 도적"
     ],
     "file": "books/hyeon-jin-geon-stories.json",
-    "bytes": 491128
+    "bytes": 491080
   },
   {
     "id": "hunminjeongeum",
@@ -10418,14 +10418,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/002240/card61619.html"
     },
-    "passageCount": 114,
+    "passageCount": 89,
     "unitCount": 125,
     "bookCount": 1,
     "books": [
       "おくのほそ道"
     ],
     "file": "books/oku-no-hosomichi.json",
-    "bytes": 36476
+    "bytes": 36176
   },
   {
     "id": "kokoro",
@@ -10442,14 +10442,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000148/card773.html"
     },
-    "passageCount": 1161,
+    "passageCount": 819,
     "unitCount": 1471,
     "bookCount": 1,
     "books": [
       "こころ"
     ],
     "file": "books/kokoro.json",
-    "bytes": 498679
+    "bytes": 494205
   },
   {
     "id": "gongitsune",
@@ -10466,14 +10466,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000121/card628.html"
     },
-    "passageCount": 75,
+    "passageCount": 37,
     "unitCount": 98,
     "bookCount": 1,
     "books": [
       "ごん狐"
     ],
     "file": "books/gongitsune.json",
-    "bytes": 15365
+    "bytes": 14932
   },
   {
     "id": "sero-hiki-no-goshu",
@@ -10490,14 +10490,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000081/card470.html"
     },
-    "passageCount": 146,
+    "passageCount": 75,
     "unitCount": 214,
     "bookCount": 1,
     "books": [
       "セロ弾きのゴーシュ"
     ],
     "file": "books/sero-hiki-no-goshu.json",
-    "bytes": 36784
+    "bytes": 35950
   },
   {
     "id": "takekurabe",
@@ -10514,14 +10514,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000064/card56041.html"
     },
-    "passageCount": 173,
+    "passageCount": 137,
     "unitCount": 236,
     "bookCount": 1,
     "books": [
       "たけくらべ"
     ],
     "file": "books/takekurabe.json",
-    "bytes": 88066
+    "bytes": 87655
   },
   {
     "id": "dogura-magura",
@@ -10538,14 +10538,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000096/card2093.html"
     },
-    "passageCount": 2762,
+    "passageCount": 2114,
     "unitCount": 3647,
     "bookCount": 1,
     "books": [
       "ドグラ・マグラ"
     ],
     "file": "books/dogura-magura.json",
-    "bytes": 1303015
+    "bytes": 1295032
   },
   {
     "id": "sanshiro",
@@ -10562,14 +10562,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000148/card794.html"
     },
-    "passageCount": 1269,
+    "passageCount": 827,
     "unitCount": 1798,
     "bookCount": 1,
     "books": [
       "三四郎"
     ],
     "file": "books/sanshiro.json",
-    "bytes": 521909
+    "bytes": 516621
   },
   {
     "id": "sangokushi",
@@ -10586,7 +10586,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001562/card52409.html"
     },
-    "passageCount": 12367,
+    "passageCount": 9258,
     "unitCount": 16646,
     "bookCount": 12,
     "books": [
@@ -10604,7 +10604,7 @@ export const CATALOG: WorkMeta[] = [
       "篇外余録"
     ],
     "file": "books/sangokushi.json",
-    "bytes": 5044337
+    "bytes": 5003267
   },
   {
     "id": "ningen-shikkaku",
@@ -10621,14 +10621,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000035/card301.html"
     },
-    "passageCount": 508,
+    "passageCount": 368,
     "unitCount": 616,
     "bookCount": 1,
     "books": [
       "人間失格"
     ],
     "file": "books/ningen-shikkaku.json",
-    "bytes": 223950
+    "bytes": 222303
   },
   {
     "id": "ningen-isu",
@@ -10645,14 +10645,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001779/card56648.html"
     },
-    "passageCount": 136,
+    "passageCount": 71,
     "unitCount": 240,
     "bookCount": 1,
     "books": [
       "人間椅子"
     ],
     "file": "books/ningen-isu.json",
-    "bytes": 46237
+    "bytes": 45473
   },
   {
     "id": "kogoyaku-seisho",
@@ -10665,7 +10665,7 @@ export const CATALOG: WorkMeta[] = [
     "format": "verse",
     "yearLabel": "1954–1955",
     "description": "創世記からヨハネの黙示録まで、日本聖書協会の口語訳（新約1954年・旧約1955年）による旧新約聖書66巻の全文。",
-    "passageCount": 19002,
+    "passageCount": 12864,
     "unitCount": 20635,
     "bookCount": 66,
     "books": [
@@ -10737,7 +10737,7 @@ export const CATALOG: WorkMeta[] = [
       "ヨハネの黙示録"
     ],
     "file": "books/kogoyaku-seisho.json",
-    "bytes": 5733297
+    "bytes": 5603398
   },
   {
     "id": "kojiki-monogatari",
@@ -10754,14 +10754,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000107/card1530.html"
     },
-    "passageCount": 721,
+    "passageCount": 574,
     "unitCount": 824,
     "bookCount": 1,
     "books": [
       "古事記物語"
     ],
     "file": "books/kojiki-monogatari.json",
-    "bytes": 296935
+    "bytes": 295119
   },
   {
     "id": "wagahai-wa-neko-de-aru",
@@ -10778,14 +10778,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000148/card789.html"
     },
-    "passageCount": 2231,
+    "passageCount": 1597,
     "unitCount": 2799,
     "bookCount": 1,
     "books": [
       "吾輩は猫である"
     ],
     "file": "books/wagahai-wa-neko-de-aru.json",
-    "bytes": 982224
+    "bytes": 974632
   },
   {
     "id": "jigokuhen",
@@ -10802,14 +10802,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card60.html"
     },
-    "passageCount": 200,
+    "passageCount": 133,
     "unitCount": 227,
     "bookCount": 1,
     "books": [
       "地獄変"
     ],
     "file": "books/jigokuhen.json",
-    "bytes": 81246
+    "bytes": 80424
   },
   {
     "id": "botchan",
@@ -10826,14 +10826,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000148/card752.html"
     },
-    "passageCount": 686,
+    "passageCount": 479,
     "unitCount": 810,
     "bookCount": 1,
     "books": [
       "坊っちゃん"
     ],
     "file": "books/botchan.json",
-    "bytes": 273029
+    "bytes": 270579
   },
   {
     "id": "meoto-zenzai",
@@ -10850,14 +10850,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000040/card545.html"
     },
-    "passageCount": 235,
+    "passageCount": 149,
     "unitCount": 265,
     "bookCount": 1,
     "books": [
       "夫婦善哉"
     ],
     "file": "books/meoto-zenzai.json",
-    "bytes": 94584
+    "bytes": 93579
   },
   {
     "id": "sangetsuki",
@@ -10874,14 +10874,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000119/card624.html"
     },
-    "passageCount": 74,
+    "passageCount": 37,
     "unitCount": 113,
     "bookCount": 1,
     "books": [
       "山月記"
     ],
     "file": "books/sangetsuki.json",
-    "bytes": 18376
+    "bytes": 17935
   },
   {
     "id": "sansho-dayu",
@@ -10898,14 +10898,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000129/card689.html"
     },
-    "passageCount": 248,
+    "passageCount": 121,
     "unitCount": 381,
     "bookCount": 1,
     "books": [
       "山椒大夫"
     ],
     "file": "books/sansho-dayu.json",
-    "bytes": 68466
+    "bytes": 66958
   },
   {
     "id": "heike-monogatari",
@@ -10922,14 +10922,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001529/card60756.html"
     },
-    "passageCount": 2451,
+    "passageCount": 1976,
     "unitCount": 3012,
     "bookCount": 1,
     "books": [
       "平家物語"
     ],
     "file": "books/heike-monogatari.json",
-    "bytes": 1065388
+    "bytes": 1059137
   },
   {
     "id": "kaijin-nijumenso",
@@ -10946,14 +10946,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001779/card57228.html"
     },
-    "passageCount": 863,
+    "passageCount": 549,
     "unitCount": 1106,
     "bookCount": 1,
     "books": [
       "怪人二十面相"
     ],
     "file": "books/kaijin-nijumenso.json",
-    "bytes": 337015
+    "bytes": 333077
   },
   {
     "id": "tebukuro-wo-kai-ni",
@@ -10970,14 +10970,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000121/card637.html"
     },
-    "passageCount": 51,
+    "passageCount": 17,
     "unitCount": 58,
     "bookCount": 1,
     "books": [
       "手袋を買いに"
     ],
     "file": "books/tebukuro-wo-kai-ni.json",
-    "bytes": 11237
+    "bytes": 10848
   },
   {
     "id": "oshie-to-tabisuru-otoko",
@@ -10994,14 +10994,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001779/card56645.html"
     },
-    "passageCount": 160,
+    "passageCount": 95,
     "unitCount": 230,
     "bookCount": 1,
     "books": [
       "押絵と旅する男"
     ],
     "file": "books/oshie-to-tabisuru-otoko.json",
-    "bytes": 54100
+    "bytes": 53300
   },
   {
     "id": "horoki",
@@ -11018,7 +11018,7 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000291/card1813.html"
     },
-    "passageCount": 2224,
+    "passageCount": 1248,
     "unitCount": 2617,
     "bookCount": 3,
     "books": [
@@ -11027,7 +11027,7 @@ export const CATALOG: WorkMeta[] = [
       "第三部"
     ],
     "file": "books/horoki.json",
-    "bytes": 766146
+    "bytes": 754097
   },
   {
     "id": "shayo",
@@ -11044,14 +11044,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000035/card1565.html"
     },
-    "passageCount": 661,
+    "passageCount": 429,
     "unitCount": 822,
     "bookCount": 1,
     "books": [
       "斜陽"
     ],
     "file": "books/shayo.json",
-    "bytes": 274861
+    "bytes": 272142
   },
   {
     "id": "anpo-1960",
@@ -11069,14 +11069,14 @@ export const CATALOG: WorkMeta[] = [
       "url": "https://kokkai.ndl.go.jp/"
     },
     "caution": "machine-read",
-    "passageCount": 15779,
+    "passageCount": 12294,
     "unitCount": 20823,
     "bookCount": 1,
     "books": [
       "日米安全保障条約等特別委員会 会議録"
     ],
     "file": "books/anpo-1960.json",
-    "bytes": 7715660
+    "bytes": 7673924
   },
   {
     "id": "shunkinsho",
@@ -11093,14 +11093,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001383/card56866.html"
     },
-    "passageCount": 270,
+    "passageCount": 223,
     "unitCount": 288,
     "bookCount": 1,
     "books": [
       "春琴抄"
     ],
     "file": "books/shunkinsho.json",
-    "bytes": 142168
+    "bytes": 141605
   },
   {
     "id": "sakura-no-mori-no-mankai-no-shita",
@@ -11117,14 +11117,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001095/card42618.html"
     },
-    "passageCount": 144,
+    "passageCount": 85,
     "unitCount": 180,
     "bookCount": 1,
     "books": [
       "桜の森の満開の下"
     ],
     "file": "books/sakura-no-mori-no-mankai-no-shita.json",
-    "bytes": 51667
+    "bytes": 50977
   },
   {
     "id": "remon",
@@ -11141,14 +11141,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000074/card424.html"
     },
-    "passageCount": 51,
+    "passageCount": 30,
     "unitCount": 91,
     "bookCount": 1,
     "books": [
       "檸檬"
     ],
     "file": "books/remon.json",
-    "bytes": 15519
+    "bytes": 15270
   },
   {
     "id": "shisei-hoshin-enzetsu",
@@ -11166,7 +11166,7 @@ export const CATALOG: WorkMeta[] = [
       "url": "https://kokkai.ndl.go.jp/"
     },
     "caution": "machine-read",
-    "passageCount": 6406,
+    "passageCount": 4269,
     "unitCount": 7251,
     "bookCount": 3,
     "books": [
@@ -11175,7 +11175,7 @@ export const CATALOG: WorkMeta[] = [
       "令和"
     ],
     "file": "books/shisei-hoshin-enzetsu.json",
-    "bytes": 2428867
+    "bytes": 2401827
   },
   {
     "id": "kappa",
@@ -11192,14 +11192,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card69.html"
     },
-    "passageCount": 270,
+    "passageCount": 198,
     "unitCount": 365,
     "bookCount": 1,
     "books": [
       "河童"
     ],
     "file": "books/kappa.json",
-    "bytes": 114797
+    "bytes": 113925
   },
   {
     "id": "chumon-no-oi-ryoriten",
@@ -11216,14 +11216,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000081/card43754.html"
     },
-    "passageCount": 62,
+    "passageCount": 36,
     "unitCount": 108,
     "bookCount": 1,
     "books": [
       "注文の多い料理店"
     ],
     "file": "books/chumon-no-oi-ryoriten.json",
-    "bytes": 17053
+    "bytes": 16748
   },
   {
     "id": "genji-monogatari",
@@ -11240,14 +11240,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000052/card5016.html"
     },
-    "passageCount": 7486,
+    "passageCount": 5484,
     "unitCount": 8733,
     "bookCount": 1,
     "books": [
       "源氏物語"
     ],
     "file": "books/genji-monogatari.json",
-    "bytes": 3484172
+    "bytes": 3459258
   },
   {
     "id": "hakai",
@@ -11264,14 +11264,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000158/card1502.html"
     },
-    "passageCount": 1503,
+    "passageCount": 1012,
     "unitCount": 1817,
     "bookCount": 1,
     "books": [
       "破戒"
     ],
     "file": "books/hakai.json",
-    "bytes": 624434
+    "bytes": 618134
   },
   {
     "id": "fukuo-jiden",
@@ -11288,14 +11288,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000296/card1864.html"
     },
-    "passageCount": 1380,
+    "passageCount": 1067,
     "unitCount": 1630,
     "bookCount": 1,
     "books": [
       "福翁自伝"
     ],
     "file": "books/fukuo-jiden.json",
-    "bytes": 652391
+    "bytes": 648237
   },
   {
     "id": "taketori-monogatari",
@@ -11308,14 +11308,14 @@ export const CATALOG: WorkMeta[] = [
     "format": "prose",
     "yearLabel": "9–10世紀",
     "description": "竹取の翁がかぐや姫を竹の中に見つける話から、五人の貴公子と帝の求婚を経て、月へ帰った姫の不死の薬を富士の山で焼くまで、現存する日本最古の物語。",
-    "passageCount": 133,
+    "passageCount": 104,
     "unitCount": 153,
     "bookCount": 1,
     "books": [
       "竹取物語"
     ],
     "file": "books/taketori-monogatari.json",
-    "bytes": 58010
+    "bytes": 57664
   },
   {
     "id": "rashomon",
@@ -11332,14 +11332,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card127.html"
     },
-    "passageCount": 74,
+    "passageCount": 36,
     "unitCount": 99,
     "bookCount": 1,
     "books": [
       "羅生門"
     ],
     "file": "books/rashomon.json",
-    "bytes": 18007
+    "bytes": 17565
   },
   {
     "id": "maihime",
@@ -11356,14 +11356,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000129/card58126.html"
     },
-    "passageCount": 188,
+    "passageCount": 81,
     "unitCount": 246,
     "bookCount": 1,
     "books": [
       "舞姫"
     ],
     "file": "books/maihime.json",
-    "bytes": 50733
+    "bytes": 49478
   },
   {
     "id": "yabu-no-naka",
@@ -11380,14 +11380,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card179.html"
     },
-    "passageCount": 113,
+    "passageCount": 55,
     "unitCount": 161,
     "bookCount": 1,
     "books": [
       "藪の中"
     ],
     "file": "books/yabu-no-naka.json",
-    "bytes": 26664
+    "bytes": 25995
   },
   {
     "id": "kumo-no-ito",
@@ -11404,14 +11404,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card92.html"
     },
-    "passageCount": 36,
+    "passageCount": 20,
     "unitCount": 46,
     "bookCount": 1,
     "books": [
       "蜘蛛の糸"
     ],
     "file": "books/kumo-no-ito.json",
-    "bytes": 9079
+    "bytes": 8896
   },
   {
     "id": "kanikosen",
@@ -11428,14 +11428,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000156/card1465.html"
     },
-    "passageCount": 466,
+    "passageCount": 304,
     "unitCount": 625,
     "bookCount": 1,
     "books": [
       "蟹工船"
     ],
     "file": "books/kanikosen.json",
-    "bytes": 188447
+    "bytes": 186550
   },
   {
     "id": "akai-rosoku-to-ningyo",
@@ -11452,14 +11452,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001475/card51005.html"
     },
-    "passageCount": 83,
+    "passageCount": 38,
     "unitCount": 120,
     "bookCount": 1,
     "books": [
       "赤い蝋燭と人魚"
     ],
     "file": "books/akai-rosoku-to-ningyo.json",
-    "bytes": 22235
+    "bytes": 21705
   },
   {
     "id": "hashire-merosu",
@@ -11476,14 +11476,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000035/card1567.html"
     },
-    "passageCount": 143,
+    "passageCount": 57,
     "unitCount": 201,
     "bookCount": 1,
     "books": [
       "走れメロス"
     ],
     "file": "books/hashire-merosu.json",
-    "bytes": 31199
+    "bytes": 30195
   },
   {
     "id": "tono-monogatari",
@@ -11500,14 +11500,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001566/card52504.html"
     },
-    "passageCount": 276,
+    "passageCount": 215,
     "unitCount": 364,
     "bookCount": 1,
     "books": [
       "遠野物語"
     ],
     "file": "books/tono-monogatari.json",
-    "bytes": 108774
+    "bytes": 108007
   },
   {
     "id": "ginga-tetsudo-no-yoru",
@@ -11524,14 +11524,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000081/card456.html"
     },
-    "passageCount": 299,
+    "passageCount": 187,
     "unitCount": 355,
     "bookCount": 1,
     "books": [
       "銀河鉄道の夜"
     ],
     "file": "books/ginga-tetsudo-no-yoru.json",
-    "bytes": 118451
+    "bytes": 117139
   },
   {
     "id": "inei-raisan",
@@ -11548,14 +11548,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001383/card56642.html"
     },
-    "passageCount": 223,
+    "passageCount": 157,
     "unitCount": 251,
     "bookCount": 1,
     "books": [
       "陰翳礼讃"
     ],
     "file": "books/inei-raisan.json",
-    "bytes": 95329
+    "bytes": 94516
   },
   {
     "id": "kaze-no-matasaburo",
@@ -11572,14 +11572,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000081/card462.html"
     },
-    "passageCount": 273,
+    "passageCount": 155,
     "unitCount": 310,
     "bookCount": 1,
     "books": [
       "風の又三郎"
     ],
     "file": "books/kaze-no-matasaburo.json",
-    "bytes": 93445
+    "bytes": 92072
   },
   {
     "id": "kaze-tachinu",
@@ -11596,14 +11596,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/001030/card4803.html"
     },
-    "passageCount": 365,
+    "passageCount": 275,
     "unitCount": 499,
     "bookCount": 1,
     "books": [
       "風立ちぬ"
     ],
     "file": "books/kaze-tachinu.json",
-    "bytes": 167692
+    "bytes": 166643
   },
   {
     "id": "takasebune",
@@ -11620,14 +11620,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000129/card45245.html"
     },
-    "passageCount": 82,
+    "passageCount": 46,
     "unitCount": 112,
     "bookCount": 1,
     "books": [
       "高瀬舟"
     ],
     "file": "books/takasebune.json",
-    "bytes": 27241
+    "bytes": 26803
   },
   {
     "id": "koya-hijiri",
@@ -11644,14 +11644,14 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000050/card521.html"
     },
-    "passageCount": 284,
+    "passageCount": 211,
     "unitCount": 351,
     "bookCount": 1,
     "books": [
       "高野聖"
     ],
     "file": "books/koya-hijiri.json",
-    "bytes": 110974
+    "bytes": 110047
   },
   {
     "id": "hana",
@@ -11668,13 +11668,13 @@ export const CATALOG: WorkMeta[] = [
       "text": "青空文庫",
       "url": "https://www.aozora.gr.jp/cards/000879/card42.html"
     },
-    "passageCount": 87,
+    "passageCount": 32,
     "unitCount": 110,
     "bookCount": 1,
     "books": [
       "鼻"
     ],
     "file": "books/hana.json",
-    "bytes": 18332
+    "bytes": 17681
   }
 ];

@@ -340,6 +340,12 @@ const SHORT_WORKS = new Set([
   "illuminations", "l-ile-des-esclaves", "arrets-de-la-cour-de-cassation", "constitution-de-1958",
 ]);
 /**
+ * The share of a work's passages as cut that the reviews' merges leave at least (the works' own tests repeat it): two in
+ * five, so that the reviews join at most 60% of them; a quarter of a short tale's, which is cut into one or two
+ * sentences a passage.
+ */
+const MERGED_FLOOR = (id: string) => (SHORT_TALES.has(id) ? 0.25 : 0.4);
+/**
  * The works whose text may hold errors, by the reason their card's warning sign gives (`caution`, which the build
  * takes from each work module, or from BUILT_IN_WORKS): the four Spanish works and the eight French ones read from
  * scans by OCR (five plays of Molière's in Louandre's edition, Le Jeu de l'amour et du hasard, Le Barbier de Séville
@@ -617,8 +623,9 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
       expect(passages[i].orderIndex).toBe(passages[i - 1].orderIndex + 1);
       expect(passages[i].locationPercent).toBeGreaterThanOrEqual(passages[i - 1].locationPercent);
     }
-    // A passage sits at its midpoint, so short tales and short works start/end a little further from 0/100.
-    const edge = SHORT_TALES.has(id) ? 4 : SHORT_WORKS.has(id) ? 2 : 0.5;
+    // A passage sits at its midpoint, so short tales and short works start/end a little further from 0/100: a short
+    // tale's first or last passage, joined by the reviews, may hold a tenth of it (蜘蛛の糸's opening, 4.9%).
+    const edge = SHORT_TALES.has(id) ? 5 : SHORT_WORKS.has(id) ? 2 : 0.5;
     expect(passages[0].locationPercent).toBeLessThanOrEqual(edge);
     expect(passages.at(-1)!.locationPercent).toBeGreaterThanOrEqual(100 - edge);
     expect(passages.at(-1)!.locationPercent).toBeLessThanOrEqual(100);
@@ -658,15 +665,19 @@ describe.each(CATALOG.map((w) => [w.id, w] as const))("generated book: %s", (id,
       const median = lengths[Math.floor(lengths.length / 2)];
       expect(median, language).toBeGreaterThanOrEqual(chars(SHORT_TALES.has(id) ? 60 : 100, language));
       // Reviewed merges join context-poor neighbours, so typical blocks run longer, most in works of long
-      // paragraphs or turns (the State of the Union addresses, the 1948 Assembly debates).
-      expect(median, language).toBeLessThanOrEqual(chars(420, language));
+      // paragraphs or turns (the State of the Union addresses, the 1948 Assembly debates) and in the novels and
+      // stories whose every boundary and passage the reviews answered (たけくらべ, Immensee, Bahnwärter Thiel: some
+      // 450–465 characters at the English scale).
+      expect(median, language).toBeLessThanOrEqual(chars(480, language));
     }
     // The Book of Mormon has a dozen single verses over 650 characters, which cannot be split.
     expect(long / meta.unitCount).toBeLessThanOrEqual(id === "book-of-mormon" ? 0.003 : 0.002);
   });
 
-  it("is not merged away: the reviews join at most 60% of its passages", () => {
-    expect(meta.passageCount / meta.unitCount).toBeGreaterThanOrEqual(0.4);
+  it("is not merged away: the reviews join at most 60% of its passages, 75% of a short tale's", () => {
+    // A short tale is cut into one or two sentences a passage (the tight profile), and the placement review joins
+    // most of them that cannot be placed alone: 走れメロス keeps 57 of its 201, 鼻 32 of its 110.
+    expect(meta.passageCount / meta.unitCount).toBeGreaterThanOrEqual(MERGED_FLOOR(id));
   });
 });
 

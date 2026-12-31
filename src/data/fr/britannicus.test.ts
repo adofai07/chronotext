@@ -132,8 +132,9 @@ describe("Britannicus (britannicus)", () => {
   });
 
   it("keeps Terence's lines in the first preface, and carries the quotations of several lines on with the guillemet de suite", () => {
-    expect(passageWith("Occœpta est agi")).toMatch(/^«\u202F… Occœpta est agi\u00A0:\n»\u202FExclamat, etc\.\.\u202F»\nOn me pouvait faire une difficulté/);
-    expect(texts.filter((text) => text === TERENCE)).toHaveLength(1);
+    expect(passageWith("Occœpta est agi")).toMatch(/\n«\u202F… Occœpta est agi\u00A0:\n»\u202FExclamat, etc\.\.\u202F»\nOn me pouvait faire une difficulté/);
+    // Terence's line, which the reviews join to the sentence that introduces it, on a line of its own.
+    expect(texts.filter((text) => text.endsWith(`ses sentiments, il nous traite de présomptueux qui ne veulent croire personne, et ne songe pas qu’il tire quelquefois plus de vanité d’une critique fort mauvaise que nous n’en tirons d’une assez bonne pièce de théâtre.\n${TERENCE}`))).toHaveLength(1);
     expect(passageWith("Tant d’honneurs, disaient-ils")).toContain("«\u202FTant d’honneurs, disaient-ils, et tant de déférences,\n»\u202FSont-ce de ses bienfaits de faibles récompenses\u202F?");
     expect(passageWith("Prince, par ces genoux")).toContain("«\u202FPrince, par ces genoux, dit-elle, que j’embrasse,\n»\u202FProtége en ce moment le reste de ta race\u202F;");
     expect(all).not.toMatch(/«\u202F«|»\u202F»/);
@@ -185,8 +186,9 @@ describe("Britannicus (britannicus)", () => {
     expect(new Set(texts).size).toBe(texts.length);
   });
 
-  it("ends every passage on a sentence but Terence's line, with its guillemets paired", () => {
-    expect(texts.filter((text) => !endsComplete(text.trim(), "fr"))).toEqual([TERENCE]);
+  it("ends every passage on a sentence but the one Terence's line ends, with its guillemets paired", () => {
+    expect(texts.filter((text) => !endsComplete(text.trim(), "fr"))).toEqual([passageWith("Homine imperito")]);
+    expect(passageWith("Homine imperito").endsWith(`\n${TERENCE}`)).toBe(true);
     expect(texts.filter((text) => quotesUnpaired(text, "fr"))).toEqual([]);
   });
 

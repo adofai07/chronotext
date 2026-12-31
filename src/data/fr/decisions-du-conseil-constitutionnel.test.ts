@@ -122,8 +122,9 @@ describe("Décisions du Conseil constitutionnel (decisions-du-conseil-constituti
     expect(passageWith("il y a lieu de ranger le principe de la liberté d'association")).toContain("2. Considérant qu'au nombre des principes fondamentaux reconnus par les lois de la République et solennellement réaffirmés par le préambule de la Constitution il y a lieu de ranger le principe de la liberté d'association\u202F;");
     expect(passageWith("une loi contraire à un traité ne serait pas, pour autant, contraire à la Constitution")).toContain("5. Considérant qu'une loi contraire à un traité ne serait pas, pour autant, contraire à la Constitution\u202F;");
     expect(passageWith("La devise de la République est")).toContain("«\u202FLa devise de la République est «\u202FLiberté, Égalité, Fraternité\u202F»\u202F»");
-    // A heading never ends a passage: it opens the passage of what follows it.
-    expect(passageWith("La Charte européenne des langues régionales ou minoritaires comporte des clauses contraires")).toMatch(/^DÉCIDE\u00A0:\nArticle premier\u00A0:\nLa Charte européenne/);
+    // A heading never ends a passage: it opens the passage of what follows it, on a line of its own, where the reviews
+    // join it to what comes before.
+    expect(passageWith("La Charte européenne des langues régionales ou minoritaires comporte des clauses contraires")).toMatch(/(?:^|\n)DÉCIDE\u00A0:\nArticle premier\u00A0:\nLa Charte européenne/);
     for (const text of texts) {
       const last = text.split("\n").at(-1)!;
       expect(last, text).not.toMatch(/^(?:Décide|DÉCIDE|LE CONSEIL CONSTITUTIONNEL DÉCIDE|Article (?:premier|\d+(?:er)?))\u00A0:$|^- SUR .*\u00A0:$|^(?:Le|LE) (?:Conseil constitutionnel|CONSEIL CONSTITUTIONNEL),$/);

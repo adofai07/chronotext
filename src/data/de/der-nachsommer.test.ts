@@ -141,9 +141,12 @@ describe("Der Nachsommer (der-nachsommer)", () => {
   });
 
   it("reopens and closes Risach's narration where a passage starts or ends inside it, beside the doubled marks of the speeches in it", () => {
-    expect(passageWith("Mein theurer, theurer Gustav")).toBe(
-      "„Nach einer Weile sagte ich: „„Theure, theure Mathilde.““ „„Mein theurer, theurer Gustav,““ antwortete sie.“ „Ich reichte ihr die Hand, und sagte: „„Auf immer Mathilde.““ „„Auf ewig,““ antwortete sie, indem sie meine Hand faßte.“",
-    );
+    // The reviews join the paragraphs before it, each reopened and closed as the passages set Risach's paragraphs.
+    expect(
+      passageWith("Mein theurer, theurer Gustav").endsWith(
+        "Ich fühlte mich beklommen.“ „Nach einer Weile sagte ich: „„Theure, theure Mathilde.““ „„Mein theurer, theurer Gustav,““ antwortete sie.“ „Ich reichte ihr die Hand, und sagte: „„Auf immer Mathilde.““ „„Auf ewig,““ antwortete sie, indem sie meine Hand faßte.“",
+      ),
+    ).toBe(true);
     expect(passageWith("Wenn es aber doch nicht geschähe?")).toBe("„„„Wenn es aber doch nicht geschähe?““ fragte ich.“");
   });
 

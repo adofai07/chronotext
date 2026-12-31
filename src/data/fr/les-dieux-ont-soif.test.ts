@@ -134,7 +134,8 @@ describe("Les Dieux ont soif (les-dieux-ont-soif)", () => {
     expect(passageWith("Je suis Denis")).toContain("Je suis Denis et saint de mon métier,\nJ’aime la Gaule…");
     expect(passageWith("Quelques-uns prirent le cochon")).toContain("Quelques-uns prirent le cochon\nDe ce bon saint Antoine,\nEt, lui mettant un capuchon,\nIls en firent un moine.\nIl n’en coûtait que la façon…");
     expect(passageWith("née Maubel.")).toContain("écrivit la suscription\u00A0:\nÀ la citoyenne Clémence Dezeimeries, née Maubel.\nLa Réole.");
-    expect(texts.filter((text) => text.includes("\n")).length).toBe(4);
+    // The passages with lines set apart (3 after the reviews join two of them).
+    expect(texts.filter((text) => text.includes("\n")).length).toBe(3);
   });
 
   it("ends every passage on a sentence, never on an abbreviation, with its guillemets paired", () => {

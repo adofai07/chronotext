@@ -715,8 +715,8 @@ function segmentPassages(paras, helpers, report) {
     const passage = `${open}${body}${close}`;
     if (passage.length > HARD_MAX) throw new Error(`sangnoksu: passage over ${HARD_MAX} characters: "${passage.slice(0, 60)}"`);
     if (/[\uE000-\uF8FF]/.test(passage)) throw new Error(`sangnoksu: a placeholder leaked into "${passage.slice(0, 60)}"`);
-    // Cut at the space before `a`, or at the line break it became.
-    return { text: passage, ...(k > 0 ? { joinBefore: lineBreaks.has(a - 1) ? "\n" : " " } : {}) };
+    // Cut at the space before `a`, or at the line break it became; with the marks added at its edges, for a merge.
+    return { text: passage, ...(k > 0 ? { joinBefore: lineBreaks.has(a - 1) ? "\n" : " " } : {}), ...(open ? { opens: open } : {}), ...(close ? { closes: close } : {}) };
   });
 }
 

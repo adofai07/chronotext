@@ -112,9 +112,10 @@ describe("On ne badine pas avec l'amour (on-ne-badine-pas-avec-l-amour)", () => 
   it("opens on the chorus greeting Blazius and closes on Camille's farewell", () => {
     expect(texts[0]).toMatch(/^LE CHŒUR\. Doucement bercé sur sa mule fringante, messer Blazius s'avance dans les bluets fleuris/);
     expect(passageWith("Maître Bridaine, vous êtes mon ami\u202F; je vous présente maître Blazius")).toMatch(/^LE BARON\. Maître Bridaine, vous êtes mon ami\u202F;/);
-    expect(texts.at(-1)).toBe("CAMILLE. Elle est morte. Adieu, Perdican\u202F!");
+    expect(texts.at(-1)!.endsWith("CAMILLE. Elle est morte. Adieu, Perdican\u202F!")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
-    expect(book.passages.at(-1)![1]).toBe(100);
+    // A passage sits at its midpoint: the reviews join the last lines to the speeches before them.
+    expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
   });
 
   it("names every speaker in capitals at the start of a line, the directions after the names left out", async () => {

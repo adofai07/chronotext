@@ -115,9 +115,9 @@ describe("Fables (fables-la-fontaine)", () => {
     expect(passageWith("A M. D. M.")).toMatch(/^A M\. D\. M\.\nL'invention des arts étant un droit d'aînesse,\n/);
     expect(passageWith("Imitation de Théocrite")).toMatch(/^Imitation de Théocrite\nA MADAME DE LA MÉSANGÈRE\.\nAimable fille d'une mère\n/);
     expect(passageWith("Prince, l'unique objet")).toMatch(/^A MONSEIGNEUR LE DUC DE BOURGOGNE\.\nPrince, l'unique objet du soin des immortels,\n/);
-    expect(passageWith("Laissez dire les sots")).toBe("Cela décida leur querelle.\n\nLaissez dire les sots\u00A0: le savoir a son prix.");
+    expect(passageWith("Laissez dire les sots").endsWith("\nCela décida leur querelle.\n\nLaissez dire les sots\u00A0: le savoir a son prix.")).toBe(true);
     expect(passageWith("Donnoit tantôt contre un marbre")).toContain("Donnoit tantôt contre un marbre,\nContre un passant, contre un arbre\u202F;\n");
-    expect(passageWith("Desperat tractata")).toMatch(/faire de bon\u00A0:\nEt quæ\nDesperat tractata nitescere posse relinquit\.$/);
+    expect(passageWith("Desperat tractata")).toMatch(/faire de bon\u00A0:\nEt quæ\nDesperat tractata nitescere posse relinquit\.\nC'est ce que j'ai fait/);
     expect(passageWith("très-fidèle serviteur")).toMatch(/avec un zèle respectueux,\nVotre très-humble, très-obéissant et très-fidèle serviteur,\nDE LA FONTAINE\.$/);
   });
 

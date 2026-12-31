@@ -125,7 +125,7 @@ describe("Sans famille (sans-famille)", () => {
   it("sets the letters' salutations and signatures apart, and carries a letter's quotation on", () => {
     expect(passageWith("Ma chère femme,")).toContain("«\u202FMa chère femme,\n»\u202FJe suis à l’hôpital");
     expect(passageWith("Ta mère nourrice,")).toContain("»\u202FTa mère nourrice,\n»\u202FVe Barberin.\u202F»");
-    expect(passageWith("Mattia.\u202F»\nEn parlant de Cristina")).toMatch(/^»\u202FMattia\.\u202F»\nEn parlant de Cristina/);
+    expect(passageWith("Mattia.\u202F»\nEn parlant de Cristina")).toMatch(/\n»\u202FMattia\.\u202F»\nEn parlant de Cristina/);
   });
 
   it("keeps the text clean: no markup, no marks of its own, NFC, a card's length, French spacing", () => {

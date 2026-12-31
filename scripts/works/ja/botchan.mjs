@@ -31,7 +31,7 @@ export function buildUnits(text, { groupProse }, report = { dropped: [] }) {
   if (last.at(-1) !== CLOSING_DATE) throw new Error(`botchan: the last chapter does not close with ${CLOSING_DATE}`);
   last.pop();
   return sections.flatMap(({ label, paragraphs }) =>
-    groupSceneUnits(groupProse, paragraphs, { onDrop: (dropped) => report.dropped.push(dropped) }).map((unit) => ({ section: label, ...unit })),
+    groupSceneUnits(groupProse, paragraphs, { onDrop: (dropped) => report.dropped.push(dropped), marks: true }).map((unit) => ({ section: label, ...unit })),
   );
 }
 

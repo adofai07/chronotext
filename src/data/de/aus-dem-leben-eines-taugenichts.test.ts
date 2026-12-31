@@ -99,7 +99,8 @@ describe("Aus dem Leben eines Taugenichts (aus-dem-leben-eines-taugenichts)", ()
       /auf der Landstraße fortgehend:\nWem Gott will rechte Gunst erweisen,\nDen schickt er in die weite Welt,\nDem will er seine Wunder weisen\nIn Feld und Wald und Strom und Feld\./,
     );
     expect(passageWith("Die Trägen, die zu Hause liegen,")).toContain("Die Trägen, die zu Hause liegen,\nErquicket nicht das Morgenroth,\nSie wissen nur vom Kinderwiegen\nVon Sorgen, Last und Noth um Brodt.");
-    expect(texts.filter((text) => text.includes("\n")).length).toBeGreaterThanOrEqual(25);
+    // The reviews join a song's stanzas, and the songs to their prose: 21 passages hold them.
+    expect(texts.filter((text) => text.includes("\n")).length).toBeGreaterThanOrEqual(21);
   });
 
   it("keeps the print's spelling and slips, takes the DTA's corrections and sets the print's apostrophe", () => {

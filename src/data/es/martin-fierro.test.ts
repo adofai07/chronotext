@@ -76,7 +76,10 @@ describe("Martín Fierro (martin-fierro)", () => {
   });
 
   it("opens on the singer's first stanza, ends the ida in capitals and the vuelta on its last stanza", () => {
-    expect(texts[0]).toBe("Aquí me pongo a cantar\nAl compás de la vigüela,\nQue el hombre que lo desvela\nUna pena estraordinaria\nComo la ave solitaria\nCon el cantar se consuela.");
+    // The reviews join the first two stanzas, a blank line between them.
+    expect(texts[0]).toBe(
+      "Aquí me pongo a cantar\nAl compás de la vigüela,\nQue el hombre que lo desvela\nUna pena estraordinaria\nComo la ave solitaria\nCon el cantar se consuela.\n\nPido a los Santos del Cielo\nQue ayuden mi pensamiento;\nLes pido en este momento\nQue voy a cantar mi historia\nMe refresquen la memoria\nY aclaren mi entendimiento.",
+    );
     const ida = book.passages.filter(([section]) => book.sections[section][0] === 0).map(([, , text]) => text);
     expect(ida.at(-1)!.endsWith("que he relatao a mi modo\nMALES QUE CONOCEN TODOS,\nPERO QUE NAIDES CONTÓ.")).toBe(true);
     expect(texts[ida.length].startsWith("MARTÍN FIERRO\nAtención pido al silencio\ny silencio a la atención,")).toBe(true);

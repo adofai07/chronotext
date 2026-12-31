@@ -34,8 +34,8 @@ describe("山椒大夫 (sansho-dayu)", () => {
   it("is one book, 山椒大夫, cut as the short tales are", () => {
     expect(book.id).toBe("sansho-dayu");
     expect(book.books).toEqual(["山椒大夫"]);
-    // 381 as cut; the reviews may join up to 60% of them.
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(381 * 0.4));
+    // 381 as cut; the reviews may join up to 75% of them (the corpus tests' rule for a short tale).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(381 * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(381);
   });
 

@@ -113,8 +113,9 @@ describe("Kinder- und Hausmärchen (kinder-und-hausmaerchen)", () => {
   });
 
   it("opens on the motto and the letter to Bettina von Arnim, closes on the hazel rod, without the books' matter", () => {
-    expect(texts[0]).toBe("Sage vergeht nie ganz, die verbreitete, welche der Völker\nredende Lippe umschwebt: denn sie ist unsterbliche Göttin.\nHesiod 763.");
-    expect(texts[1].startsWith("Liebe Bettine, dieses Buch kehrt abermals bei Ihnen ein,")).toBe(true);
+    expect(texts[0].startsWith("Sage vergeht nie ganz, die verbreitete, welche der Völker\nredende Lippe umschwebt: denn sie ist unsterbliche Göttin.\nHesiod 763.")).toBe(true);
+    // The reviews join the motto to the letter, which opens on a line of its own.
+    expect(texts[0]).toContain("Hesiod 763.\nLiebe Bettine, dieses Buch kehrt abermals bei Ihnen ein,");
     expect(all).toContain("Berlin im Frühjahr 1843.\nWilhelm Grimm.");
     expect(all).toContain("\nBerlin am 23ten Mai 1857.");
     expect(texts.at(-1)!.endsWith("gegen Nattern, Schlangen und was sonst auf der Erde kriecht, der sicherste Schutz.")).toBe(true);
@@ -126,8 +127,9 @@ describe("Kinder- und Hausmärchen (kinder-und-hausmaerchen)", () => {
   });
 
   it("opens a paragraph where a page opens one, and parts Rothkäppchen's second ending as the print's rule does", () => {
-    // Pages that open with a new paragraph (p. 40, the Bürle's second cow).
-    expect(passageWith("Über eine Zeit erhandelte er sich wieder eine Kuh")).toMatch(/^Über eine Zeit erhandelte er sich wieder eine Kuh/);
+    // Pages that open with a new paragraph (p. 40, the Bürle's second cow), which the reviews join to the one before
+    // with the space that joins paragraphs.
+    expect(passageWith("Über eine Zeit erhandelte er sich wieder eine Kuh")).toContain("daß er ganz verdrießlich heim kam. Über eine Zeit erhandelte er sich wieder eine Kuh");
     expect(passageWith("Es wird auch erzählt, daß einmal, als Rothkäppchen")).toMatch(/^Es wird auch erzählt, daß einmal, als Rothkäppchen/);
   });
 
@@ -166,7 +168,7 @@ describe("Kinder- und Hausmärchen (kinder-und-hausmaerchen)", () => {
   it("ends every passage on a sentence but where a rhyme carries one on, with its quotation marks paired", () => {
     // "heil." before a saint's name and the Vorrede's "Hag." end no sentence: no passage ends on one.
     expect(texts.filter((text) => /(?:\bheil|\bHag)\.$/.test(text))).toEqual([]);
-    expect(passageWith("(MS Hag.")).toMatch(/\(MS Hag\. 2, 66b, 94b\)\.$/);
+    expect(passageWith("(MS Hag.")).toMatch(/\(MS Hag\. 2, 66b, 94b\)\.\nErdmannsdorf in Schlesien am 30\. September 1850\.$/);
     const cut = texts.filter((text) => !endsComplete(text.trim(), "de"));
     // The pilgrim's errand in "Der alte Hildebrand", twice, and the table's rhyme in "Einäuglein", twice.
     expect(cut).toHaveLength(4);

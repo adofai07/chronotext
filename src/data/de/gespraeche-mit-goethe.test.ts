@@ -123,7 +123,8 @@ describe("Gespräche mit Goethe (gespraeche-mit-goethe)", () => {
     expect(passagesOf(1)[0]).toMatch(/^Wir hatten nicht lange am Tisch gesessen, als Herr Seidel mit den Tyrolern sich melden ließ\./);
     expect(passagesOf(1).at(-1)).toBe("Ich legte meine Hand auf sein Herz, — es war überall eine tiefe Stille, — und ich wendete mich abwärts, um meinen verhaltenen Thränen freyen Lauf zu lassen.");
     expect(passagesOf(2)[0]).toBe("Ihro Kaiserlichen Hoheit der regierenden Frau Großherzogin zu Sachsen-Weimar und Eisenach, Maria Paulowna, Großfürstin von Rußland, in erneuter Dankbarkeit unterthänigst zugeeignet.");
-    expect(texts.at(-1)).toBe("„So ist er nun fortwährend in höheren Naturen wirksam, um die geringeren heranzuziehen.“ Goethe schwieg. Ich aber bewahrte seine großen und guten Worte in meinem Herzen.");
+    // The reviews join Goethe's last speech where a cut closed and reopened it: the marks the cut added go.
+    expect(texts.at(-1)!.endsWith("eine Pflanzschule für eine Welt von Geistern zu gründen. So ist er nun fortwährend in höheren Naturen wirksam, um die geringeren heranzuziehen.“ Goethe schwieg. Ich aber bewahrte seine großen und guten Worte in meinem Herzen.")).toBe(true);
     expect(book.passages[0][1]).toBeLessThanOrEqual(0.5);
     expect(book.passages.at(-1)![1]).toBeGreaterThanOrEqual(99.5);
     for (const left of ["Druck: ", "Buchdruckerei", "Gespräche mit Goethe in den letzten Jahren", "Brockhaus", "Heinrichshofen"]) expect(all, left).not.toContain(left);

@@ -30,8 +30,8 @@ describe("Ratón Pérez (raton-perez)", () => {
   it("is one book, cut into a short tale's passages", () => {
     expect(book.id).toBe("raton-perez");
     expect(book.books).toEqual(["Ratón Pérez"]);
-    // The reviews may join at most 60% of the passages as cut (the corpus tests' rule).
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    // The reviews may join at most 75% of the passages as cut (the corpus tests' rule).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
   });
 

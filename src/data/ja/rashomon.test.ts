@@ -29,8 +29,8 @@ describe("羅生門 (rashomon)", () => {
   it("is one book, cut as the short tales are", () => {
     expect(book.id).toBe("rashomon");
     expect(book.books).toEqual(["羅生門"]);
-    // 99 as cut; the reviews may join at most 60% of them (the corpus tests' rule).
-    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.4));
+    // 99 as cut; the reviews may join at most 75% of them (the corpus tests' rule).
+    expect(book.passages.length).toBeGreaterThanOrEqual(Math.ceil(AS_CUT * 0.25));
     expect(book.passages.length).toBeLessThanOrEqual(AS_CUT);
   });
 

@@ -147,12 +147,12 @@ describe("Arsène Lupin, gentleman-cambrioleur (arsene-lupin-gentleman-cambriole
     const { QUOTES } = await load<Module>(`../../../scripts/works/fr/${ID}.mjs`);
     expect(QUOTES.length).toBe(3);
     expect(passageWith("Monsieur le baron,")).toMatch(/Stupéfait, il lut\u00A0:\n«\u202FMonsieur le baron,\n»\u202FIl y a, dans la galerie/);
-    expect(passageWith("Arsène.\u202F»")).toMatch(/^»\u202FArsène\.\u202F»\n/);
+    expect(passageWith("Arsène.\u202F»")).toMatch(/\n»\u202FArsène\.\u202F»\n/);
     expect(passageWith("Salvator.\u202F»")).toMatch(/de celui qui signe\n»\u202FVotre dévoué,\n»\u202FSalvator\.\u202F»$/);
     expect(passageWith("ILS ÉTAIENT FAUX")).toMatch(/(^|\n)«?\u202F?ILS ÉTAIENT FAUX\u202F!\u202F»\n/);
     // The newspaper's three lines are an indented paragraph in the print, read as one.
     expect(passageWith("Que M. Andermatt le veuille ou non")).toContain("«\u202FQue M. Andermatt le veuille ou non, il est dès à présent notre collaborateur dans l’œuvre que nous entreprenons.\u202F»");
-    expect(texts.filter((text) => text.includes("\n")).length).toBe(10);
+    expect(texts.filter((text) => text.includes("\n")).length).toBe(9);
     expect(all).not.toMatch(/⁂/);
   });
 
