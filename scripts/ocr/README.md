@@ -329,7 +329,7 @@ A job is one reading, or two for a German work (the second, Paddle's, is that wo
 | `pages`        | the pages read, numbered as the source numbers them: the work only, not the title pages, an editor's preface or notes, tables, indexes, plates or a leaf the scan holds twice |
 | `pageCount`    | how many                                                                                                      |
 | `options`      | further options of the readers' scripts (`--ppi` for a folder of page images)                                 |
-| `reader`       | the reader ([Readers](#readers)): `surya-0.17.1` for the 8 vendored works, whose readings are kept, `kraken-ppocrv6` for the Fraktur jobs ([Fraktur](#fraktur)), `surya-2.5` for the rest |
+| `reader`       | the reader ([Readers](#readers)): `surya-0.17.1` for the 8 works vendored from its readings, which are kept, `kraken-ppocrv6` for the Fraktur jobs ([Fraktur](#fraktur)), `surya-2.5` for the rest |
 | `root`         | the reader's output root: `.cache/ocr/out` or `.cache/ocr/out-s25`                                            |
 | `out`          | the output folder, `<root>/<group>/<id>`: the reader writes its reading to `<out>/<source name>/`             |
 | `second`       | a German work's second reading: `reader` `paddle-1.8`, `root` `.cache/ocr/out-paddle`, its own `out`           |
@@ -450,7 +450,7 @@ server; the runner stops its own before such a reading. ocr.py runs with
 `.cache/ocr/fraktur/venv/Scripts/python.exe` (`OCR_PYTHON_FRAKTUR`), on the CPU, with no server: the runner stops its
 own while Kraken reads, and does not wait for the GPU.
 
-The queue holds 99 jobs and 32,056 pages: 899 read by Surya 0.17.1 (the 8 vendored works), 26,726 for Surya 2.5
+The queue holds 99 jobs and 32,056 pages: 899 read by Surya 0.17.1 (8 vendored works), 26,726 for Surya 2.5
 (among them 4,069 Surya 0.17.1 read before the switch, read again) and, of those, 6,212 German pages for Paddle as
 well; and the 8 Fraktur jobs' 4,431 pages for Kraken and Paddle ([Fraktur](#fraktur)). The pilot measured Surya 2.5
 at about 9 s a page with one slot, and 21 s for the 1,411 two-column pages (the Segond Bible, Tristan, the Cahiers de
@@ -720,11 +720,12 @@ What follows, to [French](#french), is how the Spanish works are corrected; the 
 one witness of their printing, are corrected otherwise (below), and the German works as the French are, with German
 letters and Paddle's reading among the witnesses ([German](#german)).
 
-Each text is read from where its reader wrote it. The Spanish works and the eight French works vendored so far are
+Each text is read from where its reader wrote it. The Spanish works and the first eight French works vendored are
 Surya 0.17.1's readings under `.cache/ocr/out/`, which their ZIPs are made from: each French work names its `reader`
-(`surya-0.17.1`), and a run fails where the queue's job is read by another. Every other job is read from its `out`,
-Surya 2.5's reading (or a Fraktur job's, Kraken's) under `.cache/ocr/out-s25/`, and a German job's second reading from
-its `second.out` under `.cache/ocr/out-paddle/` (see [Readers](#readers) and the queue's fields).
+(`surya-0.17.1` for those eight, `surya-2.5` for the rest), and a run fails where the queue's job is read by another.
+Every other job is read from its `out`, Surya 2.5's reading (or a Fraktur job's, Kraken's) under
+`.cache/ocr/out-s25/`, and a German job's second reading from its `second.out` under `.cache/ocr/out-paddle/` (see
+[Readers](#readers) and the queue's fields).
 
 `correct.mjs` compares each text Surya read with another engine's OCR of the same scan and takes the other reading's
 word only where the work itself shows it is right. Its header comment states the rule in full; in short, the two
@@ -958,7 +959,8 @@ year they were printed), and `--vendor` refuses a work whose notes are still pro
 (`frenchProtectedUntil`: to the end of the 70th year after the note-writer's death, 30 more for one "mort pour la
 France", or after the year unsigned notes were printed; Code de la propriété intellectuelle, L. 123-1, L. 123-3 and
 L. 123-10). Louandre died in 1882, d'Heylli in 1902 and Fernand de Marescot in 1880 (the BnF's authority record), and
-the one note of the Nelson Marivaux is unsigned (1915).
+the one note of the Nelson Marivaux is unsigned (1915). The other works' notes are their authors' own (Feydeau's on
+the staging, Sand's, and Laclos's as the editor of his fiction), or they have none (`notes: []`).
 
 | ZIP                                                                  | SHA-256                                                            |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -970,6 +972,15 @@ the one note of the Nelson Marivaux is unsigned (1915).
 | `scripts/sources/le-jeu-de-l-amour-et-du-hasard/nelson-1915-ocr.zip` | `5a763c2c3ef5630464572e5e351e9b3b86d6300290b344ba1ec4344b25f2ce3b` |
 | `scripts/sources/le-barbier-de-seville/heylli-1869-ocr.zip`          | `84decaf2864388749cb6493003fa69ba3c2a34bcc5ad618bb7c4a6f261046d4d` |
 | `scripts/sources/les-malheurs-de-sophie/hachette-1929-ocr.zip`       | `aea8e164688676896dff2d89904c4359cc1b3ddad4b24f809b243e7d0c6ac3b3` |
+| `scripts/sources/l-avare/louandre-1910-ocr.zip`                      | `5d1a721f919b1ef6b5927ffd1d6aeed16d30705bd13fa4a9472e5835ce789ab6` |
+| `scripts/sources/dom-juan/louandre-1910-ocr.zip`                     | `08e09ceecab5c397376874cf672af5407ea9e4474fa306f4605b0572635371f4` |
+| `scripts/sources/la-puce-a-l-oreille/theatrale-1910-ocr.zip`         | `daa7583c893e2fb82f759bfd2ba8ba61796e57f3a42b8f729a0b0d99bb277516` |
+| `scripts/sources/un-fil-a-la-patte/sela-1903-ocr.zip`                | `560389140a845c2bc1ceec4b203e2f34d101063710cb4cce001fe166cf394032` |
+| `scripts/sources/les-petites-filles-modeles/hachette-1858-ocr.zip`   | `7784fb5184215a9c92ade9884d6b1ef20563c694367191f0e4cc14f1c931f05a` |
+| `scripts/sources/memoires-d-un-ane/hachette-1894-ocr.zip`            | `3ed7d94ecca7bb4e6d5b5437a338570a8b604bf5f52c0b913106652497afcb27` |
+| `scripts/sources/la-belle-et-la-bete/barba-1806-ocr.zip`             | `a1427fa12652b3d57e3967704c83137efd1326007986f5a4ab5742caf1a8f695` |
+| `scripts/sources/la-mare-au-diable/quantin-1889-ocr.zip`             | `6850a6f805e21f0024eca2f7058e88487ea154136596c318c33ba7b2242f31ec` |
+| `scripts/sources/les-liaisons-dangereuses/rozez-1869-ocr.zip`        | `aa0693c7b3a82b33613c0ce3226a291c4274a1bd7d0907f37e41f38a5e158950` |
 
 Le Tartuffe (job `le-tartuffe`, tome II of Louandre's Molière, Charpentier 1910, pp. 374–462; witnesses archive.org's
 OCR of the same scan and the transcription's nine pages, the Préface, the three Placets and the five acts): 23,926
@@ -1026,20 +1037,80 @@ word by word and mark by mark (faults found so are put right, and counted here):
   the author's own note on p. 173 cut; 1,101 disagreements, of which 117 taken, 613 kept and 371 to read, all read. Built
   book: 2 faults in 1,923 words on twelve stretches, about 1 in 1,000.
 
-Corrected from Surya 0.17.1's readings and not vendored, and not in `FRENCH_WORKS` (the queue reads their jobs again
-with Surya 2.5, and their lists are to be made again from those readings):
+The works after them are vendored from Surya 2.5's readings (`reader` `surya-2.5`), with the small capitals rule:
 
-- Dom Juan and L'Avare (Louandre, tomes II and III): their lists (767 and 1,231 places) are not read yet. ocr.py found
-  pp. 24, 28 and 43 of L'Avare illegible, which would have to be read on their images.
-- Le Mariage de Figaro (the same reprint as the Barbier, 1785 text): 3,572 places to read, since its only witness of the
-  printing is archive.org's OCR (Gutenberg's #20577 is of another printing of 1785 and has no vote), and the editors'
-  variant lines run into the text.
-- La Puce à l'oreille and Un fil à la patte (Feydeau, 1910 and 1903): 9 wrong in about 500 words and 5 or more in about
-  420, before their lists (1,628 and 1,184 places) were read.
-- Contes de ma mère l'Oye (Barbin, 1697): about 62 wrong in 1,000 on nine pages once the mechanical places were
-  settled. Surya ran letters of the facing page's margin into the text on 71 pages and lost the openings beside the
-  drop capitals, and the transcription writes the long s in Cendrillon and modernises some pages, so the work would
-  need its 235 pages read whole.
+- L'Avare (job `l-avare`, tome III of Louandre's Molière, pp. 16–108 of the scan, printed 6–98; witnesses archive.org's
+  OCR of tome III and the transcription's five acts): notes cut from 16 pages; 2,142 disagreements, of which 99 taken,
+  1,129 kept, 2 note calls and 912 to read, the 757 inside the speeches read, 435 put right. The copy is faded on
+  pp. 20, 40–41, 93, 101 and 104: a word the page shows only in part is read as the transcription reads it where what
+  the page shows agrees, and so are the stops the page does not show at the end of 50 speeches. Built book: 2 faults in
+  2,011 words on forty-nine passages, a "Maître" for the print's "Maitre" and a "maitre" for its "maître" (every form
+  of the word was read on the scans after each, and seven more put right), about 1 in 1,000, or 3 if a circumflex worn
+  to one stroke is counted; the faded p. 104, read whole (about 330 words), kept one more ("à vos" for "a vos"). The six
+  stops in those passages that the page does not show are not counted.
+- Dom Juan (job `dom-juan`, tome II, pp. 70–139 of the scan, printed 60–129; witnesses archive.org's OCR of tome II and
+  the transcription's list of characters and five acts): notes cut from 14 pages, and the line that closes the play
+  (p. 139); 2,073 disagreements, of which 48 taken, 1,443 kept, 3 note calls and 579 to read, the 446 inside the
+  speeches read, 210 put right. Louandre's guillemets around the passage the censorship cut (Acte III, scène I) are his
+  apparatus, and the module takes them out. Built book: 1 fault in 1,740 words on thirty-six passages, "tout tin drait"
+  for the print's "tout fin drait" (p. 83), which an erratum had taken from archive.org's OCR against the
+  transcription, put right; about 0.6 in 1,000.
+- La Puce à l'oreille (job `la-puce-a-l-oreille`, Feydeau, Librairie théâtrale, 1910, pp. 1–280, PDF pp. 9–288;
+  witnesses archive.org's OCR and the transcription's three acts, `nameStop`, which departs from its print in about 20
+  words in 1,000): the notes cut from 6 pages are Feydeau's own, on the staging, which the book leaves out with the
+  directions; 45,169 words, 4,981 disagreements, of which 119 taken, 3,878 kept and 984 to read, the 639 in the
+  speeches and the speakers' names read (the rest fall in the plans, the settings and the directions). Built book: 2
+  faults in 1,196 words on eight runs of four passages, about 1.7 in 1,000.
+- Un fil à la patte (job `un-fil-a-la-patte`, Feydeau, Société d'éditions littéraires et artistiques (Ollendorff),
+  1903, pp. 1–244, PDF pp. 13–256; the same witnesses, the transcription departing from its print in about 40 words in
+  1,000): Feydeau's notes on the staging cut from 7 pages; 37,106 words, 2,780 disagreements, of which 50 taken, 1,904
+  kept and 826 to read, the 526 in the speeches and the speakers' names read. The scan is faded on pp. 14, 15, 30, 96,
+  105, 141, 151 and 170–172, where letters that can no longer be made out are read as the transcription reads them
+  where the traces agree. Built book: 2 faults in 1,149 words on eight runs of four passages, about 1.7 in 1,000, and
+  none in about 370 more; a scan of the whole book found fifteen stops that a direction in parentheses left behind when
+  it went ("ça !. Tenez"), and the second half of Bouzin's refrain run into one line, both put right.
+- Les Petites Filles modèles (job `les-petites-filles-modeles`, the first edition, Hachette's Bibliothèque des chemins
+  de fer, 1858, the BnF's copy at archive.org, PDF pp. 21–336 less the plates and blanks, printed pp. 1–272; witness
+  archive.org's OCR alone, the transcription being of the 1918 printing, with no vote): no notes; 53,495 words, 2,907
+  disagreements, of which 12 taken and 2,895 to read, all read. Built book: 1 fault in 1,375 words on thirty-three
+  passages, about 0.7 in 1,000.
+- Mémoires d'un âne (job `memoires-d-un-ane`, Hachette, 1894, the BnF's copy as Commons holds it, DjVu pp. 7–382;
+  witnesses the transcription of this scan and archive.org's OCR of the University of Toronto's copy of the same
+  printing, which lacks leaves in six places): no notes, but the ends of two pictures' captions with the artists'
+  signatures cut on pp. 237 and 339; 57,604 words, 2,131 disagreements, of which 503 taken, 784 kept and 844 to read,
+  all read. The module takes out the captions Surya ran into the text and what it made up on a blank page (p. 96) and
+  on a picture's page (p. 376). Built book: no fault in 1,647 words on thirty-nine passages.
+- La Belle et la Bête (job `la-belle-et-la-bete`, Mme Leprince de Beaumont's tale in the Contes moraux pour
+  l'instruction de la jeunesse, Barba, 1806, tome I, pp. 1–32, the BnF's copy as Commons holds it, DjVu pp. 5–36;
+  witness the transcription of this scan alone): no notes; 5,610 words, 150 disagreements, of which 6 taken and 144 to
+  read, all read. Built book: 1 fault in 714 words on fourteen passages ("vue" for the print's "vûe"), about 1.4 in
+  1,000.
+- La Mare au diable (job `la-mare-au-diable`, Sand, Quantin, 1889, illustrated by Rudaux, pp. V–VII and 1–189, the
+  BnF's copy as Commons holds it, DjVu pp. 6–209 less twelve plates; witness the transcription of this scan alone, the
+  DjVu having no text layer, and Gutenberg's #23582, of another printing, no vote): ocr.py set Sand's note on p. 116
+  apart, and no note is cut; 727 disagreements, of which 122 taken and 605 to read, all read, and 7 faults put right
+  outside the list. Built book: no fault in 1,385 words on ten runs of three passages.
+- Les Liaisons dangereuses (jobs `les-liaisons-dangereuses-1` and `-2a` to `-2e`, Laclos, Bruxelles, J. Rozez, 1869, two
+  tomes, archive.org's bub_gb_6d4FAAAAQAAJ and lesliaisonsdang02laclgoog; the copy of tome II is misbound, its
+  pp. 121–144 bound in another order, and its five jobs read it in the order of the text, each lined up with the whole
+  tome's witnesses; witnesses archive.org's OCR of each tome and the transcription's Avertissement, Préface and 175
+  letters): Laclos's own notes, as the editor of his fiction, cut from 17 pages of tome I and 4 of tome II; 147,545
+  words, 6,423 disagreements, of which 552 taken, 2,638 kept and 3,233 to read, all read. The print sets a „ at the
+  start of every line of a quotation; the module finds each on the page through archive.org's word boxes of the same
+  scans (`_djvu.xml`) and takes out those inside a quotation. Built book: no fault in 1,204 words on ten runs of three
+  passages; a scan of the whole book found two compound words broken at a line's end before a „ and left open by the
+  join ("n'est- il", "dites- vous"), put right.
+
+In `FRENCH_WORKS` and held (`hold`: `--vendor` refuses them, and no work module is written for them):
+
+- Le Mariage de Figaro (job `le-mariage-de-figaro`, the same reprint as the Barbier, 1785 text): its only witness of
+  the printing is archive.org's OCR (Gutenberg's #20577 is of another printing of 1785 and has no vote), so no
+  transcription of the printing finds the editors' notes and variants run into the text (48 lines of them), and 3,633
+  places are left to read. On eight pages drawn at random (about 400 words of speech) the reading kept no wrong word or
+  accent, but three note calls read as `'`, one of them on a speaker's name.
+- Contes de ma mère l'Oye (job `contes-de-ma-mere-l-oye`, Barbin, 1697; witness the transcription of the printing):
+  18,588 words, 1,524 disagreements, of which 33 taken and 1,491 to read, not read yet; five passages drawn at random
+  before them kept 4 wrong words, accents or marks in 300, every one at a listed place.
 
 ### German
 

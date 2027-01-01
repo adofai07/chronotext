@@ -84,7 +84,7 @@
 // with groupBlocks (scripts/lib/sources/prose-verse.mjs), which reads every passage back against the text.
 //
 // The reader of Louandre's Molière from these OCR texts (applyErrata, restoreLines, readLouandre, louandreUnits) is
-// exported for the other plays of the edition read so (L'Avare, Le Misanthrope, Dom Juan).
+// exported for the other play of tome II read so (Le Misanthrope; Dom Juan uses the tome III reader).
 
 import { fileURLToPath } from "node:url";
 import { frenchSpacing } from "../../lib/french-spacing.mjs";

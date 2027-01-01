@@ -531,7 +531,7 @@ describe("French: FRENCH_WORKS and frenchVendorRefusal", () => {
   /** Each job of a work with the notes it names as cut. */
   const named = (work) => new Map(work.sources.map((s) => [s.job, (s.leaks ?? []).map((page) => ({ page }))]));
 
-  it("names the eight works it vendors, every witness pinned and the notes of each named", () => {
+  it("names the works it vendors and the two it holds back, every witness pinned and the notes of each named", () => {
     expect(FRENCH_WORKS.map((w) => w.id)).toEqual([
       "le-tartuffe",
       "le-misanthrope",
@@ -541,7 +541,19 @@ describe("French: FRENCH_WORKS and frenchVendorRefusal", () => {
       "le-jeu-de-l-amour-et-du-hasard",
       "le-barbier-de-seville",
       "les-malheurs-de-sophie",
+      "la-mare-au-diable",
+      "les-liaisons-dangereuses",
+      "contes-de-ma-mere-l-oye",
+      "les-petites-filles-modeles",
+      "memoires-d-un-ane",
+      "la-belle-et-la-bete",
+      "le-mariage-de-figaro",
+      "la-puce-a-l-oreille",
+      "un-fil-a-la-patte",
+      "l-avare",
+      "dom-juan",
     ]);
+    expect(FRENCH_WORKS.filter((w) => w.hold).map((w) => w.id)).toEqual(["contes-de-ma-mere-l-oye", "le-mariage-de-figaro"]);
     for (const work of FRENCH_WORKS) {
       expect(Array.isArray(work.notes), work.id).toBe(true);
       for (const source of work.sources) {
@@ -550,7 +562,8 @@ describe("French: FRENCH_WORKS and frenchVendorRefusal", () => {
           expect([w.djvu, w.wikisource, w.gutenberg].filter(Boolean), `${work.id} ${w.name}`).toHaveLength(1);
         }
       }
-      expect(frenchVendorRefusal(work, named(work), 2026), work.id).toBeNull();
+      // A work held back is refused for the reason its `hold` gives, and every other is vendored.
+      expect(frenchVendorRefusal(work, named(work), 2026), work.id).toBe(work.hold ?? null);
     }
   });
 
@@ -709,15 +722,18 @@ describe("German: Paddle's reading as a witness", () => {
 describe("The works' jobs and readers", () => {
   const queue = JSON.parse(readFileSync(new URL("./queue.json", import.meta.url), "utf8")).jobs;
 
-  it("reads the vendored French works from Surya 0.17.1's texts under .cache/ocr/out, and the German ones from Surya 2.5's", () => {
+  it("reads each French work from its jobs' reader, Surya 0.17.1's texts under .cache/ocr/out or Surya 2.5's under .cache/ocr/out-s25, and the German ones from Surya 2.5's", () => {
+    const roots = { "surya-0.17.1": ".cache/ocr/out/", "surya-2.5": ".cache/ocr/out-s25/" };
     for (const work of FRENCH_WORKS) {
-      expect(work.reader, work.id).toBe("surya-0.17.1");
+      expect(Object.keys(roots), work.id).toContain(work.reader);
       for (const source of work.sources) {
         const job = queue.find((j) => j.id === source.job);
         expect(job.reader, source.job).toBe(work.reader);
-        expect(job.out.startsWith(".cache/ocr/out/"), source.job).toBe(true);
+        expect(job.out.startsWith(roots[work.reader]), source.job).toBe(true);
       }
     }
+    // The first eight vendored are Surya 0.17.1's, whose readings are kept; the rest are Surya 2.5's.
+    expect(FRENCH_WORKS.filter((w) => w.reader === "surya-0.17.1")).toHaveLength(8);
     for (const work of GERMAN_WORKS) {
       for (const source of work.sources) {
         const job = queue.find((j) => j.id === source.job);

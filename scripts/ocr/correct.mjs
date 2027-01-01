@@ -1968,8 +1968,8 @@ const louandreTranscription = (play, pages, sha256) => ({
 
 /**
  * The French works: `zip`, the ZIP's name under scripts/sources/<id>/; `reader`, the reader of the texts it is
- * corrected from (queue.json's `reader` of each of its jobs, which must match: the ZIPs vendored so far are made from
- * Surya 0.17.1's, under .cache/ocr/out); `notes`, whose notes the print sets beside the author's own, each { by, died }
+ * corrected from (queue.json's `reader` of each of its jobs, which must match: the first eight ZIPs vendored are made
+ * from Surya 0.17.1's readings, under .cache/ocr/out, the rest from Surya 2.5's, under .cache/ocr/out-s25); `notes`, whose notes the print sets beside the author's own, each { by, died }
  * or, for notes nobody signed, { by, published } ([] for none; see frenchProtectedUntil); `hold`, why the work is
  * corrected but not vendored; and `sources`, each job of the queue that reads it, in reading order (`job`: queue.json's
  * id, read from its `out`), with
@@ -2230,6 +2230,403 @@ export const FRENCH_WORKS = [
         ],
         // The line at the foot of p. 165 ("DE SÉGUR. — Les Malheurs de Sophie."), and Ségur's own note on p. 173.
         leaks: [165, 173],
+      },
+    ],
+  },
+  {
+    id: "la-mare-au-diable",
+    zip: "quantin-1889-ocr.zip",
+    reader: "surya-2.5",
+    notes: [],
+    sources: [
+      {
+        job: "la-mare-au-diable",
+        witnesses: [
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "same",
+            wikisource: [
+              [7408871, "La Mare au diable/00"],
+              ...[7408873, 7408875, 7408877, 7408879, 7408881, 7408883, 7408885, 7408887, 7408889, 7408891, 7408893, 7408895, 7408897, 7408899, 7408901, 7408903, 7408905].map(
+                (revid, i) => [revid, `La Mare au diable/${String(i + 1).padStart(2, "0")}`],
+              ),
+              ...[7408907, 7408909, 7408911, 7408913].map((revid, i) => [revid, `La Mare au diable/Appendice ${i + 1}`]),
+            ],
+            sha256: "f2f310b9844699e75d4268bde075dc0512a727a6a0690135d6f455df0dcaae32",
+          },
+        ],
+        leaks: [],
+      },
+    ],
+  },
+  {
+    id: "les-liaisons-dangereuses",
+    zip: "rozez-1869-ocr.zip",
+    reader: "surya-2.5",
+    // Its notes are Laclos's own, the editor's of the fiction.
+    notes: [],
+    sources: [
+      {
+        job: "les-liaisons-dangereuses-1",
+        witnesses: [
+          {
+            name: "archive",
+            kind: "ocr",
+            printing: "same",
+            djvu: "fr-novels/bub_gb_6d4FAAAAQAAJ_djvu.txt",
+            sha256: "99a015037953a294af72491485f2355317496470075543412cfb3ca0998df232",
+          },
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "same",
+            wikisource: [
+              [4180385, "Les Liaisons dangereuses/Avertissement de l’éditeur"],
+              [3804780, "Les Liaisons dangereuses/Préface du rédacteur"],
+              ...[
+                12193118, 12193134, 12193135, 12193136, 4180497, 13316850, 4180500, 4180501, 4180502, 4180503, 4180504, 4180506, 4180542, 4180509, 4180510, 4180536,
+                4180512, 4180513, 4180514, 4180515, 4180516, 4180545, 4180518, 4180519, 4180520, 4180521, 4180522, 5640118, 4180525, 4180526, 4180537, 4180538,
+                4180539, 4180540, 4180541, 4180543, 4180546, 4180547, 4180559, 4180550, 4180552, 4180553, 4180554, 4180555, 4180556, 4180558, 4180560, 6976826,
+                4180563, 4180565, 4180566, 4180568, 4180569, 4180570, 4180572, 4180573, 4180574, 4180575, 4180576, 4180577, 4180578, 4180579, 4180581, 4180582,
+                4180583, 4180584, 4180585, 4180586, 4180587, 4180588, 11075430, 4180590, 4180592, 4180593, 4180594, 4180595, 4180596, 4180597, 4180598, 4180599,
+                4181193, 4181192, 4181191, 4181190, 4181188, 4181187, 4181186, 12118361,
+              ].flatMap((revid, i) => [
+                [revid, `Les Liaisons dangereuses/Lettre ${i + 1}`],
+                // The rest of letter XL, which the print sets after letter XLII.
+                ...(i === 41 ? [[4180486, "Les Liaisons dangereuses/Suite de la lettre 40"]] : []),
+              ]),
+            ],
+            sha256: "47014584c4a797bbc97a2de721d0740c6b09f65cda4068aad972e7038192902f",
+          },
+        ],
+        // Laclos's notes at the foot of these pages, which ocr.py ran into the text (the notes of the fiction's editor).
+        leaks: [13, 24, 36, 38, 43, 56, 61, 77, 127, 151, 181, 186, 229, 237, 260, 270, 297],
+      },
+      // Tome II, misbound in this copy, read as five jobs in the order of the text (queue.json), each lined up with the
+      // whole tome's witnesses.
+      ...["2a", "2b", "2c", "2d", "2e"].map((part) => ({
+        job: `les-liaisons-dangereuses-${part}`,
+        witnesses: [
+          {
+            name: "archive",
+            kind: "ocr",
+            printing: "same",
+            djvu: "fr-novels/lesliaisonsdang02laclgoog_djvu.txt",
+            sha256: "f77a19252b2921649c49392c2bfc7e718207d9d0512f63eb6a389f4a812b22b1",
+          },
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "same",
+            wikisource: [
+              12113676, 4181184, 4181183, 4181181, 4181180, 4181179, 4181177, 4181176, 12784925, 4181173, 4181197, 4181194, 4181868, 4181904, 4181905, 4181906,
+              4181913, 4182051, 4182050, 4182049, 4182052, 4182048, 4182047, 4182046, 4182045, 4182044, 4182042, 4182041, 4182040, 4182039, 4182043, 4182038,
+              4182037, 4182892, 4182891, 4182890, 4182889, 4182888, 9276693, 13034413, 4182883, 4182882, 4182894, 4184013, 4184012, 4184011, 4184009, 4184008,
+              4184007, 6345184, 4184010, 4184022, 4184021, 4184020, 4184019, 4184018, 4184017, 4184016, 4184015, 4184014, 4180625, 4181355, 4181357, 4181358,
+              4181356, 4181369, 4181370, 4181371, 4181372, 4181373, 4181375, 4181379, 4181380, 4181377, 4181378, 4181381, 4181382, 4181389, 4181392, 4181391,
+              4181400, 4181399, 4181398, 4181405, 4181406, 4181407, 4181408,
+            ].map((revid, i) => [revid, `Les Liaisons dangereuses/Lettre ${i + 89}`]),
+            sha256: "5e3a9916c901d04850e6b14b8e90a55daf755c7fa7676749f719f05532f4d10f",
+          },
+        ],
+        // Laclos's notes, and on p. 299 the note on the story's end ("Des raisons particulières…") after the last letter.
+        leaks: { "2a": [24, 61], "2e": [269, 299] }[part] ?? [],
+      })),
+    ],
+  },
+  {
+    id: "contes-de-ma-mere-l-oye",
+    zip: "barbin-1697-ocr.zip",
+    reader: "surya-2.5",
+    hold:
+      "its 1,491 places to read are not read on the page images yet; before them, five random passages kept 4 wrong " +
+      "words, accents or marks in 300, every one at a listed place",
+    notes: [],
+    sources: [
+      {
+        job: "contes-de-ma-mere-l-oye",
+        witnesses: [
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "same",
+            wikisource: [
+              [5418404, "A Mademoiselle"],
+              [13123574, "La belle au bois dormant"],
+              [12442005, "Le petit chaperon rouge"],
+              [12442010, "La Barbe bleue"],
+              [12442012, "Le Maistre Chat"],
+              [12442013, "Les Fées"],
+              [13353842, "Cendrillon"],
+              [12442015, "Riquet à la Houppe"],
+              [12442016, "Le petit Poucet"],
+            ].map(([revid, title]) => [revid, `Histoires ou Contes du temps passé (1697)/Original/${title}`]),
+            sha256: "91a7afb75859113aa4c6aec8defb65ef923b349c016d2222cb88a17c4e539376",
+          },
+        ],
+        leaks: [],
+      },
+    ],
+  },
+  {
+    id: "les-petites-filles-modeles",
+    zip: "hachette-1858-ocr.zip",
+    reader: "surya-2.5",
+    notes: [],
+    sources: [
+      {
+        job: "les-petites-filles-modeles",
+        witnesses: [
+          {
+            name: "archive",
+            kind: "ocr",
+            printing: "same",
+            djvu: "fr-kids/bnf-bpt6k6513581s_djvu.txt",
+            sha256: "564f346667614b4252c022e0329cb21335dc1661c28a384395ad57f2fba08f8f",
+          },
+          // The transcription of another printing (Hachette 1918), which has no vote.
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "other",
+            wikisource: [
+              [4105632, "Les Petites Filles modèles/Préface"],
+              ...[
+                4105639, 4105630, 1929382, 4105644, 4105647, 4105651, 4105657, 4105660, 2201142, 4105668, 4105672, 4105675, 4105678, 4105681, 4105683, 4105687,
+                4105690, 4105694, 4105696, 6673896, 4105701, 4105703, 4105707, 4105709, 4105713, 4105714, 4105716, 4105720,
+              ].map((revid, i) => [revid, `Les Petites Filles modèles/${i + 1}`]),
+            ],
+            sha256: "99dc72fc1f3dfd9052abbf418d09dc2d321ca6b697b39582d1ed9e801c5a3443",
+          },
+        ],
+        leaks: [],
+      },
+    ],
+  },
+  {
+    id: "memoires-d-un-ane",
+    zip: "hachette-1894-ocr.zip",
+    reader: "surya-2.5",
+    notes: [],
+    sources: [
+      {
+        job: "memoires-d-un-ane",
+        witnesses: [
+          // archive.org's OCR of another copy of this printing (the Toronto copy, which lacks six leaves).
+          {
+            name: "archive",
+            kind: "ocr",
+            printing: "same",
+            djvu: "fr-kids/mmoiresdunne00sg_djvu.txt",
+            sha256: "d7658f9c1f30eace8fccfda82978e37f290e50f79c38217c5fe579456f689e95",
+          },
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "same",
+            wikisource: [
+              [6897481, "Mémoires d’un âne/Préface"],
+              [12976984, "Mémoires d’un âne/0"],
+              ...[
+                6897479, 6897483, 6897486, 6897489, 6897494, 6897498, 6897500, 6897503, 6897507, 2003838, 6897509, 6897512, 6897514, 6897517, 6897518, 6897521,
+                6897523, 6897526, 6897527, 6897530, 6897532, 6897535, 6897537, 6897539, 6897541, 6897545,
+              ].map((revid, i) => [revid, `Mémoires d’un âne/${i + 1}`]),
+              [6897548, "Mémoires d’un âne/Conclusion"],
+            ],
+            sha256: "536094510dbf845c4c7560597c019261987be8aac9b57243b3f162b9107b476c",
+          },
+        ],
+        // No notes: what the rule cuts from these two pages is the end of a picture's caption and the artists' and
+        // engravers' signatures under it ("(Page 233.)", "B. CASPELL").
+        leaks: [237, 339],
+      },
+    ],
+  },
+  {
+    id: "la-belle-et-la-bete",
+    zip: "barba-1806-ocr.zip",
+    reader: "surya-2.5",
+    notes: [],
+    sources: [
+      {
+        job: "la-belle-et-la-bete",
+        witnesses: [
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "same",
+            wikisource: [[13172823, "Contes moraux pour l’instruction de la jeunesse/La Belle et la Bête"]],
+            sha256: "b0b024249459406960c30e333fa00a69d92fd0678677ebf9c85eecbe3e79a198",
+          },
+        ],
+        leaks: [],
+      },
+    ],
+  },
+  {
+    id: "le-mariage-de-figaro",
+    zip: "heylli-1869-ocr.zip",
+    reader: "surya-2.5",
+    hold:
+      "no transcription of its printing to find the editors' notes run into the text by (48 lines of their variants), " +
+      "and 3,633 places to read, archive.org's OCR being its only witness of the printing",
+    // The editors' notes and variants, as in Le Barbier de Séville.
+    notes: [
+      { by: "Georges d'Heylli", died: 1902 },
+      { by: "Fernand de Marescot", died: 1880 },
+    ],
+    sources: [
+      {
+        job: "le-mariage-de-figaro",
+        witnesses: [
+          {
+            name: "archive",
+            kind: "ocr",
+            printing: "same",
+            djvu: "fr-plays/thtrecompletdeb00beaugoog_djvu.txt",
+            sha256: "02ba9ea9e11c3511abf08ab6691dcf78e86730683196ef1c9cdc7ff850b1a7f5",
+          },
+          // Project Gutenberg's ebook #20577, of another copy of Ruault's 1785 edition: no vote.
+          {
+            name: "gutenberg",
+            kind: "transcription",
+            printing: "other",
+            gutenberg: "pg20577-images.html",
+            sha256: "cdf137a40045d0165f66f0a3ae29b971ce2a0a56fa6661b464acc3264ac645ee",
+          },
+        ],
+        leaks: [],
+      },
+    ],
+  },
+  {
+    id: "la-puce-a-l-oreille",
+    zip: "theatrale-1910-ocr.zip",
+    reader: "surya-2.5",
+    // Its notes, on the staging, are Feydeau's own.
+    notes: [],
+    sources: [
+      {
+        job: "la-puce-a-l-oreille",
+        witnesses: [
+          {
+            name: "archive",
+            kind: "ocr",
+            printing: "same",
+            djvu: "fr-plays/lapuceloreille00feyduoft_djvu.txt",
+            sha256: "2631ae19f37c9656fd748528583cf4881ef096f086be1c507d5288d2f59d8e5e",
+          },
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "same",
+            wikisource: [
+              [13577731, "La Puce à l’oreille/Acte I"],
+              [13577734, "La Puce à l’oreille/Acte II"],
+              [13577737, "La Puce à l’oreille/Acte III"],
+            ],
+            nameStop: true,
+            sha256: "ffd79f66f3855977fa942d6e6f8e19997d8899f5407dc6c60a1446ad0ca6a392",
+          },
+        ],
+        // Feydeau's own notes on the staging (the quick changes of Chandebise and Poche, the middle door), at the foot
+        // of these pages, which ocr.py ran into the text.
+        leaks: [188, 190, 195, 203, 247, 273],
+      },
+    ],
+  },
+  {
+    id: "un-fil-a-la-patte",
+    zip: "sela-1903-ocr.zip",
+    reader: "surya-2.5",
+    // Its notes, on the staging, are Feydeau's own.
+    notes: [],
+    sources: [
+      {
+        job: "un-fil-a-la-patte",
+        witnesses: [
+          {
+            name: "archive",
+            kind: "ocr",
+            printing: "same",
+            djvu: "fr-plays/unfillapatteco00feyd_djvu.txt",
+            sha256: "e87054e0314e65a820e4749ada8af715b910059729db82e46126fde01309927e",
+          },
+          {
+            name: "wikisource",
+            kind: "transcription",
+            printing: "same",
+            wikisource: [
+              [3299967, "Un fil à la patte/Acte I"],
+              [3299972, "Un fil à la patte/Acte II"],
+              [3299976, "Un fil à la patte/Acte III"],
+            ],
+            nameStop: true,
+            sha256: "addd500dac2ebdfbbd0678dafd34a7880ad9b60beadb025d3f7f0a13d8476344",
+          },
+        ],
+        // Feydeau's own notes on the staging (where each character stands), at the foot of these pages, which ocr.py
+        // ran into the text.
+        leaks: [31, 106, 141, 175, 176, 178, 196],
+      },
+    ],
+  },
+  {
+    id: "l-avare",
+    zip: "louandre-1910-ocr.zip",
+    reader: "surya-2.5",
+    notes: LOUANDRE_NOTES,
+    sources: [
+      {
+        job: "l-avare",
+        witnesses: [
+          LOUANDRE_3,
+          louandreTranscription(
+            "L’Avare (Molière)",
+            [
+              [13025060, "Acte I"],
+              [13025059, "Acte II"],
+              [13025057, "Acte III"],
+              [13025056, "Acte IV"],
+              [13025055, "Acte V"],
+            ],
+            "2e6f664bb02fbc3f92b75e9dac042bc70cf39b9bd638d6917ba3a2769a3d63b4",
+          ),
+        ],
+        // Louandre's notes at the foot of these pages, which ocr.py ran into the text (Plaute's Euclio and the name
+        // Harpagon on p. 22, the scenes of Boisrobert's Belle Plaideuse on pp. 44–47, Saint-Marc Girardin on pp. 88–89…).
+        leaks: [22, 23, 24, 27, 28, 29, 30, 37, 44, 46, 47, 60, 61, 88, 89, 97],
+      },
+    ],
+  },
+  {
+    id: "dom-juan",
+    zip: "louandre-1910-ocr.zip",
+    reader: "surya-2.5",
+    notes: LOUANDRE_NOTES,
+    sources: [
+      {
+        job: "dom-juan",
+        witnesses: [
+          LOUANDRE_2,
+          louandreTranscription(
+            "Don Juan ou le Festin de pierre",
+            [
+              [7236346, "Personnages"],
+              [12398453, "Acte I"],
+              [7236350, "Acte II"],
+              [10255551, "Acte III"],
+              [7236353, "Acte IV"],
+              [7236354, "Acte V"],
+            ],
+            "102f9d0034d67e03345b447de4e349eeed8be7bebdc0dae621b90df20f0605ac",
+          ),
+        ],
+        // Louandre's notes at the foot of these pages, which ocr.py ran into the text (the actors of the troupe under
+        // the cast on p. 70, the tobacco of Sganarelle's first speech on p. 71…), and on p. 139 the line that closes
+        // the play ("FIN DU FESTIN DE PIERRE"), which the module leaves out in any case.
+        leaks: [70, 71, 77, 83, 85, 95, 100, 103, 105, 110, 120, 122, 131, 132, 139],
       },
     ],
   },

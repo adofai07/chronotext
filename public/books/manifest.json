@@ -2528,6 +2528,27 @@
     "bytes": 133269
   },
   {
+    "id": "dom-juan",
+    "title": "Dom Juan",
+    "englishTitle": "Don Juan",
+    "language": "fr",
+    "author": "Molière",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1682 / 1910",
+    "description": "Dom Juan, grand seigneur libertin, abandonne Elvire, courtise deux paysannes, se moque du ciel devant son valet Sganarelle et invite à souper la statue du Commandeur qu'il a tué, qui l'entraîne dans les flammes.",
+    "caution": "ocr",
+    "passageCount": 390,
+    "unitCount": 390,
+    "bookCount": 1,
+    "books": [
+      "Dom Juan"
+    ],
+    "file": "books/dom-juan.json",
+    "bytes": 109659
+  },
+  {
     "id": "don-karlos",
     "title": "Dom Karlos, Infant von Spanien",
     "englishTitle": "Don Carlos",
@@ -4133,6 +4154,27 @@
     "bytes": 1034827
   },
   {
+    "id": "l-avare",
+    "title": "L'Avare",
+    "englishTitle": "The Miser",
+    "language": "fr",
+    "author": "Molière",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1669",
+    "description": "L'avare Harpagon, qui cache dix mille écus dans son jardin, veut épouser la jeune Mariane qu'aime son fils Cléante et donner sa fille Élise sans dot au vieil Anselme, jusqu'à ce que le vol de sa cassette et une reconnaissance inattendue dénouent tout.",
+    "caution": "ocr",
+    "passageCount": 506,
+    "unitCount": 506,
+    "bookCount": 1,
+    "books": [
+      "L'Avare"
+    ],
+    "file": "books/l-avare.json",
+    "bytes": 133664
+  },
+  {
     "id": "l-ecole-des-femmes",
     "title": "L'École des femmes",
     "englishTitle": "The School for Wives",
@@ -4312,6 +4354,27 @@
     ],
     "file": "books/l-ingenu.json",
     "bytes": 148449
+  },
+  {
+    "id": "la-belle-et-la-bete",
+    "title": "La Belle et la Bête",
+    "englishTitle": "Beauty and the Beast",
+    "language": "fr",
+    "author": "Jeanne-Marie Leprince de Beaumont",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1756",
+    "description": "Pour sauver son père, qui a cueilli une rose dans le jardin d'un monstre, la Belle va vivre au château de la Bête, apprend à aimer sa bonté sous sa laideur, et son amour rompt l'enchantement qui retenait un prince.",
+    "caution": "ocr",
+    "passageCount": 113,
+    "unitCount": 113,
+    "bookCount": 1,
+    "books": [
+      "La Belle et la Bête"
+    ],
+    "file": "books/la-belle-et-la-bete.json",
+    "bytes": 32767
   },
   {
     "id": "la-bete-humaine",
@@ -4530,6 +4593,27 @@
     "bytes": 294762
   },
   {
+    "id": "la-mare-au-diable",
+    "title": "La Mare au diable",
+    "englishTitle": "The Devil's Pool",
+    "language": "fr",
+    "author": "George Sand",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1846",
+    "description": "Le laboureur Germain, veuf et père de trois enfants, part demander la main d'une riche veuve et s'égare une nuit près de la Mare au Diable avec la petite Marie, la pauvre bergère qu'il finira par épouser, roman champêtre suivi des Noces de campagne.",
+    "caution": "ocr",
+    "passageCount": 903,
+    "unitCount": 903,
+    "bookCount": 1,
+    "books": [
+      "La Mare au diable"
+    ],
+    "file": "books/la-mare-au-diable.json",
+    "bytes": 235613
+  },
+  {
     "id": "la-peau-de-chagrin",
     "title": "La Peau de chagrin",
     "englishTitle": "The Wild Ass's Skin",
@@ -4608,6 +4692,27 @@
     ],
     "file": "books/la-princesse-de-cleves.json",
     "bytes": 362969
+  },
+  {
+    "id": "la-puce-a-l-oreille",
+    "title": "La Puce à l'oreille",
+    "englishTitle": "A Flea in Her Ear",
+    "language": "fr",
+    "author": "Georges Feydeau",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1909",
+    "description": "Pour éprouver la fidélité de son mari Victor-Emmanuel Chandebise, Raymonde lui fait écrire par son amie Lucienne la lettre d'une inconnue qui lui donne rendez-vous à l'hôtel du Minet-Galant, où le valet Poche, son sosie, sème la confusion, la comédie en trois actes de Feydeau.",
+    "caution": "ocr",
+    "passageCount": 804,
+    "unitCount": 804,
+    "bookCount": 1,
+    "books": [
+      "La Puce à l'oreille"
+    ],
+    "file": "books/la-puce-a-l-oreille.json",
+    "bytes": 188194
   },
   {
     "id": "la-regenta",
@@ -5578,6 +5683,27 @@
     "bytes": 90913
   },
   {
+    "id": "les-liaisons-dangereuses",
+    "title": "Les Liaisons dangereuses",
+    "englishTitle": "Dangerous Liaisons",
+    "language": "fr",
+    "author": "Pierre Choderlos de Laclos",
+    "category": "novels",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1782",
+    "description": "Par jeu, par vengeance et par vanité, la marquise de Merteuil et le vicomte de Valmont entreprennent de perdre la jeune Cécile Volanges et la vertueuse présidente de Tourvel, roman par lettres dont les libertins finissent eux-mêmes ruinés et déshonorés.",
+    "caution": "ocr",
+    "passageCount": 3181,
+    "unitCount": 3181,
+    "bookCount": 1,
+    "books": [
+      "Les Liaisons dangereuses"
+    ],
+    "file": "books/les-liaisons-dangereuses.json",
+    "bytes": 883117
+  },
+  {
     "id": "les-malheurs-de-sophie",
     "title": "Les Malheurs de Sophie",
     "englishTitle": "Sophie's Misfortunes",
@@ -5636,6 +5762,27 @@
     ],
     "file": "books/les-miserables-fr.json",
     "bytes": 3380089
+  },
+  {
+    "id": "les-petites-filles-modeles",
+    "title": "Les Petites Filles modèles",
+    "englishTitle": "The Good Little Girls",
+    "language": "fr",
+    "author": "Comtesse de Ségur",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1858",
+    "description": "Au château de Fleurville, les sages Camille et Madeleine accueillent la petite Marguerite et sa mère après un accident de voiture, puis la malheureuse Sophie, que sa belle-mère maltraite et que leur exemple corrige peu à peu.",
+    "caution": "ocr",
+    "passageCount": 1413,
+    "unitCount": 1413,
+    "bookCount": 1,
+    "books": [
+      "Les Petites Filles modèles"
+    ],
+    "file": "books/les-petites-filles-modeles.json",
+    "bytes": 340833
   },
   {
     "id": "les-reveries-du-promeneur-solitaire",
@@ -6225,6 +6372,27 @@
     ],
     "file": "books/memoires-d-outre-tombe.json",
     "bytes": 4356032
+  },
+  {
+    "id": "memoires-d-un-ane",
+    "title": "Mémoires d'un âne",
+    "englishTitle": "Memoirs of a Donkey",
+    "language": "fr",
+    "author": "Comtesse de Ségur",
+    "category": "fairy-tales-kids",
+    "isSeries": false,
+    "format": "prose",
+    "yearLabel": "1860",
+    "description": "L'âne Cadichon raconte lui-même sa vie, des mauvais tours qu'il joua à ses premiers maîtres jusqu'à la famille où, devenu sage et savant, il finit ses jours aimé du petit Jacques.",
+    "caution": "ocr",
+    "passageCount": 1454,
+    "unitCount": 1454,
+    "bookCount": 1,
+    "books": [
+      "Mémoires d'un âne"
+    ],
+    "file": "books/memoires-d-un-ane.json",
+    "bytes": 345439
   },
   {
     "id": "michael-kohlhaas",
@@ -9203,6 +9371,27 @@
     ],
     "file": "books/ubu-roi.json",
     "bytes": 74014
+  },
+  {
+    "id": "un-fil-a-la-patte",
+    "title": "Un fil à la patte",
+    "englishTitle": "Cat Among the Pigeons",
+    "language": "fr",
+    "author": "Georges Feydeau",
+    "category": "plays-epics",
+    "isSeries": false,
+    "format": "play",
+    "yearLabel": "1899",
+    "description": "Décidé à rompre avec la chanteuse Lucette Gautier pour épouser Viviane, la fille de la baronne Duverger, Bois-d'Enghien n'ose pas lui annoncer son mariage, que Bouzin, un clerc de notaire auteur de chansons, et le général Irrigua, amoureux jaloux de Lucette, menacent sans cesse de trahir, la comédie en trois actes de Feydeau.",
+    "caution": "ocr",
+    "passageCount": 649,
+    "unitCount": 649,
+    "bookCount": 1,
+    "books": [
+      "Un fil à la patte"
+    ],
+    "file": "books/un-fil-a-la-patte.json",
+    "bytes": 155278
   },
   {
     "id": "undine",

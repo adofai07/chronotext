@@ -1302,10 +1302,11 @@ description and section labels are French. A module's `units` helpers are bound 
     `proseUnits`, `sceneUnits`). For plays read from scans with scripts/ocr: `le-tartuffe.mjs` for tome II of
     Louandre's Molière (`applyErrata`, `restoreLines`, `readLouandre`, `louandreUnits`: Le Misanthrope);
     `le-bourgeois-gentilhomme.mjs` for tome III (`applyErrata`, `printedLine`, `verseLines`, `louandreScenes`,
-    `louandreUnits`: Les Fourberies de Scapin, Les Femmes savantes), whose `louandreUnits` takes the scenes alone where
-    le-tartuffe.mjs's takes `{ front, scenes }`, so a play imports the reader of its own tome; and
-    `le-jeu-de-l-amour-et-du-hasard.mjs` (`pageErrata`, `playParagraphs`, `ocrScenes`, `ocrPlayUnits`, `ROMAN`: Le
-    Barbier de Séville). For the law:
+    `louandreUnits`: Les Fourberies de Scapin, Les Femmes savantes, L'Avare, and Dom Juan of tome II, whose reading
+    Surya 2.5 gives in the same shape), whose `louandreUnits` takes the scenes alone where le-tartuffe.mjs's takes
+    `{ front, scenes }`; `le-jeu-de-l-amour-et-du-hasard.mjs` (`pageErrata`, `playParagraphs`, `ocrScenes`,
+    `ocrPlayUnits`, `ROMAN`: Le Barbier de Séville); and `la-puce-a-l-oreille.mjs` (`feydeauLines`, `feydeauScenes`,
+    `feydeauUnits`: Un fil à la patte). For the law:
     `code-penal.mjs` for the LEGI codes (`readCode`, `codeSections`, `codeSentences`, `codeUnits`, `uniqueUnits`,
     `codeBook`, `PASSAGE_END`, the corpus tests' rule that a passage may end on an item of a list, `LEGI_CREDIT`: the
     Code de procédure pénale, the Code de procédure civile, the Code du travail, the Constitution de 1958, and the

@@ -298,15 +298,16 @@ const SIXTH_WAVE = [
  * sections are the five stages of the story (Beginning … Finale); so are a Japanese story's when it has no parts of
  * its own, in Japanese (冒頭 … 結末: TALE_STAGES in scripts/lib/corpus-rules.mjs), and one with parts keeps them
  * (蜘蛛の糸, ごん狐, 赤い蝋燭と人魚, 藪の中's testimonies); and so are a Spanish tale's, in Spanish (Comienzo …
- * Final), and a German one's, in German (Anfang … Schluss). Sor Juana's letter to the bishop is no tale, but it has no
- * parts either and is cut as one. The Little Mermaid and Sor Juana's letter are long enough for the rules of the rest
- * too (336 and 323 passages), and keep the stages of a tale. Büchner's Lenz, a story of some 9,000 words with no parts
- * of its own, keeps the stages of a tale but is cut at the usual size, into 196 passages, and so are the other German
- * stories under about 12,000 words with no parts of their own: Tieck's Der blonde Eckbert (163 passages), Kafka's Das
- * Urteil (91) and In der Strafkolonie (217), Kleist's Das Erdbeben in Chili (127) and Tucholsky's Rheinsberg (281). Der
- * Struwwelpeter's pieces of verse, some 1,950 words in all, are too few for a short work's hundred passages, and are
- * cited by the same stages (93). A longer story with no parts is a full text cited by the same stages (Fräulein Else,
- * Leutnant Gustl, Boule de suif), held to the rules of the rest.
+ * Final), a German one's, in German (Anfang … Schluss), and a French one's, in French (Début … Fin). Sor Juana's letter
+ * to the bishop is no tale, but it has no parts either and is cut as one. The Little Mermaid and Sor Juana's letter are
+ * long enough for the rules of the rest too (336 and 323 passages), and keep the stages of a tale. Büchner's Lenz, a
+ * story of some 9,000 words with no parts of its own, keeps the stages of a tale but is cut at the usual size, into 196
+ * passages, and so are the other German stories under about 12,000 words with no parts of their own: Tieck's Der
+ * blonde Eckbert (163 passages), Kafka's Das Urteil (91) and In der Strafkolonie (217), Kleist's Das Erdbeben in Chili
+ * (127) and Tucholsky's Rheinsberg (281); and so is Mme Leprince de Beaumont's La Belle et la Bête, some 5,600 words
+ * (113). Der Struwwelpeter's pieces of verse, some 1,950 words in all, are too few for a short work's hundred
+ * passages, and are cited by the same stages (93). A longer story with no parts is a full text cited by the same stages
+ * (Fräulein Else, Leutnant Gustl, Boule de suif), held to the rules of the rest.
  */
 const SHORT_TALES = new Set([
   "jack-and-the-beanstalk", "hansel-and-gretel", "cinderella", "snow-white", "peter-rabbit", "three-little-pigs",
@@ -318,6 +319,7 @@ const SHORT_TALES = new Set([
   "raton-perez", "respuesta-a-sor-filotea",
   "lenz", "der-blonde-eckbert", "das-urteil", "in-der-strafkolonie", "das-erdbeben-in-chili", "rheinsberg",
   "der-struwwelpeter",
+  "la-belle-et-la-bete",
 ]);
 /**
  * Short works: whole works shorter than the 250 passages a full text has, kept apart because their own units are
@@ -347,22 +349,25 @@ const SHORT_WORKS = new Set([
 const MERGED_FLOOR = (id: string) => (SHORT_TALES.has(id) ? 0.25 : 0.4);
 /**
  * The works whose text may hold errors, by the reason their card's warning sign gives (`caution`, which the build
- * takes from each work module, or from BUILT_IN_WORKS): the four Spanish works and the eight French ones read from
- * scans by OCR (five plays of Molière's in Louandre's edition, Le Jeu de l'amour et du hasard, Le Barbier de Séville
- * and Les Malheurs de Sophie, each read on the page images wherever the other readings of its printing disagree); the
- * Ley de Enjuiciamiento Criminal, whose Exposición de motivos was read so from the Gaceta; the Supreme Court opinions,
- * whose text the Caselaw Access Project made by OCR and did not proofread, the two Japanese works built from the Diet's
- * record, which NDL machine-read from page images for the sessions up to 1998, and the Bundestag's Plenarprotokolle,
- * which the Bundestag read so from its printed reports in 2011–12; and the seven Spanish transcriptions and the French
- * Jean-Christophe, Le Grand Meaulnes, Le Fantôme de l'Opéra and L'Île des esclaves, which were never proofread
- * against a printing and were measured against one, as their modules record. A transcription merely typed in,
- * with no error known to remain, carries none.
+ * takes from each work module, or from BUILT_IN_WORKS): the four Spanish works and the seventeen French ones read from
+ * scans by OCR (seven plays of Molière's in Louandre's edition, Le Jeu de l'amour et du hasard, Le Barbier de Séville,
+ * Feydeau's La Puce à l'oreille and Un fil à la patte, three novels of the Comtesse de Ségur's, La Belle et la Bête, La
+ * Mare au diable and Les Liaisons dangereuses, each read on the page images wherever the other readings of its
+ * printing disagree); the Ley de Enjuiciamiento Criminal, whose Exposición de motivos was read so from the Gaceta; the
+ * Supreme Court opinions, whose text the Caselaw Access Project made by OCR and did not proofread, the two Japanese
+ * works built from the Diet's record, which NDL machine-read from page images for the sessions up to 1998, and the
+ * Bundestag's Plenarprotokolle, which the Bundestag read so from its printed reports in 2011–12; and the seven Spanish
+ * transcriptions and the French Jean-Christophe, Le Grand Meaulnes, Le Fantôme de l'Opéra and L'Île des esclaves,
+ * which were never proofread against a printing and were measured against one, as their modules record. A
+ * transcription merely typed in, with no error known to remain, carries none.
  */
 const CAUTIONS: Record<string, CautionReason> = {
   "el-sombrero-de-tres-picos": "ocr", "cartas-de-relacion": "ocr", "libro-de-la-vida": "ocr", "leyendas-becquer": "ocr",
   "le-tartuffe": "ocr", "le-misanthrope": "ocr", "le-bourgeois-gentilhomme": "ocr", "les-fourberies-de-scapin": "ocr",
   "les-femmes-savantes": "ocr", "le-jeu-de-l-amour-et-du-hasard": "ocr", "le-barbier-de-seville": "ocr",
-  "les-malheurs-de-sophie": "ocr",
+  "les-malheurs-de-sophie": "ocr", "l-avare": "ocr", "dom-juan": "ocr", "la-puce-a-l-oreille": "ocr",
+  "un-fil-a-la-patte": "ocr", "les-petites-filles-modeles": "ocr", "memoires-d-un-ane": "ocr",
+  "la-belle-et-la-bete": "ocr", "la-mare-au-diable": "ocr", "les-liaisons-dangereuses": "ocr",
   "ley-de-enjuiciamiento-criminal": "ocr-part",
   "supreme-court": "machine-read", "anpo-1960": "machine-read", "shisei-hoshin-enzetsu": "machine-read",
   "plenarprotokolle-des-deutschen-bundestages": "machine-read",
@@ -1096,30 +1101,32 @@ describe("French works", () => {
       "cinq-semaines-en-ballon", "claudine-a-l-ecole", "code-civil-des-francais", "code-de-procedure-civile",
       "code-de-procedure-penale", "code-du-travail", "code-penal", "constitution-de-1958", "contes-cruels",
       "contes-de-la-becasse", "cyrano-de-bergerac", "de-l-esprit-des-lois", "de-la-democratie-en-amerique",
-      "de-la-terre-a-la-lune", "decisions-du-conseil-constitutionnel", "discours-de-la-methode", "essais-montaigne",
-      "eugenie-grandet",
+      "de-la-terre-a-la-lune", "decisions-du-conseil-constitutionnel", "discours-de-la-methode", "dom-juan",
+      "essais-montaigne", "eugenie-grandet",
       "fables-la-fontaine", "germinal", "gobseck", "histoire-de-la-revolution-francaise", "histoire-de-ma-vie",
       "horace", "illuminations", "illusions-perdues", "indiana", "jacques-le-fataliste", "jean-christophe",
-      "journal-de-delacroix", "journal-des-goncourt", "l-ancien-regime-et-la-revolution", "l-assommoir",
+      "journal-de-delacroix", "journal-des-goncourt", "l-ancien-regime-et-la-revolution", "l-assommoir", "l-avare",
       "l-ecole-des-femmes", "l-education-sentimentale", "l-homme-qui-rit", "l-ile-des-esclaves", "l-ile-des-pingouins",
-      "l-ile-mysterieuse", "l-illusion-comique", "l-immoraliste", "l-ingenu", "la-bete-humaine", "la-chanson-de-roland",
-      "la-chartreuse-de-parme", "la-cousine-bette", "la-debacle", "la-guerre-des-boutons", "la-maison-tellier",
-      "la-peau-de-chagrin", "la-petite-fadette", "la-porte-etroite", "la-princesse-de-cleves", "la-reine-margot",
-      "la-religieuse", "la-symphonie-pastorale", "la-tulipe-noire", "la-verite-en-marche", "le-barbier-de-seville",
-      "le-ble-en-herbe", "le-bourgeois-gentilhomme", "le-capitaine-fracasse", "le-cid", "le-colonel-chabert",
-      "le-comte-de-monte-cristo", "le-cousin-pons", "le-dernier-jour-d-un-condamne", "le-fantome-de-l-opera",
-      "le-grand-meaulnes", "le-horla", "le-jeu-de-l-amour-et-du-hasard", "le-malade-imaginaire", "le-misanthrope",
-      "le-mystere-de-la-chambre-jaune", "le-pere-goriot", "le-roman-de-renart", "le-roman-de-tristan-et-iseut",
-      "le-spleen-de-paris", "le-tartuffe", "le-tour-du-monde-en-quatre-vingts-jours", "le-ventre-de-paris",
-      "le-vicomte-de-bragelonne", "les-chants-de-maldoror", "les-confessions", "les-dieux-ont-soif",
-      "les-faux-monnayeurs", "les-femmes-savantes", "les-fleurs-du-mal", "les-fourberies-de-scapin",
-      "les-malheurs-de-sophie", "les-miserables-fr", "les-reveries-du-promeneur-solitaire", "les-travailleurs-de-la-mer",
-      "les-trois-mousquetaires", "lettres-de-mon-moulin", "lettres-persanes", "lorenzaccio", "madame-bovary",
-      "mademoiselle-de-maupin", "manon-lescaut", "memoires-d-outre-tombe", "michel-strogoff", "micromegas", "nana",
-      "notre-dame-de-paris", "on-ne-badine-pas-avec-l-amour", "phedre", "pierre-et-jean", "poil-de-carotte", "ruy-blas",
-      "salammbo", "sans-famille", "splendeurs-et-miseres-des-courtisanes", "tartarin-de-tarascon", "therese-raquin",
-      "traite-elementaire-de-chimie", "trois-contes", "ubu-roi", "une-saison-en-enfer", "vingt-ans-apres",
-      "vingt-mille-lieues-sous-les-mers", "voyage-au-centre-de-la-terre", "zadig",
+      "l-ile-mysterieuse", "l-illusion-comique", "l-immoraliste", "l-ingenu", "la-belle-et-la-bete", "la-bete-humaine",
+      "la-chanson-de-roland", "la-chartreuse-de-parme", "la-cousine-bette", "la-debacle", "la-guerre-des-boutons",
+      "la-maison-tellier", "la-mare-au-diable", "la-peau-de-chagrin", "la-petite-fadette", "la-porte-etroite",
+      "la-princesse-de-cleves", "la-puce-a-l-oreille", "la-reine-margot", "la-religieuse", "la-symphonie-pastorale",
+      "la-tulipe-noire", "la-verite-en-marche", "le-barbier-de-seville", "le-ble-en-herbe", "le-bourgeois-gentilhomme",
+      "le-capitaine-fracasse", "le-cid", "le-colonel-chabert", "le-comte-de-monte-cristo", "le-cousin-pons",
+      "le-dernier-jour-d-un-condamne", "le-fantome-de-l-opera", "le-grand-meaulnes", "le-horla",
+      "le-jeu-de-l-amour-et-du-hasard", "le-malade-imaginaire", "le-misanthrope", "le-mystere-de-la-chambre-jaune",
+      "le-pere-goriot", "le-roman-de-renart", "le-roman-de-tristan-et-iseut", "le-spleen-de-paris", "le-tartuffe",
+      "le-tour-du-monde-en-quatre-vingts-jours", "le-ventre-de-paris", "le-vicomte-de-bragelonne",
+      "les-chants-de-maldoror", "les-confessions", "les-dieux-ont-soif", "les-faux-monnayeurs", "les-femmes-savantes",
+      "les-fleurs-du-mal", "les-fourberies-de-scapin", "les-liaisons-dangereuses", "les-malheurs-de-sophie",
+      "les-miserables-fr", "les-petites-filles-modeles", "les-reveries-du-promeneur-solitaire",
+      "les-travailleurs-de-la-mer", "les-trois-mousquetaires", "lettres-de-mon-moulin", "lettres-persanes",
+      "lorenzaccio", "madame-bovary", "mademoiselle-de-maupin", "manon-lescaut", "memoires-d-outre-tombe",
+      "memoires-d-un-ane", "michel-strogoff", "micromegas", "nana", "notre-dame-de-paris",
+      "on-ne-badine-pas-avec-l-amour", "phedre", "pierre-et-jean", "poil-de-carotte", "ruy-blas", "salammbo",
+      "sans-famille", "splendeurs-et-miseres-des-courtisanes", "tartarin-de-tarascon", "therese-raquin",
+      "traite-elementaire-de-chimie", "trois-contes", "ubu-roi", "un-fil-a-la-patte", "une-saison-en-enfer",
+      "vingt-ans-apres", "vingt-mille-lieues-sous-les-mers", "voyage-au-centre-de-la-terre", "zadig",
     ]);
     // Novels with the shorter stories and Voltaire's contes, as the German and Spanish ones sit.
     expect(filterCatalog(FRENCH, "novels").map((w) => w.id).sort()).toEqual([
@@ -1128,14 +1135,14 @@ describe("French works", () => {
       "de-la-terre-a-la-lune", "eugenie-grandet", "germinal", "gobseck", "illusions-perdues", "indiana",
       "jacques-le-fataliste", "jean-christophe", "l-assommoir", "l-education-sentimentale", "l-homme-qui-rit",
       "l-ile-des-pingouins", "l-ile-mysterieuse", "l-immoraliste", "l-ingenu", "la-bete-humaine",
-      "la-chartreuse-de-parme", "la-cousine-bette", "la-debacle", "la-guerre-des-boutons", "la-peau-de-chagrin",
-      "la-petite-fadette", "la-porte-etroite", "la-princesse-de-cleves", "la-reine-margot", "la-religieuse",
-      "la-symphonie-pastorale", "la-tulipe-noire", "le-ble-en-herbe", "le-capitaine-fracasse", "le-colonel-chabert",
-      "le-comte-de-monte-cristo", "le-cousin-pons", "le-dernier-jour-d-un-condamne", "le-fantome-de-l-opera",
-      "le-grand-meaulnes", "le-horla", "le-mystere-de-la-chambre-jaune", "le-pere-goriot",
+      "la-chartreuse-de-parme", "la-cousine-bette", "la-debacle", "la-guerre-des-boutons", "la-mare-au-diable",
+      "la-peau-de-chagrin", "la-petite-fadette", "la-porte-etroite", "la-princesse-de-cleves", "la-reine-margot",
+      "la-religieuse", "la-symphonie-pastorale", "la-tulipe-noire", "le-ble-en-herbe", "le-capitaine-fracasse",
+      "le-colonel-chabert", "le-comte-de-monte-cristo", "le-cousin-pons", "le-dernier-jour-d-un-condamne",
+      "le-fantome-de-l-opera", "le-grand-meaulnes", "le-horla", "le-mystere-de-la-chambre-jaune", "le-pere-goriot",
       "le-roman-de-tristan-et-iseut", "le-tour-du-monde-en-quatre-vingts-jours", "le-ventre-de-paris",
-      "le-vicomte-de-bragelonne", "les-dieux-ont-soif", "les-faux-monnayeurs", "les-miserables-fr",
-      "les-travailleurs-de-la-mer", "les-trois-mousquetaires", "lettres-persanes", "madame-bovary",
+      "le-vicomte-de-bragelonne", "les-dieux-ont-soif", "les-faux-monnayeurs", "les-liaisons-dangereuses",
+      "les-miserables-fr", "les-travailleurs-de-la-mer", "les-trois-mousquetaires", "lettres-persanes", "madame-bovary",
       "mademoiselle-de-maupin", "manon-lescaut", "michel-strogoff", "micromegas", "nana", "notre-dame-de-paris",
       "pierre-et-jean", "poil-de-carotte", "salammbo", "splendeurs-et-miseres-des-courtisanes", "tartarin-de-tarascon",
       "therese-raquin", "vingt-ans-apres", "vingt-mille-lieues-sous-les-mers", "voyage-au-centre-de-la-terre", "zadig",
@@ -1148,17 +1155,19 @@ describe("French works", () => {
     // The plays, with the poems (Les Fleurs du mal), the prose poems (Une saison en enfer, Le Spleen de Paris, the
     // Illuminations, the Chants de Maldoror) and the epics (La Chanson de Roland, Le Roman de Renart).
     expect(filterCatalog(FRENCH, "plays-epics").map((w) => w.id).sort()).toEqual([
-      "andromaque", "berenice", "britannicus", "cinna", "cyrano-de-bergerac", "horace", "illuminations",
-      "l-ecole-des-femmes", "l-ile-des-esclaves", "l-illusion-comique", "la-chanson-de-roland", "le-barbier-de-seville",
-      "le-bourgeois-gentilhomme", "le-cid", "le-jeu-de-l-amour-et-du-hasard", "le-malade-imaginaire", "le-misanthrope",
-      "le-roman-de-renart", "le-spleen-de-paris", "le-tartuffe", "les-chants-de-maldoror", "les-femmes-savantes",
-      "les-fleurs-du-mal", "les-fourberies-de-scapin", "lorenzaccio", "on-ne-badine-pas-avec-l-amour", "phedre",
-      "ruy-blas", "ubu-roi", "une-saison-en-enfer",
+      "andromaque", "berenice", "britannicus", "cinna", "cyrano-de-bergerac", "dom-juan", "horace", "illuminations",
+      "l-avare", "l-ecole-des-femmes", "l-ile-des-esclaves", "l-illusion-comique", "la-chanson-de-roland",
+      "la-puce-a-l-oreille", "le-barbier-de-seville", "le-bourgeois-gentilhomme", "le-cid",
+      "le-jeu-de-l-amour-et-du-hasard", "le-malade-imaginaire", "le-misanthrope", "le-roman-de-renart",
+      "le-spleen-de-paris", "le-tartuffe", "les-chants-de-maldoror", "les-femmes-savantes", "les-fleurs-du-mal",
+      "les-fourberies-de-scapin", "lorenzaccio", "on-ne-badine-pas-avec-l-amour", "phedre", "ruy-blas", "ubu-roi",
+      "un-fil-a-la-patte", "une-saison-en-enfer",
     ]);
-    // The fables, and the novels written for children (Sans famille, Les Malheurs de Sophie), as Heidi sits with the
-    // German ones.
+    // The fables, La Belle et la Bête, and the novels written for children (Sans famille, and the Comtesse de Ségur's
+    // Les Malheurs de Sophie, Les Petites Filles modèles and Mémoires d'un âne), as Heidi sits with the German ones.
     expect(filterCatalog(FRENCH, "fairy-tales-kids").map((w) => w.id).sort()).toEqual([
-      "fables-la-fontaine", "les-malheurs-de-sophie", "sans-famille",
+      "fables-la-fontaine", "la-belle-et-la-bete", "les-malheurs-de-sophie", "les-petites-filles-modeles",
+      "memoires-d-un-ane", "sans-famille",
     ]);
     expect(filterCatalog(FRENCH, "memoirs-letters").map((w) => w.id).sort()).toEqual([
       "essais-montaigne", "histoire-de-ma-vie", "journal-de-delacroix", "journal-des-goncourt", "les-confessions",
@@ -1176,14 +1185,14 @@ describe("French works", () => {
     // The French short works (SHORT_WORKS): Le Horla, in the dated entries of its diary, Une saison en enfer, in its
     // nine pieces, the Illuminations, in theirs, Micromégas, in its seven chapters, L'Île des esclaves, in its eleven
     // scenes, the eight judgments of the Arrêts de la Cour de cassation, and the Déclaration of 1789 with the
-    // Constitution of 1958, in 243 passages. No French work is a short tale (SHORT_TALES): Boule de suif, which has
-    // no parts of its own, is long enough for the rules of a full text, which it is held to, cited by the stages of a
-    // tale.
+    // Constitution of 1958, in 243 passages. One French work is a short tale (SHORT_TALES): La Belle et la Bête, which
+    // has no parts of its own, cited by the stages of a tale and cut at the usual size. Boule de suif, which has none
+    // either, is long enough for the rules of a full text, which it is held to, cited by the same stages.
     expect(FRENCH.filter((w) => SHORT_WORKS.has(w.id)).map((w) => w.id).sort()).toEqual([
       "arrets-de-la-cour-de-cassation", "constitution-de-1958", "illuminations", "l-ile-des-esclaves", "le-horla",
       "micromegas", "une-saison-en-enfer",
     ]);
-    expect(FRENCH.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id)).toEqual([]);
+    expect(FRENCH.filter((w) => SHORT_TALES.has(w.id)).map((w) => w.id)).toEqual(["la-belle-et-la-bete"]);
   });
 
   it.each(FRENCH.map((w) => [w.id, w] as const))("%s: metadata and citations are in French", (id, work) => {
