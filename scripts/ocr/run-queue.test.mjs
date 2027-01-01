@@ -125,6 +125,8 @@ describe("the readings of a job", () => {
     expect(args[args.indexOf("--parallel") + 1]).toBe("2");
     expect(Number(args[args.indexOf("--ctx-size") + 1])).toBe(2 * SERVERS["surya-2.5"].ctxPerSlot);
     expect(args).toEqual(expect.arrayContaining(["--alias", "datalab-to/surya-ocr-2.5", "--jinja", "--special", "-ngl", "99"]));
+    // No host memory spent on caching past requests.
+    expect(args[args.indexOf("--cache-ram") + 1]).toBe("0");
     expect(() => serverArgs("tesseract")).toThrow(/no server/);
   });
 });

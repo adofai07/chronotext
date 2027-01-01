@@ -124,6 +124,9 @@ export function serverArgs(name, { parallel = 1, port } = {}) {
     "--parallel", String(parallel),
     "--no-webui",
     "-ngl", "99",
+    // No copies of past requests kept in memory: this build keeps up to 8 GB of them by default, and no two pages
+    // share a prompt, so over a long queue the cache only grew the server to 9 GB of RAM.
+    "--cache-ram", "0",
     ...server.args,
   ];
 }
