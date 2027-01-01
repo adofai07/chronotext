@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Reads the OCR queue (queue.json beside this script) with ocr.py (and ocr_fraktur.py for Fraktur), one job at a
-// time, in the queue's order.
+// Reads the OCR queue (queue.json beside this script) with ocr.py (and ocr_fraktur.py for Fraktur), in the queue's
+// order, in two lanes side by side: the GPU lane makes every reading whose reader is on the GPU, the CPU lane every
+// one whose reader is on the CPU (Kraken's), each lane one reading at a time (below, "The lanes").
 //
 // A job is one source (a PDF, an image ZIP or a folder of page images under .cache/ocr/dl/), the pages of the work in
 // it, the reader (`reader`), and the folder its reading goes to (`out`, under the reader's output root `root`); a
@@ -15,18 +16,27 @@
 // .cache/ocr/venv (OCR_PYTHON_017 names another); the 8 works vendored from its readings keep them. surya-2.5 and
 // paddle-1.8 read from a llama-server each (servers.mjs), with the Python of .cache/ocr/s25/venv (OCR_PYTHON names
 // another). A Fraktur job (README.md, "Fraktur") is read first by kraken-ppocrv6, ocr_fraktur.py on the CPU with the
-// Python of .cache/ocr/fraktur/venv (OCR_PYTHON_FRAKTUR names another); it needs no server (the runner stops its own
-// while Kraken reads) and does not wait for the GPU. Before each reading the runner makes sure the server it needs runs
-// and answers (starting it, on the reader's own port, if not), having stopped the other reader's first, so that one
-// model holds the GPU at a time; it stops its server when it ends and while it waits for page images. Surya 2.5's
-// server has SURYA_SLOTS slots (--parallel=N), and ocr.py sends it as many pages at once. The GPU is shared: no reading
-// on it starts while other processes hold more than GPU_OTHER_LIMIT MiB of its memory, or while nvidia-smi gives no
-// reading (servers.mjs); the runner stops its server and waits, looking again every minute, and so it does when a
-// server is refused for the GPU's sake as it starts. A server that cannot start for any other reason stops the queue.
+// Python of .cache/ocr/fraktur/venv (OCR_PYTHON_FRAKTUR names another); it needs no server and does not wait for the
+// GPU. Before each reading of the GPU lane the runner makes sure the server it needs runs and answers (starting it, on
+// the reader's own port, if not), having stopped the other reader's first, so that one model holds the GPU at a time;
+// it stops its server when the GPU lane ends and while that lane waits for page images. Surya 2.5's server has
+// SURYA_SLOTS slots (--parallel=N), and ocr.py sends it as many pages at once. The GPU is shared: no reading on it
+// starts while other processes hold more than GPU_OTHER_LIMIT MiB of its memory, or while nvidia-smi gives no reading
+// (servers.mjs); the runner stops its server and waits, looking again every minute, and so it does when a server is
+// refused for the GPU's sake as it starts. A server that cannot start for any other reason stops the GPU lane.
+//
+// The lanes. Each reading of a job goes to the lane of its reader, and a job's readings do not wait for each other: a
+// Fraktur job's Kraken reading is the CPU lane's, its Paddle reading the GPU lane's, and either may come first. Each
+// lane makes its readings in the queue's order, one at a time, and the two run side by side in this one process,
+// sharing only the log (each line of a lane, its reader's output included, begins with [gpu] or [cpu]), the lock and
+// the end: the runner ends once both lanes have. A reading that fails, or a job skipped, leaves its lane going and the
+// other; an error that stops a lane (a server that cannot start) stops that lane alone, and the runner ends with it
+// once the other is done. The CPU lane starts a reading only while more than CPU_FREE_MEMORY bytes of memory are free,
+// else it waits, looking again every minute. Ctrl-C stops both lanes' readers, and the server.
 //
 // Before a job runs, its source must be there and match the SHA-256 the queue pins (for a folder of page images, the
 // SHA-256 of its sha256.txt, which lists every image's own, and each image is checked against its line); a job whose
-// source is missing or differs is skipped and logged, and the queue goes on. So does a job that fails.
+// source is missing or differs is skipped and logged, and its lane goes on. So does a reading that fails.
 //
 // A scan on Wikimedia Commons (a Gallica or HathiTrust copy that exists only there, or a complete one where
 // archive.org's copies lack pages) is read from Commons' own renderings of its pages, 1920 pixels wide, saved as
@@ -37,10 +47,13 @@
 // logs that file's SHA-256; a job whose `sha256` is still null runs on that manifest (each image checked against it)
 // and the log gives the value to pin in queue.json.
 //
-// Everything is logged to .cache/ocr/queue.log, the readers' own output included, with the time each job started and
-// ended. Only one runner may run at a time (.cache/ocr/queue.lock).
+// Everything is logged to .cache/ocr/queue.log, the readers' own output included, with the time each reading started
+// and ended. Only one runner may run at a time (.cache/ocr/queue.lock).
 //
-//   node scripts/ocr/run-queue.mjs                     read the whole queue
+//   node scripts/ocr/run-queue.mjs                     read the whole queue, in both lanes
+//   node scripts/ocr/run-queue.mjs --lanes=cpu         only the CPU lane's readings (--lanes=gpu the GPU lane's; both
+//                                                      by default); --list and --check then take only the jobs with a
+//                                                      reading in that lane
 //   node scripts/ocr/run-queue.mjs --parallel=1        Surya 2.5's server with one slot (default SURYA_SLOTS)
 //   node scripts/ocr/run-queue.mjs --list              each job, its pages and how many are read; reads nothing
 //   node scripts/ocr/run-queue.mjs --only=a,b          only these jobs (ids as in the queue)
@@ -66,6 +79,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, closeSync, createReadStream, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { freemem } from "node:os";
 import { basename, dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GPU_OTHER_LIMIT, gpuTaken, healthy, otherGpuUse, startServer } from "./servers.mjs";
@@ -82,8 +96,8 @@ const LOCK = resolve(OCR_DIR, "queue.lock");
 const SURYA_SLOTS = 2;
 /**
  * Each reader: the Python that runs it, the script (ocr.py unless `script` says otherwise), the server it reads from
- * (servers.mjs) and its output root. Kraken (the Fraktur jobs' main reading, ocr_fraktur.py) reads on the CPU, so it
- * neither needs a server nor waits for the GPU.
+ * (servers.mjs) and its output root. Kraken (the Fraktur jobs' main reading, ocr_fraktur.py) reads on the CPU (`cpu`),
+ * in the CPU lane, so it neither needs a server nor waits for the GPU; every other reader reads in the GPU lane.
  */
 export const READERS = {
   "surya-0.17.1": { python: process.env.OCR_PYTHON_017 || resolve(OCR_DIR, "venv/Scripts/python.exe"), root: ".cache/ocr/out" },
@@ -97,6 +111,10 @@ const FETCH_GAP = 10000;
 const FETCH_TRIES = 6;
 /** Commons renders a page of a multi-page file at a few fixed widths only; this is the largest under 2,000. */
 const PAGE_WIDTH = 1920;
+/** The lanes, in the order they are named: the GPU's readings and the CPU's. */
+export const LANES = ["gpu", "cpu"];
+/** Bytes of memory that must be free for the CPU lane to start a reading (Kraken holds about 1.4 GB of it). */
+export const CPU_FREE_MEMORY = 4 * 1024 ** 3;
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -119,6 +137,28 @@ const pad = (n) => String(n).padStart(4, "0");
 /** The readings of a job, in the order they are made: { reader, root, out } for its reader, then for `second`. */
 export function passes(job) {
   return [{ reader: job.reader, root: job.root, out: job.out }, ...(job.second ? [job.second] : [])];
+}
+
+/** The lane a reader reads in: "cpu" for a reader on the CPU (Kraken), "gpu" for every other. */
+export function laneOf(reader) {
+  return READERS[reader].cpu ? "cpu" : "gpu";
+}
+
+/**
+ * Each of `lanes`' share of `jobs`, in the queue's order: { gpu: [{ job, passes }], cpu: [...] }, `passes` the
+ * readings of the job made in that lane (a Fraktur job has its Kraken reading in the CPU lane and its Paddle reading in
+ * the GPU lane); a job with none there is not in the lane's share.
+ */
+export function splitLanes(jobs, lanes = LANES) {
+  return Object.fromEntries(
+    lanes.map((lane) => [
+      lane,
+      jobs.flatMap((job) => {
+        const mine = passes(job).filter((pass) => laneOf(pass.reader) === lane);
+        return mine.length ? [{ job, passes: mine }] : [];
+      }),
+    ]),
+  );
 }
 
 /** The folder ocr.py writes a source's reading to: OUT/<file name without its extension>, or OUT/<folder name>. */
@@ -247,9 +287,9 @@ async function fetchAll(jobs, done) {
 /**
  * Throws unless the job's source is there and matches its pin. A folder of page images is pinned by the SHA-256 of
  * its sha256.txt ("<sha256>  <file>" lines), and each image it lists is checked against its line; a fetched folder
- * not pinned yet is checked against its own sha256.txt.
+ * not pinned yet is checked against its own sha256.txt (and `say` logs that file's SHA-256).
  */
-export async function checkSource(job) {
+export async function checkSource(job, say = log) {
   const source = resolve(ROOT, job.source);
   if (!existsSync(source)) throw new Error(`source missing: ${job.source}`);
   if (!job.sha256 && !job.fetch) throw new Error(`source not pinned: ${job.source}`);
@@ -258,7 +298,7 @@ export async function checkSource(job) {
     if (!existsSync(manifest)) throw new Error(`no sha256.txt in ${job.source}`);
     const actual = await sha256File(manifest);
     if (job.sha256 && actual !== job.sha256) throw new Error(`${job.source}/sha256.txt: SHA-256 ${actual}, expected ${job.sha256}`);
-    if (!job.sha256) log(`${job.id}: ${job.source} is not pinned in queue.json; its sha256.txt has SHA-256 ${actual}`);
+    if (!job.sha256) say(`${job.id}: ${job.source} is not pinned in queue.json; its sha256.txt has SHA-256 ${actual}`);
     const lines = readFileSync(manifest, "utf8").split("\n").filter(Boolean);
     for (const line of lines) {
       const [hash, file] = line.split(/\s+/);
@@ -467,59 +507,117 @@ export function ocrArgs(job, spec, pass, server) {
   ];
 }
 
-/** Runs the reader's script for one reading of a job, its output appended to the log; resolves to the exit code. */
-function runOcr(job, spec, pass, server) {
+/** A logger for a lane's lines: each begins with the lane, [gpu] or [cpu]. */
+const laneLog = (lane) => (line) => log(`[${lane}] ${line}`);
+
+/**
+ * Appends a reader's output stream to the log a line at a time, each line after `tag`, so that the two lanes' readers
+ * do not cut into each other's lines; returns a function that writes out the last line, if unfinished.
+ */
+function logLines(stream, tag) {
+  let rest = "";
+  stream.setEncoding("utf8");
+  stream.on("data", (text) => {
+    const lines = (rest + text).split("\n");
+    rest = lines.pop();
+    if (lines.length) appendFileSync(LOG, lines.map((line) => `${tag}${line.replace(/\r$/, "")}\n`).join(""));
+  });
+  return () => {
+    if (rest) appendFileSync(LOG, `${tag}${rest}\n`);
+    rest = "";
+  };
+}
+
+/** The readers' processes running now, one a lane at most, each with its lane and what it reads. */
+const readers = new Map();
+
+/** Stops the readers still running (the runner is ending: Ctrl-C, or a lane stopped): each loses its page in hand. */
+function stopReaders() {
+  for (const [child, what] of readers) {
+    child.kill();
+    log(`[${what.lane}] stopped ${what.job} (${what.reader})`);
+  }
+  readers.clear();
+}
+
+/**
+ * Runs the reader's script for one reading of a job in `lane`, its output appended to the log, each line after the
+ * lane; resolves to the exit code.
+ */
+function runOcr(job, spec, pass, server, lane) {
   const python = READERS[pass.reader].python;
   const args = ocrArgs(job, spec, pass, server);
-  appendFileSync(LOG, `$ ${python} ${args.join(" ")}\n`);
+  const tag = `[${lane}] `;
+  appendFileSync(LOG, `${tag}$ ${python} ${args.join(" ")}\n`);
   return new Promise((done) => {
     const child = spawn(python, args, { cwd: ROOT, env: { ...process.env, PYTHONIOENCODING: "utf-8" }, windowsHide: true });
-    const pipe = (data) => appendFileSync(LOG, data);
-    child.stdout.on("data", pipe);
-    child.stderr.on("data", pipe);
+    readers.set(child, { lane, job: job.id, reader: pass.reader });
+    const flushes = [child.stdout, child.stderr].map((stream) => logLines(stream, tag));
     child.on("error", (error) => {
-      appendFileSync(LOG, `could not start ${python}: ${error.message}\n`);
+      readers.delete(child);
+      appendFileSync(LOG, `${tag}could not start ${python}: ${error.message}\n`);
       done(-1);
     });
-    child.on("close", (code) => done(code ?? -1));
+    child.on("close", (code) => {
+      readers.delete(child);
+      for (const flush of flushes) flush();
+      done(code ?? -1);
+    });
   });
 }
 
 /**
- * The servers the runner started, at most one at a time: serverFor(reader) resolves to the state file of a healthy
- * server for `reader` (none for Surya 0.17.1, which reads in ocr.py's own process), after stopping any other, and once
- * other processes hold no more than GPU_OTHER_LIMIT MiB of the GPU (its own server stopped meanwhile).
+ * Waits until more than CPU_FREE_MEMORY bytes of memory are free (what the system counts as available), looking again
+ * every minute, and resolves to whether it waited; `free` and `wait` stand in for os.freemem and the minute's sleep in
+ * the tests.
  */
-function serverKeeper(slots) {
+export async function waitForMemory(say, { free = freemem, wait = () => sleep(60000) } = {}) {
+  const gb = (bytes) => (bytes / 1024 ** 3).toFixed(1);
+  let said = false;
+  for (let bytes; (bytes = free()) <= CPU_FREE_MEMORY; ) {
+    if (!said) say(`waiting for memory: ${gb(bytes)} GB free, not more than ${gb(CPU_FREE_MEMORY)}; looking again every minute`);
+    said = true;
+    await wait();
+  }
+  if (said) say("memory free again");
+  return said;
+}
+
+/**
+ * The servers the GPU lane started, at most one at a time: serverFor(reader) resolves to the state file of a healthy
+ * server for `reader` (none for Surya 0.17.1, which reads in ocr.py's own process), after stopping any other, and once
+ * other processes hold no more than GPU_OTHER_LIMIT MiB of the GPU (its own server stopped meanwhile). `say` logs.
+ */
+function serverKeeper(slots, say) {
   const running = new Map();
   const stop = async (name, why) => {
     await running.get(name).stop();
     running.delete(name);
-    log(`server ${name} stopped${why ? `: ${why}` : ""}`);
+    say(`server ${name} stopped${why ? `: ${why}` : ""}`);
   };
   /** Waits until other processes hold no more than GPU_OTHER_LIMIT MiB of the GPU; resolves to whether it waited. */
   const waitForGpu = async () => {
     let said = false;
     for (let others; (others = otherGpuUse(0)) > GPU_OTHER_LIMIT; ) {
-      if (!said) log(`waiting for the GPU: ${gpuTaken(others)}; looking again every minute`);
+      if (!said) say(`waiting for the GPU: ${gpuTaken(others)}; looking again every minute`);
       said = true;
       await sleep(60000);
     }
-    if (said) log("the GPU is free again");
+    if (said) say("the GPU is free again");
     return said;
   };
   /**
    * Starts reader `name`'s server, waiting for the GPU again when it is refused for the GPU's sake (taken between the
    * wait and the start, or while the server loaded). Refused three times in a row on a GPU that was free each time,
-   * it stops the queue: the rise in the card's use is then the server's own, and its measured `heldMiB` is off.
+   * it stops the GPU lane: the rise in the card's use is then the server's own, and its measured `heldMiB` is off.
    */
   const start = async (name) => {
     for (let refused = 0; ; ) {
       try {
-        return await startServer(name, { parallel: name === "surya-2.5" ? slots : 1, log });
+        return await startServer(name, { parallel: name === "surya-2.5" ? slots : 1, log: say });
       } catch (error) {
         if (!error.gpuBusy) throw error;
-        log(`server ${name} not started: ${error.message}`);
+        say(`server ${name} not started: ${error.message}`);
         refused = (await waitForGpu()) ? 0 : refused + 1;
         if (refused >= 3) throw new Error(`server ${name} refused three times on a free GPU; measure what it holds again (heldMiB in servers.mjs)`);
       }
@@ -537,7 +635,7 @@ function serverKeeper(slots) {
         await stop(wanted, "it did not answer");
         handle = null;
       }
-      if (!READERS[reader].cpu && otherGpuUse(handle?.state.vramMiB ?? 0) > GPU_OTHER_LIMIT) {
+      if (otherGpuUse(handle?.state.vramMiB ?? 0) > GPU_OTHER_LIMIT) {
         if (handle) await stop(wanted, "other processes want the GPU");
         handle = null;
         await waitForGpu();
@@ -572,6 +670,8 @@ function takeLock() {
   }
   writeFileSync(LOCK, String(process.pid));
   holdsLock = true;
+  // However the runner ends (Ctrl-C, a lane stopped), the lanes' readers end with it.
+  process.on("exit", stopReaders);
   const release = () => {
     try {
       if (Number(readFileSync(LOCK, "utf8")) === process.pid) unlinkSync(LOCK);
@@ -613,13 +713,17 @@ export function loadQueue(file = resolve(HERE, "queue.json")) {
   return queue;
 }
 
-function parseArgs(argv) {
-  const opts = { list: false, check: false, only: null, from: null, pages: null, queue: undefined, fetch: true, parallel: SURYA_SLOTS };
+export function parseArgs(argv) {
+  const opts = { list: false, check: false, only: null, from: null, pages: null, queue: undefined, fetch: true, parallel: SURYA_SLOTS, lanes: [...LANES] };
   for (const arg of argv) {
     const [key, value] = arg.replace(/^--/, "").split(/=(.*)/s);
     if (key === "list") opts.list = true;
     else if (key === "check") opts.check = true;
     else if (key === "no-fetch") opts.fetch = false;
+    else if (key === "lanes") {
+      if (value !== "both" && !LANES.includes(value)) throw new Error(`--lanes=${value}: gpu, cpu or both`);
+      opts.lanes = value === "both" ? [...LANES] : [value];
+    }
     else if (key === "parallel") {
       opts.parallel = Number(value);
       if (!Number.isInteger(opts.parallel) || opts.parallel < 1) throw new Error(`--parallel=${value}: a whole number of slots`);
@@ -634,13 +738,139 @@ function parseArgs(argv) {
   return opts;
 }
 
-/** A promise with its resolve function, for a fetch the OCR loop may wait on. */
+/** A promise with its resolve function, for a fetch a lane may wait on. */
 function deferred() {
   let resolveIt;
   const promise = new Promise((done) => {
     resolveIt = done;
   });
   return { promise, resolve: resolveIt };
+}
+
+/**
+ * Reads one lane's share of the queue (splitLanes), a reading at a time, in the queue's order, and resolves to
+ * { failed }, how many of its readings failed or jobs were skipped, with `error` as well if one stopped the lane.
+ * `io` does the work:
+ *
+ *   say(line)              logs a line of the lane
+ *   pages                  a trial's pages (--pages), else null for each job's own
+ *   done(job, pass, pages) whether a reading's pages are all read and its text put together from exactly those
+ *   check(job)             throws if the job's source is missing or does not match its pin
+ *   coming(job)            how many of its page images are still being fetched, undefined if none is: such a job is
+ *                          read after the lane's others
+ *   arrived(job)           waits for them, resolving to whether they all came
+ *   read(job, pass, spec)  makes one reading of the job's pages `spec`, resolving to its reader's exit code
+ *   end()                  runs when the lane ends, however it ends (the GPU lane stops its server)
+ *
+ * A reading that fails, or a job skipped, is counted and the lane goes on; an error thrown (a server that cannot
+ * start) stops the lane, and the other lane goes on.
+ */
+export async function runLane(items, io) {
+  let failed = 0;
+  const run = async ({ job, passes: mine }) => {
+    const spec = io.pages ?? job.pages;
+    const pages = pageList(spec);
+    const todo = mine.filter((pass) => !io.done(job, pass, pages));
+    if (!todo.length) {
+      io.say(`skip ${job.id}: all ${pages.length} pages read`);
+      return;
+    }
+    try {
+      await io.check(job);
+    } catch (error) {
+      io.say(`skip ${job.id}: ${error.message}`);
+      failed++;
+      return;
+    }
+    for (const pass of todo) if ((await io.read(job, pass, spec)) !== 0) failed++;
+  };
+  try {
+    const later = [];
+    for (const item of items) {
+      const coming = io.coming(item.job);
+      if (coming !== undefined) {
+        io.say(`later ${item.job.id}: ${coming} of its page images are still to come`);
+        later.push(item);
+        continue;
+      }
+      await run(item);
+    }
+    for (const item of later) {
+      if (!(await io.arrived(item.job))) {
+        io.say(`skip ${item.job.id}: page images incomplete`);
+        failed++;
+        continue;
+      }
+      await run(item);
+    }
+    io.say(`== lane end: ${failed} job(s) skipped or failed`);
+    return { failed };
+  } catch (error) {
+    io.say(`== lane stopped: ${error.message} (${failed} job(s) skipped or failed before)`);
+    return { failed, error };
+  } finally {
+    try {
+      await io.end?.();
+    } catch (error) {
+      // What the lane leaves running is stopped when the runner ends; the other lane goes on meanwhile.
+      io.say(`could not end the lane cleanly: ${error.message}`);
+    }
+  }
+}
+
+/**
+ * Runs the lanes of `work` (splitLanes) side by side, each through runLane with the io `ioFor(lane)` gives it, and
+ * resolves once every one has ended, to each lane's end: { gpu: { failed, error? }, cpu: { failed, error? } }.
+ */
+export async function runLanes(work, ioFor) {
+  const lanes = Object.keys(work);
+  const ends = await Promise.all(lanes.map((lane) => runLane(work[lane], ioFor(lane))));
+  return Object.fromEntries(lanes.map((lane, i) => [lane, ends[i]]));
+}
+
+/**
+ * The io runLane reads `lane`'s share through. The GPU lane makes each reading once `servers` has its reader's server
+ * up, stops that server while it waits for page images, and stops it when the lane ends; the CPU lane makes each once
+ * `memory` has found memory to spare, and starts no server. `deps`:
+ *
+ *   pages     a trial's pages (--pages), else null
+ *   servers   serverKeeper's { serverFor(reader), stopAll() }
+ *   fetches   { coming(job), missing(job), arrival(job) }: how many of the job's page images are still being fetched
+ *             (undefined if none is), how many are missing now, and a promise of whether they all came
+ *   say, state, check, memory, ocr
+ *             the lane's logger, progress, checkSource, waitForMemory and runOcr, which the tests stand in for
+ */
+export function laneIo(lane, { pages = null, servers, fetches, say = laneLog(lane), state = progress, check = checkSource, memory = waitForMemory, ocr = runOcr }) {
+  return {
+    say,
+    pages,
+    done: (job, pass, list) => {
+      const { read, assembled } = state({ ...job, out: pass.out }, list);
+      return read === list.length && assembled;
+    },
+    check: (job) => check(job, say),
+    coming: (job) => fetches.coming(job),
+    async arrived(job) {
+      // No model holds the GPU while the GPU lane waits for page images.
+      if (lane === "gpu" && fetches.missing(job)) await servers.stopAll();
+      return fetches.arrival(job);
+    },
+    async read(job, pass, spec) {
+      // A server that cannot start stops the GPU lane: every reading of it after this one would need it too. The CPU
+      // lane needs no server, but memory to spare.
+      const server = lane === "gpu" ? await servers.serverFor(pass.reader) : null;
+      if (lane === "cpu") await memory(say);
+      const list = pageList(spec);
+      const { read } = state({ ...job, out: pass.out }, list);
+      say(`start ${job.id} (${pass.reader}): ${list.length} pages (${list.length - read} to read) of ${job.source}`);
+      const began = Date.now();
+      const code = await ocr(job, spec, pass, server, lane);
+      const minutes = ((Date.now() - began) / 60000).toFixed(1);
+      say(code === 0 ? `done ${job.id} (${pass.reader}) in ${minutes} min` : `FAILED ${job.id} (${pass.reader}): exit ${code} after ${minutes} min`);
+      return code;
+    },
+    end: lane === "gpu" ? () => servers.stopAll() : null,
+  };
 }
 
 async function main() {
@@ -656,12 +886,15 @@ async function main() {
     for (const id of opts.only) if (!jobs.some((job) => job.id === id)) throw new Error(`--only: no job ${id}`);
     jobs = jobs.filter((job) => opts.only.has(job.id));
   }
+  // Only the jobs with a reading in the lanes asked for, and of those only such readings.
+  const inLanes = (pass) => opts.lanes.includes(laneOf(pass.reader));
+  jobs = jobs.filter((job) => passes(job).some(inLanes));
 
   if (opts.list) {
     const totals = new Map();
     for (const job of jobs) {
       const pages = pageList(job.pages);
-      const states = passes(job).map((pass) => {
+      const states = passes(job).filter(inLanes).map((pass) => {
         const { read, assembled } = progress({ ...job, out: pass.out }, pages);
         const total = totals.get(pass.reader) ?? { pages: 0, read: 0 };
         totals.set(pass.reader, { pages: total.pages + pages.length, read: total.read + read });
@@ -682,7 +915,9 @@ async function main() {
 
   mkdirSync(OCR_DIR, { recursive: true });
   takeLock();
-  log(`== queue: ${jobs.length} jobs${opts.pages ? `, trial pages ${opts.pages}` : ""}`);
+  const work = Object.fromEntries(Object.entries(splitLanes(jobs, opts.lanes)).filter(([, items]) => items.length));
+  const shares = Object.entries(work).map(([lane, items]) => `${lane} lane ${items.reduce((n, item) => n + item.passes.length, 0)} readings`);
+  log(`== queue: ${jobs.length} jobs${opts.pages ? `, trial pages ${opts.pages}` : ""}; ${shares.join(", ") || "nothing to read"}`);
 
   // Page images still to fetch are fetched alongside the reading.
   const fetching = new Map();
@@ -699,65 +934,22 @@ async function main() {
   }
   const fetcher = opts.fetch ? fetchAll(toFetch, fetching) : Promise.resolve(toFetch.forEach((job) => fetching.get(job.id).resolve(false)));
 
-  let failed = 0;
-  const later = [];
-  const servers = serverKeeper(opts.parallel);
-  const run = async (job) => {
-    const spec = opts.pages ?? job.pages;
-    const pages = pageList(spec);
-    const todo = passes(job).filter((pass) => {
-      const { read, assembled } = progress({ ...job, out: pass.out }, pages);
-      return !(read === pages.length && assembled);
-    });
-    if (!todo.length) {
-      log(`skip ${job.id}: all ${pages.length} pages read`);
-      return;
-    }
-    try {
-      await checkSource(job);
-    } catch (error) {
-      log(`skip ${job.id}: ${error.message}`);
-      failed++;
-      return;
-    }
-    for (const pass of todo) {
-      // A server that cannot start stops the queue: every job after this one would need it too.
-      const server = await servers.serverFor(pass.reader);
-      const { read } = progress({ ...job, out: pass.out }, pages);
-      log(`start ${job.id} (${pass.reader}): ${pages.length} pages (${pages.length - read} to read) of ${job.source}`);
-      const began = Date.now();
-      const code = await runOcr(job, spec, pass, server);
-      const minutes = ((Date.now() - began) / 60000).toFixed(1);
-      if (code === 0) log(`done ${job.id} (${pass.reader}) in ${minutes} min`);
-      else {
-        log(`FAILED ${job.id} (${pass.reader}): exit ${code} after ${minutes} min`);
-        failed++;
-      }
-    }
+  const servers = serverKeeper(opts.parallel, laneLog("gpu"));
+  const fetches = {
+    coming: (job) => (toFetch.includes(job) ? missingPages(job).length : undefined),
+    missing: (job) => missingPages(job).length,
+    arrival: (job) => fetching.get(job.id).promise,
   };
+  const ioFor = (lane) => laneIo(lane, { pages: opts.pages, servers, fetches });
+  let ends;
   try {
-    for (const job of jobs) {
-      if (job.fetch && toFetch.includes(job)) {
-        log(`later ${job.id}: ${missingPages(job).length} of its page images are still to come`);
-        later.push(job);
-        continue;
-      }
-      await run(job);
-    }
-    for (const job of later) {
-      // No model holds the GPU while the runner waits for page images.
-      if (missingPages(job).length) await servers.stopAll();
-      const complete = await fetching.get(job.id).promise;
-      if (!complete) {
-        log(`skip ${job.id}: page images incomplete`);
-        failed++;
-        continue;
-      }
-      await run(job);
-    }
+    ends = await runLanes(work, ioFor);
   } finally {
     await servers.stopAll();
   }
+  const failed = Object.values(ends).reduce((n, end) => n + end.failed, 0);
+  const stopped = Object.entries(ends).filter(([, end]) => end.error);
+  if (stopped.length) throw new Error(`${stopped.map(([lane, end]) => `${lane} lane: ${end.error.message}`).join("; ")}; ${failed} job(s) skipped or failed`);
   await fetcher;
   log(`== queue end: ${failed} job(s) skipped or failed`);
   process.exitCode = failed ? 1 : 0;
@@ -770,7 +962,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.exitCode = 2;
       return;
     }
-    // Page images may still be coming in the background: the exit stops them, and the lock and servers go with it.
+    // Page images may still be coming in the background: the exit stops them, and the lock, the readers still running
+    // and the server go with it.
     log(`== queue stopped: ${error.message}`);
     process.exit(2);
   });

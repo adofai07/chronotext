@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { loadQueue, ocrArgs, offsetRuns, pageList, passes, printedNumbers, progress, READERS, repeatedPages } from "./run-queue.mjs";
+import { CPU_FREE_MEMORY, laneIo, laneOf, loadQueue, ocrArgs, offsetRuns, pageList, parseArgs, passes, printedNumbers, progress, READERS, repeatedPages, runLane, runLanes, splitLanes, waitForMemory } from "./run-queue.mjs";
 import { GPU_OTHER_LIMIT, gpuTaken, heldBound, otherGpuUse, SERVERS, serverArgs } from "./servers.mjs";
 
 describe("pageList", () => {
@@ -148,6 +148,290 @@ describe("the GPU check", () => {
     expect(heldBound("surya-2.5", 4)).toBe(Math.round(1.25 * 2301 * 2));
     // LM Studio loading a 3 GB model while Surya's server loads: a rise of about 5,300 MiB is refused.
     expect(2301 + 3000 > heldBound("surya-2.5", 2)).toBe(true);
+  });
+});
+
+describe("the lanes", () => {
+  const queue = loadQueue();
+  /** A lane's share as "<job> <reader>" lines. */
+  const readings = (items) => items.flatMap(({ job, passes: mine }) => mine.map((pass) => `${job.id} ${pass.reader}`));
+  /** A job of two pages read by `reader`, and by `second` too if given. */
+  const job = (id, reader, second) => ({ id, pages: "1-2", reader, ...(second ? { second: { reader: second } } : {}) });
+  /** A promise and the function that settles it. */
+  const gate = () => {
+    let open;
+    const promise = new Promise((done) => (open = done));
+    return { promise, open };
+  };
+  /** A lane's io that makes each reading through `reading(lane, job, pass)` and records what the lane did in `events`. */
+  const fakeIo = (events, reading) => (lane) => ({
+    say: (line) => events.push(`${lane}: ${line}`),
+    pages: null,
+    done: () => false,
+    check: async () => {},
+    coming: () => undefined,
+    arrived: async () => true,
+    async read(j, pass) {
+      events.push(`${lane}: start ${j.id} ${pass.reader}`);
+      const code = await reading(lane, j, pass);
+      events.push(`${lane}: end ${j.id} ${pass.reader} ${code}`);
+      return code;
+    },
+  });
+
+  it("send Kraken's readings to the CPU lane and every other to the GPU lane, each in the queue's order", () => {
+    expect(["surya-0.17.1", "surya-2.5", "paddle-1.8", "kraken-ppocrv6"].map(laneOf)).toEqual(["gpu", "gpu", "gpu", "cpu"]);
+    const work = splitLanes(queue.jobs);
+    expect(Object.keys(work)).toEqual(["gpu", "cpu"]);
+    const fraktur = queue.jobs.filter((j) => j.type === "fraktur");
+    expect(fraktur).toHaveLength(8);
+    expect(readings(work.cpu)).toEqual(fraktur.map((j) => `${j.id} kraken-ppocrv6`));
+    // Every other reading is the GPU lane's, the Fraktur jobs' Paddle readings too, none of them waiting for Kraken's.
+    const all = queue.jobs.flatMap((j) => passes(j).map((pass) => `${j.id} ${pass.reader}`));
+    expect(readings(work.gpu)).toEqual(all.filter((r) => !r.endsWith(" kraken-ppocrv6")));
+    for (const j of fraktur) expect(readings(work.gpu), j.id).toContain(`${j.id} paddle-1.8`);
+    expect(readings(work.gpu).length + readings(work.cpu).length).toBe(all.length);
+  });
+
+  it("are chosen by --lanes=gpu|cpu|both, both by default", () => {
+    expect(parseArgs([]).lanes).toEqual(["gpu", "cpu"]);
+    expect(parseArgs(["--lanes=both"]).lanes).toEqual(["gpu", "cpu"]);
+    expect(parseArgs(["--lanes=cpu", "--only=winnetou-1", "--pages=6-7"])).toMatchObject({ lanes: ["cpu"], pages: "6-7" });
+    expect(parseArgs(["--lanes=gpu", "--from=winnetou-1", "--no-fetch"])).toMatchObject({ lanes: ["gpu"], from: "winnetou-1", fetch: false });
+    expect(() => parseArgs(["--lanes=tpu"])).toThrow(/gpu, cpu or both/);
+    expect(() => parseArgs(["--lanes"])).toThrow(/gpu, cpu or both/);
+    const winnetou = queue.jobs.find((j) => j.id === "winnetou-1");
+    expect(splitLanes([winnetou], ["cpu"])).toEqual({ cpu: [{ job: winnetou, passes: [passes(winnetou)[0]] }] });
+    expect(splitLanes([winnetou], ["gpu"])).toEqual({ gpu: [{ job: winnetou, passes: [winnetou.second] }] });
+    expect(splitLanes(queue.jobs.filter((j) => j.type !== "fraktur"), ["cpu"])).toEqual({ cpu: [] });
+  });
+
+  it("read side by side, and the runner ends once both have", async () => {
+    const jobs = [job("a", "surya-2.5"), job("k", "kraken-ppocrv6", "paddle-1.8"), job("b", "surya-2.5")];
+    const events = [];
+    // Kraken's reading goes on until the GPU lane has started its last, and the GPU lane's first waits for Kraken's to
+    // start: lanes read one after the other would never end.
+    const krakenStarted = gate();
+    const lastGpuStarted = gate();
+    let settled = false;
+    const running = runLanes(
+      splitLanes(jobs),
+      fakeIo(events, async (lane, j) => {
+        if (lane === "cpu") {
+          krakenStarted.open();
+          await lastGpuStarted.promise;
+        } else {
+          await krakenStarted.promise;
+          if (j.id === "b") lastGpuStarted.open();
+        }
+        return 0;
+      }),
+    ).then((ends) => {
+      settled = true;
+      return ends;
+    });
+    expect(await running).toEqual({ gpu: { failed: 0 }, cpu: { failed: 0 } });
+    expect(settled).toBe(true);
+    expect(events.filter((e) => e.startsWith("gpu: start"))).toEqual(["gpu: start a surya-2.5", "gpu: start k paddle-1.8", "gpu: start b surya-2.5"]);
+    expect(events.indexOf("cpu: start k kraken-ppocrv6")).toBeLessThan(events.indexOf("gpu: end a surya-2.5 0"));
+    expect(events).toEqual(expect.arrayContaining(["gpu: == lane end: 0 job(s) skipped or failed", "cpu: == lane end: 0 job(s) skipped or failed"]));
+
+    // The GPU lane done, the runner still waits for the CPU lane.
+    const slow = gate();
+    settled = false;
+    const waiting = runLanes(
+      splitLanes(jobs),
+      fakeIo(events, async (lane) => {
+        if (lane === "cpu") await slow.promise;
+        return 0;
+      }),
+    ).then((ends) => {
+      settled = true;
+      return ends;
+    });
+    await new Promise((done) => setTimeout(done, 20));
+    expect(events.filter((e) => e === "gpu: == lane end: 0 job(s) skipped or failed")).toHaveLength(2);
+    expect(settled).toBe(false);
+    slow.open();
+    expect(await waiting).toEqual({ gpu: { failed: 0 }, cpu: { failed: 0 } });
+  });
+
+  it("go on past a failed reading, and one lane goes on when the other is stopped", async () => {
+    const jobs = [job("a", "surya-2.5"), job("k1", "kraken-ppocrv6", "paddle-1.8"), job("b", "surya-2.5"), job("k2", "kraken-ppocrv6")];
+    const events = [];
+    const gpuStopped = gate();
+    const ends = await runLanes(
+      splitLanes(jobs),
+      fakeIo(events, async (lane, j, pass) => {
+        if (lane === "cpu") {
+          // Kraken fails on k1, and reads k2 only once the GPU lane has stopped.
+          if (j.id === "k1") return 1;
+          await gpuStopped.promise;
+          return 0;
+        }
+        if (j.id === "a") return 2;
+        if (pass.reader === "paddle-1.8") {
+          gpuStopped.open();
+          throw new Error("server paddle-1.8 could not start");
+        }
+        return 0;
+      }),
+    );
+    expect(ends.cpu).toEqual({ failed: 1 });
+    expect(events).toEqual(expect.arrayContaining(["cpu: end k1 kraken-ppocrv6 1", "cpu: end k2 kraken-ppocrv6 0", "cpu: == lane end: 1 job(s) skipped or failed"]));
+    // The GPU lane went on past a's failed reading, and stopped at the server that could not start, reading no more.
+    expect(ends.gpu.failed).toBe(1);
+    expect(ends.gpu.error.message).toMatch(/could not start/);
+    expect(events).toContain("gpu: start k1 paddle-1.8");
+    expect(events).not.toContain("gpu: start b surya-2.5");
+    expect(events).toContain("gpu: == lane stopped: server paddle-1.8 could not start (1 job(s) skipped or failed before)");
+  });
+
+  it("skip a job whose source does not match in its own lane only", async () => {
+    const events = [];
+    const io = fakeIo(events, async () => 0);
+    const ends = await runLanes(splitLanes([job("k", "kraken-ppocrv6", "paddle-1.8"), job("x", "kraken-ppocrv6")]), (lane) => ({
+      ...io(lane),
+      check: async (j) => {
+        if (lane === "cpu" && j.id === "k") throw new Error("source missing");
+      },
+    }));
+    expect(ends).toEqual({ gpu: { failed: 0 }, cpu: { failed: 1 } });
+    expect(events).toEqual(expect.arrayContaining(["cpu: skip k: source missing", "cpu: end x kraken-ppocrv6 0", "gpu: end k paddle-1.8 0"]));
+  });
+
+  it("start a CPU reading only while more than 4 GB of memory is free, looking again every minute", async () => {
+    const GB = 1024 ** 3;
+    expect(CPU_FREE_MEMORY).toBe(4 * GB);
+    const said = [];
+    const frees = [3 * GB, 4 * GB, 6 * GB];
+    let waits = 0;
+    const wait = async () => {
+      waits++;
+    };
+    expect(await waitForMemory((line) => said.push(line), { free: () => frees.shift(), wait })).toBe(true);
+    expect(waits).toBe(2);
+    expect(said).toEqual([expect.stringMatching(/^waiting for memory: 3\.0 GB free, not more than 4\.0/), "memory free again"]);
+    expect(await waitForMemory((line) => said.push(line), { free: () => 5 * GB, wait })).toBe(false);
+    expect(said).toHaveLength(2);
+  });
+
+  /**
+   * laneIo's stand-ins for `lane`, recording in `events` what they are asked for as "<lane>: <what>", and the lane's
+   * log lines as "<lane>| <line>".
+   */
+  const deps = (events, lane, more = {}) => ({
+    servers: {
+      serverFor: async (reader) => {
+        events.push(`${lane}: serverFor ${reader}`);
+        return `${reader}.json`;
+      },
+      stopAll: async () => {
+        events.push(`${lane}: stopAll`);
+      },
+    },
+    fetches: { coming: () => undefined, missing: () => 0, arrival: async () => true },
+    say: (line) => events.push(`${lane}| ${line}`),
+    state: () => ({ read: 0, assembled: false }),
+    check: async () => {},
+    memory: async () => {
+      events.push(`${lane}: memory`);
+    },
+    ocr: async (j, spec, pass, server) => {
+      events.push(`${lane}: ocr ${j.id} ${pass.reader} ${server}`);
+      return 0;
+    },
+    ...more,
+  });
+  /** Waits until `ok()` holds. */
+  const until = async (ok) => {
+    while (!ok()) await new Promise((done) => setTimeout(done, 1));
+  };
+
+  it("make a GPU reading once its reader's server is up, and a CPU reading once memory is free, with no server", async () => {
+    const events = [];
+    const memoryFree = gate();
+    const running = runLanes(splitLanes([job("a", "surya-2.5"), job("k", "kraken-ppocrv6", "paddle-1.8")]), (lane) =>
+      laneIo(
+        lane,
+        deps(events, lane, {
+          memory: async () => {
+            events.push(`${lane}: memory`);
+            await memoryFree.promise;
+          },
+        }),
+      ),
+    );
+    // While the CPU lane waits for memory, its reading not started, the GPU lane reads to its end.
+    await until(() => events.includes("gpu| == lane end: 0 job(s) skipped or failed"));
+    expect(events.filter((e) => e.startsWith("cpu"))).toEqual(["cpu: memory"]);
+    memoryFree.open();
+    expect(await running).toEqual({ gpu: { failed: 0 }, cpu: { failed: 0 } });
+    expect(events.filter((e) => e.startsWith("gpu: "))).toEqual([
+      "gpu: serverFor surya-2.5",
+      "gpu: ocr a surya-2.5 surya-2.5.json",
+      "gpu: serverFor paddle-1.8",
+      "gpu: ocr k paddle-1.8 paddle-1.8.json",
+      "gpu: stopAll",
+    ]);
+    expect(events.filter((e) => e.startsWith("cpu: "))).toEqual(["cpu: memory", "cpu: ocr k kraken-ppocrv6 null"]);
+    expect(events.indexOf("cpu| == lane end: 0 job(s) skipped or failed")).toBeGreaterThan(events.indexOf("cpu: ocr k kraken-ppocrv6 null"));
+  });
+
+  it("end a lane however it ends, the GPU lane stopping its server and the CPU lane none", async () => {
+    // runLane ends a lane that reads to its end and one an error stops; an end that fails is logged.
+    const events = [];
+    const ended = [];
+    const io = fakeIo(events, async (lane, j) => {
+      if (j.id === "b") throw new Error("server surya-2.5 could not start");
+      return 0;
+    });
+    const ends = await runLanes(splitLanes([job("a", "surya-2.5"), job("b", "surya-2.5"), job("k", "kraken-ppocrv6")]), (lane) => ({
+      ...io(lane),
+      end: async () => {
+        ended.push(lane);
+        if (lane === "cpu") throw new Error("gone");
+      },
+    }));
+    expect(ends.gpu.error.message).toBe("server surya-2.5 could not start");
+    expect(ends.cpu).toEqual({ failed: 0 });
+    expect(ended.sort()).toEqual(["cpu", "gpu"]);
+    expect(events).toContain("cpu: could not end the lane cleanly: gone");
+
+    // The GPU lane's end stops its server, after the lane's last reading or the error that stopped it.
+    for (const stopped of [false, true]) {
+      const seen = [];
+      const servers = {
+        serverFor: async (reader) => {
+          if (stopped) throw new Error(`server ${reader} could not start`);
+          return `${reader}.json`;
+        },
+        stopAll: async () => {
+          seen.push("gpu: stopAll");
+        },
+      };
+      const end = await runLane(splitLanes([job("a", "surya-2.5")]).gpu, laneIo("gpu", deps(seen, "gpu", { servers })));
+      expect(end.error?.message).toBe(stopped ? "server surya-2.5 could not start" : undefined);
+      expect(seen.filter((e) => e === "gpu: stopAll")).toHaveLength(1);
+      expect(seen.at(-1)).toBe("gpu: stopAll");
+    }
+    expect(laneIo("cpu", deps([], "cpu")).end).toBeNull();
+  });
+
+  it("stop the GPU lane's server while it waits for page images, never from the CPU lane", async () => {
+    const events = [];
+    const fetches = {
+      coming: () => 3,
+      missing: (j) => (j.id === "f" ? 3 : 0),
+      arrival: async (j) => {
+        events.push(`arrival ${j.id}`);
+        return true;
+      },
+    };
+    expect(await laneIo("gpu", deps(events, "gpu", { fetches })).arrived({ id: "f" })).toBe(true);
+    expect(await laneIo("gpu", deps(events, "gpu", { fetches })).arrived({ id: "g" })).toBe(true);
+    expect(await laneIo("cpu", deps(events, "cpu", { fetches })).arrived({ id: "f" })).toBe(true);
+    expect(events).toEqual(["gpu: stopAll", "arrival f", "arrival g", "arrival f"]);
   });
 });
 

@@ -308,7 +308,8 @@ not read: Surya, and Tesseract 5.4 with `spa_old`, both misread a word in three 
 
 The French and German works whose transcriptions were left out for departing from their scans, and those that never
 had one, are read from scans through a queue: `queue.json` lists the jobs in the order they are read, and
-`run-queue.mjs` reads them with ocr.py (or ocr_fraktur.py), one at a time. Its scans are set in roman type, but for the
+`run-queue.mjs` reads them with ocr.py (or ocr_fraktur.py), in two lanes side by side, the GPU's and the CPU's, one
+reading at a time in each ([Running it](#running-it)). Its scans are set in roman type, but for the
 Fraktur jobs at its end: Surya 0.17.1 could not read Fraktur (about 250 to 550 wrong words in 1,000), nor can Surya 2.5
 well enough (about 30 in 1,000 on the pilot's Fraktur pages, even with ſ and aͤ counted as s and ä), so those are read
 with Kraken ([Fraktur](#fraktur)), and the other works whose old printings are all in Fraktur are not in the queue
@@ -417,7 +418,8 @@ which has none, on the PDF's text layer as Commons' file metadata gives it). Wha
 
 ### Running it
 
-    node scripts/ocr/run-queue.mjs                          # the whole queue, in order
+    node scripts/ocr/run-queue.mjs                          # the whole queue, in order, in both lanes
+    node scripts/ocr/run-queue.mjs --lanes=cpu              # one lane alone, cpu or gpu (both by default)
     node scripts/ocr/run-queue.mjs --parallel=1             # Surya 2.5's server with one slot, not two
     node scripts/ocr/run-queue.mjs --list                   # each job's readings and how many of their pages are read
     node scripts/ocr/run-queue.mjs --from=<id>              # from a job on
@@ -430,25 +432,39 @@ It is meant to run in the background for days, and to be stopped and started aga
 they read, so a job stopped half-way goes on from where it stopped, and a reading whose pages are all read and whose
 text was put together from exactly those pages is skipped without loading its reader. A trial's pages are kept and count
 towards the full run. A job whose source is missing or does not match its pin is skipped and logged, as is a reading
-that fails (a page that failed is read again on the next run); the queue goes on either way. Everything, the readers'
+that fails (a page that failed is read again on the next run); its lane goes on either way. Everything, the readers'
 own output included, goes to `.cache/ocr/queue.log`, with the time (UTC) each reading starts and ends;
 `.cache/ocr/queue.lock` keeps a second runner from starting while one runs, and a lock whose runner is gone is taken
 over.
 
-Before a reading the runner makes sure its reader's server runs and answers ([Readers](#readers)): it starts it if
-not, on the reader's own port, and stops the other reader's first, so that one model holds the GPU at a time; it
-stops its server when it ends, when it is stopped (Ctrl-C), and while it waits for page images still coming from
-Commons. If other processes hold more than 1 GB of the GPU when a reading is to start, or nvidia-smi gives no reading,
-it stops its server and waits, looking again every minute; so it does when a server is refused for the GPU's sake as
-it starts (the GPU taken meanwhile, or a rise in its use too great for the server alone), and a server refused so three
-times on a free GPU stops the queue, since its measured hold is then wrong. A server that cannot start for another
-reason (its port taken, a GGUF that does not match its pin) stops the queue. A reading stopped because its server went
-away (ocr.py stops at once) is logged as failed, and the next reading starts the server again. Surya 0.17.1 needs no
-server; the runner stops its own before such a reading. ocr.py runs with
+The runner reads in two lanes, side by side in its one process. The GPU lane makes every reading whose reader runs on
+the GPU (Surya 0.17.1's, Surya 2.5's and Paddle's), the CPU lane every one whose reader runs on the CPU (Kraken's);
+each makes its readings in the queue's order, one at a time. A job's readings do not wait for each other: a Fraktur
+job's Paddle reading, in the GPU lane, may come before or after its Kraken reading, in the CPU lane. The lanes share
+only the log, where each line of a lane, its reader's own output included, begins with `[gpu]` or `[cpu]`; the lock;
+and the end: the runner ends once both lanes have. A reading that fails, or a job skipped, in one lane leaves both
+lanes going; an error that stops a lane (a server that cannot start, below) stops that lane alone, and the runner
+then ends with an error once the other lane is done. Ctrl-C stops both lanes' readers (each loses the page it was
+reading) and the server. The CPU lane starts a reading only while more than 4 GB of memory is free (what Windows
+counts as available; Kraken holds about 1.4 GB); else it waits, looking again every minute, while the GPU lane goes
+on. `--lanes=gpu` or `--lanes=cpu` runs one lane alone (`both`, the default, runs the two); `--list` and `--check`
+then take only the jobs with a reading in that lane, and `--list` shows only those readings. `--only`, `--from`,
+`--pages` and `--no-fetch` choose the jobs and pages as before, for either lane.
+
+Before a reading of the GPU lane the runner makes sure its reader's server runs and answers ([Readers](#readers)): it
+starts it if not, on the reader's own port, and stops the other reader's first, so that one model holds the GPU at a
+time; it stops its server when the GPU lane ends, when the runner is stopped (Ctrl-C), and while the lane waits for
+page images still coming from Commons. If other processes hold more than 1 GB of the GPU when a reading is to start,
+or nvidia-smi gives no reading, it stops its server and waits, looking again every minute; so it does when a server is
+refused for the GPU's sake as it starts (the GPU taken meanwhile, or a rise in its use too great for the server
+alone), and a server refused so three times on a free GPU stops the GPU lane, since its measured hold is then wrong. A
+server that cannot start for another reason (its port taken, a GGUF that does not match its pin) stops the GPU lane.
+A reading stopped because its server went away (ocr.py stops at once) is logged as failed, and the next reading starts
+the server again. Surya 0.17.1 needs no server; the runner stops its own before such a reading. ocr.py runs with
 `.cache/ocr/s25/venv/Scripts/python.exe` for Surya 2.5 and Paddle (`OCR_PYTHON` names another) and with
 `.cache/ocr/venv/Scripts/python.exe` for Surya 0.17.1 (`OCR_PYTHON_017`). ocr_fraktur.py runs with
-`.cache/ocr/fraktur/venv/Scripts/python.exe` (`OCR_PYTHON_FRAKTUR`), on the CPU, with no server: the runner stops its
-own while Kraken reads, and does not wait for the GPU.
+`.cache/ocr/fraktur/venv/Scripts/python.exe` (`OCR_PYTHON_FRAKTUR`), in the CPU lane, with no server and no wait for
+the GPU; the GPU lane's server stays up while Kraken reads.
 
 The queue holds 99 jobs and 32,056 pages: 899 read by Surya 0.17.1 (8 vendored works), 26,726 for Surya 2.5
 (among them 4,069 Surya 0.17.1 read before the switch, read again) and, of those, 6,212 German pages for Paddle as
@@ -456,8 +472,17 @@ well; and the 8 Fraktur jobs' 4,431 pages for Kraken and Paddle ([Fraktur](#frak
 at about 9 s a page with one slot, and 21 s for the 1,411 two-column pages (the Segond Bible, Tristan, the Cahiers de
 doléances, the Archives parlementaires); two slots take two thirds of the time, so about 49 hours on the GPU above,
 and Paddle about 6 more. A trial of the runner on PDF pp. 120–121 of Der Weg ins Freie read them at 4.9 s a page
-with Surya 2.5 (two slots) and 3.2 s with Paddle, the servers' starts and stops included in its 28 s. Kraken takes
-about 40 s a Fraktur page on the CPU, some 49 hours for the 4,431, and Paddle about 4 more on the GPU.
+with Surya 2.5 (two slots) and 3.2 s with Paddle, the servers' starts and stops included in its 28 s. The queue itself
+read its first 6,000 or so pages with Surya 2.5 (none in two columns) at 4.6 s a page with two slots, its waits for the
+GPU aside. Kraken takes 31 to 52 s a Fraktur page on the CPU, about 35 to 40 on most ([Reading](#reading)), and
+Paddle about 4 hours more on the GPU for those pages.
+
+So, at 4.6 s a Surya 2.5 page and the pilot's rates for the rest, the GPU lane's readings (the Fraktur jobs' Paddle
+readings among them) come to about 48 hours in all, not the pilot's 59, and the CPU lane's, Kraken's 4,431 pages, to
+43 to 49 hours at 35 to 40 s a page (38 at 31 s, 64 at 52 s). In two lanes the queue takes as long as the lane with
+the longer share left to read; with one reading at a time the two were added, Kraken's readings coming after all the
+GPU's. Which lane ends last depends on how far the GPU lane has come and on Kraken's speed: `--list` gives each
+reader's pages read, and the time the GPU lane spends waiting for the GPU comes on top of its own.
 
 The pilots (Flaubert's Correspondance, Mommsen, Saint-Simon, the Cahiers de doléances) read about a tenth of a work
 too large to read whole before it is known whether its print can be read well enough. The jobs only read: a reading
